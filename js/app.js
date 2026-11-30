@@ -7746,7 +7746,7 @@ const SPICE_WHEEL = [
 const SW_KIND = { h: 'Herb', s: 'Warm spice', a: 'Allium', w: 'Sweet spice' };
 function viewWheel() {
   setTop({ title: 'SPICE WHEEL', back: '#/' });
-  const N = SPICE_WHEEL.length; const pos = (i) => { const a = (i / N) * Math.PI * 2 - Math.PI / 2; return [50 + Math.cos(a) * 39, 50 + Math.sin(a) * 39]; };
+  const N = SPICE_WHEEL.length; const pos = (i) => { const a = (i / N) * Math.PI * 2 - Math.PI / 2; return [50 + Math.cos(a) * 40, 50 + Math.sin(a) * 40]; };
   const idx = Object.fromEntries(SPICE_WHEEL.map((x, i) => [x[0], i]));
   let cur = ui.wheel || 'oregano';
   const draw = () => {
@@ -7758,7 +7758,7 @@ function viewWheel() {
   };
   render(`<div class="wrap wheelpg"><div class="kicker">Season with confidence<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The spice wheel</h1>
     <p class="lead" style="margin-top:6px">Our dried herbs and mild spices. Tap one to see what it goes with. None of these bring heat.</p>
-    <div class="swheel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" class="ring"/><g id="swLines"></g></svg>
+    <div class="swheel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="ring"/><g id="swLines"></g></svg>
       ${SPICE_WHEEL.map((x, i) => { const [l, t] = pos(i); return `<button class="swn k-${x[2]}" data-sw="${x[0]}" style="left:${l}%;top:${t}%">${esc(x[1])}</button>`; }).join('')}</div>
     <div class="card swinfo" id="swInfo" aria-live="polite"></div>
     <p class="small muted" style="margin-top:10px">Dried herbs are stronger than fresh, so the recipes use less. Crumble them between your fingers to wake them up.</p></div>`, 'wheel');
