@@ -6,7 +6,7 @@
 @font-face{font-family:"Outfit";src:url("../fonts/Outfit.woff2") format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
-  --gold:#C9A24A; --gold-soft:#D9BC72; --gold-deep:#8E6E26;
+  --gold:#C9A24A; --gold-soft:#D9BC72; --gold-deep:#856722; --on-tile:#ECDDB4;
   --navy:#222A5C; --plum:#4A3A8C; --peri:#3E5A9E; --lavender:#7A4A96; --violet:#6A4A90;
   --cream:#F6F0E4;
   --sat: env(safe-area-inset-top, 0px);
@@ -18,7 +18,7 @@ html[data-theme="light"]{
   --bg:#F6F0E4; --bg2:#ECE2CF; --card:#FBF7EE; --ink:#2B2433; --ink2:#342B40; --muted:#5E5470;
   --line:rgba(18,16,46,.14); --line-gold:rgba(201,162,74,.45);
   --tile1:#222A5C; --tile2:#4A3A8C; --tile3:#3E5A9E; --tile4:#7A4A96;
-  --kicker:#8E6E26; --group:#4A3A8C; --chip-bg:transparent; --input:#FDF9F1;
+  --kicker:#856722; --group:#4A3A8C; --chip-bg:transparent; --input:#FDF9F1;
   --bar:#222A5C; --bar-ink:#F6F0E4; --tabbg:#F6F0E4;
   --grain-op:.08; --grain-blend:multiply;
   color-scheme:light;
@@ -186,7 +186,7 @@ html[data-theme="dark"] .hero .a3{background:var(--lavender)}
 .stat{background:var(--tile1);color:#F6F0E4;padding:9px 4px 8px;text-align:center}
 .stat.plum{background:var(--tile2)}.stat.peri{background:var(--tile3)}
 .stat b{display:block;font-family:"Cinzel";font-weight:650;font-size:1.12rem;line-height:1.1}
-.stat span{display:block;font-size:.56rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft);margin-top:3px}
+.stat span{display:block;font-size:.56rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--on-tile);margin-top:3px}
 .serves{display:flex;justify-content:space-between;align-items:baseline;margin:8px var(--gutter) 0;font-size:.95rem}
 .serves strong{font-weight:650}
 
@@ -327,7 +327,7 @@ html[data-theme="dark"] .opt{color:var(--gold-soft)}
 .statgrid .s{padding:11px 12px;background:var(--tile2);color:#F6F0E4}
 .statgrid .s:nth-child(2){background:var(--tile3)}.statgrid .s:nth-child(3){background:var(--tile4)}.statgrid .s:nth-child(4){background:var(--tile1)}
 .statgrid .s b{display:block;font-family:"Cinzel";font-weight:700;font-size:1.25rem;line-height:1.1}
-.statgrid .s span{display:block;font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-soft);margin-top:4px}
+.statgrid .s span{display:block;font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--on-tile);margin-top:4px}
 .statgrid .s.wide b{font-size:1rem;font-family:"Outfit";font-weight:650}
 .cooked li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
 .cooked .t{font-weight:600;font-size:.95rem;line-height:1.2}
@@ -957,18 +957,18 @@ html[data-theme="dark"] .streak.on .flame{fill:#E09A4A;stroke:#F1C27A}
 body.acura{
   --bg:#F2E3CB; --bg2:#E9D3B1; --card:#F8ECD8; --ink:#3A2216; --ink2:#4A2C1D; --muted:#7A5A44;
   --line:rgba(58,34,22,.15); --line-gold:rgba(184,128,62,.5);
-  --tile1:#5A3420; --tile2:#8A4B2A; --tile3:#B0703A; --tile4:#9A6A48;
+  --tile1:#5A3420; --tile2:#8A4B2A; --tile3:#96592C; --tile4:#9A6A48;
   --kicker:#8C5A2B; --group:#8A4B2A; --input:#FBF2E2;
   --bar:#4A2A1A; --bar-ink:#F6F0E4; --tabbg:#F2E3CB;
-  --navy:#4A2A1A; --plum:#8A4B2A; --peri:#B0703A; --lavender:#C99A6B; --violet:#9A6A48;
+  --navy:#4A2A1A; --plum:#8A4B2A; --peri:#96592C; --lavender:#C99A6B; --violet:#9A6A48;
 }
 html[data-theme="dark"] body.acura{
   --bg:#21140E; --bg2:#2C1B12; --card:#2E1D14; --ink:#F3E3CB; --ink2:#E8D3B5; --muted:#C3A487;
   --line:rgba(243,227,203,.13); --line-gold:rgba(201,162,74,.4);
-  --tile1:#5C3622; --tile2:#77402A; --tile3:#94602F; --tile4:#7F5235;
+  --tile1:#5C3622; --tile2:#77402A; --tile3:#8C5A2B; --tile4:#7F5235;
   --kicker:#D9B37A; --group:#E0B88E; --input:#28180F;
   --bar:#170D08; --bar-ink:#F3E3CB; --tabbg:#1C110B;
-  --navy:#3A2216; --plum:#6E3E24; --peri:#94602F; --lavender:#B98A5E;
+  --navy:#3A2216; --plum:#6E3E24; --peri:#8C5A2B; --lavender:#B98A5E;
 }
 html[data-theme="dark"] body.acura .btn.primary{background:var(--gold);border-color:var(--gold);color:#21140E}
 body.acura #toast{background:#4A2A1A}
@@ -1198,12 +1198,12 @@ button.nudge{width:100%;text-align:left;border:0;font:inherit}
 /* #75 date-in menu (screenshot-friendly card) */
 .menucard{margin-top:8px;background:#FBF7EE;color:#2B2433;border:1.5px solid var(--gold);padding:6px}
 .mc-in{border:1px solid rgba(201,162,74,.6);padding:26px 18px 20px;text-align:center}
-.mc-k{font-family:"Cinzel";font-weight:600;font-size:.62rem;letter-spacing:.22em;color:#8E6E26}
+.mc-k{font-family:"Cinzel";font-weight:600;font-size:.62rem;letter-spacing:.22em;color:#856722}
 .menucard h1{font-family:"Cinzel";font-weight:700;font-size:1.9rem;letter-spacing:.06em;margin-top:8px;color:#222A5C}
 .mc-names{font-family:"Instrument Serif";font-style:italic;font-size:1.2rem;color:#4A3A8C}
 .mc-names span{color:var(--gold)}
 .mc-rule{height:1px;background:var(--gold);opacity:.6;margin:16px 30px}
-.course .ck{font-family:"Cinzel";font-weight:600;font-size:.62rem;letter-spacing:.2em;color:#8E6E26}
+.course .ck{font-family:"Cinzel";font-weight:600;font-size:.62rem;letter-spacing:.2em;color:#856722}
 .course .cn{display:block;font-family:"Instrument Serif";font-style:italic;font-size:1.35rem;line-height:1.2;margin-top:4px;color:#2B2433;text-decoration:none}
 .mc-dot{color:var(--gold);font-size:.8rem;margin:10px 0}
 .mc-foot{font-family:"Cinzel";font-size:.56rem;letter-spacing:.18em;color:#5E5470}
@@ -1280,7 +1280,7 @@ html[data-theme="dark"] .pupres.yes .pv,html[data-theme="dark"] .pv.yes{color:#9
   body.printing-keepsake .ks-recipe{break-before:page;border:0}
   body.printing-keepsake .ks-cols{grid-template-columns:1fr 1.4fr}
   body.printing-keepsake .ks-recipe *,body.printing-keepsake .ks-cover *{color:#000!important}
-  body.printing-keepsake .ks-stamps i{background:#fff!important;border-color:#8E6E26!important}
+  body.printing-keepsake .ks-stamps i{background:#fff!important;border-color:#856722!important}
 }
 
 /* ================================================================ update 8: restore from the welcome screen */
@@ -1515,7 +1515,7 @@ body.book:has(#sheetWrap:not([hidden])) #bookX,body.book:has(#cook:not([hidden])
 /* book pages */
 .bk{min-height:100%}
 .bk-cover{position:relative;height:100%;overflow:hidden;background:#F6F0E4;color:#2B2433}
-.bk-cover .bk-hint{font-family:"Instrument Serif";font-style:italic;font-size:1.05rem;color:#8E6E26;text-align:right;margin-top:10px}
+.bk-cover .bk-hint{font-family:"Instrument Serif";font-style:italic;font-size:1.05rem;color:#856722;text-align:right;margin-top:10px}
 .bk-title{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .bk-title .splash-our,.bk-title .splash-kitchen,.bk-title .splash-names,.bk-back .splash-names{font-family:"Cinzel"}
 .bk-title .splash-our{font-weight:600;font-size:17.6px;letter-spacing:.42em;color:var(--gold);padding-left:.42em}
@@ -1574,7 +1574,7 @@ body.book #view.bk-cover-on{margin:0;border-radius:0;box-shadow:none}
 /* update 10.3: every page in the book is printed cream paper, whatever the app theme (the book has its own palette:
    the app's navy, gold and plum on a warmer stock), with a fibre-and-tooth texture and faint foxing at the edges */
 body.book{--bg:#F2E2C4;--bg2:#EAD7B5;--card:#FAF1DF;--ink:#1A1634;--ink2:#2A2148;--muted:#6A5A70;--line:rgba(26,22,52,.14);--line-gold:rgba(201,162,74,.5);
-  --kicker:#8E6E26;--group:#4A3A8C;--grain-op:.09;--grain-blend:multiply;color-scheme:light;color:var(--ink)}
+  --kicker:#856722;--group:#4A3A8C;--grain-op:.09;--grain-blend:multiply;color-scheme:light;color:var(--ink)}
 body.book #view{background-color:var(--bg);background-image:
     radial-gradient(60% 40% at 12% 8%,rgba(150,110,60,.07),transparent 70%),
     radial-gradient(50% 35% at 92% 88%,rgba(150,110,60,.08),transparent 70%),
@@ -2439,7 +2439,7 @@ body.cooking .thumbcook,body.book .thumbcook{display:none}
 .ac-bowl .bowl{width:100%;height:100%;margin:0}.ac-bowl .bowl .bt{display:none}
 /* ---- 2.0 update · part 7: wayfinding and chapter ink ---- */
 /* #42 chapter ink: --ch is the chapter colour; --chi is a readable version of it for lines and text */
-#view.inked{--chi:color-mix(in srgb,var(--ch) 78%,#2B2433);--chb:color-mix(in srgb,var(--ch) 62%,#222A5C)}
+#view.inked{--chi:color-mix(in srgb,var(--ch) 78%,#2B2433);--chb:color-mix(in srgb,var(--ch) 45%,#222A5C)}
 html[data-theme="dark"] #view.inked{--chi:color-mix(in srgb,var(--ch) 45%,#F6F0E4)}
 #view.inked .kicker .rule{background:var(--chi);opacity:.7}
 #view.inked .steps li:not(.done) .stepnum:not(.paw-n){background:var(--chb)}
@@ -2710,3 +2710,111 @@ html.calm .swn{transition:none}
 .swdots i{width:8px;height:8px;border-radius:50%;border:1px solid var(--gold)}
 .swdots i.on{background:var(--gold)}
 .inkg text{font:600 6.5px var(--f-body);fill:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+/* #96 not tonight, and why */
+.ntwhy{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.ntwhy span{flex-basis:100%;font-size:.8rem;color:var(--ink2);line-height:1.3}
+.ntwhy .chip{min-height:34px}
+/* #80 special-day memories */
+.flash.special .fbody+.fbody{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.flash.special em{display:block;font-family:"Instrument Serif";font-size:1rem;color:var(--ink2);margin-top:8px}
+.flash .fph{display:block;width:86px;height:86px;background:var(--tile1)}
+/* #82 taste map */
+.tmap svg{display:block;width:100%;max-width:340px;margin:0 auto}
+.tmap .grid{fill:none;stroke:var(--line);stroke-width:.8}
+.tmap .tc{fill:rgba(62,90,158,.28);stroke:#3E5A9E;stroke-width:1.6}
+.tmap .tf{fill:rgba(122,74,150,.26);stroke:#7A4A96;stroke-width:1.6}
+html[data-theme="dark"] .tmap .tc{fill:rgba(143,166,220,.25);stroke:#8FA6DC}
+html[data-theme="dark"] .tmap .tf{fill:rgba(201,184,232,.25);stroke:#C9B8E8}
+.tmap text{font:600 10px var(--f-body);fill:var(--ink2)}
+.tlegend{display:flex;justify-content:center;gap:16px;margin:4px 0 6px;font-size:.8rem;font-weight:600}
+.tlegend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1.5px solid}
+.tlegend i.tc{background:rgba(62,90,158,.28);border-color:#3E5A9E}.tlegend i.tf{background:rgba(122,74,150,.26);border-color:#7A4A96}
+html[data-theme="dark"] .tlegend i.tc{border-color:#8FA6DC}html[data-theme="dark"] .tlegend i.tf{border-color:#C9B8E8}
+/* #118 dinner passport */
+.passlink{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.25px solid var(--line-gold);background:var(--card);color:var(--ink);text-decoration:none}
+.passlink .pp{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:4px;background:#222A5C;color:var(--gold)}
+.passlink .pp svg{width:22px;height:22px}
+.passlink>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.passlink b{font-family:var(--f-title);font-size:.98rem}.passlink small{font-size:.8rem;color:var(--ink2)}
+.passlink>svg{width:18px;height:18px;color:var(--gold)}
+.ppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px;margin-top:16px;padding:16px 12px;background:var(--card);border:1px solid var(--line-gold);background-image:repeating-linear-gradient(0deg,transparent 0 23px,rgba(122,74,150,.07) 23px 24px)}
+.stamp2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;padding:12px;border:2px dashed var(--line);border-radius:50%;text-align:center;color:var(--muted);transform:rotate(var(--r,0deg))}
+.stamp2 b{font-family:var(--f-title);font-size:.86rem;line-height:1.15;overflow-wrap:anywhere}
+.stamp2 span{font-size:.7rem;line-height:1.25}
+.stamp2.got{border:3px double #7A4A96;color:#7A4A96;background:radial-gradient(circle,rgba(122,74,150,.06),transparent 70%)}
+html[data-theme="dark"] .stamp2.got{border-color:#C9B8E8;color:#C9B8E8}
+.stamp2.got:nth-child(3n+2){border-color:#3E5A9E;color:#3E5A9E}.stamp2.got:nth-child(3n){border-color:#9E7A2A;color:#9E7A2A}
+html[data-theme="dark"] .stamp2.got:nth-child(3n+2){border-color:#8FA6DC;color:#8FA6DC}html[data-theme="dark"] .stamp2.got:nth-child(3n){border-color:var(--gold);color:var(--gold)}
+/* #117 the family recipe box */
+.rbox{position:relative;margin-top:16px;padding:22px 12px 26px;border-radius:6px;background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 8%,transparent 92%,rgba(0,0,0,.1)),repeating-linear-gradient(92deg,#8A5A34 0 7px,#7B4E2C 7px 11px,#93633B 11px 19px);box-shadow:inset 0 0 0 2px #5E3A1F,0 3px 8px rgba(0,0,0,.25)}
+.rbox-lid{position:absolute;left:0;right:0;top:0;height:12px;border-radius:6px 6px 0 0;background:#5E3A1F}
+.rbox-front{position:absolute;left:0;right:0;bottom:0;height:16px;border-radius:0 0 6px 6px;background:linear-gradient(#6B4325,#5E3A1F)}
+.rbox-in{position:relative;display:flex;flex-direction:column;gap:10px}
+.icard{position:relative;display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:12px 12px 12px 10px;background:#FBF7EE;color:#2B2433;text-decoration:none;border-radius:2px;transform:rotate(var(--r,0deg));box-shadow:0 1px 3px rgba(0,0,0,.3);background-image:repeating-linear-gradient(180deg,transparent 0 21px,rgba(62,90,158,.16) 21px 22px);background-position:0 30px}
+.icard:not(:has(img)){grid-template-columns:1fr}
+.icard img{width:64px;height:64px;object-fit:cover;border-radius:2px}
+.icard .itab{position:absolute;top:-9px;right:16px;min-width:28px;padding:1px 8px;background:#C9B8E8;color:#2B2433;font:700 .74rem var(--f-title);text-align:center;border-radius:3px 3px 0 0}
+.itx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.itx b{font-size:1.12rem;line-height:1.2;color:#222A5C}
+.itx small{font-size:.8rem;line-height:1.35;color:#3D3448}
+.itx em{font-style:normal;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7A4A96}
+.boxbtn{display:inline-flex;align-items:center;gap:6px;margin-top:6px}
+.boxbtn svg{width:16px;height:16px}
+/* #120 the chalkboard + #92 countdown */
+.chalk{margin-top:14px;padding:10px;border-radius:4px;background:linear-gradient(135deg,#8A5A34,#6B4325);box-shadow:0 3px 8px rgba(0,0,0,.28)}
+.ch-in{padding:16px 16px 12px;background:#26302C;background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.06),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(255,255,255,.04),transparent 50%);color:#EDEAE2;border-radius:2px}
+.ch-h{font-family:"Kalam","Caveat",cursive;font-size:1.5rem;text-align:center;line-height:1.2;border-bottom:1.5px dashed rgba(237,234,226,.35);padding-bottom:6px}
+.chalk ul{list-style:none;margin-top:8px}
+.chalk li{display:grid;grid-template-columns:5.2em 1fr;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(237,234,226,.1);font-family:"Kalam","Caveat",cursive;font-size:1.05rem;line-height:1.25}
+.chalk .ch-d{color:#C9B8E8}
+.chalk a{color:#EDEAE2;text-decoration:none;overflow-wrap:anywhere}
+.chalk .ch-e{opacity:.45}
+.ch-f{margin-top:8px;text-align:right;font-family:"Kalam","Caveat",cursive;color:var(--gold)}
+.hm-plan{display:inline-flex;align-items:center;gap:6px;margin:4px 0 10px}
+.hm-plan svg{width:16px;height:16px}
+.cdown{list-style:none;position:relative;padding-left:18px;border-left:2px solid var(--line-gold);margin-left:6px}
+.cdown .cd-day{position:relative;margin:14px 0 6px;font-family:var(--f-title);font-size:.8rem;letter-spacing:.08em;color:var(--kicker)}
+.cdown .cd-day:first-child{margin-top:0}
+.cdown .cd-day::before{content:"";position:absolute;left:-25px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.cdown .cd-step{display:grid;grid-template-columns:5.4em 1fr;gap:8px;padding:5px 0;font-size:.9rem;line-height:1.35}
+.cdown .cd-step b{font-family:"Cinzel";font-variant-numeric:oldstyle-nums}
+.cdown .cd-step a{color:var(--ink);overflow-wrap:anywhere}
+.passlink svg,.boxbtn svg,.hm-plan svg,.stphbtn svg,.lowjars .chip svg,#plWeek svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* ---- the 2.0 update: Acura's extras ---- */
+.vetcard{display:block;width:100%;margin-top:14px;padding:12px 14px;border:1.25px dashed var(--line-gold);background:var(--card);color:var(--ink);text-align:left;font:inherit}
+.vetcard .aj-k{display:flex;align-items:center;gap:6px;color:var(--kicker)}
+.vetcard .aj-k .linkbtn{margin-left:auto;padding:0;min-height:0}
+.vetcard.empty span{display:block;margin-top:6px;font-size:.86rem;color:var(--ink2);line-height:1.35}
+.vetcard dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px;font-size:.9rem;line-height:1.35}
+.vetcard dt{font-weight:700;color:var(--ink2)}
+.vetcard dd{overflow-wrap:anywhere}
+.vetcard>.linkbtn{display:inline-block;margin-top:8px}
+.acbatch{margin-top:12px}
+.acbatch svg{fill:none;stroke:currentColor;stroke-width:1.7}
+.ac-vet{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 12px;border-left:3px solid var(--gold);background:rgba(201,162,74,.1);font-size:.88rem;line-height:1.4}
+.ac-vet.hot{border-left-color:#7A4A96;background:rgba(122,74,150,.12)}
+a.ac-bday{display:flex;align-items:center;color:#F6F0E4;text-decoration:none}
+a.ac-bday>svg:last-child{width:16px;height:16px;margin-left:auto;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.bdcount{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.bdcount>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;background:var(--tile1);color:#F6F0E4;text-align:center}
+.bdcount>div:nth-child(2){background:var(--tile2)}.bdcount>div:nth-child(3){background:var(--tile3)}
+.bdcount b{font-family:"Cinzel";font-size:1.5rem;font-variant-numeric:oldstyle-nums;line-height:1.1}
+.bdcount span{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--on-tile)}
+/* ---- 2.0 update · part 14b: summer tab, fridge photo, offline tag ---- */
+#tabbar a[data-tab="summer"] svg{fill:none}
+.frrow{margin-top:8px}
+.frpick{display:inline-flex;align-items:center;gap:6px}
+.frpick svg,.fridge svg{width:16px;height:16px;fill:none;stroke:currentColor}
+.fridge{margin:10px 0 0;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.fridge .frimg{flex:0 0 auto;padding:0;border:0;background:none;border-radius:8px;overflow:hidden;width:72px;height:72px}
+.fridge .frimg img{width:100%;height:100%;object-fit:cover;display:block}
+.fridge figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:.85rem;min-width:0}
+.fridge figcaption span{flex:1 1 100%;overflow-wrap:anywhere}
+.fridge.big{flex-direction:column;align-items:stretch}
+.fridge.big .frimg{width:100%;height:auto}
+.fridge.big .frimg img{height:auto;max-height:70vh;object-fit:contain}
+/* #112: on Acura's warm tiles the labels are cream (gold is too faint on caramel) */
+body.acura{--on-tile:#F6F0E4}
+#offTag{position:absolute;right:12px;top:calc(100% + 2px);max-width:calc(100% - 24px);background:#F6F0E4;color:#2B2433;border:1px solid #C9A24A;border-radius:0 0 8px 8px;padding:3px 10px;font-size:.72rem;font-weight:600;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s;box-shadow:0 2px 6px rgba(34,42,92,.18)}
+#offTag.on{opacity:1;visibility:visible;transition:opacity .25s ease}
+@media (prefers-reduced-motion:reduce){#offTag{transition:none}}

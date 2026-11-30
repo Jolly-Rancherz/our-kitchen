@@ -400,7 +400,7 @@ function routeName(h) {
   if ((m = /^#\/c\/([\w-]+)/.exec(h))) { const n = catOf(m[1]).name; return n.length > 9 ? n.split(/[\s&,]+/)[0] : n; }
   if (/^#\/r\//.test(h)) return 'Recipe';
   if ((m = /^#\/acura\/t\//.exec(h))) return 'Treat';
-  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', wheel: 'Wheel', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
+  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', summer: 'Summer', book: 'Book', found: 'Found', wheel: 'Wheel', passport: 'Passport', box: 'Box', planner: 'Planner', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
   m = /^#\/([a-z]+)/.exec(h); return (m && names[m[1]]) || 'Back';
 }
 function setTop({ title = 'OUR KITCHEN', back = null, right = '', left = '' } = {}) {
@@ -505,6 +505,9 @@ const routes = [
   [/^#\/set\/(\w+)$/, viewSet],
   [/^#\/found$/, viewFound],
   [/^#\/wheel$/, viewWheel],
+  [/^#\/passport$/, viewPassport],
+  [/^#\/box$/, viewBox],
+  [/^#\/planner$/, viewPlanner],
   [/^#\/us$/, viewUs],
   [/^#\/story$/, viewStory],
   [/^#\/freezer$/, viewFreezer],
@@ -517,6 +520,8 @@ const routes = [
   [/^#\/acura$/, viewAcura],
   [/^#\/acura\/t\/([\w-]+)$/, viewTreat],
   [/^#\/acura\/safety$/, viewAcuraSafety],
+  [/^#\/acura\/birthday$/, viewAcuraBirthday],
+  [/^#\/summer$/, viewSummer],
   [/^#\/places$/, viewPlaces],
   [/^#\/sauces$/, viewSauces],
   [/^#\/sauce\/([\w-]+)$/, viewSauce],
@@ -569,6 +574,16 @@ function greeting() {
   return part + ', Corey & Faith';
 }
 function daysSince(iso) { const [y, m, d] = iso.split('-').map(Number); return Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(y, m - 1, d)) / 864e5); }
+// 2.0 #96: "Not tonight" can say why; future picks remember (state.notTonight[id] = { why, at }, added key)
+const NT_REASONS = [['long', 'Too long tonight', 0], ['recent', 'Had it lately', 21], ['missing', 'Missing stuff', 5]];
+function ntBlocked(id) { const n = (state.notTonight || {})[id]; if (!n) return false; const r = NT_REASONS.find((x) => x[0] === n.why); return !!r && r[2] > 0 && now() - n.at < r[2] * 864e5; }
+function ntWantsQuick() { return Object.values(state.notTonight || {}).filter((n) => n.why === 'long' && now() - n.at < 30 * 864e5).length >= 2; }
+function ntFilter(list) { let l = list.filter((r) => !ntBlocked(r.id)); if (ntWantsQuick() && ![0, 6].includes(new Date().getDay())) { const q = l.filter((r) => (r.total || 99) <= 40); if (q.length) l = q; } return l.length ? l : list; }
+function ntWhy(sec, id) {
+  let w = $('.ntwhy', sec); if (!w) { sec.insertAdjacentHTML('beforeend', '<div class="ntwhy" role="group" aria-label="Why not tonight?"></div>'); w = $('.ntwhy', sec); }
+  const t = summary(id); w.innerHTML = `<span>Why not ${t ? esc(t.title) : 'that one'}?</span>${NT_REASONS.map(([k, l]) => `<button class="chip" data-nt="${k}">${l}</button>`).join('')}`;
+  $$('[data-nt]', w).forEach((b) => (b.onclick = () => { const m = state.notTonight || (state.notTonight = {}); m[id] = { why: b.dataset.nt, at: now() }; save(); w.innerHTML = `<span>Noted ♥ ${b.dataset.nt === 'long' ? 'We’ll lean quicker on weeknights.' : 'We’ll leave it a while.'}</span>`; }));
+}
 function seasonalPick(recipes) {
   if (!recipes.length) return null;
   const mo = new Date().getMonth();
@@ -846,7 +861,7 @@ async function viewRecipe(id) {
         ${hs ? `<div class="rate-row together"><span class="small muted">Rated together</span><span class="tscore"><b>${r1(hs.score)}</b>${svg('heart')}<small>${hs.corey != null ? 'Corey ' + r1(hs.corey) : ''}${hs.corey != null && hs.faith != null ? ' · ' : ''}${hs.faith != null ? 'Faith ' + r1(hs.faith) : ''}</small></span></div>` : ''}
         <textarea id="noteTx" class="notes" placeholder="Our tweaks — e.g. extra cheddar next time, Faith likes it thicker, 2 min less in the air fryer.">${esc(state.notes[id] || '')}</textarea>
         <div class="notemeta small muted" id="noteMeta">${noteMetaLine(id)}</div>${state.notes[id] ? `<button class="linkbtn pinbtn" id="notePin"><i class="tack" aria-hidden="true"></i>Pin our note to the top</button>` : ''}
-        <button class="linkbtn lovebtn" id="loveBtn">${svg('heart')}${love ? 'Edit the love note' : 'Leave a love note'}</button>
+        <button class="linkbtn lovebtn" id="loveBtn">${svg('heart')}${love ? 'Edit the love note' : 'Leave a love note'}</button>${r.family ? `<a class="linkbtn boxbtn" href="#/box">${svg('book')}In our family recipe box ›</a>` : `<button class="linkbtn boxbtn" id="boxBtn" aria-pressed="${!!(state.familyBox || {})[id]}">${svg('book')}${(state.familyBox || {})[id] ? 'In the family box · take it out' : 'Keep in the family box'}</button>`}
         <div class="small muted" style="margin:12px 0 6px">Photo memories</div>
         <div class="photos">${(state.photos[id] || []).map((ph) => `<button class="ph" data-ph="${ph.id}"><img src="${ph.data}" alt="Our photo from ${esc(ph.date)}">${stampHTML(ph, true)}<span>${esc(shortDate(ph.date))}</span></button>`).join('')}
           <label class="ph add">${svg('plus')}<span>Add photo</span><input type="file" id="phIn" accept="image/*" hidden></label></div>
@@ -900,6 +915,7 @@ async function viewRecipe(id) {
   cmpWire(id); heroParallax();
   $$('[data-gk]').forEach((b) => (b.onclick = () => { const m = ui.gear || (ui.gear = {}); const t = m[id] || (m[id] = {}); const i = b.dataset.gk; t[i] = !t[i]; b.classList.toggle('on', t[i]); b.setAttribute('aria-pressed', String(t[i])); if (t[i]) kSound('spoon'); }));
   $$('[data-pinfix]').forEach((b) => (b.onclick = () => { const x = r.fixIt[+b.dataset.pinfix]; pinTip(id, x.problem + ' — ' + x.fix); }));
+  $('#boxBtn') && ($('#boxBtn').onclick = () => { const m = state.familyBox || (state.familyBox = {}); if (m[id]) delete m[id]; else m[id] = now(); save(); viewRecipe(id); toast(m[id] ? 'In the family recipe box ♥' : 'Taken out of the family box'); });
   $('#notePin') && ($('#notePin').onclick = () => state.notes[id] && pinTip(id, state.notes[id]));
   $$('[data-unpin]').forEach((b) => (b.onclick = () => { const l = state.pins[id]; l.splice(+b.dataset.unpin, 1); if (!l.length) delete state.pins[id]; save(); viewRecipe(id); }));
   $('#srBtn') && ($('#srBtn').onclick = () => openSecretRate(id));
@@ -1262,7 +1278,21 @@ const catNoun = (c, n) => { const w = (c && c.noun) || 'recipe'; return `${n} ${
 // update 14.0: one seasonal slot before Acura's tab: Christmas (Nov 1–Dec 31) or the holiday in season. When the
 // season ends the slot is removed and the six tabs share the bar evenly (grid columns follow the tab count, so there
 // is never a gap). It's set at boot under the splash; a day change while the app is open swaps it, cross-faded.
+// 2.0 #94: in July and August the seasonal slot is the Summer kitchen (no-oven dinners) — the home for a barbecue chapter later
+const summerOn = (d = new Date()) => [6, 7].includes(d.getMonth()) && summerRecipes().length > 0;
+function summerRecipes() { return dinnerPool(visibleRecipes()).filter((r) => { const m = (r.tags || {}).method || []; return (m.includes('stovetop') || m.includes('air-fryer')) && !m.includes('oven-bake') && r.category !== 'comfort-soups' && (r.total || 99) <= 45; }); }
+function viewSummer() {
+  if (!summerOn()) { go('#/'); return; }
+  setTop({ title: 'SUMMER' });
+  const rs = summerRecipes().sort((a, b) => a.total - b.total); const quick = rs.filter((r) => r.total <= 30), rest = rs.filter((r) => r.total > 30);
+  const sec = (t, list, note) => (list.length ? `<div class="sec"><div class="sec-title">${t}<span class="act">${list.length}</span></div><p class="small muted">${note}</p><div class="rlist" style="margin-top:10px">${list.map(rcard).join('')}</div></div>` : '');
+  render(`<div class="wrap summer"><div class="kicker">The summer kitchen<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Summer</h1>
+    <p class="lead hand">Dinners that keep the house cool — stovetop or air fryer, no oven.</p>
+    ${sec('Quick', quick, 'Thirty minutes or less.')}${sec('A little longer', rest, 'Still no oven.')}
+    <p class="small muted" style="margin-top:14px">A barbecue chapter will live here one day. For now, these are our coolest dinners.</p></div>`, 'summer');
+}
 function seasonTab(d = new Date()) {
+  if (summerOn(d) && !holidayTabKey(d)) return { tab: 'summer', href: '#/summer', label: 'Summer', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>' };
   if (xmasSeason(d) && xmasRecipes().length) return { tab: 'christmas', href: '#/christmas', label: 'Christmas', icon: '<path d="M12 3l4 5h-2.5l3.5 4.5h-2.5l4 5H5.5l4-5H7l3.5-4.5H8z"/><path d="M12 17.5V21"/>' };
   const k = holidayTabKey(d); if (!k) return null;
   return { tab: 'holiday', href: '#/holiday', label: HOLIDAY_TAB[k].label, icon: HOLIDAY_TAB[k].icon, key: k };
@@ -1284,7 +1314,7 @@ function syncXmasTab(fade) {
   if (fade && !document.hidden && !reducedMotion()) {
     bar.classList.add('swap'); setTimeout(() => { apply(); requestAnimationFrame(() => bar.classList.remove('swap')); }, 160);
   } else apply();
-  if (!want && /^#\/(christmas|holiday)$/.test(location.hash)) go('#/');
+  if (!want && /^#\/(christmas|holiday|summer)$/.test(location.hash)) go('#/');
 }
 let seasonDay = new Date().toDateString();
 const seasonCheck = () => { const d = new Date().toDateString(); if (d === seasonDay) return; seasonDay = d; syncXmasTab(true); };
@@ -1487,11 +1517,11 @@ function viewSettings() {
       <div class="segtext" style="grid-template-columns:1fr 1fr" id="meSeg">${['Corey', 'Faith'].map((n) => `<button data-me="${n}" class="${state.profile.me === n ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Our handwriting</b><span>For pinned notes and love notes, so we know who wrote what</span></span></div>
       ${['Corey', 'Faith'].map((n) => `<div class="handrow"><span>${n}</span><div class="segtext" style="grid-template-columns:repeat(3,1fr)">${HANDS.map(([k, l]) => `<button data-hand="${n}:${k}" class="hw-${k} ${handOf(n) === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`).join('')}
-      <div class="setrow"><span class="l"><b>Our anniversary</b><span>For the ♥ Us page</span></span><input class="numin" id="anniv" type="date" style="width:auto" value="${esc(st.anniversary || '')}"></div>
+      <div class="setrow"><span class="l"><b>Our anniversary</b><span>For the ♥ Us page</span></span><input class="numin" id="anniv" aria-label="Our anniversary" type="date" style="width:auto" value="${esc(st.anniversary || '')}"></div>
     </div>
     <div class="setgroup"><div class="sec-title">Budget</div>
-      <div class="setrow"><span class="l"><b>Monthly target</b><span>Dinner spending range</span></span><span style="display:flex;gap:6px;align-items:center"><input class="numin" id="bLo" type="number" inputmode="numeric" value="${st.budgetMin}"> – <input class="numin" id="bHi" type="number" inputmode="numeric" value="${st.budgetMax}"></span></div>
-      <div class="setrow"><span class="l"><b>Takeout for two</b><span>For the “saved vs takeout” stat</span></span><input class="numin" id="tko" type="number" inputmode="numeric" value="${st.takeoutCost}"></div>
+      <div class="setrow"><span class="l"><b>Monthly target</b><span>Dinner spending range</span></span><span style="display:flex;gap:6px;align-items:center"><input class="numin" id="bLo" aria-label="Monthly target, low" type="number" inputmode="numeric" value="${st.budgetMin}"> – <input class="numin" id="bHi" aria-label="Monthly target, high" type="number" inputmode="numeric" value="${st.budgetMax}"></span></div>
+      <div class="setrow"><span class="l"><b>Takeout for two</b><span>For the “saved vs takeout” stat</span></span><input class="numin" id="tko" aria-label="Takeout for two" type="number" inputmode="numeric" value="${st.takeoutCost}"></div>
       <label class="setrow"><span class="l"><b>Restock staples</b><span>Marking something “Out” in the Pantry adds it to the grocery list</span></span><span class="switch"><input type="checkbox" id="rsT" ${st.autoRestock !== false ? 'checked' : ''}><i></i></span></label>
       ${Object.keys(state.prices).length ? `<div class="setrow"><span class="l"><b>Prices from receipts</b><span>${Object.keys(state.prices).length} remembered — used for cost estimates</span></span><span class="btnpair"><button class="btn sm ghost" id="seePrices">See</button><button class="btn sm ghost" id="clrPrices">Forget</button></span></div>` : ''}
     </div>
@@ -3309,6 +3339,7 @@ function spinPool() {
   const no = new Set(); const wk = isoPlus(-7);
   Object.values(state.picks).forEach((p) => { if (!p.ok && p.date >= wk) no.add(p.recipeId); });
   Object.entries(state.ratings).forEach(([id, v]) => { if (v && v <= 2) no.add(id); });
+  Object.keys(state.notTonight || {}).forEach((id) => { if (ntBlocked(id)) no.add(id); });
   realDinners().forEach((c) => { const meh = Object.values(c.reactions || {}).filter((v) => v === 'meh').length; const h = Object.values(c.hearts || {}).filter(Boolean); if (meh >= 2 || (h.length && h.reduce((a, x) => a + x, 0) / h.length <= 2)) no.add(c.recipeId); });
   const filt = !!(ui.q || filterCount());
   const all = dinnerPool(visibleRecipes()).filter((r) => !filt || matchesFilters(r));
@@ -3391,6 +3422,25 @@ function flashback() {
   const withPh = hits.map((c) => ({ c, ph: (state.photos[c.recipeId] || []).find((p) => p.date === c.date) })).sort((a, b) => !!b.ph - !!a.ph);
   return withPh[0];
 }
+// 2.0 #80: on our special days, what we cooked on the same day in past years (with the photo when there is one)
+function specialToday(t = new Date()) {
+  const md = (d) => `${d.getMonth()}-${d.getDate()}`; const out = [];
+  const a = state.settings.anniversary; if (a) { const [, m, d] = a.split('-').map(Number); out.push(['our anniversary', (y) => new Date(y, m - 1, d)]); }
+  [['valentines', 'Valentine’s Day'], ['easter', 'Easter'], ['thanksgiving', 'Thanksgiving']].forEach(([k, n]) => HOLIDAY_DAY[k] && out.push([n, HOLIDAY_DAY[k]]));
+  out.push(['Christmas Eve', (y) => new Date(y, 11, 24)], ['Christmas Day', (y) => new Date(y, 11, 25)]);
+  return out.find(([, f]) => md(f(t.getFullYear())) === md(t)) || null;
+}
+function specialMemory() {
+  const sp = specialToday(); if (!sp) return null; const y0 = new Date().getFullYear(); const hits = [];
+  for (let y = y0 - 1; y >= y0 - 10; y--) { const iso = isoOf(sp[1](y)); realDinners().filter((c) => c.date === iso).forEach((c) => hits.push({ c, ph: (state.photos[c.recipeId] || []).find((p) => p.date === c.date) })); }
+  return hits.length ? { name: sp[0], hits: hits.slice(0, 3) } : null;
+}
+function specialCard(sm, dismiss) {
+  return `<div class="flash special"><div class="fk">ON ${esc(sm.name.toUpperCase())}${dismiss ? '<button class="x" id="flashX" aria-label="Dismiss">×</button>' : ''}</div>
+    ${sm.hits.map(({ c, ph }) => { const s = summary(c.recipeId); return `<a class="fbody" href="${s ? '#/r/' + s.id : '#/story'}">${ph ? `<img src="${ph.data}" alt="">` : s && s.image ? img(thumb(s.image), '') : '<i class="fph"></i>'}
+      <div><b>${esc(c.title)}</b><span>${esc(String(dateOf(c.date).getFullYear()))}${c.by ? ' · ' + (c.by === 'Both' ? 'made together' : 'made by ' + esc(c.by)) : ''}</span></div></a>`; }).join('')}
+    <em>The same again, or something new to remember this year by?</em></div>`;
+}
 function flashCard(fb, dismiss) {
   const c = fb.c; const s = summary(c.recipeId);
   return `<div class="flash"><div class="fk">ONE YEAR AGO${dismiss ? '<button class="x" id="flashX" aria-label="Dismiss">×</button>' : ''}</div>
@@ -3428,7 +3478,7 @@ function viewHome(partial) {
   partial = partial === true && !!$('#homeBody') && !!$('#q');
   if (!partial) { setTop({ title: 'OUR KITCHEN', left: `<a class="iconbtn bookbtn" href="#/book/title" aria-label="Open our cookbook">${svg('book')}</a>` }); HOME_CARDS.clear(); syncPlanToTonight(); }
   const recipes = visibleRecipes(); const dinners = dinnerPool(recipes);
-  ui.pick = ui.pick && dinners.find((r) => r.id === ui.pick) ? ui.pick : seasonalPick(dinners);
+  ui.pick = ui.pick && dinners.find((r) => r.id === ui.pick) ? ui.pick : seasonalPick(ntFilter(dinners));
   const searching = ui.q || filterCount();
   let body = '';
   if (searching) {
@@ -3452,7 +3502,7 @@ function viewHome(partial) {
     const turn = whoseTurn();
     const rcook = recentlyCooked(recipes);
     const row = recipeOfWeek(dinners);
-    const fb = !state.flashSeen[todayISO()] ? flashback() : null;
+    const sm = !state.flashSeen[todayISO()] ? specialMemory() : null; const fb = !sm && !state.flashSeen[todayISO()] ? flashback() : null;
     const an = annivSoon(); const showAn = an && !state.annivSeen[an.key];
     const ny = yearInReviewDue();
     const wn = !plan ? weatherNudge(dinners) : null;
@@ -3472,7 +3522,7 @@ function viewHome(partial) {
       ${fcl && fcl.any ? `<button class="nudge use" id="fridayNudge"><span>${svg('pantry')}</span><span><b>Fridge-clear Friday:</b> ${esc([...fcl.lefts.map((l) => 'leftover ' + l.title), ...fcl.u.items.map((x) => x.p.name)].slice(0, 3).join(', '))}${fcl.u.picks.length ? ` — try ${esc(fcl.u.picks[0].r.title)}` : ''}.</span><span>${svg('chevR')}</span></button>` : ''}
       ${uu.soon.length && uu.picks.length ? `<a class="nudge use" href="#/r/${uu.picks[0].r.id}"><span>${svg('clock')}</span><span><b>Use it up:</b> ${esc(uu.soon[0].p.name)} ${uu.soon[0].d === 0 ? 'is due today' : uu.soon[0].d === 1 ? 'is due tomorrow' : `is due in ${uu.soon[0].d} days`} — try ${esc(uu.picks[0].r.title)}.</span></a>` : ''}
       ${lefts.length ? `<div class="sec"><div class="sec-title">In the fridge</div><ul class="cooked fridge">${lefts.map((l) => `<li><div><div class="t">${leftoverLine(l)}</div><div class="d">${l.portions} portion${l.portions === 1 ? '' : 's'} left</div></div><button class="btn sm ghost" data-ate="${l.id}">Ate one</button></li>`).join('')}</ul></div>` : ''}
-      ${fb ? flashCard(fb, true) : ''}
+      ${sm ? specialCard(sm, true) : fb ? flashCard(fb, true) : ''}
       ${nudge ? `<a class="nudge" href="#/r/${nudge.r.id}"><span>${svg('reset')}</span><span>It's been <b>${nudge.days} days</b> since ${esc(nudge.r.title)}. Cook it again?</span></a>` : ''}`),
       cats: `
       <div class="sec"><div class="sec-title">Categories</div>
@@ -3540,7 +3590,7 @@ function viewHome(partial) {
   // once horizontal it owns the gesture (preventDefault), so the page can't scroll during a sideways swipe.
   const pc = $('.sec.pick:not(.tonight) .pick-card');
   if (pc && $('#pickNo')) {
-    const others = () => dinners.filter((r) => r.id !== ui.pick);
+    const others = () => ntFilter(dinners).filter((r) => r.id !== ui.pick);
     const choose = () => { const o = others(); return o.length ? o[Math.floor(Math.random() * o.length)] : null; };
     let pre = null; // the next photo as a ready <img> element, swapped in whole (the visible one never shows blank)
     const preload = (r) => { pre = null; if (!r || !r.image) return Promise.resolve(); const im = new Image(); im.alt = r.title; im.className = 'ld'; im.src = r.image; pre = im;
@@ -3558,7 +3608,7 @@ function viewHome(partial) {
     };
     const advance = (fromSwipe) => {
       if (busy) return; if (!next) { toast("It's the only recipe in the book so far — more are coming soon ♥"); pc.style.transform = ''; return; }
-      busy = true; logPick(ui.pick, false); const r = next; ui.pick = r.id;
+      busy = true; logPick(ui.pick, false); const was = ui.pick; const r = next; ui.pick = r.id; ntWhy(pc.closest('.sec'), was);
       pc.style.transition = 'transform .16s ease-in, opacity .16s ease-in'; pc.style.transform = 'translate3d(-48px,0,0)'; pc.style.opacity = '0';
       Promise.all([ready, new Promise((ok) => setTimeout(ok, 160))]).then(() => {
         fill(r); pc.style.transition = 'none'; pc.style.transform = 'translate3d(36px,0,0)';
@@ -3893,6 +3943,20 @@ function dateModeCard(items) {
     <div class="gd-split"><span>${hat('Corey', 16)}Corey ${cnt('Corey')}</span><span>${hat('Faith', 16)}Faith ${cnt('Faith')}</span><button class="btn sm ghost" id="gdSplit">Split by aisle</button></div>
     <div class="segtext gd-view" style="grid-template-columns:repeat(3,1fr)">${['All', 'Corey', 'Faith'].map((n) => `<button data-gv="${n}" class="${(ui.gview || 'All') === n ? 'on' : ''}">${n === 'All' ? 'Everything' : n + "'s list"}</button>`).join('')}</div></div>`;
 }
+// 2.0 #69: snap the fridge before shopping; it sits at the top of this trip's list ("do we have milk?"). One photo (state.fridgePhoto), hidden after 4 days.
+const frAgo = (t) => { const m = Math.round((now() - t) / 6e4), h = Math.round(m / 60), d = Math.round(m / 1440); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : h < 24 ? h + (h === 1 ? ' hour ago' : ' hours ago') : d === 1 ? 'yesterday' : d + ' days ago'; };
+function fridgeHTML() {
+  const f = state.fridgePhoto; const fresh = f && now() - f.at < 4 * 864e5;
+  const pick = (t) => `<label class="linkbtn frpick">${svg('camera')}<span>${t}</span><input type="file" id="gFridge" accept="image/*" capture="environment" hidden></label>`;
+  if (!fresh) return `<div class="frrow">${pick('Snap the fridge before you go')}</div>`;
+  return `<figure class="fridge${ui.frBig ? ' big' : ''}"><button class="frimg" id="frBig" aria-label="${ui.frBig ? 'Make the fridge photo smaller' : 'Make the fridge photo bigger'}"><img src="${f.data}" alt="Our fridge before this trip"></button>
+    <figcaption><span>Our fridge · ${esc(frAgo(f.at))}</span>${pick('Retake')}<button class="linkbtn" id="frDrop">Remove</button></figcaption></figure>`;
+}
+function bindFridge(redraw) {
+  $('#gFridge') && ($('#gFridge').onchange = (e) => shrinkPhoto(e.target.files[0], 900, 0, 0.66).then((data) => { state.fridgePhoto = { data, at: now() }; save(); redraw(); }).catch(() => toast('Could not read that photo')));
+  $('#frBig') && ($('#frBig').onclick = () => { ui.frBig = !ui.frBig; redraw(); });
+  $('#frDrop') && ($('#frDrop').onclick = () => { const bak = state.fridgePhoto; delete state.fridgePhoto; save(); redraw(); toast('Fridge photo removed', 'Undo', () => { state.fridgePhoto = bak; save(); redraw(); }); });
+}
 function viewGrocery() {
   setTop({ title: 'GROCERY LIST' });
   const items = Object.values(state.grocery);
@@ -3910,6 +3974,7 @@ function viewGrocery() {
     ${meals.length > 1 ? `<div class="riblegend">${meals.map((f) => `<span><i style="--rb:${RIB[f]}"></i>${esc(f)}</span>`).join('')}</div>` : ''}
     <div class="storebar"><label class="storesel">${svg('pin')}<select id="gStore" aria-label="Store">${STORES.map(([k, n]) => `<option value="${k}" ${k === curStore() ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <a class="chip" id="gFlyer" href="${flippLink(storeName())}" target="_blank" rel="noopener">${svg('tag')}Flyer</a><button class="chip" id="scanG">${svg('camera')}Receipt</button></div>
+    ${fridgeHTML()}
     ${gd ? dateModeCard(items) : (() => { const t = tripEstimate(); return t.n && t.priced ? `<div class="trip"><span>Estimated trip</span><b>~${money(t.total + t.tax)}</b><small>${t.priced === t.n ? 'all' : t.priced + ' of ' + t.n} items priced · ${t.here ? `${t.here} at ${esc(storeName())} prices we've paid, the rest ` : ''}typical No Frills packs</small><small>${t.taxN ? `incl. ~${money(t.tax, true)} HST on ${t.taxN} taxable item${t.taxN === 1 ? '' : 's'}` : t.taxOpen ? '' : 'no HST — groceries are zero-rated'}${t.taxOpen ? `${t.taxN ? ' · ' : ''}+13% HST on ${t.taxOpen} unpriced taxable item${t.taxOpen === 1 ? '' : 's'}` : ''} · an estimate</small>${(() => { const dn = items.filter((g) => g.checked).length; return dn ? `<span class="tprog" aria-label="${dn} of ${items.length} in the cart"><i style="transform:scaleX(${(dn / items.length).toFixed(3)})"></i></span><small class="tdone">${dn} of ${items.length} in the cart</small>` : ''; })()}</div>` : ''; })()}
     <div class="btnrow" style="margin-top:10px">${gd ? '' : `<button class="btn ghost" id="gdStart" ${left ? '' : 'disabled style="opacity:.4"'}>${svg('heart')}Shop together</button>`}<button class="btn ${ui.instore ? 'gold' : 'ghost'}" id="gStoreMode" ${gd ? 'style="grid-column:1/-1"' : ''}>${svg('cart')}${ui.instore ? 'Done shopping' : 'In the store'}</button></div>
     ${gd || ui.instore ? '' : `<div class="btnrow" style="margin-top:8px"><button class="btn ghost" id="wkBtn">${svg('calendar')}Plan the week</button><button class="btn ghost" id="stBtn">${svg('plus')}Staples</button></div>`}
@@ -3954,7 +4019,7 @@ function viewGrocery() {
   $$('[data-who]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const id = b.dataset.who; const cur = gd.split[id]; const nx = !cur ? 'Corey' : cur === 'Corey' ? 'Faith' : null; if (nx) gd.split[id] = nx; else delete gd.split[id]; save(); redraw(); }));
   $('#gClear') && ($('#gClear').onclick = () => { const bak = { ...state.grocery }; Object.values(state.grocery).forEach((g) => { if (g.checked) delete state.grocery[g.id]; }); save(); redraw(); toast('Cleared checked items', 'Undo', () => { state.grocery = bak; save(); redraw(); }); });
   $('#gAll') && ($('#gAll').onclick = () => confirmSheet('Clear the whole list?', 'This removes every item, checked or not.', 'Clear all', () => withUndo('List cleared', () => { state.grocery = {}; }, viewGrocery), true));
-  $('#scanG').onclick = openScan;
+  $('#scanG').onclick = openScan; bindFridge(redraw);
   $('#gStore').onchange = (e) => { state.settings.store = e.target.value; save(); redraw(); toast(`Shopping at ${storeName()}`); };
   $('#gStoreMode').onclick = () => { if (ui.instore) stopInstore(); else { ui.instore = true; storeLockOn(); } redraw(); };
   $$('[data-forgot]').forEach((b) => (b.onclick = () => { const x = forgotList()[+b.dataset.forgot]; if (!x) return; addGrocery(x.name, x.cat || guessCat(x.name), x.key, 'forgot'); save(); redraw(); toast(`${x.name} added`); }));
@@ -4470,7 +4535,7 @@ function viewUs() {
       <div class="s"><b>${photos.length}</b><span>Photo memories</span></div><div class="s hatstat"><b>${hat('Corey', 16)}${hatsCount.Corey}<i></i>${hat('Faith', 16)}${hatsCount.Faith}</b><span>Who's cooked</span></div></div></div>
     <div class="sec">${dateNightCard()}</div>
     ${sig ? `<div class="sec"><div class="sec-title">Our signature dish</div><a class="sigcard" href="#/r/${sig.id}">${sig.image ? img(sig.image, sig.title) : placeholderArt(sig)}<div class="sg-b"><span class="sg-badge">★ SIGNATURE</span><b>${esc(sig.title)}</b><small>${sigN ? `Made ${sigN} time${sigN === 1 ? '' : 's'}` : 'Not made yet'}${state.nicknames[sig.id] ? ' · aka “' + esc(state.nicknames[sig.id]) + '”' : ''}</small></div></a><button class="linkbtn" id="sigPick">Change</button></div>` : ''}
-    ${fb ? `<div class="sec">${flashCard(fb, false)}</div>` : ''}
+    ${specialMemory() ? `<div class="sec">${specialCard(specialMemory(), false)}</div>` : fb ? `<div class="sec">${flashCard(fb, false)}</div>` : ''}
     ${ny ? `<a class="nudge yr" href="#/year/${ny}"><span>${svg('star')}</span><span style="flex:1"><b>Our ${ny} in review</b> — dinners, favourites and firsts.</span><span>${svg('chevR')}</span></a>` : ''}
     ${rc ? `<div class="sec">${recapCard(rc, false)}</div>` : ''}
     <div class="sec"><div class="sec-title">Just for us</div><div class="tools">
@@ -4488,6 +4553,7 @@ function viewUs() {
     </div>${pend.length ? `<div class="pendtt">${pend.map((t) => `<button data-tt="${t.recipeId}">${svg('thumbUp')}<span>Taste test waiting: <b>${esc(summary(t.recipeId).title)}</b> — reveal</span></button>`).join('')}</div>` : ''}</div>
     ${challengeCard()}
     ${badgeGrid()}
+    ${tasteMapHTML()}${(() => { const l = passport(); const n = l.filter((x) => x.got).length; return l.length ? `<div class="sec"><a class="passlink" href="#/passport"><span class="pp">${svg('book')}</span><span><b>Our dinner passport</b><small>${n} of ${l.length} stamps</small></span>${svg('chevR')}</a></div>` : ''; })()}
     <div class="sec"><div class="sec-title">Our favourites</div>${favs.length ? `<div class="hrow">${favs.map((r) => `<a class="mini-card" href="#/r/${r.id}"><div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}${isCoupleFav(r.id) ? `<i class="gh">${svg('heart')}</i>` : ''}</div><div class="t">${esc(r.title)}</div><div class="m">${isCoupleFav(r.id) ? 'Both of you ♥' : (() => { const w = Object.keys(favWho(r.id)); return w.length ? esc(w[0]) + '’s favourite' : r.price + ' · ' + r.total + ' min'; })()}</div></a>`).join('')}</div><p class="small muted" style="margin-top:6px">Gold heart = you both love it. Tap the hats under “Who loves it” on a recipe.</p>` : '<div class="empty" data-art="heart">Heart a recipe and it shows up here.</div>'}</div>
     <div class="sec"><div class="sec-title">Photo memories</div>${photos.length ? `<div class="photos">${photos.map((p) => `<a class="ph" href="#/r/${p.rid}"><img src="${p.data}" alt="">${stampHTML(p, true)}<span>${esc(shortDate(p.date))}</span></a>`).join('')}</div>` : '<div class="empty">Add a photo from any recipe page after you cook it.</div>'}</div>
   </div>`);
@@ -4576,12 +4642,14 @@ async function viewAcura() {
       <div class="ac-plaque">${bowlArt()}<div class="ac-k">${PAW('sm')}Homemade · vet-safe${PAW('sm')}</div><h1 class="ac-h">Acura’s Kitchen</h1><p class="lead hand">Pawfect treats, made with love for our good pup</p></div></div>
     <div class="ac-words" style="background-image:${acPattern()}" aria-hidden="true"><span class="bone w1">Acura</span><span class="bone w2">Good pup</span><span class="bone w3">Treat time</span></div>
     <div class="wrap" style="padding-top:6px">
-      ${bd && bd.days <= 14 ? `<div class="ac-bday">${PAW()}<span>${bd.days === 0 ? `Happy birthday, Acura! ${bd.age > 0 ? bd.age + ' today' : ''} ♥ Bake something special.` : `Acura’s birthday is in ${bd.days} day${bd.days === 1 ? '' : 's'} — Pupsicles party?`}</span></div>` : ''}
+      ${bd && bd.days <= 14 ? `<a class="ac-bday" href="#/acura/birthday">${PAW()}<span>${bd.days === 0 ? `Happy birthday, Acura! ${bd.age > 0 ? bd.age + ' today' : ''} ♥ Bake something special.` : `Acura’s birthday is in ${bd.days} day${bd.days === 1 ? '' : 's'} — Pupsicles party?`}</span>${svg('chevR')}</a>` : ''}
       <div class="ac-jar"><div class="aj-k">${BONE('sm')}TREAT JAR</div>
         ${fresh.length ? `<ul>${fresh.map((x) => `<li><a href="#/acura/t/${x.t.id}"><b>${esc(x.t.title)}</b><span>baked ${esc(dayWord(x.b.date))} · ${x.left === 0 ? '<em class="warnc">use today</em>' : x.left === 1 ? 'good until tomorrow' : 'good until ' + esc(dayWord(x.until))}</span></a><button class="linkbtn" data-gone="${x.b.id}">All gone</button></li>`).join('')}</ul>` : `<p>The jar is empty — treat time? Pick a recipe below.</p>`}
         <div class="aj-count">${ajCount(given, tb)}</div>
-        ${a.profile && a.profile.allergies ? `<p class="ac-allergy">${PAW('sm')}Vet note: ${esc(a.profile.allergies)}</p>` : ''}
+
         ${tb ? '' : `<button class="linkbtn" id="acProf2">Add Acura’s weight for a daily treat guide</button>`}</div>
+      ${vetCardHTML()}
+      <button class="btn ghost block acbatch" id="acBatch">${svg('oven')}Bake two at once</button>
       <div class="pupq"><div class="aj-k">${PAW('sm')}CAN ACURA EAT THIS?</div><label class="search">${svg('search')}<input id="pupQ" type="search" placeholder="e.g. carrots, grapes, cheese" autocomplete="off" enterkeyhint="search"></label><div id="pupRes" class="pupresults"></div></div>
       <div class="bonechips">${AC_CHIPS.map(([v, n]) => `<button class="bone ${k === v ? 'on' : ''}" data-ac="${v}">${v === 'favs' ? PAW('sm') : ''}${esc(n)}</button>`).join('')}</div>
       <div class="ac-list">${acListHTML(D, list, k)}</div>
@@ -4601,12 +4669,63 @@ async function viewAcura() {
     $('#acMinus').onclick = () => { const g = g0(); if (g[today]) { g[today]--; if (!g[today]) delete g[today]; save(); upd(); } };
   };
   bindCount();
-  $('#acProf').onclick = openAcuraProfile; $('#acProf2') && ($('#acProf2').onclick = openAcuraProfile);
+  $('#acProf').onclick = openAcuraProfile; $('#acProf2') && ($('#acProf2').onclick = openAcuraProfile); $('#acVet') && ($('#acVet').onclick = openAcuraProfile); $('#acBatch').onclick = () => openBatchPlan(D);
   let pq; $('#pupQ').oninput = (e) => { clearTimeout(pq); pq = setTimeout(() => { const r = $('#pupRes'); r.innerHTML = pupSearchHTML(e.target.value, D); }, 120); };
   bindAcuraWall($('#acWall'));
   $$('[data-gone]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); const bt = a.baked[b.dataset.gone]; bt.gone = todayISO(); save(); redraw(); toast('Jar cleared — time for a new batch?', 'Undo', () => { delete bt.gone; save(); redraw(); }); }));
 }
 
+// ---------------------------------------------------------------- the 2.0 update: Acura's extras (#88, #86, #85)
+// #88: a vet-notes card (weight, her food, allergies) on her page; a treat with a listed allergy gets a heads-up
+function vetCardHTML() {
+  const p = AC().profile || {}; const bd = pupBirthday();
+  if (!p.weight && !p.food && !p.allergies) return `<button class="vetcard empty" id="acVet"><div class="aj-k">${PAW('sm')}VET NOTES</div><span>Add her weight, food and any allergies — the treat guide uses them.</span></button>`;
+  return `<div class="vetcard"><div class="aj-k">${PAW('sm')}VET NOTES<button class="linkbtn" id="acVet">Edit</button></div><dl>
+    ${p.weight ? `<dt>Weight</dt><dd>${esc(p.weight)} ${p.unit === 'lb' ? 'lb' : 'kg'}</dd>` : ''}${p.food ? `<dt>Food</dt><dd>${esc(p.food)}</dd>` : ''}${p.allergies ? `<dt>Allergies</dt><dd>${esc(p.allergies)}</dd>` : ''}</dl>
+    ${p.birthday ? `<a class="linkbtn" href="#/acura/birthday">Her birthday page${bd ? ` · ${bd.days === 0 ? 'today!' : bd.days + ' day' + (bd.days === 1 ? '' : 's') + ' to go'}` : ''} ›</a>` : ''}</div>`;
+}
+function allergyHit(t) {
+  const al = ((AC().profile || {}).allergies || '').toLowerCase(); if (!al) return null;
+  const words = al.split(/[^a-z]+/).filter((w) => w.length > 3 && !['allergy', 'allergic', 'itchy', 'skin', 'vet', 'notes', 'with', 'from', 'only', 'none', 'treats'].includes(w));
+  const names = t.groups.flatMap((g) => g.items.map((it) => (it.name || '').toLowerCase()));
+  return words.find((w) => names.some((n) => n.includes(w))) || null;
+}
+function vetLine(t) {
+  const p = AC().profile || {}; if (!p.allergies) return ''; const hit = allergyHit(t);
+  return `<div class="ac-vet ${hit ? 'hot' : ''}">${PAW('sm')}<span>${hit ? `Heads up: this has <b>${esc(hit)}</b>, and her vet note says “${esc(p.allergies)}”.` : `Vet note: ${esc(p.allergies)}`}</span></div>`;
+}
+// #86: her birthday page — years with us, a special treat and her photos from the past year
+async function viewAcuraBirthday() {
+  setTop({ title: 'ACURA’S BIRTHDAY', back: '#/acura' });
+  const D = await loadAcura(); const p = AC().profile || {}; const bd = pupBirthday();
+  if (!p.birthday || !bd) { render(`<div class="wrap"><div class="empty" data-art="acura">Add Acura’s birthday or gotcha day in her profile and her birthday page appears here.</div><button class="btn primary block" id="acVet" style="margin-top:12px">Open her profile</button></div>`); $('#acVet').onclick = openAcuraProfile; return; }
+  const born = dateOf(p.birthday); const t0 = new Date(); t0.setHours(0, 0, 0, 0); const days = Math.max(0, Math.round((t0 - born) / 864e5)); const yrs = Math.floor(days / 365.25);
+  const yearAgo = isoOf(new Date(t0.getFullYear() - 1, t0.getMonth(), t0.getDate()));
+  const ps = Object.values(AC().photos || {}).filter((x) => x.date >= yearAgo).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const cake = D && (D.treats.find((x) => x.id === 'birthday-pupcakes') || D.treats[0]);
+  render(`<div class="ac"><div class="wrap acbd"><div class="kicker">${PAW('sm')}Good pup<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Acura’s birthday</h1>
+    <div class="bdcount"><div><b>${yrs}</b><span>year${yrs === 1 ? '' : 's'} old</span></div><div><b>${days.toLocaleString('en-CA')}</b><span>days with us</span></div><div><b>${bd.days === 0 ? '♥' : bd.days}</b><span>${bd.days === 0 ? 'today!' : 'days to go'}</span></div></div>
+    ${cake ? `<div class="sec"><div class="sec-title">${PAW('sm')}The birthday treat</div><a class="ac-card" href="#/acura/t/${cake.id}"><div class="im">${img(thumb(cake.image), cake.title)}</div><div class="ac-b"><b>${esc(cake.title)}</b><span class="sub">${esc(cake.subtitle)}</span></div></a></div>` : ''}
+    <div class="sec"><div class="sec-title">${PAW('sm')}Her year in photos</div>${ps.length ? `<div class="photos">${ps.map((x) => `<div class="ph"><img src="${x.data}" alt="Acura on ${esc(x.date)}"><span>${esc(shortDate(x.date))}</span></div>`).join('')}</div>` : '<p class="small muted">Photos added to her wall this year show up here.</p>'}</div></div></div>`, 'acura-bday');
+}
+// #85: bake two treats the same day when they share an oven temperature, so one oven session makes a week of treats
+const ovenOf = (t) => { const m = /(\d{3})\s*°C/.exec(t.steps.map((x) => (typeof x === 'string' ? x : x.text || '')).join(' ')); return m && t.cook ? +m[1] : null; };
+function openBatchPlan(D) {
+  const by = {}; D.treats.forEach((t) => { const o = ovenOf(t); if (o) (by[o] = by[o] || []).push(t); });
+  const temps = Object.keys(by).filter((k) => by[k].length > 1).sort(); const pick = new Set();
+  const draw = (b) => {
+    const sel = [...pick].map((id) => D.treats.find((t) => t.id === id)); const temp = sel.length ? ovenOf(sel[0]) : null;
+    const plan = sel.length === 2 ? (() => { const [x, y] = sel.sort((p, q) => q.cook - p.cook); const gap = x.cook - y.cook;
+      return `<ol class="hm-tl"><li><b>0 min</b><span>Heat the oven to ${temp}°C and make both doughs</span></li><li><b>Start</b><span>${esc(x.title)} goes in (${x.cook} min)</span></li>${gap > 0 ? `<li><b>+${gap} min</b><span>${esc(y.title)} goes in on the other rack (${y.cook} min)</span></li>` : `<li><b>Start</b><span>${esc(y.title)} goes in on the other rack</span></li>`}<li><b>+${x.cook} min</b><span>Both come out together. Cool on a rack before the treat jar</span></li></ol>
+        <p class="small">Makes ${esc(x.makes)} and ${esc(y.makes)}. Swap the trays halfway if one browns faster.</p>`; })() : '';
+    b.innerHTML = `<h2>${PAW('sm')} Bake two at once</h2><p class="sub">Pick two treats that bake at the same temperature. One oven session, a week of treats.</p>
+      ${temps.map((k) => `<div class="fgroup"><h4>${k}°C</h4>${by[k].map((t) => `<button class="hm-pick ${pick.has(t.id) ? 'on' : ''}" data-bp="${t.id}" ${temp && +k !== temp ? 'disabled' : ''}><span class="box">${CHECK}</span><span><b>${esc(t.title)}</b><small>${t.cook} min in the oven</small></span></button>`).join('')}</div>`).join('')}
+      ${plan ? `<div class="fgroup"><h4>The plan</h4>${plan}</div>` : `<p class="small muted">${pick.size ? 'Pick one more.' : ''}</p>`}
+      <div class="foot"><button class="btn primary" data-close>Done</button></div>`;
+    $$('[data-bp]', b).forEach((x) => (x.onclick = () => { const id = x.dataset.bp; if (pick.has(id)) pick.delete(id); else { if (pick.size === 2) pick.delete([...pick][0]); pick.add(id); } const y = b.parentElement.scrollTop; draw(b); b.parentElement.scrollTop = y; }));
+  };
+  openSheet('<div></div>', (b) => draw(b));
+}
 async function viewTreat(id) {
   const D = await loadAcura(); const t = D && D.treats.find((x) => x.id === id);
   if (!t) { setTop({ title: 'ACURA’S KITCHEN', back: '#/acura' }); render('<div class="wrap"><div class="empty" data-art="acura">That treat could not be found.</div></div>'); return; }
@@ -4624,6 +4743,7 @@ async function viewTreat(id) {
   <div class="serves"><strong>Makes ${esc(t.makes)}</strong><span class="muted">${esc(t.kcal || '')}</span></div>
   <div class="wrap">
     <div class="ac-dogsafe">${PAW()}<div><b>Why it’s dog-safe</b><p>${esc(t.dogSafe)}</p></div></div>
+    ${vetLine(tt)}
     ${tb && kc ? `<p class="small muted ac-budget">For Acura (${r1(tb.kg)} kg): about <b>${Math.max(1, Math.floor(tb.treats / kc))} a day</b> stays inside the 10% treat budget (~${tb.treats} kcal).</p>` : ''}
     ${batches.length ? '' : scratchCard(sid, t.funFact, true)}
     ${levelBar(t, sid, lv, true)}
@@ -4700,10 +4820,11 @@ function openAcuraProfile() {
     <div class="field"><label>Units</label><div class="segtext" id="apU" style="grid-template-columns:1fr 1fr"><button data-u="kg" class="${p.unit !== 'lb' ? 'on' : ''}">kg</button><button data-u="lb" class="${p.unit === 'lb' ? 'on' : ''}">lb</button></div></div></div>
     <div class="field"><label>Birthday or gotcha day (optional)</label><input id="apB" type="date" value="${esc(p.birthday || '')}"></div>
     <div class="field"><label>Allergies or vet notes (optional)</label><input id="apA" maxlength="80" value="${esc(p.allergies || '')}" placeholder="e.g. no chicken — itchy skin" autocomplete="off"></div>
+    <div class="field"><label>Her food (optional)</label><input id="apF" maxlength="60" value="${esc(p.food || '')}" placeholder="e.g. Acana Puppy, 1 cup twice a day" autocomplete="off"></div>
     <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn primary" id="apOk">Save</button></div>`, (b) => {
     let unit = p.unit || 'kg';
     $$('#apU button', b).forEach((x) => (x.onclick = () => { unit = x.dataset.u; $$('#apU button', b).forEach((y) => y.classList.toggle('on', y === x)); }));
-    $('#apOk', b).onclick = () => { const a = AC(); a.profile = { ...(a.profile || {}), weight: $('#apW', b).value, unit, birthday: $('#apB', b).value || '', allergies: $('#apA', b).value.trim() }; save(); closeSheet(); toast('Saved — good pup ♥'); router(); };
+    $('#apOk', b).onclick = () => { const a = AC(); a.profile = { ...(a.profile || {}), weight: $('#apW', b).value, unit, birthday: $('#apB', b).value || '', allergies: $('#apA', b).value.trim(), food: $('#apF', b).value.trim() }; save(); closeSheet(); toast('Saved — good pup ♥'); router(); };
   });
 }
 
@@ -5205,15 +5326,16 @@ function surprisePool(recipes, lim) {
 }
 
 // ---------------------------------------------------------------- router: tabs, direction-aware transitions, per-tab scroll memory (#5, #15)
-const TAB_ROOTS = { '#/': 'recipes', '#/pantry': 'pantry', '#/grocery': 'grocery', '#/budget': 'budget', '#/us': 'us', '#/acura': 'acura', '#/christmas': 'christmas', '#/holiday': 'holiday' };
+const TAB_ROOTS = { '#/': 'recipes', '#/pantry': 'pantry', '#/grocery': 'grocery', '#/budget': 'budget', '#/us': 'us', '#/acura': 'acura', '#/christmas': 'christmas', '#/holiday': 'holiday', '#/summer': 'summer' };
 function tabOf(h) {
   if (/^#\/(pantry|freezer)/.test(h)) return 'pantry';
   if (h.startsWith('#/grocery')) return 'grocery';
   if (h.startsWith('#/budget')) return 'budget';
-  if (/^#\/(us|story|year|places|menu|keepsake|calendar)/.test(h)) return 'us';
+  if (/^#\/(us|story|year|places|menu|keepsake|calendar|passport)/.test(h)) return 'us';
   if (h.startsWith('#/acura') || h === '#/book/c/acura' || h.startsWith('#/book/t/')) return 'acura';
   if (h === '#/christmas' || h === '#/c/christmas' || h.startsWith('#/r/christmas-')) return xmasOn() ? 'christmas' : 'recipes'; // update 12.7
   if (h === '#/holiday') return holidayTabKey() ? 'holiday' : 'recipes'; // update 14.0
+  if (h === '#/summer') return summerOn() ? 'summer' : 'recipes'; // 2.0 #94
   if (h.startsWith('#/r/' + HOLIDAY_CAT + '-')) { const r = summary(h.slice(4)); return r && holidayTabKey() && holidayOf(r) === holidayTabKey() ? 'holiday' : 'recipes'; }
   if (h.startsWith('#/settings')) return '';
   return 'recipes';
@@ -5940,6 +6062,35 @@ function recapCard(rc, dismiss) {
 // tools/build_index.py reads and checks it). The top entry is the version shown at the foot of Settings, its id drives
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
+{
+ "name": "2.0 update · part 14",
+ "id": "u200n-2026-11",
+ "date": "2026-11-30",
+ "intro": "Acura gets vet notes and a birthday page, summer gets its own tab, and the grocery list remembers the fridge.",
+ "notes": [
+  ["Acura's vet notes", "Her weight, food and allergies on one card. A treat with something on her allergy list gets a gentle heads-up"],
+  ["Her birthday page", "Years old, days with us, a birthday treat and her photos from the past year. Tap the birthday banner"],
+  ["Bake two at once", "Pick two treats that bake at the same temperature and get one oven plan for both"],
+  ["The summer kitchen", "In July and August the seasonal tab becomes Summer: dinners that keep the house cool, with no oven"],
+  ["A photo of the fridge", "Snap the fridge before you go, and it sits at the top of the grocery list for the trip"],
+  ["Offline tag", "A small paper tag shows when there's no signal. Everything still works"],
+  ["Easier to read", "Gold labels and a few tiles are a touch darker so small text stays clear, in light and dark"]
+ ]
+},
+{
+ "name": "2.0 update · part 13",
+ "id": "u200m-2026-11",
+ "date": "2026-11-30",
+ "intro": "A planner page, a family recipe box, and the app gets to know our tastes.",
+ "notes": [
+  ["Not tonight, and why", "Tap Not tonight and you can say why: too long, had it lately or missing stuff. Tonight's pick and Spin the wheel remember"],
+  ["On our special days", "On our anniversary, Valentine's, Easter, Thanksgiving and Christmas, Home shows what we cooked that day in past years"],
+  ["Our taste map", "On the Us tab, a little map of what each of us loves (creamy, crispy, sweet, savoury, fresh, cosy), drawn from our hearts and loves"],
+  ["Dinner passport", "A stamp for every cuisine we've cooked, from Italian to Chinese takeout. Find it on the Us tab"],
+  ["The family recipe box", "Mom's Famous Potato Soup and any recipe we add live in a wooden box of handwritten cards. Tap “Keep in the family box” on a recipe"],
+  ["The planner", "The week's dinners on a café chalkboard (pull down from the top, or hold the Grocery tab). Build a holiday menu and tap “Put the countdown on the planner” for a timeline that works back from dinner"]
+ ]
+},
 {
  "name": "2.0 update · part 12",
  "id": "u200l-2026-11",
@@ -7193,7 +7344,7 @@ function settingsExtrasHTML() {
       <div class="segtext" id="defLvSeg">${RLEVELS.map(([k, l]) => `<button data-dl="${k}" class="${(st.defLevel || 'classic') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <label class="setrow"><span class="l"><b>Prep screen first</b><span>Every ingredient as a bowl to get ready before step 1</span></span><span class="switch"><input type="checkbox" id="miseT" ${st.mise !== false ? 'checked' : ''}><i></i></span></label>
       <label class="setrow"><span class="l"><b>Keep screen awake</b><span>While Cook mode is open</span></span><span class="switch"><input type="checkbox" id="awkT" ${st.awake !== false ? 'checked' : ''}><i></i></span></label>
-      <div class="setrow"><span class="l"><b>Usual dinner time</b><span>For “Start cooking by” on tonight’s plan</span></span><input class="numin" id="dinT" type="time" style="width:auto" value="${esc(st.dinnerAt || '18:30')}"></div>
+      <div class="setrow"><span class="l"><b>Usual dinner time</b><span>For “Start cooking by” on tonight’s plan</span></span><input class="numin" id="dinT" aria-label="Usual dinner time" type="time" style="width:auto" value="${esc(st.dinnerAt || '18:30')}"></div>
       <div class="setrow"><span class="l"><b>Kitchen playlist</b><span>${st.playlist ? 'Our own link is saved' : 'Spotify or Apple Music'}</span></span><button class="btn sm ghost" id="plBtn">${st.playlist ? 'Change' : 'Set up'}</button></div>
       <label class="setrow"><span class="l"><b>Shake to undo</b><span>Shake the phone to undo the last change${typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function' ? ' (iPhone asks for motion access)' : ''}</span></span><span class="switch"><input type="checkbox" id="shkT" ${st.shake ? 'checked' : ''}><i></i></span></label>
     </div>`;
@@ -7502,8 +7653,9 @@ function crumbTrail(h) {
   if ((m = /^#\/guide\/(\w+)$/.exec(h))) { const g = $(`#g-${m[1]} h2, #g-${m[1]} .sec-title`); return [R, ['#/library', 'Library'], ['#/guide', 'Guide'], [null, g ? g.textContent.trim() : 'Guide']]; }
   if (/^#\/guide$/.test(h)) return [R, ['#/library', 'Library'], [null, 'Guide']];
   if (/^#\/acura\/safety$/.test(h)) return [TAB_HOME.acura, [null, 'Food safety']];
-  if (TAB_ROOTS[h] !== undefined || /^#\/(book|add|settings|scan|ideas|christmas|holiday)/.test(h)) return null;
-  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', wheel: 'Spice wheel', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
+  if (/^#\/acura\/birthday$/.test(h)) return [TAB_HOME.acura, [null, 'Her birthday']];
+  if (TAB_ROOTS[h] !== undefined || /^#\/(book|add|settings|scan|ideas|christmas|holiday|summer)/.test(h)) return null;
+  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', wheel: 'Spice wheel', passport: 'Dinner passport', box: 'Family recipe box', planner: 'The planner', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
   m = /^#\/([a-z]+)/.exec(h); return m && names[m[1]] ? [tab, [null, names[m[1]]]] : null;
 }
 function addCrumbs(h) {
@@ -7537,7 +7689,7 @@ function needNow(v, rh) {
 const TAB_SHORTCUTS = {
   recipes: [['Spin for dinner', 'dice', '#/', () => openRandom()], ['Search', 'search', '#/', () => { const q = $('#q'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }], ['Kitchen Library', 'book', '#/library'], ['Lost & found', 'clock', '#/found']],
   pantry: [['What can we make?', 'pot', '#/pantry', () => openCanMake()], ['Our staples', 'jar', '#/pantry', () => openStaples()], ['Freezer', 'snow', '#/freezer']],
-  grocery: [['Scan a receipt', 'camera', '#/grocery', () => openScan()], ['Plan the week', 'calendar', '#/grocery', () => openWeekPlan()], ['Price list', 'tag', '#/grocery', () => openPriceList()]],
+  grocery: [['Scan a receipt', 'camera', '#/grocery', () => openScan()], ['Plan the week', 'calendar', '#/grocery', () => openWeekPlan()], ['The planner', 'calendar', '#/planner'], ['Price list', 'tag', '#/grocery', () => openPriceList()]],
   budget: [['Price list', 'tag', '#/budget', () => openPriceList()], ['Scan a receipt', 'camera', '#/grocery', () => openScan()]],
   us: [['Our story', 'heart', '#/story'], ['Calendar', 'calendar', '#/calendar'], ['Our year', 'star', '#/year'], ['Places we love', 'pin', '#/places']],
   acura: [['Her profile', 'paw', '#/acura', () => openAcuraProfile()], ['Food safety', 'check', '#/acura/safety']],
@@ -7785,6 +7937,103 @@ function openJarLabel(name, keeps, cat) {
   };
   openSheet('<div></div>', (b) => draw(b));
 }
+// ---------------------------------------------------------------- the 2.0 update: us, the planner and the box (#82, #118, #117, #120, #92)
+// #82: a taste map from our hearts and loves — six flavours, one shape each
+const FLAVOURS = [['creamy', 'Creamy', /cream|alfredo|chees|mac\b|macaroni|chowder|stroganoff|carbonara|rosé|butter chicken|scalloped|mash/i], ['crispy', 'Crispy', /crisp|crunch|fried|fries|air fryer|panko|schnitzel|tender|katsu|wings|breaded|fish & chips/i],
+  ['sweet', 'Sweet', /honey|maple|sweet|teriyaki|bbq|orange|glaze|cranberry|apple|cake|cookie|tart|bars|toffee|fudge|muffin|roll/i], ['savoury', 'Savoury', /gravy|roast|garlic|beef|stew|meatball|bolognese|shepherd|meatloaf|sausage|bacon|ham|steak/i],
+  ['fresh', 'Fresh', /lemon|lime|greek|herb|salad|tzatziki|cucumber|souvlaki|shawarma|bowl|dill|wrap/i], ['cosy', 'Cosy', /soup|pie\b|casserole|chili|stew|dumpling|bake|lasagna|ziti|chowder|pot roast/i]];
+function tasteMap() {
+  const sc = { Corey: {}, Faith: {} }; let pts = 0;
+  const add = (id, n, w) => { const r = summary(id); if (!r) return; const t = r.title + ' ' + (r.subtitle || ''); FLAVOURS.forEach(([k, , rx]) => { if (rx.test(t)) { sc[n][k] = (sc[n][k] || 0) + w; pts++; } }); };
+  realDinners().forEach((c) => Object.entries(c.hearts || {}).forEach(([n, h]) => sc[n] && h && add(c.recipeId, n, h - 2)));
+  Object.entries(state.favBy || {}).forEach(([id, w]) => ['Corey', 'Faith'].forEach((n) => w[n] && add(id, n, 4)));
+  if (pts < 4) return null;
+  const norm = (o) => { const m = Math.max(1, ...FLAVOURS.map(([k]) => o[k] || 0)); return FLAVOURS.map(([k]) => Math.max(0.08, (o[k] || 0) / m)); };
+  return { Corey: norm(sc.Corey), Faith: norm(sc.Faith) };
+}
+function tasteMapHTML() {
+  const tm = tasteMap();
+  if (!tm) return `<div class="sec"><div class="sec-title">Our taste map</div><div class="card"><p class="small">Rate a few dinners with hearts (or tap who loves it on a recipe) and a little map of what each of us loves appears here.</p></div></div>`;
+  const N = FLAVOURS.length; const P = (i, v) => { const a = (i / N) * Math.PI * 2 - Math.PI / 2; return [120 + Math.cos(a) * 78 * v, 105 + Math.sin(a) * 78 * v]; };
+  const poly = (vals) => vals.map((v, i) => P(i, v).map((x) => x.toFixed(1)).join(',')).join(' ');
+  const both = FLAVOURS.filter((_, i) => tm.Corey[i] >= 0.6 && tm.Faith[i] >= 0.6).map(([, n]) => n.toLowerCase());
+  return `<div class="sec"><div class="sec-title">Our taste map</div><div class="card tmap"><svg viewBox="0 0 240 212" role="img" aria-label="Taste map${both.length ? ': we both love ' + both.join(' and ') : ''}">
+    ${[0.33, 0.66, 1].map((v) => `<polygon class="grid" points="${poly(Array(N).fill(v))}"/>`).join('')}${FLAVOURS.map((_, i) => `<path class="grid" d="M120 105L${P(i, 1).map((x) => x.toFixed(1)).join(' ')}"/>`).join('')}
+    <polygon class="tc" points="${poly(tm.Corey)}"/><polygon class="tf" points="${poly(tm.Faith)}"/>
+    ${FLAVOURS.map(([, n], i) => { const [x, y] = P(i, 1.2); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle">${n}</text>`; }).join('')}</svg>
+    <div class="tlegend"><span><i class="tc"></i>Corey</span><span><i class="tf"></i>Faith</span></div>
+    <p class="small">${both.length ? `We both love <b>${both.join(' and ')}</b> — easy wins for a night we can't decide.` : 'Different tastes — good thing we take turns picking.'}</p></div></div>`;
+}
+// #120 + #92: the planner page — the week as a café chalkboard, and the big-meal countdown working back from dinner
+function holidayDateFor(name) {
+  const t = new Date(); t.setHours(0, 0, 0, 0); const y = t.getFullYear();
+  const h = HOLIDAYS.find((x) => x[1] === name || name.startsWith(x[1].split('’')[0])); let f = /christmas/i.test(name) ? (yy) => new Date(yy, 11, 25) : h && HOLIDAY_DAY[h[0]];
+  if (!f) return isoPlus(7); let d = f(y); if (d < t) d = f(y + 1); return isoOf(d);
+}
+function chalkHTML() {
+  const days = Array.from({ length: 7 }, (_, i) => isoPlus(i));
+  return `<div class="chalk"><div class="ch-in"><div class="ch-h">This week's menu</div><ul>${days.map((iso, i) => {
+    const pid = plannedFor(iso); const r = pid && summary(pid); const d = dateOf(iso);
+    return `<li><span class="ch-d">${i === 0 ? 'Tonight' : esc(d.toLocaleDateString('en-CA', { weekday: 'short' }))}</span>${r ? `<a href="#/r/${r.id}">${esc(r.title)}</a>` : '<span class="ch-e">—</span>'}</li>`; }).join('')}</ul>
+    <div class="ch-f">♥ Corey &amp; Faith</div></div></div>`;
+}
+async function countdownSteps(hm) {
+  const [h, m] = (hm.eat || '17:30').split(':').map(Number); const eat = dateOf(hm.date); eat.setHours(h, m || 0, 0, 0); const steps = [];
+  for (const id of hm.ids) {
+    const s = summary(id); if (!s) continue; const full = await getRecipe(id); const sweet = courseOf(s).includes('dessert');
+    const start = sweet ? new Date(eat.getTime() - 864e5) : new Date(eat - (s.total || 30) * 6e4 - 5 * 6e4);
+    if (sweet) start.setHours(14, 0, 0, 0);
+    if (full && full.thaw && full.thaw.item) { const th = new Date(start.getTime() - full.thaw.hours * 36e5); th.setHours(th.getHours() < 12 ? 9 : 18, 0, 0, 0); steps.push({ at: th, t: `Move the ${full.thaw.item} to the fridge to thaw (about ${full.thaw.hours} hours)`, id }); }
+    steps.push({ at: start, t: sweet ? `Make ${s.title} — it keeps until tomorrow` : `Start ${s.title}`, id });
+  }
+  steps.push({ at: eat, t: 'Dinner ♥' }); return steps.sort((a, b) => a.at - b.at);
+}
+async function viewPlanner() {
+  setTop({ title: 'THE PLANNER', back: '#/' });
+  const hm = state.hmenu && state.hmenu.date >= todayISO() ? state.hmenu : null;
+  render(`<div class="wrap plannerpg"><div class="kicker">The week ahead<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The planner</h1>
+    ${chalkHTML()}<button class="btn ghost block" id="plWeek" style="margin-top:12px">${svg('calendar')}Plan the week</button>
+    <div class="sec" id="plCount">${hm ? '<div class="sec-title">Countdown</div>' : `<div class="sec-title">Big meal countdown</div><div class="card"><p class="small">Planning a holiday dinner? Build the menu on the ${xmasOn() ? 'Christmas tab' : 'Holidays page'}, then tap “Put the countdown on the planner”. It works back from dinner time: thawing, make-ahead desserts and when each dish goes in.</p></div>`}</div></div>`, 'planner');
+  $('#plWeek').onclick = () => openWeekPlan();
+  if (!hm) return;
+  const steps = await countdownSteps(hm); const box = $('#plCount'); if (!box || location.hash !== '#/planner') return;
+  let last = ''; box.innerHTML = `<div class="sec-title">${esc(hm.name)} countdown<button class="act" id="plClear">Clear</button></div><ol class="cdown">${steps.map((x) => { const day = x.at.toDateString(); const head = day !== last ? `<li class="cd-day">${esc(x.at.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' }))}</li>` : ''; last = day;
+    return `${head}<li class="cd-step"><b>${esc(fmtTime(x.at))}</b>${x.id ? `<a href="#/r/${x.id}">${esc(x.t)}</a>` : `<span>${esc(x.t)}</span>`}</li>`; }).join('')}</ol>`;
+  $('#plClear').onclick = () => { delete state.hmenu; save(); viewPlanner(); };
+}
+// #117: the family recipe box — heirlooms (family recipes, plus any we add) as handwritten index cards in a wooden box
+const inBox = (r) => !!r && (r.family || !!(state.familyBox || {})[r.id]);
+function viewBox() {
+  setTop({ title: 'FAMILY RECIPE BOX', back: '#/' });
+  const list = visibleRecipes().filter(inBox).sort((a, b) => (a.family === b.family ? a.title.localeCompare(b.title) : a.family ? -1 : 1));
+  render(`<div class="wrap boxpg"><div class="kicker">Handed down<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The family recipe box</h1>
+    <p class="lead" style="margin-top:6px">The recipes that came from someone we love, kept apart from the rest of the book.</p>
+    <div class="rbox"><div class="rbox-lid" aria-hidden="true"></div><div class="rbox-in">${list.length ? list.map((r, i) => { const st = state.stories[r.id] != null ? state.stories[r.id] : ''; const ph = (state.photos[r.id] || [])[0]; const n = realDinners().filter((c) => c.recipeId === r.id).length;
+      return `<a class="icard" href="#/r/${r.id}" style="--r:${(i % 2 ? 0.6 : -0.5)}deg"><span class="itab">${esc(r.title.charAt(0))}</span>${ph ? `<img src="${ph.data}" alt="">` : r.image ? img(thumb(r.image), '') : ''}<span class="itx"><b class="hw-kalam">${esc(r.title)}</b>${st ? `<small>${esc(st.length > 120 ? st.slice(0, 118).replace(/\s+\S*$/, '') + '…' : st)}</small>` : r.subtitle ? `<small>${esc(r.subtitle)}</small>` : ''}<em>${n ? `made ${n} time${n === 1 ? '' : 's'}` : 'not made yet'}</em></span></a>`; }).join('')
+      : '<div class="empty">No family recipes yet. On any recipe, tap “Keep in the family box”.</div>'}</div><div class="rbox-front" aria-hidden="true"></div></div>
+    <p class="small muted" style="margin-top:10px">Add any recipe from its page: “Keep in the family box”, under our notes.</p></div>`, 'box');
+}
+// #118: the dinner passport — a stamp for each cuisine we've cooked
+const CUISINES = [['italian', 'Italian', /lasagna|ziti|parm|alfredo|bolognese|pizza|risotto|carbonara|tortellini|marsala|piccata|spaghetti|rigatoni|penne|garlic bread|minestrone/i, 'pasta-italian'],
+  ['chinese', 'Chinese takeout', /fried rice|lo mein|chow mein|sweet and sour|cashew|ginger beef|egg roll|orange chicken|mongolian|broccoli beef|beef (and|&) broccoli|sesame/i, 'takeout-at-home'],
+  ['mexican', 'Mexican', /taco|burrito|quesadilla|enchilada|fajita|nacho|tortilla/i], ['greek', 'Greek', /greek|souvlaki|tzatziki|gyro/i],
+  ['canadian', 'Canadian', /poutine|maple|nanaimo|butter tart|tourti|donair|peameal|split pea/i], ['american', 'American diner', /burger|mac and cheese|macaroni|pulled pork|sloppy|meatloaf|wings|bbq|cornbread|chili\b|grilled cheese|drumstick|philly|diner|casserole/i],
+  ['british', 'British', /fish & chips|fish and chips|shepherd|cottage pie|scone|pot pie|shortbread|sticky toffee|trifle|sausages & mash/i], ['indian', 'Indian', /butter chicken|tikka|curry|korma|naan/i],
+  ['japanese', 'Japanese', /teriyaki|katsu|ramen|tempura/i], ['middleeast', 'Middle Eastern', /shawarma|falafel|hummus|kebab/i], ['swedish', 'Swedish', /swedish/i], ['german', 'German', /schnitzel|spaetzle|strudel/i],
+  ['french', 'French', /french|gratin|crêpe|crepe|bourguignon|quiche|scalloped/i], ['thai', 'Thai', /thai|peanut|satay/i], ['eastern', 'Eastern European', /cabbage roll|perog|pierog|stroganoff|goulash/i]];
+const cuisinesOf = (r) => (r ? CUISINES.filter(([, , rx, cat]) => rx.test(r.title + ' ' + (r.subtitle || '')) || (cat && r.category === cat)).map(([k]) => k) : []);
+function passport() {
+  const book = {}, got = {}; visibleRecipes().forEach((r) => cuisinesOf(r).forEach((k) => { book[k] = (book[k] || 0) + 1; }));
+  realDinners().forEach((c) => cuisinesOf(summary(c.recipeId)).forEach((k) => { const g = got[k] || (got[k] = { n: 0, first: c.date }); g.n++; if (c.date < g.first) g.first = c.date; }));
+  return CUISINES.filter(([k]) => book[k]).map(([k, n]) => ({ k, n, book: book[k], got: got[k] || null }));
+}
+function viewPassport() {
+  setTop({ title: 'DINNER PASSPORT', back: '#/us' });
+  const l = passport(); const n = l.filter((x) => x.got).length;
+  render(`<div class="wrap passpg"><div class="kicker">Corey ♥ Faith<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Our dinner passport</h1>
+    <p class="lead" style="margin-top:6px">${n} of ${l.length} stamps. Cook a dinner from a new place and it gets stamped.</p>
+    <div class="ppgrid">${l.map((x, i) => `<div class="stamp2 ${x.got ? 'got' : ''}" style="--r:${((i * 37) % 13) - 6}deg"><b>${esc(x.n)}</b>${x.got ? `<span>${x.got.n}× · since ${esc(dateOf(x.got.first).toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }))}</span>` : `<span>not yet · ${x.book} in the book</span>`}</div>`).join('')}</div></div>`, 'passport');
+}
 // ---------------------------------------------------------------- the 2.0 update: holiday menus and surprises (#93, #81)
 // #93: pick a main, sides and a dessert from a holiday's recipes, then get one merged grocery list and one timeline
 function openHolidayMenu(list, name) {
@@ -7804,7 +8053,9 @@ function openHolidayMenu(list, name) {
       ${sweets.length ? `<div class="fgroup"><h4>Something sweet</h4>${sweets.map((r) => row(r, 'dessert', pick.dessert === r.id)).join('')}</div>` : ''}
       <div class="fgroup"><h4>Timeline</h4><div class="field"><label for="hmEat">We eat at</label><input id="hmEat" type="time" value="${eat}"></div>
       ${tl.length ? `<ol class="hm-tl">${tl.map((x) => `<li><b>${esc(fmtTime(x.start))}</b><span>Start ${esc(x.s.title)}${courseOf(x.s).includes('dessert') ? ' (it can be made ahead)' : ''}</span></li>`).join('')}<li><b>${esc(fmtTime(new Date(new Date().setHours(...eat.split(':').map(Number), 0, 0))))}</b><span>Dinner ♥</span></li></ol>` : '<p class="small muted">Pick a dish to see when to start.</p>'}</div>
+      ${tl.length ? `<button class="linkbtn hm-plan" id="hmPlan">${svg('calendar')}Put the countdown on the planner ›</button>` : ''}
       <div class="foot"><button class="btn" data-close>Close</button><button class="btn gold" id="hmList" ${tl.length ? '' : 'disabled'}>Add it all to the list</button></div>`;
+    $('#hmPlan', b) && ($('#hmPlan', b).onclick = () => { state.hmenu = { name, ids: chosen().map((x) => x.id), eat, date: holidayDateFor(name), at: now() }; save(); closeSheet(); go('#/planner'); });
     $$('[data-hm]', b).forEach((x) => (x.onclick = () => { const [k, id] = x.dataset.hm.split(':'); if (k === 'side') { if (pick.sides.has(id)) pick.sides.delete(id); else pick.sides.add(id); } else pick[k] = pick[k] === id ? null : id; const y = b.parentElement.scrollTop; draw(b); b.parentElement.scrollTop = y; }));
     $('#hmEat', b).onchange = (e) => { if (e.target.value) { eat = e.target.value; const y = b.parentElement.scrollTop; draw(b); b.parentElement.scrollTop = y; } };
     $('#hmList', b).onclick = () => {
@@ -7999,7 +8250,7 @@ function openArrange() {
 }
 // #14: pull down on the header (or tap its little grip) for every tucked-away spot, as small drawn cards
 function drawerItems() {
-  return [['#/library', 'book', 'Kitchen Library'], ['#/found', 'clock', 'Lost & found'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
+  return [['#/library', 'book', 'Kitchen Library'], ['#/found', 'clock', 'Lost & found'], ['#/box', 'book', 'Family recipe box'], ['#/planner', 'calendar', 'The planner'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
     ['#/scan', 'camera', 'Scan a receipt'], ['#/add', 'plus', 'Add a recipe'], ...(holidayRecipes().length ? [['#/holidays', 'calendar', 'Holiday recipes']] : []), ['#/settings', 'gear', 'Settings']];
 }
 function openDrawer() {
@@ -8060,8 +8311,14 @@ function startAlign(sess) {
 }
 
 // ---------------------------------------------------------------- boot extras
+// 2.0 #113: a small paper tag under the top bar while offline — everything's saved on the phone, so it all still works
+function offlineTag() {
+  const bar = $('#topbar'); if (!bar) return;
+  let t = $('#offTag'); if (!t) { t = document.createElement('div'); t.id = 'offTag'; t.setAttribute('role', 'status'); t.textContent = 'Offline · everything’s still here'; bar.appendChild(t); }
+  t.classList.toggle('on', navigator.onLine === false);
+}
 function bootExtras() {
-  initSW();
+  initSW(); offlineTag(); addEventListener('online', offlineTag); addEventListener('offline', offlineTag);
   if (state.settings.shake) {
     enableShake(false).then((ok) => { if (!ok) document.addEventListener('touchend', () => enableShake(true), { once: true }); });
   }
