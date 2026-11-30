@@ -3008,7 +3008,23 @@ function alarmStop() {
 }
 function nextChime() { const ks = Object.keys(CHIMES); const k = ks[(ks.indexOf(state.settings.chime || 'bell') + 1) % ks.length]; state.settings.chime = k; save(); actx(); playChime(k); }
 function tapSound() { if (state.settings.sounds) tone(1900, 0, 0.045, 0.045); }
-document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.btn,.chip,.iconbtn,#tabbar a,.seg button,.segtext button,.checklist li,.bone')) { actx(); tapSound(); } }, true);
+// 2.0 #105: soft, realistic kitchen sounds, made from filtered noise (only with Gentle sounds on, which starts off):
+// a wooden spoon tap on a tick, a jar lid on opening a sauce, a page flutter on a chapter
+let NOISE = null;
+function noiseBuf(c) { if (NOISE) return NOISE; const b = c.createBuffer(1, Math.floor(c.sampleRate * 0.6), c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return (NOISE = b); }
+function kSound(kind) {
+  if (!state.settings.sounds) return; const c = actx(); if (!c) return;
+  const vol = state.settings.volume > 0 ? state.settings.volume : 1; const t = c.currentTime + 0.005; const out = AUD_OUT || c.destination;
+  const burst = (start, dur, f, q, v, type = 'bandpass') => {
+    const s = c.createBufferSource(); s.buffer = noiseBuf(c); const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t + start); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v * vol), t + start + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
+    s.connect(fl); fl.connect(g); g.connect(out); s.start(t + start, Math.random() * 0.3); s.stop(t + start + dur + 0.02);
+  };
+  if (kind === 'spoon') { burst(0, 0.06, 900, 6, 0.22); tone(420, 0, 0.08, 0.05, 'triangle'); }
+  else if (kind === 'lid') { burst(0, 0.16, 2600, 1.2, 0.05, 'highpass'); tone(1850, 0.15, 0.32, 0.03); tone(2780, 0.15, 0.22, 0.018); }
+  else if (kind === 'page') { for (let i = 0; i < 4; i++) burst(i * 0.045, 0.07, 3200 - i * 300, 0.8, 0.05 - i * 0.008); }
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.btn,.chip,.iconbtn,#tabbar a,.seg button,.segtext button,.checklist li,.bone')) { actx(); if (e.target.closest('.checklist li') && !e.target.closest('button')) kSound('spoon'); else tapSound(); } }, true);
 
 // ---------------------------------------------------------------- undo memory + shake to undo (#29)
 let lastUndo = null;
@@ -3080,7 +3096,7 @@ function sortRecipes(list) {
   return l;
 }
 function sortChips() { return `<div class="sortrow" role="group" aria-label="Sort">${SORTS.map(([k, n]) => `<button class="${(ui.sort || 'book') === k ? 'on' : ''}" data-sort="${k}">${n}</button>`).join('')}</div>`; }
-function bindSort(redraw) { $$('[data-sort]').forEach((b) => (b.onclick = () => { ui.sort = b.dataset.sort; redraw(); })); }
+function bindSort(redraw) { $$('[data-sort]').forEach((b) => (b.onclick = () => { ui.sort = b.dataset.sort; ui.sorted = true; redraw(); })); }
 function viewCategory(slugName) {
   if (slugName === HOLIDAY_CAT) { go('#/holidays'); return; }
   const c = catOf(slugName);
@@ -3093,7 +3109,7 @@ function viewCategory(slugName) {
     <p class="ch-s">${catNoun(c, items.length)}</p>${ORN}</div>
     ${items.length > 1 ? sortChips() : ''}
     <div class="rlist" style="margin-top:14px">${items.map(rcard).join('') || '<div class="empty">No recipes here yet.</div>'}</div></div>`);
-  bindSort(() => viewCategory(slugName)); setInk(slugName);
+  bindSort(() => viewCategory(slugName)); setInk(slugName); if (!ui.sorted) kSound('page'); ui.sorted = false;
 }
 
 // update 14.0: the holiday recipes page lists every holiday, the one in season (or coming next) first
@@ -6941,7 +6957,7 @@ function settingsExtrasHTML() {
   const st = state.settings;
   const vol = Math.round((st.volume > 0 ? st.volume : 1) * 100);
   return `<div class="setgroup"><div class="sec-title">Sounds</div>
-      <label class="setrow"><span class="l"><b>Gentle sounds</b><span>Soft clicks on taps and a tick when the wheel spins</span></span><span class="switch"><input type="checkbox" id="sndT" ${st.sounds ? 'checked' : ''}><i></i></span></label>
+      <label class="setrow"><span class="l"><b>Gentle sounds</b><span>Soft clicks on taps, a wooden spoon on a tick, a jar lid on a sauce and a page flutter on a chapter</span></span><span class="switch"><input type="checkbox" id="sndT" ${st.sounds ? 'checked' : ''}><i></i></span></label>
       <div class="setrow"><span class="l"><b>Volume</b><span>For the alarm and the gentle sounds</span></span><span class="volwrap"><input type="range" id="volR" min="20" max="100" step="10" value="${vol}" aria-label="Volume"><output id="volO">${vol}%</output></span></div>
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Timer alarm</b><span>Tap one to hear it. It rings loud until you tap Stop. On iPhone it only sounds while Our Kitchen is open on screen.</span></span></div>
       <div class="chimes" id="chimeSeg">${Object.entries(CHIMES).map(([k, [n]]) => `<button data-ch="${k}" class="${(st.chime || 'bell') === k ? 'on' : ''}">${svg('speaker')}${esc(n)}</button>`).join('')}</div>
@@ -7041,6 +7057,7 @@ const sauceLv = (id) => (state.sauceLv && state.sauceLv[id]) || (state.settings.
 function setSauceLv(id, lv) { if (!state.sauceLv) state.sauceLv = {}; if (lv === 'classic') delete state.sauceLv[id]; else state.sauceLv[id] = lv; save(); }
 function openSauceCard(id) {
   const s = sauceById(id); if (!s) return;
+  kSound('lid');
   const fam = (SAUCES.families.find((f) => f[0] === s.family) || [, ''])[1];
   const draw = (el) => {
     $('.qbody', el).innerHTML = sauceBody(s, sauceLv(id));
@@ -7074,7 +7091,7 @@ function viewSauce(id) {
     $$('[data-sl]').forEach((b) => (b.onclick = () => { setSauceLv(id, b.dataset.sl); draw(); }));
     const p = $('[data-pop]'); if (p) p.onclick = () => popThen(p, () => {});
   };
-  draw();
+  draw(); kSound('lid');
 }
 // #26: a little jar beside an ingredient group that's one of our sauces or blends; tapping it shows that card here
 function quickFor(r, rid, groupName, items) {
