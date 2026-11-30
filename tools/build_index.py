@@ -20,6 +20,7 @@ BANNED = [(re.compile(r"mushroom", re.I), "mushroom"),
 REQUIRED = ["title", "servings", "prep", "cook", "cost", "groups", "steps"]
 # files the service worker should precache (relative to app/)
 SKIP_DIRS = {"tools", ".git", "node_modules", "vendor", "launch"}  # vendor/ (receipt reader) is cached on first use; icons/launch/ is only read by iOS when the icon is added
+MEDIA_DIRS = ("assets/", "fonts/", "icons/")  # 2.2.1: content-hashed, kept across updates
 SKIP_FILES = {"sw.js", ".DS_Store", "README.md", "PROJECT_NOTES.md", "CNAME", ".nojekyll"}
 
 
@@ -164,7 +165,7 @@ def main():
     for root, dirs, fns in os.walk(APP):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for f in sorted(fns):
-            if f in SKIP_FILES or f.endswith((".zip", ".py", ".mjs")):
+            if f in SKIP_FILES or f.startswith(".") or f.endswith((".zip", ".py", ".mjs")):  # 2.2.1: no dotfiles (.gitignore, a worktree's .git)
                 continue
             files.append(os.path.relpath(os.path.join(root, f), APP).replace(os.sep, "/"))
     h = hashlib.sha1()
@@ -174,11 +175,21 @@ def main():
     sw_path = os.path.join(APP, "sw.js")
     sw = open(sw_path, encoding="utf-8").read()
     sw = re.sub(r"const VERSION = '[^']*';", f"const VERSION = '{version}';", sw)
-    listing = ",\n  ".join(json.dumps("./" + f) for f in ["", *files] if f != "index.json")
-    sw = re.sub(r"/\*PRECACHE\*/\[.*?\]/\*END\*/", "/*PRECACHE*/[\n  " + listing.replace("\"./\"", "\"./\"") + "\n]/*END*/", sw, flags=re.S)
+    # 2.2.1: pictures, fonts and icons go in one long-lived cache keyed by their content hash, so an app update only
+    # downloads the files that actually changed (it used to re-download all ~23 MB on every update).
+    media = {}
+    for f in files:
+        if f.startswith(MEDIA_DIRS):
+            media["./" + f] = hashlib.sha1(open(os.path.join(APP, f), "rb").read()).hexdigest()[:8]
+    shell = [f for f in ["", *files] if "./" + f not in media]
+    listing = ",\n  ".join(json.dumps("./" + f) for f in shell)
+    sw = re.sub(r"/\*PRECACHE\*/\[.*?\]/\*END\*/", "/*PRECACHE*/[\n  " + listing + "\n]/*END*/", sw, flags=re.S)
+    mlisting = ",\n  ".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in media.items())
+    sw = re.sub(r"/\*MEDIA\*/\{.*?\}/\*ENDMEDIA\*/", "/*MEDIA*/{\n  " + mlisting + "\n}/*ENDMEDIA*/", sw, flags=re.S)
+    assert "/*MEDIA*/" in sw
     open(sw_path, "w", encoding="utf-8").write(sw)
 
-    print(f"index.json: {len(out)} recipes in {len({r['category'] for r in out})} categories; sw version {version}; {len(files)} files precached")
+    print(f"index.json: {len(out)} recipes in {len({r['category'] for r in out})} categories; sw version {version}; {len(shell)} shell files + {len(media)} media files precached")
     for r in out:
         print(f"  {r['id']:<24} {r['price']:<4} {r['total']:>3} min  ${r['cost']:<5} {r['title']}")
     if problems:
