@@ -6,7 +6,7 @@
 @font-face{font-family:"Outfit";src:url("../fonts/Outfit.woff2") format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
-  --gold:#C9A24A; --gold-soft:#D9BC72; --gold-deep:#8E6E26;
+  --gold:#C9A24A; --gold-soft:#D9BC72; --gold-deep:#856722; --on-tile:#ECDDB4;
   --navy:#222A5C; --plum:#4A3A8C; --peri:#3E5A9E; --lavender:#7A4A96; --violet:#6A4A90;
   --cream:#F6F0E4;
   --sat: env(safe-area-inset-top, 0px);
@@ -18,7 +18,7 @@ html[data-theme="light"]{
   --bg:#F6F0E4; --bg2:#ECE2CF; --card:#FBF7EE; --ink:#2B2433; --ink2:#342B40; --muted:#5E5470;
   --line:rgba(18,16,46,.14); --line-gold:rgba(201,162,74,.45);
   --tile1:#222A5C; --tile2:#4A3A8C; --tile3:#3E5A9E; --tile4:#7A4A96;
-  --kicker:#8E6E26; --group:#4A3A8C; --chip-bg:transparent; --input:#FDF9F1;
+  --kicker:#856722; --group:#4A3A8C; --chip-bg:transparent; --input:#FDF9F1;
   --bar:#222A5C; --bar-ink:#F6F0E4; --tabbg:#F6F0E4;
   --grain-op:.08; --grain-blend:multiply;
   color-scheme:light;
@@ -186,7 +186,7 @@ html[data-theme="dark"] .hero .a3{background:var(--lavender)}
 .stat{background:var(--tile1);color:#F6F0E4;padding:9px 4px 8px;text-align:center}
 .stat.plum{background:var(--tile2)}.stat.peri{background:var(--tile3)}
 .stat b{display:block;font-family:"Cinzel";font-weight:650;font-size:1.12rem;line-height:1.1}
-.stat span{display:block;font-size:.56rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft);margin-top:3px}
+.stat span{display:block;font-size:.56rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--on-tile);margin-top:3px}
 .serves{display:flex;justify-content:space-between;align-items:baseline;margin:8px var(--gutter) 0;font-size:.95rem}
 .serves strong{font-weight:650}
 
@@ -327,7 +327,7 @@ html[data-theme="dark"] .opt{color:var(--gold-soft)}
 .statgrid .s{padding:11px 12px;background:var(--tile2);color:#F6F0E4}
 .statgrid .s:nth-child(2){background:var(--tile3)}.statgrid .s:nth-child(3){background:var(--tile4)}.statgrid .s:nth-child(4){background:var(--tile1)}
 .statgrid .s b{display:block;font-family:"Cinzel";font-weight:700;font-size:1.25rem;line-height:1.1}
-.statgrid .s span{display:block;font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-soft);margin-top:4px}
+.statgrid .s span{display:block;font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--on-tile);margin-top:4px}
 .statgrid .s.wide b{font-size:1rem;font-family:"Outfit";font-weight:650}
 .cooked li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
 .cooked .t{font-weight:600;font-size:.95rem;line-height:1.2}
@@ -957,10 +957,10 @@ html[data-theme="dark"] .streak.on .flame{fill:#E09A4A;stroke:#F1C27A}
 body.acura{
   --bg:#F2E3CB; --bg2:#E9D3B1; --card:#F8ECD8; --ink:#3A2216; --ink2:#4A2C1D; --muted:#7A5A44;
   --line:rgba(58,34,22,.15); --line-gold:rgba(184,128,62,.5);
-  --tile1:#5A3420; --tile2:#8A4B2A; --tile3:#B0703A; --tile4:#9A6A48;
+  --tile1:#5A3420; --tile2:#8A4B2A; --tile3:#96592C; --tile4:#9A6A48;
   --kicker:#8C5A2B; --group:#8A4B2A; --input:#FBF2E2;
   --bar:#4A2A1A; --bar-ink:#F6F0E4; --tabbg:#F2E3CB;
-  --navy:#4A2A1A; --plum:#8A4B2A; --peri:#B0703A; --lavender:#C99A6B; --violet:#9A6A48;
+  --navy:#4A2A1A; --plum:#8A4B2A; --peri:#96592C; --lavender:#C99A6B; --violet:#9A6A48;
 }
 html[data-theme="dark"] body.acura{
   --bg:#21140E; --bg2:#2C1B12; --card:#2E1D14; --ink:#F3E3CB; --ink2:#E8D3B5; --muted:#C3A487;
@@ -1198,12 +1198,12 @@ button.nudge{width:100%;text-align:left;border:0;font:inherit}
 /* #75 date-in menu (screenshot-friendly card) */
 .menucard{margin-top:8px;background:#FBF7EE;color:#2B2433;border:1.5px solid var(--gold);padding:6px}
 .mc-in{border:1px solid rgba(201,162,74,.6);padding:26px 18px 20px;text-align:center}
-.mc-k{font-family:"Cinzel";font-weight:600;font-size:.62rem;letter-spacing:.22em;color:#8E6E26}
+.mc-k{font-family:"Cinzel";font-weight:600;font-size:.62rem;letter-spacing:.22em;color:#856722}
 .menucard h1{font-family:"Cinzel";font-weight:700;font-size:1.9rem;letter-spacing:.06em;margin-top:8px;color:#222A5C}
 .mc-names{font-family:"Instrument Serif";font-style:italic;font-size:1.2rem;color:#4A3A8C}
 .mc-names span{color:var(--gold)}
 .mc-rule{height:1px;background:var(--gold);opacity:.6;margin:16px 30px}
-.course .ck{font-family:"Cinzel";font-weight:600;font-size:.62rem;letter-spacing:.2em;color:#8E6E26}
+.course .ck{font-family:"Cinzel";font-weight:600;font-size:.62rem;letter-spacing:.2em;color:#856722}
 .course .cn{display:block;font-family:"Instrument Serif";font-style:italic;font-size:1.35rem;line-height:1.2;margin-top:4px;color:#2B2433;text-decoration:none}
 .mc-dot{color:var(--gold);font-size:.8rem;margin:10px 0}
 .mc-foot{font-family:"Cinzel";font-size:.56rem;letter-spacing:.18em;color:#5E5470}
@@ -1280,7 +1280,7 @@ html[data-theme="dark"] .pupres.yes .pv,html[data-theme="dark"] .pv.yes{color:#9
   body.printing-keepsake .ks-recipe{break-before:page;border:0}
   body.printing-keepsake .ks-cols{grid-template-columns:1fr 1.4fr}
   body.printing-keepsake .ks-recipe *,body.printing-keepsake .ks-cover *{color:#000!important}
-  body.printing-keepsake .ks-stamps i{background:#fff!important;border-color:#8E6E26!important}
+  body.printing-keepsake .ks-stamps i{background:#fff!important;border-color:#856722!important}
 }
 
 /* ================================================================ update 8: restore from the welcome screen */
@@ -1515,7 +1515,7 @@ body.book:has(#sheetWrap:not([hidden])) #bookX,body.book:has(#cook:not([hidden])
 /* book pages */
 .bk{min-height:100%}
 .bk-cover{position:relative;height:100%;overflow:hidden;background:#F6F0E4;color:#2B2433}
-.bk-cover .bk-hint{font-family:"Instrument Serif";font-style:italic;font-size:1.05rem;color:#8E6E26;text-align:right;margin-top:10px}
+.bk-cover .bk-hint{font-family:"Instrument Serif";font-style:italic;font-size:1.05rem;color:#856722;text-align:right;margin-top:10px}
 .bk-title{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .bk-title .splash-our,.bk-title .splash-kitchen,.bk-title .splash-names,.bk-back .splash-names{font-family:"Cinzel"}
 .bk-title .splash-our{font-weight:600;font-size:17.6px;letter-spacing:.42em;color:var(--gold);padding-left:.42em}
@@ -1574,7 +1574,7 @@ body.book #view.bk-cover-on{margin:0;border-radius:0;box-shadow:none}
 /* update 10.3: every page in the book is printed cream paper, whatever the app theme (the book has its own palette:
    the app's navy, gold and plum on a warmer stock), with a fibre-and-tooth texture and faint foxing at the edges */
 body.book{--bg:#F2E2C4;--bg2:#EAD7B5;--card:#FAF1DF;--ink:#1A1634;--ink2:#2A2148;--muted:#6A5A70;--line:rgba(26,22,52,.14);--line-gold:rgba(201,162,74,.5);
-  --kicker:#8E6E26;--group:#4A3A8C;--grain-op:.09;--grain-blend:multiply;color-scheme:light;color:var(--ink)}
+  --kicker:#856722;--group:#4A3A8C;--grain-op:.09;--grain-blend:multiply;color-scheme:light;color:var(--ink)}
 body.book #view{background-color:var(--bg);background-image:
     radial-gradient(60% 40% at 12% 8%,rgba(150,110,60,.07),transparent 70%),
     radial-gradient(50% 35% at 92% 88%,rgba(150,110,60,.08),transparent 70%),
@@ -2782,7 +2782,8 @@ html[data-theme="dark"] .stamp2.got:nth-child(3n+2){border-color:#8FA6DC;color:#
 .passlink svg,.boxbtn svg,.hm-plan svg,.stphbtn svg,.lowjars .chip svg,#plWeek svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* ---- the 2.0 update: Acura's extras ---- */
 .vetcard{display:block;width:100%;margin-top:14px;padding:12px 14px;border:1.25px dashed var(--line-gold);background:var(--card);color:var(--ink);text-align:left;font:inherit}
-.vetcard .aj-k{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vetcard .aj-k{display:flex;align-items:center;gap:6px;color:var(--kicker)}
+.vetcard .aj-k .linkbtn{margin-left:auto;padding:0;min-height:0}
 .vetcard.empty span{display:block;margin-top:6px;font-size:.86rem;color:var(--ink2);line-height:1.35}
 .vetcard dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px;font-size:.9rem;line-height:1.35}
 .vetcard dt{font-weight:700;color:var(--ink2)}
@@ -2791,14 +2792,14 @@ html[data-theme="dark"] .stamp2.got:nth-child(3n+2){border-color:#8FA6DC;color:#
 .acbatch{margin-top:12px}
 .acbatch svg{fill:none;stroke:currentColor;stroke-width:1.7}
 .ac-vet{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 12px;border-left:3px solid var(--gold);background:rgba(201,162,74,.1);font-size:.88rem;line-height:1.4}
-.ac-vet.warn{border-left-color:#7A4A96;background:rgba(122,74,150,.12)}
-a.ac-bday{display:flex;align-items:center;color:inherit;text-decoration:none}
+.ac-vet.hot{border-left-color:#7A4A96;background:rgba(122,74,150,.12)}
+a.ac-bday{display:flex;align-items:center;color:#F6F0E4;text-decoration:none}
 a.ac-bday>svg:last-child{width:16px;height:16px;margin-left:auto;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
 .bdcount{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .bdcount>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;background:var(--tile1);color:#F6F0E4;text-align:center}
 .bdcount>div:nth-child(2){background:var(--tile2)}.bdcount>div:nth-child(3){background:var(--tile3)}
 .bdcount b{font-family:"Cinzel";font-size:1.5rem;font-variant-numeric:oldstyle-nums;line-height:1.1}
-.bdcount span{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-soft)}
+.bdcount span{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--on-tile)}
 /* ---- 2.0 update · part 14b: summer tab, fridge photo, offline tag ---- */
 #tabbar a[data-tab="summer"] svg{fill:none}
 .frrow{margin-top:8px}

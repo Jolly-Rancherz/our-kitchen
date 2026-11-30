@@ -1517,11 +1517,11 @@ function viewSettings() {
       <div class="segtext" style="grid-template-columns:1fr 1fr" id="meSeg">${['Corey', 'Faith'].map((n) => `<button data-me="${n}" class="${state.profile.me === n ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Our handwriting</b><span>For pinned notes and love notes, so we know who wrote what</span></span></div>
       ${['Corey', 'Faith'].map((n) => `<div class="handrow"><span>${n}</span><div class="segtext" style="grid-template-columns:repeat(3,1fr)">${HANDS.map(([k, l]) => `<button data-hand="${n}:${k}" class="hw-${k} ${handOf(n) === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`).join('')}
-      <div class="setrow"><span class="l"><b>Our anniversary</b><span>For the ♥ Us page</span></span><input class="numin" id="anniv" type="date" style="width:auto" value="${esc(st.anniversary || '')}"></div>
+      <div class="setrow"><span class="l"><b>Our anniversary</b><span>For the ♥ Us page</span></span><input class="numin" id="anniv" aria-label="Our anniversary" type="date" style="width:auto" value="${esc(st.anniversary || '')}"></div>
     </div>
     <div class="setgroup"><div class="sec-title">Budget</div>
-      <div class="setrow"><span class="l"><b>Monthly target</b><span>Dinner spending range</span></span><span style="display:flex;gap:6px;align-items:center"><input class="numin" id="bLo" type="number" inputmode="numeric" value="${st.budgetMin}"> – <input class="numin" id="bHi" type="number" inputmode="numeric" value="${st.budgetMax}"></span></div>
-      <div class="setrow"><span class="l"><b>Takeout for two</b><span>For the “saved vs takeout” stat</span></span><input class="numin" id="tko" type="number" inputmode="numeric" value="${st.takeoutCost}"></div>
+      <div class="setrow"><span class="l"><b>Monthly target</b><span>Dinner spending range</span></span><span style="display:flex;gap:6px;align-items:center"><input class="numin" id="bLo" aria-label="Monthly target, low" type="number" inputmode="numeric" value="${st.budgetMin}"> – <input class="numin" id="bHi" aria-label="Monthly target, high" type="number" inputmode="numeric" value="${st.budgetMax}"></span></div>
+      <div class="setrow"><span class="l"><b>Takeout for two</b><span>For the “saved vs takeout” stat</span></span><input class="numin" id="tko" aria-label="Takeout for two" type="number" inputmode="numeric" value="${st.takeoutCost}"></div>
       <label class="setrow"><span class="l"><b>Restock staples</b><span>Marking something “Out” in the Pantry adds it to the grocery list</span></span><span class="switch"><input type="checkbox" id="rsT" ${st.autoRestock !== false ? 'checked' : ''}><i></i></span></label>
       ${Object.keys(state.prices).length ? `<div class="setrow"><span class="l"><b>Prices from receipts</b><span>${Object.keys(state.prices).length} remembered — used for cost estimates</span></span><span class="btnpair"><button class="btn sm ghost" id="seePrices">See</button><button class="btn sm ghost" id="clrPrices">Forget</button></span></div>` : ''}
     </div>
@@ -4692,7 +4692,7 @@ function allergyHit(t) {
 }
 function vetLine(t) {
   const p = AC().profile || {}; if (!p.allergies) return ''; const hit = allergyHit(t);
-  return `<div class="ac-vet ${hit ? 'warn' : ''}">${PAW('sm')}<span>${hit ? `Heads up: this has <b>${esc(hit)}</b>, and her vet note says “${esc(p.allergies)}”.` : `Vet note: ${esc(p.allergies)}`}</span></div>`;
+  return `<div class="ac-vet ${hit ? 'hot' : ''}">${PAW('sm')}<span>${hit ? `Heads up: this has <b>${esc(hit)}</b>, and her vet note says “${esc(p.allergies)}”.` : `Vet note: ${esc(p.allergies)}`}</span></div>`;
 }
 // #86: her birthday page — years with us, a special treat and her photos from the past year
 async function viewAcuraBirthday() {
@@ -7329,7 +7329,7 @@ function settingsExtrasHTML() {
       <div class="segtext" id="defLvSeg">${RLEVELS.map(([k, l]) => `<button data-dl="${k}" class="${(st.defLevel || 'classic') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <label class="setrow"><span class="l"><b>Prep screen first</b><span>Every ingredient as a bowl to get ready before step 1</span></span><span class="switch"><input type="checkbox" id="miseT" ${st.mise !== false ? 'checked' : ''}><i></i></span></label>
       <label class="setrow"><span class="l"><b>Keep screen awake</b><span>While Cook mode is open</span></span><span class="switch"><input type="checkbox" id="awkT" ${st.awake !== false ? 'checked' : ''}><i></i></span></label>
-      <div class="setrow"><span class="l"><b>Usual dinner time</b><span>For “Start cooking by” on tonight’s plan</span></span><input class="numin" id="dinT" type="time" style="width:auto" value="${esc(st.dinnerAt || '18:30')}"></div>
+      <div class="setrow"><span class="l"><b>Usual dinner time</b><span>For “Start cooking by” on tonight’s plan</span></span><input class="numin" id="dinT" aria-label="Usual dinner time" type="time" style="width:auto" value="${esc(st.dinnerAt || '18:30')}"></div>
       <div class="setrow"><span class="l"><b>Kitchen playlist</b><span>${st.playlist ? 'Our own link is saved' : 'Spotify or Apple Music'}</span></span><button class="btn sm ghost" id="plBtn">${st.playlist ? 'Change' : 'Set up'}</button></div>
       <label class="setrow"><span class="l"><b>Shake to undo</b><span>Shake the phone to undo the last change${typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function' ? ' (iPhone asks for motion access)' : ''}</span></span><span class="switch"><input type="checkbox" id="shkT" ${st.shake ? 'checked' : ''}><i></i></span></label>
     </div>`;
