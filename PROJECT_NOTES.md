@@ -416,6 +416,9 @@ exactly 812pt although the image continues.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
 
+## 2.0 update · final touches — the run-through (2026-11-30)
+"No text may run off any image or label: wrap it, never use an ellipsis." Removed every `text-overflow:ellipsis` and `-webkit-line-clamp` (tb-title, rc-t, alarm, lvbar, fs-card, ptok, cv-body, greet/wx) and every `'…'` cut in JS: `lvShort` returns the first clause in full; the spin wheel (`WL_FIT`) wraps a name onto 1–4 tspans, smaller each step; `shareImage` wraps each ingredient (`pcLines`) and steps the type down to fit; cook mode's next line is the step title only; the family-box card shows the story's first sentence. Checked with pwtest/t20p.mjs (wheel tspans inside the circle, no clipped leaf text) and a11y.mjs (axe: 0 issues).
+
 ## 2.0 update · part 15 — batch 4: NEW stamp, search notepad, postcards, remix, comfort scale, kitchen radio, hero close-ups (2026-11-30)
 IDEAS_redesign #12, #20, #83, #114, #98, #115, #101.
 - #12 `markBookSeen()` at boot after loadIndex: `state.bookSeen[id]` (added key) = first time this phone saw the recipe; the first run marks the whole book 0. `isNewInBook(r)` (< 14 days, not custom) → `NEW_STAMP` (`.newstamp`, perforated mask) in `rcard`'s image.
