@@ -400,7 +400,7 @@ function routeName(h) {
   if ((m = /^#\/c\/([\w-]+)/.exec(h))) { const n = catOf(m[1]).name; return n.length > 9 ? n.split(/[\s&,]+/)[0] : n; }
   if (/^#\/r\//.test(h)) return 'Recipe';
   if ((m = /^#\/acura\/t\//.exec(h))) return 'Treat';
-  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
+  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', wheel: 'Wheel', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
   m = /^#\/([a-z]+)/.exec(h); return (m && names[m[1]]) || 'Back';
 }
 function setTop({ title = 'OUR KITCHEN', back = null, right = '', left = '' } = {}) {
@@ -504,6 +504,7 @@ const routes = [
   [/^#\/library$/, viewLibrary],
   [/^#\/set\/(\w+)$/, viewSet],
   [/^#\/found$/, viewFound],
+  [/^#\/wheel$/, viewWheel],
   [/^#\/us$/, viewUs],
   [/^#\/story$/, viewStory],
   [/^#\/freezer$/, viewFreezer],
@@ -686,6 +687,47 @@ function leftoverPlan(r, id) {
 }
 function cookedEntries(id) { return Object.values(state.cooked).filter((c) => c.recipeId === id).sort((a, b) => (a.date < b.date ? 1 : -1)); }
 
+// ---------------------------------------------------------------- the 2.0 update: the recipe page, part two (#29, #99, #38, #10)
+// #29: the gear list as little sketches we tick off as we pull them out (ticks last for this visit)
+const GEAR_ART = [
+  [/thermometer/i, '<circle cx="20" cy="10" r="6"/><path d="M20 16v20M20 10l3-2"/>'],
+  [/air fryer/i, '<rect x="8" y="6" width="24" height="28" rx="6"/><path d="M8 22h24M18 27h4"/><circle cx="20" cy="13" r="3"/>'],
+  [/mixer/i, '<path d="M8 10h18c4 0 6 3 6 6H8z"/><path d="M14 16v10M22 16v10M12 26c0 4 4 6 4 6M20 26c0 4 4 6 4 6"/>'],
+  [/whisk/i, '<path d="M20 36V24M20 24c-8-4-8-18 0-20 8 2 8 16 0 20M20 24c-3-6-3-16 0-20M20 24c3-6 3-16 0-20"/>'],
+  [/colander|strainer|sieve/i, '<path d="M6 16h28c0 9-6 15-14 15S6 25 6 16z"/><path d="M14 22h.01M20 24h.01M26 22h.01M17 27h.01M23 27h.01"/>'],
+  [/skillet|frying pan|wok/i, '<ellipse cx="16" cy="22" rx="12" ry="7"/><path d="M28 21h10"/>'],
+  [/pot|saucepan|dutch oven/i, '<path d="M8 16h24v14a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/><path d="M4 18h4M32 18h4M14 12h12"/>'],
+  [/baking sheet|sheet pan/i, '<rect x="5" y="14" width="30" height="14" rx="2"/><path d="M8 17h24"/>'],
+  [/dish|pan\b|tin\b|casserole/i, '<rect x="5" y="15" width="30" height="15" rx="3"/><path d="M2 17h3M35 17h3"/>'],
+  [/rack/i, '<rect x="5" y="12" width="30" height="16"/><path d="M5 17h30M5 23h30M12 12v16M20 12v16M28 12v16"/>'],
+  [/bowl|dishes/i, '<path d="M5 18h30c0 9-7 15-15 15S5 27 5 18z"/>'],
+  [/foil|parchment|plastic wrap/i, '<rect x="6" y="12" width="28" height="10" rx="5"/><path d="M34 17v8c0 5-4 8-8 8H10"/>'],
+  [/grater|zester/i, '<path d="M12 8h16l3 26H9z"/><path d="M15 15h2M21 15h2M15 21h2M21 21h2M15 27h2M21 27h2M17 4h6"/>'],
+  [/rolling pin|mallet/i, '<rect x="8" y="16" width="24" height="8" rx="4"/><path d="M2 20h6M32 20h6"/>'],
+  [/knife|board/i, '<path d="M6 30L28 8c3 3 3 7 0 10L14 32z"/><path d="M14 32l-4 4"/>'],
+  [/jar|label/i, '<rect x="11" y="12" width="18" height="22" rx="3"/><path d="M10 7h20v5H10z"/>'],
+  [/tongs/i, '<path d="M8 6l24 28M14 4l18 30M8 6c2-2 4-2 6-2"/>'],
+  [/masher|fork/i, '<path d="M20 36V18M12 6v8a8 8 0 0 0 16 0V6M16 6v8M20 6v8M24 6v8"/>'],
+  [/spoon|spatula|ladle|brush/i, '<ellipse cx="13" cy="13" rx="6" ry="8" transform="rotate(-45 13 13)"/><path d="M17 17l16 16"/>'],
+];
+const gearArt = (g) => `<svg viewBox="0 0 40 40" aria-hidden="true">${(GEAR_ART.find(([rx]) => rx.test(g)) || [, '<rect x="6" y="10" width="28" height="20" rx="3"/><circle cx="30" cy="14" r="1.5"/>'])[1]}</svg>`;
+function gearHTML(r, id) {
+  const tk = (ui.gear || {})[id] || {};
+  return `<details class="gear"><summary>Gear you'll need (${r.gear.length})</summary><div class="gearsk">${r.gear.map((g, i) => `<button class="gk ${tk[i] ? 'on' : ''}" data-gk="${i}" aria-pressed="${!!tk[i]}">${gearArt(g)}<span>${esc(g)}</span></button>`).join('')}</div></details>`;
+}
+// #99: pin any tip, swap or our note to the top of a recipe for next time (state.pins[id] = [{ t, at }])
+function pinsHTML(id) {
+  const l = (state.pins || {})[id] || []; if (!l.length) return '';
+  return `<div class="pinned">${l.map((p, i) => `<div class="pin1"><i class="tack" aria-hidden="true"></i><span>${tx(p.t)}</span><button class="x" data-unpin="${i}" aria-label="Unpin">×</button></div>`).join('')}</div>`;
+}
+function pinTip(id, text) {
+  const m = state.pins || (state.pins = {}); const l = m[id] || (m[id] = []);
+  if (l.some((p) => p.t === text)) { toast('Already pinned'); return; }
+  l.push({ t: text, at: now(), by: state.profile.me || null }); if (l.length > 5) l.shift(); save(); viewRecipe(id); toast('Pinned to the top ♥');
+}
+// #38: a page we've cooked a lot gets a faint coffee ring and a dusting of flour (grows with use; off with Kitchen textures)
+function lovedLevel(n) { return state.settings.textures === false ? 0 : n >= 10 ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0; }
+
 async function viewRecipe(id) {
   const s = summary(id);
   if (s && !RECIPE_CACHE[id] && !state.custom[id]) render(skeletonRecipe(s));
@@ -729,13 +771,13 @@ async function viewRecipe(id) {
 
   render(`
   <div class="r-top">
-  <div class="hero"><div class="tile">${r.image ? img(r.image, r.imageAlt || r.title) : placeholderArt(s)}</div><i class="acc a1"></i><i class="acc a2"></i><i class="acc a3"></i>${cookedStamp(cooked.length)}</div>
-  <div class="r-head rc23"><i class="clip" aria-hidden="true"></i>
+  <div class="hero"><div class="tile">${r.image ? img(r.image, r.imageAlt || r.title) : placeholderArt(s)}${cmpHTML(r, id)}</div><i class="acc a1"></i><i class="acc a2"></i><i class="acc a3"></i>${cookedStamp(cooked.length)}</div>
+  <div class="r-head rc23${lovedLevel(cooked.length) ? ' loved l' + lovedLevel(cooked.length) : ''}"><i class="clip" aria-hidden="true"></i>
     <div class="kicker"><span class="sw" style="background:${c.colour}"></span>${esc(c.name)} ${pad2(s.num)}${pageNo(id) ? `<span class="pg">${pageNo(id)}</span>` : ''}<span class="rule"></span>${turnIndicator()}</div>
     <h1 class="h1">${esc(r.title)}</h1>
     ${r.subtitle ? `<p class="lead hand">${esc(r.subtitle)}</p>` : ''}${nickLine(id)}
     <div class="rc-meta"><span>${isBlend ? 'Makes' : 'Serves'} ${esc(String(base))}${isBlend ? ' batch' + (base === 1 ? '' : 'es') : ''}</span><span>${r.prep + r.cook} min</span><span>${priceTier(lc.total)} · ~${money(lc.total)}</span></div>
-    ${pills.length ? `<div class="pills">${pills.join('')}</div>` : ''}
+    ${pills.length ? `<div class="pills">${pills.join('')}</div>` : ''}${pinsHTML(id)}
   </div></div>
   ${glanceStrip(r, tags, frz)}
   <div class="stats"><div class="stat"><b>${r.prep} min</b><span>Prep</span></div><div class="stat plum"><b>${r.cook} min</b><span>Cook</span></div><div class="stat peri"><b>${r.prep + r.cook} min</b><span>Total</span></div></div>${ORN}
@@ -749,7 +791,7 @@ async function viewRecipe(id) {
     ${love ? `<button class="lovenote" id="loveShow"><span class="lk">${svg('heart')}A NOTE${love.by ? ' FROM ' + esc(love.by.toUpperCase()) : ''}</span><span class="lt${handCls(love.by)}">${esc(love.text)}</span></button>` : ''}
     ${r.family ? `<div class="card famcard"><h3>THE STORY</h3><p>${esc(story || 'Tap to add the story behind this one.')}</p><button class="linkbtn" id="storyEdit">Edit the story</button></div>` : ''}
     ${(r.beforeYouStart || []).length || (r.gear || []).length ? `<div class="card before"><h3>BEFORE YOU START</h3><ul>${(r.beforeYouStart || []).map((b) => `<li><span class="ic">${svg(b.icon)}</span><span>${tx(b.text)}</span></li>`).join('')}</ul>
-      ${(r.gear || []).length ? `<details class="gear"><summary>Gear you'll need (${r.gear.length})</summary><ul>${r.gear.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
+      ${(r.gear || []).length ? gearHTML(r, id) : ''}</div>` : ''}
 
     <div class="sec"><div class="sec-title">Ingredients<button class="act" id="resetBtn">Reset ticks</button><button class="act unitbtn" id="unitBtn" aria-label="Units">${units === 'metric' ? 'grams' : units === 'us' ? 'cups' : 'cups + g'}</button></div>
       <div class="portion"><div class="val" id="svVal">${sv}</div><input type="range" id="sv" min="1" max="10" step="1" value="${sv}" style="--p:${((sv - 1) / 9) * 100}%" aria-label="${isBlend ? 'Batches' : 'Servings'}"><div class="lbl">${isBlend ? 'batches' : 'servings'}<br>${sv === base ? 'as written' : '× ' + (Math.round(f * 100) / 100)}</div></div>
@@ -767,7 +809,7 @@ async function viewRecipe(id) {
 
     ${r.doneness ? `<div class="sec card"><h3>${isBlend ? 'FOOD SAFETY' : 'DONENESS'}</h3><p style="font-size:.95rem">${tx(r.doneness)}${isBlend ? '' : ' Check with an instant-read thermometer in the thickest part.'}</p>${isBlend ? '' : donenessArt(r)}</div>` : ''}
 
-    ${(r.fixIt || []).length ? `<div class="sec"><div class="sec-title">Fix it</div><div class="card fix" style="padding-top:2px;padding-bottom:2px">${r.fixIt.map((x) => `<details><summary>${esc(x.problem)}</summary><p>${tx(x.fix)}</p></details>`).join('')}</div></div>` : ''}
+    ${(r.fixIt || []).length ? `<div class="sec"><div class="sec-title">Fix it</div><div class="card fix" style="padding-top:2px;padding-bottom:2px">${r.fixIt.map((x, i) => `<details><summary>${esc(x.problem)}</summary><p>${tx(x.fix)}</p><button class="linkbtn pinbtn" data-pinfix="${i}"><i class="tack" aria-hidden="true"></i>Pin to the top</button></details>`).join('')}</div></div>` : ''}
 
     ${(r.prepAhead || []).length || r.reheat || r.keeps || r.airFryer || r.oven ? `<div class="sec"><div class="sec-title">Good to know</div><div class="card fix" style="padding-top:2px;padding-bottom:2px">
       ${(r.prepAhead || []).length ? `<details><summary>Make ahead</summary><ul class="tips">${r.prepAhead.map((t) => `<li>${tx(t)}</li>`).join('')}</ul></details>` : ''}
@@ -777,6 +819,7 @@ async function viewRecipe(id) {
       ${r.keeps ? keepsHTML(r.keeps) : ''}</div></div>` : ''}
     ${isBlend ? '' : leftoverPlan(r, id)}
     ${pairsHTML(r, isBlend ? null : (leftoverPair(r) || [])[0])}
+    ${familyTreeHTML(id)}
 
     <div class="sec row2">
       ${r.swap ? `<div class="mini"><h3>SWAP</h3><p>${tx(r.swap)}</p></div>` : ''}
@@ -802,7 +845,7 @@ async function viewRecipe(id) {
         ${cooked.length ? `<div class="rate-row"><span class="small muted">Rate together</span><button class="linkbtn" id="srBtn">${svg('eyeoff')}In secret, then reveal</button></div>` : ''}
         ${hs ? `<div class="rate-row together"><span class="small muted">Rated together</span><span class="tscore"><b>${r1(hs.score)}</b>${svg('heart')}<small>${hs.corey != null ? 'Corey ' + r1(hs.corey) : ''}${hs.corey != null && hs.faith != null ? ' · ' : ''}${hs.faith != null ? 'Faith ' + r1(hs.faith) : ''}</small></span></div>` : ''}
         <textarea id="noteTx" class="notes" placeholder="Our tweaks — e.g. extra cheddar next time, Faith likes it thicker, 2 min less in the air fryer.">${esc(state.notes[id] || '')}</textarea>
-        <div class="notemeta small muted" id="noteMeta">${noteMetaLine(id)}</div>
+        <div class="notemeta small muted" id="noteMeta">${noteMetaLine(id)}</div>${state.notes[id] ? `<button class="linkbtn pinbtn" id="notePin"><i class="tack" aria-hidden="true"></i>Pin our note to the top</button>` : ''}
         <button class="linkbtn lovebtn" id="loveBtn">${svg('heart')}${love ? 'Edit the love note' : 'Leave a love note'}</button>
         <div class="small muted" style="margin:12px 0 6px">Photo memories</div>
         <div class="photos">${(state.photos[id] || []).map((ph) => `<button class="ph" data-ph="${ph.id}"><img src="${ph.data}" alt="Our photo from ${esc(ph.date)}">${stampHTML(ph, true)}<span>${esc(shortDate(ph.date))}</span></button>`).join('')}
@@ -854,6 +897,11 @@ async function viewRecipe(id) {
     save(); $('#noteMeta').innerHTML = noteMetaLine(id);
   }, 400); };
   $('#phIn').onchange = (e) => addPhoto(id, e.target.files[0]);
+  cmpWire(id); heroParallax();
+  $$('[data-gk]').forEach((b) => (b.onclick = () => { const m = ui.gear || (ui.gear = {}); const t = m[id] || (m[id] = {}); const i = b.dataset.gk; t[i] = !t[i]; b.classList.toggle('on', t[i]); b.setAttribute('aria-pressed', String(t[i])); if (t[i]) kSound('spoon'); }));
+  $$('[data-pinfix]').forEach((b) => (b.onclick = () => { const x = r.fixIt[+b.dataset.pinfix]; pinTip(id, x.problem + ' — ' + x.fix); }));
+  $('#notePin') && ($('#notePin').onclick = () => state.notes[id] && pinTip(id, state.notes[id]));
+  $$('[data-unpin]').forEach((b) => (b.onclick = () => { const l = state.pins[id]; l.splice(+b.dataset.unpin, 1); if (!l.length) delete state.pins[id]; save(); viewRecipe(id); }));
   $('#srBtn') && ($('#srBtn').onclick = () => openSecretRate(id));
   loadAcura().then((D) => { const box = $('#pupBox'); if (D && box && location.hash === '#/r/' + id) box.innerHTML = pupShareHTML(r, D); });
   $$('[data-ph]').forEach((b) => (b.onclick = () => viewPhoto(id, b.dataset.ph)));
@@ -866,6 +914,47 @@ function toggleCheck(id, kind, key, li) {
   if (ck[kind][key]) delete ck[kind][key]; else ck[kind][key] = 1;
   ck.at = now(); save();
   li.classList.toggle('done', !!ck[kind][key]);
+}
+// 2.0 #102: our latest photo against the book's — book, then a split we can drag, then ours
+const CMP_X = ['100%', '50%', '0%'];
+function cmpHTML(r, id) {
+  const l = state.photos[id] || []; if (!r.image || !l.length) return '';
+  const m = (ui.cmp || {})[id] || 0; const last = l[l.length - 1];
+  return `<img class="ourph ld" src="${last.data}" alt="Ours, ${esc(shortDate(last.date))}" style="--x:${CMP_X[m]}"><i class="cmpline${m === 1 ? ' on' : ''}" style="--x:${CMP_X[m]}" aria-hidden="true"></i><button class="cmpbtn" id="cmpBtn" aria-label="Compare our photo with the book's">${['Book', 'Book | Ours', 'Ours'][m]}</button>`;
+}
+function cmpWire(id) {
+  const b = $('#cmpBtn'); if (!b) return; const tile = b.parentElement; const op = $('.ourph', tile); const ln = $('.cmpline', tile);
+  const set = (x) => { op.style.setProperty('--x', x); ln.style.setProperty('--x', x); };
+  b.onclick = () => { const m = ui.cmp || (ui.cmp = {}); m[id] = ((m[id] || 0) + 1) % 3; set(CMP_X[m[id]]); ln.classList.toggle('on', m[id] === 1); b.textContent = ['Book', 'Book | Ours', 'Ours'][m[id]]; };
+  tile.onpointerdown = (e) => { if (!ln.classList.contains('on') || e.target === b) return; const r = tile.getBoundingClientRect();
+    const mv = (ev) => set(Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100)).toFixed(1) + '%'); mv(e);
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); };
+}
+// 2.0 #47: the hero photo drifts a touch slower than the page (transform only; off in Calm mode)
+function heroParallax() {
+  const v = $('#view'); if (v._px) { v.removeEventListener('scroll', v._px); v._px = null; } if (reducedMotion()) return;
+  const im = $('.hero .tile img:not(.ourph)', v); if (!im) return; im.classList.add('px'); let raf = 0;
+  v._px = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!im.isConnected) { v.removeEventListener('scroll', v._px); v._px = null; return; } const y = Math.min(260, v.scrollTop); im.style.transform = `translate3d(0,${(y * 0.08).toFixed(1)}px,0) scale(1.18)`; }); };
+  v.addEventListener('scroll', v._px, { passive: true }); v._px();
+}
+// 2.0 #104: snap a step in cook mode; next time it shows what it should look like (state.stepPhotos[id][step]; one per step, a retake replaces it)
+function stepPhotoHTML(id, i) {
+  const ph = ((state.stepPhotos || {})[id] || {})[i];
+  const pick = (t) => `<label class="linkbtn stphbtn" id="cStPh">${svg('camera')}<span>${t}</span><input type="file" accept="image/*" capture="environment" hidden></label>`;
+  return ph ? `<figure class="stph"><img src="${ph.data}" alt="How this step looked last time"><figcaption><span>How ours looked · ${esc(shortDate(ph.date))}</span>${pick('Retake')}</figcaption></figure>` : pick('Snap this step for next time');
+}
+// 2.0: shrink (and optionally centre-crop to an aspect) a picked photo; resolves a JPEG data URL
+function shrinkPhoto(file, max, aspect, q = 0.72) {
+  return new Promise((res, rej) => {
+    if (!file) { rej(); return; }
+    const rd = new FileReader(); rd.onerror = rej;
+    rd.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+      let sw = im.width, sh = im.height, sx = 0, sy = 0;
+      if (aspect) { if (sw / sh > aspect) { sw = sh * aspect; sx = (im.width - sw) / 2; } else { sh = sw / aspect; sy = (im.height - sh) / 2; } }
+      const k = Math.min(1, max / Math.max(sw, sh)); const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+      c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.src = rd.result; };
+    rd.readAsDataURL(file);
+  });
 }
 function addPhoto(id, file) {
   if (!file) return;
@@ -964,6 +1053,7 @@ function openCooked(r, s, est) {
     <div id="costBox"><div class="chips" style="margin-top:14px"><button class="chip on" data-m="est">Use estimate · ${money(e)}</button><button class="chip" data-m="real">Enter receipt amount</button></div>
     <div class="field" id="realF" hidden><label>Actual amount (CAD)</label><input id="realAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="${e}"></div></div>
     <div class="field"><label>Date</label><input id="cDate" type="date" value="${todayISO()}"></div>
+    <label class="plateph" id="plateL"><span class="pf" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="pt"><b>Snap the finished plate</b><small>Centre it in the frame — it goes in Photo memories</small></span><input type="file" id="cPlate" accept="image/*" capture="environment" hidden></label>
     <div class="field"><label>Who cooked?</label><div class="segtext" id="cWho" style="grid-template-columns:repeat(3,1fr)">${['Corey', 'Faith', 'Both'].map((n) => `<button type="button" data-who="${n}" class="${(state.profile.me || 'Both') === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
     <div class="field"><label>Rate it together <span class="muted small">(optional)</span></label>${heartsPicker({})}</div>
     ${pendingTaste(s.id) ? `<div class="field"><label>Taste test — was it a hit?</label><div class="segtext" id="cTT" style="grid-template-columns:1fr 1fr"><button type="button" data-tt="hit">Hit</button><button type="button" data-tt="miss">Miss</button></div></div>` : ''}
@@ -980,6 +1070,8 @@ function openCooked(r, s, est) {
     $('#cDate', b).onchange = syncRc; $('#cAdd', b).onchange = syncRc; syncRc();
     $$('#cWho button', b).forEach((x) => (x.onclick = () => { who = x.dataset.who; $$('#cWho button', b).forEach((y) => y.classList.toggle('on', y === x)); }));
     $$('.chip', b).forEach((c) => (c.onclick = () => { mode = c.dataset.m; $$('.chip', b).forEach((x) => x.classList.toggle('on', x === c)); $('#realF', b).hidden = mode !== 'real'; if (mode === 'real') $('#realAmt', b).focus(); }));
+    let plate = null; // 2.0 #64: the finished-plate photo, cropped to the frame
+    $('#cPlate', b).onchange = (ev) => shrinkPhoto(ev.target.files[0], 900, 4 / 3).then((d) => { plate = d; const pf = $('#plateL .pf', b); pf.style.backgroundImage = `url(${d})`; pf.classList.add('has'); $('#plateL b', b).textContent = 'Plate photo ready ♥'; }).catch(() => toast("Couldn't read that photo"));
     $('#cSave', b).onclick = () => {
       let amount = e; const real = parseFloat($('#realAmt', b).value);
       if (mode === 'real') { if (!(real >= 0)) { toast('Enter the receipt amount'); return; } amount = Math.round(real * 100) / 100; }
@@ -995,6 +1087,7 @@ function openCooked(r, s, est) {
       if (pt && ttRes) { pt.result = ttRes; pt.resolvedAt = now(); const right = ['Corey', 'Faith'].filter((n) => pt.guesses[n] === ttRes); note = right.length === 2 ? 'Taste test: you both called it ♥' : right.length ? `Taste test: ${right[0]} called it! +1` : 'Taste test: nobody saw that coming 😄'; }
       if ($('#cReset', b).checked) delete state.checks[s.id];
       const lp = parseInt($('#cLeft', b).value, 10); if (lp > 0) { const lid = uid(); state.leftovers[lid] = { id: lid, recipeId: s.id, title: r.title, date, portions: lp }; }
+      if (plate) { const list = state.photos[s.id] || (state.photos[s.id] = []); if (list.length < 12) list.push({ id: uid(), data: plate, date, plate: true }); }
       save(); closeSheet();
       if (location.hash === '#/r/' + s.id) viewRecipe(s.id).then(() => { const btn = $('#cookedBtn'); if (btn) heartBurst(btn); });
       const total = monthTotal(date.slice(0, 7));
@@ -1270,10 +1363,10 @@ function viewBudget() {
   else if (total < lo) msg = `${money(lo - total)} left before ${money(lo)}${isNow ? ` with ${daysLeft} day${daysLeft === 1 ? '' : 's'} to go` : ''}. Average so far ${money(total / entries.length)} a dinner.`;
   else if (total <= hi) msg = `Inside your ${money(lo)}–${money(hi)} range. ${money(hi - total)} of wiggle room left.`;
   else msg = `${money(total - hi)} over ${money(hi)}. A couple of $ nights (like Mom's potato soup) will balance it out.`;
-  let pace = '';
+  let pace = ''; let wxProj = null; const runs = runningTotals(entries);
   if (isNow && entries.length && d.getDate() >= 3) {
     const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-    const proj = (total / d.getDate()) * dim;
+    const proj = (total / d.getDate()) * dim; wxProj = proj;
     pace = proj < lo * 0.9 ? `On pace for about ${money(proj)} this month — comfortably under. Room for a $$$ date night.`
       : proj <= hi ? `On pace for about ${money(proj)} this month — right on track.`
       : `On pace for about ${money(proj)} — roughly ${money(proj - hi)} over. A few $ dinners this week will pull it back.`;
@@ -1282,13 +1375,14 @@ function viewBudget() {
     <div class="kicker">Dinner money<span class="rule"></span></div>
     <p class="lead hand">Good dinners that are kind to our wallet.</p>
     <div class="monthnav"><button id="mPrev" aria-label="Previous month">${svg('chevL')}</button><div class="m">${esc(monthName(key).toUpperCase())}</div><button id="mNext" aria-label="Next month" ${isNow ? 'disabled style="opacity:.3"' : ''}>${svg('chevR')}</button></div>
-    <div class="bigtotal"><div class="lbl">SPENT ON DINNERS</div><div class="amt">${money(total, total % 1 !== 0)}<small>of ${money(lo)}–${money(hi)}</small></div>
+    <div class="bigtotal">${entries.length ? wxHTML(budgetWeather(total, wxProj, lo, hi)) : ''}<div class="lbl">SPENT ON DINNERS</div><div class="amt">${money(total, total % 1 !== 0)}<small>of ${money(lo)}–${money(hi)}</small></div>
       <div class="bar"><div class="fill ${total > hi ? 'over' : ''}" style="width:${pct(total)}%"></div><div class="band" style="left:${pct(lo)}%;width:${pct(hi) - pct(lo)}%"></div></div>
       <div class="barlbl"><span>$0</span><span>target ${money(lo)}–${money(hi)}</span></div>
       <p>${esc(msg)}</p>${pace ? `<p class="pace">${esc(pace)}</p>` : ''}</div>
+    ${platesHTML(entries, takeoutCost)}
     ${isNow ? fundCard(total) : ''}
     <div class="sec"><div class="sec-title">Cooked this month<button class="act" id="addOther">+ Add</button><button class="act" id="scanB">Scan receipt</button></div>
-      ${entries.length ? `<ul class="cooked">${entries.map((c) => `<li><div><div class="t">${esc(c.title)}</div><div class="d">${esc(shortDate(c.date))}${c.receipt ? '<span class="est">grocery receipt</span>' : c.inReceipts ? '<span class="est">counted in receipts</span>' : c.estimate ? '<span class="est">estimate</span>' : '<span class="est">receipt</span>'}${c.by ? ' · ' + esc(c.by === 'Both' ? 'both' : c.by) : ''}</div></div><button class="a" data-e="${c.id}">${c.inReceipts ? '—' : money(c.amount, true)}</button></li>`).join('')}</ul>` : '<div class="empty">No dinners logged this month yet. Cook something and it shows up here with what it cost.</div>'}
+      ${entries.length ? `${inkGraph(entries, key, lo, hi)}<ul class="cooked ledger">${entries.map((c) => `<li><div><div class="t">${esc(c.title)}</div><div class="d">${esc(shortDate(c.date))}${c.receipt ? '<span class="est">grocery receipt</span>' : c.inReceipts ? '<span class="est">counted in receipts</span>' : c.estimate ? '<span class="est">estimate</span>' : '<span class="est">receipt</span>'}${c.by ? ' · ' + esc(c.by === 'Both' ? 'both' : c.by) : ''}</div></div><div class="lr"><button class="a" data-e="${c.id}">${c.inReceipts ? '—' : money(c.amount, true)}</button><span class="run">${money(runs[c.id], runs[c.id] % 1 !== 0)}</span></div></li>`).join('')}</ul>` : '<div class="empty">No dinners logged this month yet. Cook something and it shows up here with what it cost.</div>'}
     </div>
     <div class="sec"><div class="sec-title">Us, so far</div>
       <div class="statgrid"><div class="s"><b>${all.length}</b><span>Meals cooked</span></div><div class="s"><b>${entries.length}</b><span>This month</span></div>
@@ -1303,6 +1397,42 @@ function viewBudget() {
   $('#addOther').onclick = () => editEntry(null);
   $('#scanB').onclick = openScan;
   bindFund(viewBudget);
+}
+// ---------------------------------------------------------------- the 2.0 update: the budget as a ledger (#73, #74, #75, #77)
+// #77: the month's spending as weather — sun when we're under, cloud on the line, rain when it's running over
+const BWX = {
+  sun: ['Sunny', '<circle cx="20" cy="20" r="7"/><path d="M20 5v4M20 31v4M5 20h4M31 20h4M9.4 9.4l2.8 2.8M27.8 27.8l2.8 2.8M9.4 30.6l2.8-2.8M27.8 12.2l2.8-2.8"/>'],
+  part: ['Mostly sunny', '<circle cx="15" cy="15" r="6"/><path d="M15 4v3M4 15h3M7.2 7.2l2 2M22.8 7.2l-2 2"/><path d="M14 32h17a6 6 0 0 0 0-12 8 8 0 0 0-15 2 5 5 0 0 0-2 10z"/>'],
+  cloud: ['Cloudy', '<path d="M11 30h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z"/>'],
+  rain: ['Rainy', '<path d="M11 24h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z"/><path d="M14 29l-2 5M21 29l-2 5M28 29l-2 5"/>'],
+};
+function budgetWeather(total, proj, lo, hi) { const v = proj != null ? proj : total; return v < lo * 0.9 ? 'sun' : v <= hi ? 'part' : v <= hi * 1.1 ? 'cloud' : 'rain'; }
+const wxHTML = (k) => `<span class="bwx wx-${k}" title="${BWX[k][0]}"><svg viewBox="0 0 40 40" aria-hidden="true">${BWX[k][1]}</svg><small>${BWX[k][0]}</small></span>`;
+// #74: what the month's dinners cost us against the same nights as takeout, as two plates of coins
+function platesHTML(entries, takeout) {
+  const n = entries.filter((c) => !c.receipt).length; if (!n) return '';
+  const ours = entries.reduce((a, c) => a + mealCost(c), 0); const out = n * takeout; if (out <= 0) return '';
+  const coins = (v) => Math.max(1, Math.round((v / Math.max(out, ours)) * 9));
+  const plate = (v, cls, lbl) => `<div class="plate2 ${cls}"><div class="coins">${Array.from({ length: coins(v) }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><svg class="pl" viewBox="0 0 120 30" aria-hidden="true"><ellipse cx="60" cy="15" rx="56" ry="12"/><ellipse cx="60" cy="15" rx="38" ry="7"/></svg><b>${money(v)}</b><span>${lbl}</span></div>`;
+  return `<div class="card plates"><h3>Cooking vs takeout</h3><div class="plrow">${plate(ours, 'ours', `${n} dinner${n === 1 ? '' : 's'} we cooked`)}${plate(out, 'take', 'the same as takeout')}</div><p class="small">${ours < out ? `We kept <b>${money(out - ours)}</b> this month by cooking ♥` : 'About the same as takeout this month.'}</p></div>`;
+}
+// #73: the month in ink — running total by day against the target band
+function inkGraph(entries, key, lo, hi) {
+  const [y, m] = key.split('-').map(Number); const dim = new Date(y, m, 0).getDate(); const asc = entries.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (!asc.length) return '';
+  let run = 0; const pts = [[0, 0]]; asc.forEach((c) => { run += Number(c.amount || 0); pts.push([+c.date.slice(8, 10), run]); });
+  const top = Math.max(hi * 1.1, run * 1.05); const X = (d) => (8 + (d / dim) * 284).toFixed(1); const Y = (v) => (70 - (v / top) * 62).toFixed(1);
+  return `<svg class="inkg" viewBox="0 0 300 78" role="img" aria-label="Running total this month, ${money(run)}"><rect x="8" y="${Y(hi)}" width="284" height="${(Y(lo) - Y(hi)).toFixed(1)}" class="band"/><text x="290" y="${(+Y(hi) + 7).toFixed(1)}" text-anchor="end">target</text><path class="base" d="M8 70h284"/>
+    <polyline points="${pts.map(([d, v]) => X(d) + ',' + Y(v)).join(' ')}"/><circle cx="${X(pts[pts.length - 1][0])}" cy="${Y(run)}" r="3"/></svg>`;
+}
+function runningTotals(entries) { const asc = entries.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0))); const m = {}; let t = 0; asc.forEach((c) => { t += Number(c.amount || 0); m[c.id] = t; }); return m; }
+// #75: a tiny line of what we've paid for an item (receipts), newest on the right
+function priceSpark(key) {
+  const l = (state.priceLog || {})[key] || []; if (l.length < 2) return '';
+  const v = l.map((x) => x.price); const lo = Math.min(...v), hi = Math.max(...v); const rg = hi - lo || 1;
+  const pts = v.map((p, i) => `${(2 + (i / (v.length - 1)) * 40).toFixed(1)},${(12 - ((p - lo) / rg) * 10).toFixed(1)}`);
+  const last = v[v.length - 1]; const word = last <= lo ? 'lowest we\'ve paid' : last >= hi ? 'highest we\'ve paid' : 'in the usual range';
+  return `<span class="spark" role="img" aria-label="Price trend, ${money(last, true)}, ${word}"><svg viewBox="0 0 44 14"><polyline points="${pts.join(' ')}"/><circle cx="${pts[pts.length - 1].split(',')[0]}" cy="${pts[pts.length - 1].split(',')[1]}" r="1.8"/></svg>${last <= lo ? '<small>low</small>' : ''}</span>`;
 }
 function editEntry(c) {
   const isNew = !c;
@@ -2511,6 +2641,21 @@ function keepsHTML(k) {
     ${k.freezer ? `<li><b>Thaw</b><span>${esc(k.thaw || 'Overnight in the fridge, then reheat until steaming hot, 74°C (165°F) in the centre')}</span></li>` : ''}</ul>
     <p class="small muted">Times from Health Canada and the USDA FoodKeeper.</p></details>`;
 }
+// 2.0 #32: the recipe's family tree — the blend or sauce it shares with our other recipes, drawn as branches
+function familyTreeHTML(id) {
+  if (!SAUCES) return ''; const ok = (x) => x && x !== id && summary(x) && !state.hidden[x];
+  const fams = [];
+  const bi = SAUCES.blendIn || {}; const mine = bi[id];
+  const kids = Object.keys(bi).filter((x) => bi[x][0] === id && ok(x));
+  if (kids.length) fams.push({ root: id, name: 'Made with this blend', kids: kids.map((x) => [x, bi[x][1]]) });
+  else if (mine && summary(mine[0])) fams.push({ root: mine[0], name: 'Our blend', kids: Object.keys(bi).filter((x) => bi[x][0] === mine[0] && (x === id || ok(x))).map((x) => [x, bi[x][1]]) });
+  SAUCES.sauces.forEach((sc) => { const ids = [...new Set([...Object.keys(sc.at || {}), ...(sc.used || [])])]; if (!ids.includes(id)) return; const k = ids.filter((x) => x === id || ok(x)); if (k.length > 1) fams.push({ sauce: sc, name: sc.name, kids: k.map((x) => [x, (sc.at || {})[x] ? 'the ' + sc.at[x] : 'with ' + sc.name]) }); });
+  if (!fams.length) return '';
+  const node = (x, why, me) => { const t = summary(x); return `<a class="fnode${me ? ' me' : ''}" href="#/r/${x}"${me ? ' aria-current="page"' : ''}><b>${esc(t.title)}</b>${why ? `<small>${esc(why)}</small>` : ''}</a>`; };
+  return `<div class="sec"><div class="sec-title">The family tree</div>${fams.slice(0, 2).map((f) => `<div class="ftree">
+    <div class="froot">${f.root ? node(f.root, f.name, f.root === id) : `<span class="fnode sauce"><b>${esc(f.name)}</b><small>shared sauce</small></span>`}</div>
+    <div class="fkids">${f.kids.slice(0, 6).map(([x, why]) => node(x, why, x === id)).join('')}</div></div>`).join('')}</div>`;
+}
 function pairsHTML(r, skip) {
   const ps = (r.pairs || []).map(([id, why]) => [summary(id), why]).filter(([x]) => x && !state.hidden[x.id] && x.id !== skip);
   if (!ps.length) return '';
@@ -2596,7 +2741,7 @@ function openCook(r, s, f) {
       <div class="cbody" id="cBody">${sess.showIngs ? `<div class="k">INGREDIENTS · ${esc(rr.title.toUpperCase())}</div><div class="ings">${rr.groups.map((g) => (g.name ? `<div class="k" style="margin-top:12px">${esc(g.name.toUpperCase())}</div>` : '') + g.items.map((it) => `<div>• ${ingLine(it, d.f, false)}</div>`).join('')).join('')}</div>${state.notes[d.s.id] ? `<div class="k" style="margin-top:16px">OUR NOTES</div><p class="cnotes">${esc(state.notes[d.s.id])}</p>` : ''}`
         : `<div class="k">${esc(rr.title.toUpperCase())}</div>${tg ? `<div class="tgwho ${laneOwner(rr, d.i) === 'both' ? 'both' : ''}">${laneOwner(rr, d.i) === 'both' ? 'Both of you' : esc(laneOwner(rr, d.i)) + '’s step'}</div>` : ''}<h2>${esc(st.title)}</h2>${tg ? (() => { const o = otherOf(sess.who); let j = -1; for (let k = d.i + 1; k < rr.steps.length && j < 0; k++) if (laneOwner(rr, k) === o) j = k; if (j < 0) for (let k = d.i - 1; k >= 0 && j < 0; k--) if (laneOwner(rr, k) === o) j = k; return j >= 0 && laneOwner(rr, d.i) !== 'both' ? `<p class="tgmean">Meanwhile, ${o}: <b>${esc(rr.steps[j].title)}</b></p>` : ''; })() : ''}${d.i === 0 && state.notes[d.s.id] ? `<p class="cnotes">${svg('edit')}${esc(state.notes[d.s.id])}</p>` : ''}${uses.length ? `<div class="cuses">${(st.uses || []).map((ref) => { const t = stepUses(rr, { uses: [ref] }, d.f)[0]; return t ? `<button class="use ${ui.used && ui.used[d.s.id] && ui.used[d.s.id][ref] ? 'on' : ''}" data-use="${esc(ref)}">${esc(t)}</button>` : ''; }).join('')}</div>` : ''}<p>${tx(st.text)}</p>${st.lvNote ? `<p class="lvstep">${esc(st.lvNote)}</p>` : ''}
         ${st.timer ? `<button class="timer ${myT ? 'run' : ''}" id="cTimer">${svg('timer')}<span id="cTimerTxt" ${myT ? `data-tleft="${myT.id}"` : ''}>${myT ? fmtSec(myT.left) : 'Start ' + st.timer + ' min timer'}</span></button><button class="linkbtn csound" id="cSound">${svg('speaker')}Alarm: ${esc((CHIMES[state.settings.chime] || CHIMES.bell)[0])}</button>${myT && myT.left > 180 ? waitTip(rr, d.i) : ''}` : ''}`}
-        ${sess.showIngs ? '' : `${stepArt(st, true)}<button class="rescue" id="cRescue">${svg('heart')}<span>Something going wrong? We can fix it</span></button>`}
+        ${sess.showIngs ? '' : `${stepArt(st, true)}${stepPhotoHTML(d.s.id, d.i)}<button class="rescue" id="cRescue">${svg('heart')}<span>Something going wrong? We can fix it</span></button>`}
         ${sess.hands ? `<p class="handshint">${sess.rec ? 'Listening — say “next”, “back” or “repeat”. ' : ''}Tap anywhere on the right for next, the left for back.</p>` : ''}</div>
       ${!sess.showIngs && !last ? `<div class="cnext"><span>NEXT</span><b>${esc(rr.steps[nm].title)}</b> — ${esc(rr.steps[nm].text.split(/(?<=\.)\s/)[0])}</div>` : ''}
       ${others.length ? `<div class="ttray">${others.map((t) => `<button data-tgo="${t.id}"><b data-tleft="${t.id}">${fmtSec(t.left)}</b><span>${t.label ? esc(short(t.label)) : esc(short(t.dish)) + ' · step ' + (t.step + 1)}</span></button>`).join('')}</div>` : ''}
@@ -2627,6 +2772,7 @@ function openCook(r, s, f) {
     $('#cMusic', el).onclick = openPlaylist;
     $('#cNight', el).onclick = () => { sess.night = !nightOn(sess); draw(); };
     if ($('#cRescue', el)) $('#cRescue', el).onclick = () => openRescue(rr);
+    if ($('#cStPh', el)) { $('#cStPh', el).onclick = (e) => e.stopPropagation(); $('#cStPh input', el).onchange = (e) => shrinkPhoto(e.target.files[0], 520, 0, 0.66).then((data) => { const m = state.stepPhotos || (state.stepPhotos = {}); (m[d.s.id] || (m[d.s.id] = {}))[d.i] = { data, date: todayISO() }; save(); draw(); toast('Saved for next time ♥'); }).catch(() => toast("Couldn't read that photo")); }
     if ($('#cAlign', el)) $('#cAlign', el).onclick = () => { startAlign(sess); draw(); };
     $$('.use', el).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); useIngredient(d.r, d.s.id, b.dataset.use, b); }));
     if ($('#cSound', el)) $('#cSound', el).onclick = () => { nextChime(); draw(); };
@@ -3651,6 +3797,7 @@ const SWEET = [
   'Table for two, perfectly set.', 'Kitchen dance break earned. ♥', 'Proud of us, chef.', 'Good food, better company.',
 ];
 function afterCooked(id, first) {
+  useJars(id); // 2.0 #55
   if (first) { confetti(); playChime('marimba'); }
   const hasPhotoToday = (state.photos[id] || []).some((p) => p.date === todayISO());
   setTimeout(() => {
@@ -3732,7 +3879,7 @@ const ribsHTML = (g) => { const r = (g.from || '').split(', ').filter((f) => RIB
 function grocRow(g, gd) {
   const who = gd && gd.split && gd.split[g.id];
   return `<li data-g="${g.id}" class="swr ${g.checked ? 'done' : ''}"><div class="swb"><span>${svg('check')}${g.checked ? 'Untick' : 'Got it'}</span><span>Delete${svg('close')}</span></div>
-    <div class="swf"><span class="box">${CHECK}</span><span class="txt">${ribsHTML(g)}<span class="gn">${esc(g.name)}</span>${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
+    <div class="swf"><span class="box">${CHECK}</span><span class="txt">${ribsHTML(g)}<span class="gn">${esc(g.name)}</span>${priceSpark(g.key)}${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
     ${gd ? `<button class="whobtn ${who ? 'on' : ''}" data-who="${g.id}" aria-label="Who grabs ${esc(g.name)}">${who ? hat(who, 18) : '<span class="nobody">who?</span>'}</button>` : `<button class="del" data-del="${g.id}" aria-label="Remove ${esc(g.name)}">×</button>`}</div></li>`;
 }
 function dateModeCard(items) {
@@ -3776,7 +3923,7 @@ function viewGrocery() {
     }).join('') || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>'}</div>` : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
     ${items.length ? `<div class="gsummary"><span>${done} checked</span><span style="display:flex;gap:8px"><button class="btn sm ghost" id="gClear" ${done ? '' : 'disabled style="opacity:.4"'}>Clear checked</button><button class="btn sm ghost" id="gAll">Clear all</button></span></div>
     <p class="small muted" style="margin-top:10px">Checking something off marks it “Have it” in the Pantry. Sorted by aisle.</p>` : ''}
-    ${ui.instore ? forgotCard() : dueCard()}
+    ${ui.instore ? forgotCard() : dueCard()}${lowJarsCard()}
   </div>`);
   $('#view .wrap').classList.toggle('instore', !!ui.instore);
   const redraw = () => viewGrocery();
@@ -4591,7 +4738,7 @@ function openPriceList() {
     return { k, p, before, up: before != null && p.price >= before * PRICE_JUMP.ratio && p.price - before >= PRICE_JUMP.min };
   }).sort((a, b) => b.up - a.up || String(a.p.name || a.k).localeCompare(String(b.p.name || b.k)));
   openSheet(`<h2>Prices we've paid</h2><p class="sub">From your scanned receipts. A gold note means it went up a lot since last time.</p>
-    <ul class="cooked prices">${rows.map((x) => `<li><div><div class="t">${esc(x.p.name || x.k)}</div><div class="d">${esc(shortDate(x.p.date))}${x.before != null ? ` · was ${money(x.before, true)}` : ''}${x.up ? ' <span class="upnote">up</span>' : ''}</div></div><b>${money(x.p.price, true)}</b></li>`).join('')}</ul>
+    <ul class="cooked prices">${rows.map((x) => `<li><div><div class="t">${esc(x.p.name || x.k)}</div><div class="d">${esc(shortDate(x.p.date))}${x.before != null ? ` · was ${money(x.before, true)}` : ''}${x.up ? ' <span class="upnote">up</span>' : ''}</div></div><span class="pr">${priceSpark(x.k)}<b>${money(x.p.price, true)}</b></span></li>`).join('')}</ul>
     <div class="foot"><button class="btn primary" data-close>Close</button></div>`);
 }
 
@@ -5793,6 +5940,38 @@ function recapCard(rc, dismiss) {
 // tools/build_index.py reads and checks it). The top entry is the version shown at the foot of Settings, its id drives
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
+{
+ "name": "2.0 update · part 12",
+ "id": "u200l-2026-11",
+ "date": "2026-11-30",
+ "intro": "The budget becomes a ledger, and the shelves learn a few tricks.",
+ "notes": [
+  ["A ledger for dinner money", "Each dinner is written in by hand with a running total beside it, and a little ink line shows the month against our target"],
+  ["Cooking vs takeout", "Two plates of coins show what this month's dinners cost us and what the same nights would have cost as takeout"],
+  ["Budget weather", "Sunny when we're comfortably under, cloudy near the top of the range, rain if it's running over"],
+  ["Price lines", "Items we've scanned on a few receipts show a tiny line of what we've paid, with “low” when it's the best price yet. They're in Prices we've paid too"],
+  ["Jars running low", "A homemade blend or sauce jar steps down each time we cook with it. A low jar looks emptier on the Spice Rack, and the grocery list suggests making more"],
+  ["Sauce of the month", "One sauce a month on the Sauce Shelf, with a tip and dinners to try it in"],
+  ["Fill a jar", "On a sauce, pick 125, 250 or 500 ml and the amounts change to fill that jar"],
+  ["The spice wheel", "Under the Spice Rack: our dried herbs and mild spices round a wheel. Tap one to see what goes with it and how strong it is"]
+ ]
+},
+{
+ "name": "2.0 update · part 11",
+ "id": "u200k-2026-11",
+ "date": "2026-11-30",
+ "intro": "The recipe page gets more of us in it.",
+ "notes": [
+  ["Gear, drawn", "“Gear you'll need” shows a little sketch of each thing. Tap them off as you pull them out"],
+  ["Pin it to the top", "Pin a Fix-it tip or our own note, and it sits under the title next time. Tap × to unpin"],
+  ["What this step needs", "Scroll down to the method and the bar at the top shows the ingredients for the step you're on"],
+  ["The family tree", "Recipes that share one of our spice blends or sauces show how they're related, with a tap to each"],
+  ["Ours or the book's", "Once we've added a photo, tap the button on the big photo: the book's, a split you can drag, then ours"],
+  ["Snap the plate, snap a step", "Marking a dinner cooked offers a framed plate photo. In cook mode, snap any step to see how it should look next time"],
+  ["A well-loved page", "After a few cooks, a page picks up a faint coffee ring and a dust of flour (off with Kitchen textures)"],
+  ["Small touches", "Hand-drawn dividers on Home, old-style numbers on the time tiles, a warm tint on our own photos, and the top photo drifts gently as you scroll (off in Calm mode)"]
+ ]
+},
 {
  "name": "2.0 update · part 10",
  "id": "u200j-2026-11",
@@ -7055,13 +7234,14 @@ const pct = (v, of) => (v / of * 100).toFixed(3) + '%';
 function blendJars() { return visibleRecipes().filter((r) => r.category === 'spice-blends').sort((a, b) => a.num - b.num).slice(0, 8); }
 function jarBtn(r, i) {
   const n = pad2(r.num);
-  return `<button class="jar" data-blend="${r.id}" aria-label="${esc(r.title)}" style="left:${pct(RACK_X[i % 4], 366)};top:${pct(RACK_Y[Math.floor(i / 4)], 290)}">
+  const lv = jarLevelOf(r.title); const low = lv === 'low' || lv === 'out';
+  return `<button class="jar${low ? ' low' + (lv === 'out' ? ' out' : '') : ''}" data-blend="${r.id}" aria-label="${esc(r.title)}${low ? ` (jar ${lv === 'out' ? 'empty' : 'low'})` : ''}" style="left:${pct(RACK_X[i % 4], 366)};top:${pct(RACK_Y[Math.floor(i / 4)], 290)}">
     <img class="jb" src="${SHELF}jar-${n}.webp" alt="" decoding="async"><img class="jc" src="${SHELF}jarcap-${n}.webp" alt="" decoding="async"></button>`;
 }
 function spiceRackHTML() {
   const jars = blendJars(); if (!jars.length) return '';
   return `<div class="sec shelfsec"><div class="sec-title">Spice Rack<a class="act" href="#/c/spice-blends">${jars.length} blends ›</a></div>
-    <div class="rack"><img class="rk" src="${SHELF}rack-back.webp" alt="" decoding="async">${jars.map(jarBtn).join('')}<img class="rk front" src="${SHELF}rack-front.webp" alt="" decoding="async"></div></div>`;
+    <div class="rack"><img class="rk" src="${SHELF}rack-back.webp" alt="" decoding="async">${jars.map(jarBtn).join('')}<img class="rk front" src="${SHELF}rack-front.webp" alt="" decoding="async"></div><a class="linkbtn wheellink" href="#/wheel">The spice wheel: what goes with what ›</a></div>`;
 }
 function bottleBtn(s, i) {
   return `<button class="bottle" data-sauce="${s.id}" aria-label="${esc(s.name)}" style="left:${pct(BIN_X[i], 362)}">
@@ -7071,7 +7251,8 @@ function binHTML(list) { return `<div class="bin"><img class="bk" src="${SHELF}b
 function sauceShelfHTML() {
   if (!SAUCES) return '';
   const list = HOME_SAUCES.map(sauceById).filter(Boolean);
-  return `<div class="sec shelfsec"><div class="sec-title">Sauce Shelf<a class="act" href="#/sauces">${SAUCES.sauces.length} sauces ›</a></div>${binHTML(list)}</div>`;
+  const som = sauceOfMonth();
+  return `<div class="sec shelfsec"><div class="sec-title">Sauce Shelf<a class="act" href="#/sauces">${SAUCES.sauces.length} sauces ›</a></div>${binHTML(list)}${som ? `<a class="linkbtn wheellink" href="#/sauce/${som.id}">Sauce of the month: ${esc(som.name)} ›</a>` : ''}</div>`;
 }
 // #45: tip the jar or bottle and pop its lid, then open the card (straight away in Calm mode / Reduce Motion)
 function popThen(btn, fn) {
@@ -7096,7 +7277,7 @@ function sauceBody(s, lv) {
   const note = lv === 'basic' ? s.basic : lv === 'fancy' ? s.fancy : '';
   return `<div class="segtext qlv" role="group" aria-label="Level">${RLEVELS.map(([k, l]) => `<button data-sl="${k}" class="${lv === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${note ? `<p class="qnote"><b>${LEVEL_NAME[lv]}:</b> ${esc(note)}</p>` : ''}
-    <div class="qsec">What goes in<span>${esc(s.makes)}</span></div><ul class="qings">${s.items.map((it) => `<li>${ingLine(it, 1, false)}</li>`).join('')}</ul>
+    ${jarChips(s)}<div class="qsec">What goes in<span>${sauceJar(s.id) && sauceMl(s) ? `Fills a ${sauceJar(s.id)} ml jar` : esc(s.makes)}</span></div><ul class="qings">${s.items.map((it) => `<li>${ingLine(it, sauceJar(s.id) && sauceMl(s) ? sauceJar(s.id) / sauceMl(s) : 1, false)}</li>`).join('')}</ul>
     <div class="qsec">How to make it</div><ol class="qsteps">${s.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
     <div class="qsec">How long it keeps</div><p class="qkeep">Fridge: <b>${esc(s.keeps.fridge)}</b> · Freezer: <b>${s.keeps.freezer ? esc(s.keeps.freezer) : 'no'}</b>${s.keeps.tip ? `<br><span>${esc(s.keeps.tip)}</span>` : ''}</p>
     ${s.used.length ? `<div class="qsec">Used in</div>${usedRow(s.used)}` : ''}${s.goes.length ? `<div class="qsec">Great with</div>${usedRow(s.goes)}` : ''}`;
@@ -7110,6 +7291,7 @@ function openSauceCard(id) {
   const draw = (el) => {
     $('.qbody', el).innerHTML = sauceBody(s, sauceLv(id));
     $$('[data-sl]', el).forEach((b) => (b.onclick = () => { setSauceLv(id, b.dataset.sl); draw(el); }));
+    bindJarChips(el, s, () => draw(el));
     $$('a', el).forEach((a) => a.addEventListener('click', () => closeSheet(true)));
   };
   openSheet(`<div class="qcard"><div class="qk">Sauce Shelf · ${esc(fam)}</div><h2 class="qt">${esc(s.name)}</h2><div class="qbody"></div>
@@ -7121,6 +7303,7 @@ function viewSauces() {
   const fams = SAUCES.families.map(([k, n]) => [k, n, SAUCES.sauces.filter((s) => s.family === k)]).filter((f) => f[2].length);
   render(`<div class="wrap sauces"><div class="kicker">From every recipe<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The Sauce Shelf</h1>
     <p class="lead" style="margin-top:6px">Every sauce, gravy, glaze and dip in our book, each one its own little recipe.</p>
+    ${sauceMonthHTML()}
     ${fams.map(([k, n, list]) => `<div class="sec shelfsec"><div class="sec-title">${esc(n)}<span class="act">${list.length}</span></div>
       ${Array.from({ length: Math.ceil(list.length / 5) }, (_, i) => binHTML(list.slice(i * 5, i * 5 + 5))).join('')}
       <div class="slist">${list.map((s) => `<a href="#/sauce/${s.id}">${esc(s.name)}</a>`).join('')}</div></div>`).join('')}</div>`, 'sauces');
@@ -7137,6 +7320,7 @@ function viewSauce(id) {
       <div class="qcard page">${sauceBody(s, sauceLv(id))}</div>${s.keeps ? `<button class="btn ghost block" id="jarBtn" style="margin-top:14px">${svg('jar')}We made a batch · jar label</button>` : ''}</div>`, 'sauce-' + id);
     if ($('#jarBtn')) $('#jarBtn').onclick = () => openJarLabel(s.name, s.keeps, 'sauces');
     $$('[data-sl]').forEach((b) => (b.onclick = () => { setSauceLv(id, b.dataset.sl); draw(); }));
+    bindJarChips($('#view'), s, draw);
     const p = $('[data-pop]'); if (p) p.onclick = () => popThen(p, () => {});
   };
   draw(); kSound('lid');
@@ -7319,7 +7503,7 @@ function crumbTrail(h) {
   if (/^#\/guide$/.test(h)) return [R, ['#/library', 'Library'], [null, 'Guide']];
   if (/^#\/acura\/safety$/.test(h)) return [TAB_HOME.acura, [null, 'Food safety']];
   if (TAB_ROOTS[h] !== undefined || /^#\/(book|add|settings|scan|ideas|christmas|holiday)/.test(h)) return null;
-  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
+  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', wheel: 'Spice wheel', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
   m = /^#\/([a-z]+)/.exec(h); return m && names[m[1]] ? [tab, [null, names[m[1]]]] : null;
 }
 function addCrumbs(h) {
@@ -7331,11 +7515,23 @@ function addCrumbs(h) {
 let runObs = null;
 function runningHead(cat, title) {
   if (runObs) { runObs.disconnect(); runObs = null; }
+  { const vv = $('#view'); if (vv && vv._need) { vv.removeEventListener('scroll', vv._need); vv._need = null; } }
   const h1 = $('#view .r-head .h1'); const v = $('#view'); $$('.runhead', v).forEach((x) => x.remove()); if (!h1 || !('IntersectionObserver' in window)) return;
   v.insertAdjacentHTML('afterbegin', `<div class="runhead" aria-hidden="true"><span>${esc(cat)}<i>·</i>${esc(title)}</span></div>`);
   const rh = $('.runhead', v);
   runObs = new IntersectionObserver(([e]) => { rh.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < e.rootBounds.top + 40); }, { root: v, threshold: 0 });
   runObs.observe(h1);
+  needNow(v, rh);
+}
+// 2.0 #25: while reading the method, the running head also shows what the step on screen needs (from its ingredient chips)
+function needNow(v, rh) {
+  const steps = $$('.checklist.steps > li', v); if (!steps.length) return;
+  $('span', rh).insertAdjacentHTML('beforeend', '<b class="need" hidden></b>'); const nb = $('.need', rh); let raf = 0;
+  const upd = () => { raf = 0; const top = v.getBoundingClientRect().top; const line = top + v.clientHeight * 0.4;
+    const li = steps.find((x) => { const b = x.getBoundingClientRect(); return b.top <= line && b.bottom > top + 60; });
+    const need = li ? $$('.use', li).filter((u) => !u.classList.contains('on')).map((u) => u.textContent) : [];
+    const t = need.length ? `Step ${+li.dataset.s + 1} · ${need.slice(0, 4).join(', ')}${need.length > 4 ? ` + ${need.length - 4} more` : ''}` : ''; if (nb.textContent !== t) { nb.textContent = t; nb.hidden = !t; } };
+  v._need = () => { if (!raf) raf = requestAnimationFrame(upd); }; v.addEventListener('scroll', v._need, { passive: true });
 }
 // 2.0 #17: hold a tab for its shortcuts (power moves without clutter); a normal tap still just opens the tab
 const TAB_SHORTCUTS = {
@@ -7492,6 +7688,83 @@ function openSauceSwap(rid, groupName) {
 }
 // #53: made a batch of a sauce or blend? A dated jar label, and the jar goes on the pantry shelf with its best-by date
 function keepDays(txt) { const m = /(\d+)(?:\s*[–-]\s*(\d+))?\s*(day|week|month)/i.exec(txt || ''); if (!m) return null; const n = +(m[2] || m[1]); return n * ({ day: 1, week: 7, month: 30 }[m[3].toLowerCase()]); }
+// ---------------------------------------------------------------- the 2.0 update: shelf extras (#55, #56, #57, #58)
+// #55: a homemade jar (from a jar label) steps down a level each time a dinner that uses it is cooked; the rack jar
+// looks emptier when it's low, and the grocery list suggests making more
+const jarKey = (name) => pantryKey(name + ' homemade');
+function jarLevelOf(name) { const p = state.pantry[jarKey(name)]; return p && p.jar ? p.level : null; }
+function useJars(rid) {
+  if (!SAUCES) return; const names = [];
+  const bi = (SAUCES.blendIn || {})[rid]; if (bi && summary(bi[0])) names.push(summary(bi[0]).title);
+  SAUCES.sauces.forEach((sc) => { if ((sc.at || {})[rid]) names.push(sc.name); });
+  let ch = false; names.forEach((n) => { const p = state.pantry[jarKey(n)]; if (p && p.jar && LEVEL_DOWN[p.level]) { p.level = LEVEL_DOWN[p.level]; p.at = now(); ch = true; } });
+  if (ch) save();
+}
+function lowJarsCard() {
+  const l = blendJars().filter((r) => ['low', 'out'].includes(jarLevelOf(r.title))); if (!l.length) return '';
+  return `<div class="sec forgot lowjars"><div class="sec-title">Jars running low</div><div class="chips">${l.map((r) => `<a class="chip" href="#/r/${r.id}">${svg('jar')}Make more ${esc(r.title)}<small>${jarLevelOf(r.title) === 'out' ? 'empty' : 'low'}</small></a>`).join('')}</div></div>`;
+}
+// #56: one sauce a month, the same all month, with a tip and two dinners to use it in
+function sauceOfMonth(mk = monthKey()) {
+  if (!SAUCES) return null; const pool = SAUCES.sauces.filter((x) => [...x.used, ...x.goes].filter((id) => summary(id) && !state.hidden[id]).length >= 1 && (x.keeps && x.keeps.tip || x.basic || x.fancy));
+  if (!pool.length) return null; let h = 7; for (const ch of mk + 'sauce') h = (h * 31 + ch.charCodeAt(0)) >>> 0; return pool[h % pool.length];
+}
+function sauceMonthHTML() {
+  const sc = sauceOfMonth(); if (!sc) return ''; const month = new Date().toLocaleDateString('en-CA', { month: 'long' });
+  const ids = [...new Set([...sc.used, ...sc.goes])].filter((id) => summary(id) && !state.hidden[id]).slice(0, 2);
+  return `<div class="card som"><div class="kicker">Sauce of the month · ${esc(month)}<span class="rule"></span></div>
+    <a class="somh" href="#/sauce/${sc.id}"><img src="${SHELF}bottle-${sc.id}.webp" alt="" decoding="async"><span><b>${esc(sc.name)}</b><small>${esc(sc.keeps && sc.keeps.tip ? sc.keeps.tip : sc.fancy || sc.basic)}</small></span></a>
+    ${ids.length ? `<div class="qsec">Try it in</div>${usedRow(ids)}` : ''}</div>`;
+}
+// #57: sauces measured by the jar — the amounts scale to fill a 125, 250 or 500 ml jar
+const JARS_ML = [125, 250, 500];
+function sauceMl(s) {
+  const m = /(\d+)?\s*([½⅓¼¾⅔])?\s*cups?/i.exec(s.makes || ''); if (!m || (!m[1] && !m[2])) return null;
+  return ((+m[1] || 0) + ({ '½': 0.5, '⅓': 1 / 3, '¼': 0.25, '¾': 0.75, '⅔': 2 / 3 }[m[2]] || 0)) * 250;
+}
+const sauceJar = (id) => (ui.sjar || {})[id] || 0;
+function jarChips(s) {
+  const ml = sauceMl(s); if (!ml) return ''; const j = sauceJar(s.id);
+  return `<div class="jarfill" role="group" aria-label="Make enough for"><span>Fill a jar</span>${[0, ...JARS_ML].map((v) => `<button data-sj="${v}" class="${j === v ? 'on' : ''}" aria-pressed="${j === v}">${v ? v + ' ml' : 'As written'}</button>`).join('')}</div>`;
+}
+function bindJarChips(root, s, redraw) { $$('[data-sj]', root).forEach((b) => (b.onclick = () => { const m = ui.sjar || (ui.sjar = {}); const v = +b.dataset.sj; if (v) m[s.id] = v; else delete m[s.id]; redraw(); })); }
+// #58: the spice wheel — our dried herbs and mild spices round a circle; tap one for what it goes with and how strong it is
+const SPICE_WHEEL = [
+  ['oregano', 'Oregano', 'h', 2, ['basil', 'thyme', 'garlic', 'onion', 'paprika', 'chili'], 'Pizza and pasta sauce, Greek chicken, tacos'],
+  ['basil', 'Basil', 'h', 1, ['oregano', 'thyme', 'garlic', 'parsley'], 'Tomato sauces, soups, garlic bread'],
+  ['thyme', 'Thyme', 'h', 2, ['rosemary', 'oregano', 'parsley', 'garlic', 'onion'], 'Roast chicken, gravy, stews and potatoes'],
+  ['rosemary', 'Rosemary', 'h', 3, ['thyme', 'garlic', 'paprika', 'parsley'], 'Roast potatoes, pork and lamb — crush it, a little goes far'],
+  ['parsley', 'Parsley', 'h', 1, ['basil', 'thyme', 'dill', 'garlic', 'rosemary'], 'Finishing pasta, potatoes and fish; it brightens anything'],
+  ['dill', 'Dill', 'h', 2, ['parsley', 'garlic', 'onion'], 'Salmon, tzatziki, ranch and potato salad'],
+  ['paprika', 'Paprika', 's', 1, ['cumin', 'garlic', 'onion', 'oregano', 'chili', 'rosemary'], 'Colour and gentle sweetness: chicken rubs, goulash, devilled eggs'],
+  ['cumin', 'Cumin', 's', 3, ['paprika', 'chili', 'oregano', 'garlic', 'cinnamon'], 'Tacos, chili and shawarma — warm and earthy, start small'],
+  ['chili', 'Chili powder', 's', 2, ['cumin', 'paprika', 'oregano', 'garlic', 'onion'], 'Our mild blend, not hot: tacos and chili'],
+  ['garlic', 'Garlic', 'a', 2, ['oregano', 'basil', 'thyme', 'rosemary', 'parsley', 'dill', 'paprika', 'cumin', 'chili', 'onion'], 'Nearly everything savoury'],
+  ['onion', 'Onion', 'a', 1, ['garlic', 'paprika', 'thyme', 'oregano', 'dill', 'chili'], 'Rubs, burgers, dips and gravies'],
+  ['cinnamon', 'Cinnamon', 'w', 3, ['cumin'], 'Baking, oatmeal, and a pinch in chili or shawarma'],
+];
+const SW_KIND = { h: 'Herb', s: 'Warm spice', a: 'Allium', w: 'Sweet spice' };
+function viewWheel() {
+  setTop({ title: 'SPICE WHEEL', back: '#/' });
+  const N = SPICE_WHEEL.length; const pos = (i) => { const a = (i / N) * Math.PI * 2 - Math.PI / 2; return [50 + Math.cos(a) * 40, 50 + Math.sin(a) * 40]; };
+  const idx = Object.fromEntries(SPICE_WHEEL.map((x, i) => [x[0], i]));
+  let cur = ui.wheel || 'oregano';
+  const draw = () => {
+    const c = SPICE_WHEEL[idx[cur]]; const [cx, cy] = pos(idx[cur]);
+    $('#swLines').innerHTML = c[4].map((k) => { const [x, y] = pos(idx[k]); return `<path d="M${cx} ${cy}Q50 50 ${x} ${y}"/>`; }).join('');
+    $$('.swn').forEach((b) => { const k = b.dataset.sw; b.classList.toggle('on', k === cur); b.classList.toggle('pal', c[4].includes(k)); b.setAttribute('aria-pressed', String(k === cur)); });
+    $('#swInfo').innerHTML = `<h3>${esc(c[1])}</h3><p class="swk">${SW_KIND[c[2]]} · <span class="swdots" aria-label="Strength ${c[3]} of 3">${[1, 2, 3].map((n) => `<i class="${n <= c[3] ? 'on' : ''}"></i>`).join('')}</span>${c[3] === 3 ? ' strong — use a light hand' : c[3] === 2 ? ' medium' : ' gentle'}</p>
+      <p><b>Goes with</b> ${c[4].map((k) => esc(SPICE_WHEEL[idx[k]][1].toLowerCase())).join(', ')}</p><p><b>Great in</b> ${esc(c[5])}</p>`;
+  };
+  render(`<div class="wrap wheelpg"><div class="kicker">Season with confidence<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The spice wheel</h1>
+    <p class="lead" style="margin-top:6px">Our dried herbs and mild spices. Tap one to see what it goes with. None of these bring heat.</p>
+    <div class="swheel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="ring"/><g id="swLines"></g></svg>
+      ${SPICE_WHEEL.map((x, i) => { const [l, t] = pos(i); return `<button class="swn k-${x[2]}" data-sw="${x[0]}" style="left:${l}%;top:${t}%">${esc(x[1])}</button>`; }).join('')}</div>
+    <div class="card swinfo" id="swInfo" aria-live="polite"></div>
+    <p class="small muted" style="margin-top:10px">Dried herbs are stronger than fresh, so the recipes use less. Crumble them between your fingers to wake them up.</p></div>`, 'wheel');
+  $$('.swn').forEach((b) => (b.onclick = () => { cur = ui.wheel = b.dataset.sw; draw(); }));
+  draw();
+}
 function openJarLabel(name, keeps, cat) {
   const opts = [['fridge', 'Fridge', keepDays(keeps.fridge)], ['freezer', 'Freezer', keepDays(keeps.freezer)], ['cupboard', 'Cupboard', keepDays(keeps.room)]].filter((o) => o[2]);
   if (!opts.length) return;

@@ -1,6 +1,6 @@
 /* Our Kitchen service worker — offline support.
    VERSION and the PRECACHE list are rewritten by tools/build_index.py. */
-const VERSION = '019ceeb5b2';
+const VERSION = '920951944c';
 const CACHE = 'our-kitchen-' + VERSION;
 const VENDOR = 'ok-vendor-tesseract-5.1.1';
 const PRECACHE = /*PRECACHE*/[
@@ -11,6 +11,7 @@ const PRECACHE = /*PRECACHE*/[
   "./assets/bg-dark.webp",
   "./assets/bg-light.webp",
   "./assets/grain.png",
+  "./assets/ring.svg",
   "./assets/tex-dark.webp",
   "./assets/tex-light.webp",
   "./assets/acura/apple-carrot-bites-sm.webp",
@@ -53,6 +54,9 @@ const PRECACHE = /*PRECACHE*/[
   "./assets/acura/sweet-potato-chews.webp",
   "./assets/acura/turkey-sweet-potato-bites-sm.webp",
   "./assets/acura/turkey-sweet-potato-bites.webp",
+  "./assets/div/spoon.svg",
+  "./assets/div/sprig.svg",
+  "./assets/div/whisk.svg",
   "./assets/empty/acura.svg",
   "./assets/empty/heart.svg",
   "./assets/empty/note.svg",

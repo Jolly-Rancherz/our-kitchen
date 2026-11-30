@@ -1676,7 +1676,9 @@ body.book{--ink:#16204A;--ink2:#4A3526;--muted:#7A6450;--kicker:#6A2440;--group:
 .pick-card{touch-action:pan-y;will-change:transform}
 .pick .btnrow .btn,.quick .btn{white-space:nowrap;min-width:0}
 .pick .btnrow .btn,.quick .btn:not(.wide){height:44px;font-size:.86rem;padding:0 8px}
-#homeBody>.sec+.sec::before,#homeBody>.sec+.nudge+.sec::before{content:"";display:block;height:1px;margin:0 8% 16px;background:linear-gradient(90deg,transparent,var(--line-gold),transparent)}
+#homeBody>.sec+.sec::before,#homeBody>.sec+.nudge+.sec::before{content:"";display:block;height:16px;margin:0 8% 12px;background:url(../assets/div/whisk.svg) center/auto 16px no-repeat,linear-gradient(90deg,transparent,var(--line-gold) 25%,transparent 40%,transparent 60%,var(--line-gold) 75%,transparent) center/100% 1px no-repeat}
+#homeBody>.sec:nth-child(3n+1)::before{background-image:url(../assets/div/sprig.svg),linear-gradient(90deg,transparent,var(--line-gold) 25%,transparent 40%,transparent 60%,var(--line-gold) 75%,transparent)}
+#homeBody>.sec:nth-child(3n+2)::before{background-image:url(../assets/div/spoon.svg),linear-gradient(90deg,transparent,var(--line-gold) 25%,transparent 40%,transparent 60%,var(--line-gold) 75%,transparent)}
 /* update 10.6: prices and totals use even-width digits so columns line up (Budget, Grocery, Pantry) */
 #view .amt,#view .pill,#view button{font-variant-numeric:tabular-nums}
 /* update 11: Pantry stock buttons get a taller tap target; Grocery trip card shows how much is in the cart */
@@ -2562,3 +2564,149 @@ html[data-theme="dark"] .ribs i,html[data-theme="dark"] .riblegend i{filter:brig
 .gift-box::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;height:8px;border-radius:2px;background:var(--tile1)}
 .gift-box::after{content:"";position:absolute;left:12px;top:-5px;bottom:0;width:6px;background:var(--gold)}
 .gift-box i{position:absolute;left:7px;top:-12px;width:16px;height:9px;border:3px solid var(--gold);border-bottom:0;border-radius:8px 8px 0 0}
+
+/* ---- the 2.0 update: the recipe page, part two ---- */
+/* #43 old-style figures in the meta line and the stat tiles */
+.stat b,.stamp b,.cstamp b,.h1{font-variant-numeric:oldstyle-nums proportional-nums}
+/* #100 a gentle warm grade on our own photos only */
+.ph img,.hero .tile img.ourph{filter:sepia(.14) saturate(1.06) contrast(1.03) brightness(1.01)}
+/* #29 gear sketches */
+.gearsk{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:8px}
+.gk{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink2);font:inherit;font-size:.74rem;line-height:1.2;text-align:center;cursor:pointer;min-height:44px}
+.gk svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:#3E5A9E}
+html[data-theme="dark"] .gk svg{color:#C9B8E8}
+.gk span{overflow-wrap:anywhere}
+.gk.on{border-color:var(--gold);background:rgba(201,162,74,.12)}
+.gk.on svg{color:var(--gold)}
+.gk.on span{text-decoration:line-through;text-decoration-color:var(--gold)}
+/* #99 pinned tips */
+.tack{display:inline-block;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E8C46A,#9E7A2A);box-shadow:0 1px 1px rgba(0,0,0,.3);flex:none;margin-right:6px;vertical-align:-1px}
+.pinned{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.pin1{display:flex;align-items:flex-start;gap:2px;padding:7px 4px 7px 9px;background:rgba(201,162,74,.12);border-left:2px solid var(--gold);font-size:.84rem;line-height:1.35;color:var(--ink)}
+.pin1 .tack{margin-top:4px}
+.pin1 span{flex:1;overflow-wrap:anywhere}
+.pin1 .x{flex:none;width:28px;height:28px;border:0;background:none;color:var(--ink2);font-size:1.1rem;cursor:pointer;margin:-4px 0}
+.pinbtn{display:inline-flex;align-items:center;margin:2px 0 8px;font-size:.8rem}
+/* #38 a well-used page: coffee ring and flour (fades in with use) */
+.r-head.rc23.loved::after{content:"";position:absolute;right:-14px;bottom:-18px;width:96px;height:96px;background:url(../assets/ring.svg) center/contain no-repeat;pointer-events:none;opacity:.35;transform:rotate(-18deg)}
+.r-head.rc23.loved.l2::after{opacity:.55}
+.r-head.rc23.loved.l3::after{opacity:.75;width:110px;height:110px}
+html[data-theme="dark"] .r-head.rc23.loved::after{filter:invert(.85)}
+html.notex .r-head.rc23.loved::after{display:none}
+/* #25 the step on screen's ingredients ride along in the running head */
+.runhead .need{display:block;margin-top:3px;font-family:var(--f-body);font-weight:600;font-size:.72rem;letter-spacing:0;text-transform:none;color:var(--ink);text-wrap:pretty}
+.runhead .need[hidden]{display:none}
+/* #102 ours vs the book */
+.hero .tile img.ourph{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x,100%));transition:clip-path .35s ease}
+.cmpline{position:absolute;top:0;bottom:0;left:var(--x,100%);width:2px;margin-left:-1px;background:var(--gold);opacity:0;pointer-events:none;transition:left .35s ease,opacity .2s}
+.cmpline.on{opacity:1}
+.cmpline.on::after{content:"";position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.cmpbtn{position:absolute;top:10px;left:10px;z-index:2;min-height:32px;padding:5px 11px;border:1px solid rgba(246,240,228,.5);border-radius:16px;background:rgba(34,42,92,.78);color:#F6F0E4;font:600 .74rem var(--f-body);cursor:pointer;max-width:calc(100% - 20px)}
+html.calm .hero .tile img.ourph,html.calm .cmpline{transition:none}
+/* #47 parallax room */
+.hero .tile img.px{transform:scale(1.18);will-change:transform}
+/* #64 the finished-plate frame */
+.plateph{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px;border:1px dashed var(--line-gold);border-radius:6px;cursor:pointer}
+.plateph .pf{position:relative;flex:none;width:72px;height:54px;border-radius:3px;background:var(--tile1) center/cover no-repeat}
+.plateph .pf i{position:absolute;width:12px;height:12px;border:2px solid var(--gold)}
+.plateph .pf i:nth-child(1){left:4px;top:4px;border-right:0;border-bottom:0}.plateph .pf i:nth-child(2){right:4px;top:4px;border-left:0;border-bottom:0}
+.plateph .pf i:nth-child(3){left:4px;bottom:4px;border-right:0;border-top:0}.plateph .pf i:nth-child(4){right:4px;bottom:4px;border-left:0;border-top:0}
+.plateph .pt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.plateph b{font-size:.9rem}.plateph small{font-size:.76rem;color:var(--ink2);line-height:1.3}
+/* #104 step photos in cook mode */
+.stphbtn{display:inline-flex;align-items:center;gap:6px;margin:10px 0 2px;cursor:pointer}
+.stphbtn svg{width:16px;height:16px}
+.stph{margin:12px 0 4px}
+.stph img{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:4px;filter:sepia(.14) saturate(1.06) contrast(1.03)}
+.stph figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin-top:5px;font-size:.78rem;opacity:.85}
+.stph .stphbtn{margin:0}
+/* #32 the family tree */
+.ftree{display:flex;flex-direction:column;align-items:center;margin-bottom:14px}
+.froot{position:relative;padding-bottom:14px;max-width:80%}
+.froot::after{content:"";position:absolute;left:50%;bottom:0;height:14px;border-left:1.5px solid var(--gold)}
+.fkids{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 8px;padding-top:14px;border-top:1.5px solid var(--gold);width:100%}
+.fkids .fnode{position:relative;flex:1 1 130px;max-width:48%}
+.fkids .fnode::before{content:"";position:absolute;left:50%;top:-15px;height:14px;border-left:1.5px solid var(--gold)}
+.fnode{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line-gold);border-radius:4px;background:var(--card);color:var(--ink);text-decoration:none;text-align:center;line-height:1.25}
+.fnode b{font-size:.84rem;overflow-wrap:anywhere}
+.fnode small{font-size:.72rem;color:var(--ink2);overflow-wrap:anywhere}
+.fnode.me{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.fnode.sauce{background:rgba(201,162,74,.12)}
+/* ---- the 2.0 update: the budget as a ledger ---- */
+/* #77 budget weather */
+.bigtotal{position:relative}
+.bwx{position:absolute;top:11px;right:12px;display:flex;align-items:center;gap:5px;max-width:45%}
+.bwx svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bwx small{font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.15}
+.bwx.wx-sun,.bwx.wx-part{color:var(--gold)}
+.bwx.wx-cloud{color:#C9B8E8}.bwx.wx-rain{color:#C9B8E8}
+/* #74 two plates of coins */
+.plates h3{margin-bottom:8px}
+.plrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plate2{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.plate2 .coins{display:flex;flex-direction:column-reverse;align-items:center;height:74px;justify-content:flex-start;margin-bottom:-12px;position:relative;z-index:1}
+.plate2 .coins i{display:block;width:34px;height:8px;margin-top:-1px;border-radius:50%;background:linear-gradient(#E3C276,#B08A34);border:1px solid #8E6C24;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.plate2 .coins i:nth-child(odd){transform:translateX(1.5px)}
+.plate2 .pl{width:100%;max-width:120px;height:30px;fill:#F6F0E4;stroke:#9AA0B4;stroke-width:1.2}
+html[data-theme="dark"] .plate2 .pl{fill:#2E3570;stroke:#7E86B8}
+.plate2.take .coins i{background:linear-gradient(#D9D2C4,#A69E8E);border-color:#8A826F}
+.plate2 b{font-family:"Cinzel";font-weight:700;font-size:1.05rem;margin-top:4px;font-variant-numeric:oldstyle-nums}
+.plate2 span{font-size:.74rem;color:var(--ink2);line-height:1.25}
+.plates p{margin-top:8px;text-align:center}
+/* #73 ledger */
+.inkg{display:block;width:100%;height:auto;margin:2px 0 6px}
+.inkg .band{fill:rgba(201,162,74,.14)}
+.inkg .base{stroke:var(--line);stroke-width:1}
+.inkg polyline{fill:none;stroke:#3E5A9E;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+html[data-theme="dark"] .inkg polyline{stroke:#C9B8E8}
+.inkg circle{fill:var(--gold)}
+.cooked.ledger{background-image:linear-gradient(90deg,transparent calc(100% - 92px),rgba(201,162,74,.35) calc(100% - 92px),rgba(201,162,74,.35) calc(100% - 91px),transparent calc(100% - 91px))}
+.cooked.ledger .t{font-family:var(--f-note);font-size:1.12rem;font-weight:600;line-height:1.15}
+.cooked.ledger .lr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:80px}
+.cooked.ledger .run{font-family:"Cinzel";font-size:.72rem;color:var(--muted);font-variant-numeric:oldstyle-nums}
+.cooked.ledger .run::before{content:"= "}
+/* #75 price sparkline */
+.spark{display:inline-flex;align-items:center;gap:3px;margin-left:6px;vertical-align:middle}
+.spark svg{width:40px;height:13px;fill:none;stroke:var(--muted);stroke-width:1.3;stroke-linejoin:round;overflow:visible}
+.spark circle{fill:var(--gold);stroke:none}
+.spark small{font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-deep,#9E7A2A)}
+.cooked.prices .pr{display:flex;align-items:center;gap:6px}
+.bigtotal:has(.bwx) .lbl{padding-right:46%}
+/* ---- the 2.0 update: shelf extras ---- */
+/* #55 a low jar shows glass where the spice was (beside and below the label) */
+.jar.low::after{content:"";position:absolute;left:7%;right:7%;top:33%;bottom:6%;pointer-events:none;--gl:linear-gradient(rgba(236,239,246,.93),rgba(236,239,246,.93));
+  background:var(--gl) 0 0/5% 62.3% no-repeat,var(--gl) 100% 0/5% 62.3% no-repeat,var(--gl) 0 79.2%/100% 21.3% no-repeat}
+.jar.low.out::after{background:var(--gl) 0 0/5% 62.3% no-repeat,var(--gl) 100% 0/5% 62.3% no-repeat,var(--gl) 0 96.9%/100% 35.7% no-repeat}
+.lowjars .chip{text-decoration:none}
+/* #56 sauce of the month */
+.som{margin-top:14px}
+.somh{display:flex;align-items:center;gap:12px;margin-top:8px;color:var(--ink);text-decoration:none}
+.somh img{width:52px;height:auto;flex:none}
+.somh span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.somh b{font-family:var(--f-title);font-size:1.02rem}
+.somh small{font-size:.84rem;line-height:1.35;color:var(--ink2)}
+/* #57 fill a jar */
+.jarfill{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 2px}
+.jarfill span{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--kicker);margin-right:2px}
+.jarfill button{min-height:34px;padding:5px 10px;border:1px solid var(--line-gold);border-radius:17px;background:transparent;color:var(--ink);font:600 .8rem var(--f-body);cursor:pointer}
+.jarfill button.on{background:var(--gold);border-color:var(--gold);color:#222A5C}
+.wheellink{display:block;margin-top:8px;text-align:center;font-size:.84rem}
+/* #58 the spice wheel */
+.swheel{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:14px auto 4px}
+.swheel svg{position:absolute;inset:0;width:100%;height:100%}
+.swheel .ring{fill:none;stroke:var(--line-gold);stroke-width:.4;stroke-dasharray:1 1.2}
+#swLines path{fill:none;stroke:var(--gold);stroke-width:.7;stroke-linecap:round}
+.swn{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:23%;min-height:44px;padding:4px 5px;border-radius:22px;border:1.5px solid var(--line-gold);background:var(--card);color:var(--ink);font:600 .66rem/1.15 var(--f-body);text-align:center;overflow-wrap:normal;word-break:keep-all;cursor:pointer;transition:opacity .2s,border-color .2s}
+.swn.k-h{border-color:#3E5A9E}.swn.k-s{border-color:#7A4A96}.swn.k-a{border-color:#4A3A8C}.swn.k-w{border-color:#C9A24A}
+html[data-theme="dark"] .swn.k-h{border-color:#8FA6DC}html[data-theme="dark"] .swn.k-s{border-color:#C9B8E8}html[data-theme="dark"] .swn.k-a{border-color:#A99BE0}
+.swheel:has(.swn.on) .swn:not(.on):not(.pal){opacity:.45}
+.swn.on{background:var(--gold);border-color:var(--gold);color:#222A5C}
+.swn.pal{background:rgba(201,162,74,.16)}
+html.calm .swn{transition:none}
+.swinfo h3{font-family:var(--f-title);font-size:1.1rem}
+.swinfo p{margin-top:6px;font-size:.9rem;line-height:1.4}
+.swk{color:var(--ink2)}
+.swdots{display:inline-flex;gap:3px;vertical-align:middle;margin:0 4px}
+.swdots i{width:8px;height:8px;border-radius:50%;border:1px solid var(--gold)}
+.swdots i.on{background:var(--gold)}
+.inkg text{font:600 6.5px var(--f-body);fill:var(--muted);letter-spacing:.06em;text-transform:uppercase}

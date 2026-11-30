@@ -57,6 +57,7 @@ that every saved value survived (see `/workspace/cookbook/tools/preserve_*.mjs` 
   treat page and scroll), `ourDish` ({ id, date, remind, at, seen }), `acura.paws` (treat id → time approved).
   Cooked entries made in Update 9 also carry `level`. The default timer sound for NEW installs is 'bell'; a saved
   pick is kept
+- 2.0 added (add-only): `pins` (part 11), `stepPhotos` (part 11), plus `sauceSwap`, `buyLog`, `pinNote`, `cookSign` (parts 6–9)
 - Update 9.1 added (add-only): `scratched` (recipe id or `acura-<treat id>` → time the first-time scratch card was
   revealed)
 
@@ -414,6 +415,32 @@ exactly 812pt although the image continues.
 - 15 new price keys (prices.json now 129). `nameFor` also singularizes potato/apple/cake at a quantity of 1.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
+
+## 2.0 update · part 12 — budget ledger, plates, weather, price lines; low jars, sauce of the month, fill a jar, spice wheel (2026-11-30)
+IDEAS_redesign #73, #74, #75, #77, #55, #56, #57, #58.
+- #77 `BWX` + `budgetWeather(total, proj, lo, hi)` (sun < 90% of low, part ≤ high, cloud ≤ 110% high, rain) → `wxHTML` top-right of `.bigtotal` (this month uses the projected total, past months the total). Named BWX because `WX` is the weather cache.
+- #74 `platesHTML(entries, takeoutCost)`: our cost (`mealCost`) vs nights × takeoutCost, CSS coin stacks (≤ 9 coins, scaled to the larger).
+- #73 `inkGraph` (cumulative by day vs the lo–hi band) above `ul.cooked.ledger`; `runningTotals` gives each row its running total (`.run`). Row titles in the note hand.
+- #75 `priceSpark(key)` from `state.priceLog` (≥ 2 prices) in grocery rows (`g.key`) and the price list.
+- #55 `useJars(rid)` at the top of `afterCooked`: a pantry entry with `jar` (made by a jar label, key `pantryKey(name + ' homemade')`) steps down via `LEVEL_DOWN` for the recipe's blend (`SAUCES.blendIn`) and sauces (`sc.at`). Rack jar gets `.low`/`.out` (glass overlay beside/below the label, calibrated to the jar art), `lowJarsCard()` on the grocery list links to the blend recipe.
+- #56 `sauceOfMonth()` (month hash, like the cover) → `sauceMonthHTML()` on the Sauce Shelf page and a link under Home's sauce bin.
+- #57 `sauceMl(s)` parses "About 1½ cups" (×250 ml); `jarChips` (As written / 125 / 250 / 500 ml, `ui.sjar`, this visit) scale `ingLine` in `sauceBody` (card and page).
+- #58 `SPICE_WHEEL` (12 dried herbs/mild spices: kind, strength 1–3, partners, uses) and `viewWheel()` at `#/wheel` (route, back name 'Wheel', crumb 'Spice wheel'); linked under the Spice Rack. HTML buttons round a circle, SVG curves to partners.
+
+## 2.0 update · part 11 — the recipe page, part two (2026-11-30)
+IDEAS_redesign #29, #99, #25, #32, #102, #64, #104, #38, #10, #43, #47, #100.
+- #29 `GEAR_ART` (regex → 40×40 line sketch) + `gearArt`/`gearHTML`; ticks live in `ui.gear` only (this visit), toggled in place (no re-render).
+- #99 `state.pins[id] = [{ t, at, by }]` (added key, max 5): `pinTip`/`pinsHTML` under the pills in the recipe card; pin buttons on each Fix-it item (`data-pinfix`) and our note (`#notePin`).
+- #25 `needNow(v, rh)` from `runningHead`: a scroll handler (rAF) reads the un-used `.use` chips of the step at 40% of the view into `.runhead .need`. Its listener is removed at the top of every runningHead call.
+- #32 `familyTreeHTML(id)`: blend family from `SAUCES.blendIn` (blend recipe → recipes using it) and sauce families (sauce `at` + `used`), up to 2 trees × 6 nodes, CSS branch lines.
+- #102 `cmpHTML`/`cmpWire`: our newest photo over the book's with `clip-path: inset(0 0 0 var(--x))`; button cycles Book → split (drag) → Ours (`ui.cmp`). The overlay has class `ld` so the tile shimmer stops.
+- #47 `heroParallax()`: translate3d(0, scrollTop×0.08 ≤ 21px) on a 1.18-scaled hero image; skipped when `reducedMotion()`.
+- #64 openCooked has a framed "Snap the finished plate" picker (`#cPlate`, capture); `shrinkPhoto(file, max, aspect, q)` crops 4:3; saved into `state.photos[id]` with `plate: true` on save.
+- #104 `stepPhotoHTML` in cook mode: `state.stepPhotos[id][step] = { data, date }` (added key; 520px JPEG q.66 ≈ 30–40 KB; one per step, retake replaces). Counts toward the ~5 MB localStorage limit like every photo.
+- #38 `lovedLevel(n)` → `.loved.l1–l3` on the recipe card (3/6/10 cooks): assets/ring.svg as ::after; hidden with `html.notex`.
+- #10 Home dividers: assets/div/{whisk,sprig,spoon}.svg centred on the gold rule, cycling by nth-child.
+- #43 `oldstyle-nums` on Cinzel (stat tiles, stamps, titles). Outfit has no onum, so the meta line stays as is.
+- #100 warm grade (sepia .14, saturate 1.06) on `.ph img`, the compare overlay and step photos only — book photos are untouched.
 
 ## 2.0 update · part 10 — holiday menu builder, wrapped surprise (2026-11-30)
 IDEAS_redesign #93, #81 — batch 2 complete.
