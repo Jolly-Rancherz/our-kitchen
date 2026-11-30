@@ -1,13 +1,17 @@
 /* Our Kitchen service worker — offline support.
    VERSION and the PRECACHE list are rewritten by tools/build_index.py. */
-const VERSION = 'a294b49061';
+const VERSION = 'a507402e46';
 const CACHE = 'our-kitchen-' + VERSION;
 const VENDOR = 'ok-vendor-tesseract-5.1.1';
 const PRECACHE = /*PRECACHE*/[
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./assets/bg-dark.webp",
+  "./assets/bg-light.webp",
   "./assets/grain.png",
+  "./assets/tex-dark.webp",
+  "./assets/tex-light.webp",
   "./assets/acura/apple-carrot-bites-sm.webp",
   "./assets/acura/apple-carrot-bites.webp",
   "./assets/acura/banana-oat-bites-sm.webp",
