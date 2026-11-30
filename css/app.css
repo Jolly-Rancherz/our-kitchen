@@ -2671,3 +2671,22 @@ html[data-theme="dark"] .inkg polyline{stroke:#C9B8E8}
 .spark circle{fill:var(--gold);stroke:none}
 .spark small{font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-deep,#9E7A2A)}
 .cooked.prices .pr{display:flex;align-items:center;gap:6px}
+.bigtotal:has(.bwx) .lbl,.bigtotal:has(.bwx) .amt{padding-right:72px}
+/* ---- the 2.0 update: shelf extras ---- */
+/* #55 a low jar shows glass where the spice was (beside and below the label) */
+.jar.low::after{content:"";position:absolute;left:7%;right:7%;top:33%;bottom:6%;pointer-events:none;--gl:linear-gradient(rgba(236,239,246,.93),rgba(236,239,246,.93));
+  background:var(--gl) 0 0/5% 62.3% no-repeat,var(--gl) 100% 0/5% 62.3% no-repeat,var(--gl) 0 79.2%/100% 21.3% no-repeat}
+.jar.low.out::after{background:var(--gl) 0 0/5% 62.3% no-repeat,var(--gl) 100% 0/5% 62.3% no-repeat,var(--gl) 0 96.9%/100% 35.7% no-repeat}
+.lowjars .chip{text-decoration:none}
+/* #56 sauce of the month */
+.som{margin-top:14px}
+.somh{display:flex;align-items:center;gap:12px;margin-top:8px;color:var(--ink);text-decoration:none}
+.somh img{width:52px;height:auto;flex:none}
+.somh span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.somh b{font-family:var(--f-title);font-size:1.02rem}
+.somh small{font-size:.84rem;line-height:1.35;color:var(--ink2)}
+/* #57 fill a jar */
+.jarfill{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 2px}
+.jarfill span{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--kicker);margin-right:2px}
+.jarfill button{min-height:34px;padding:5px 10px;border:1px solid var(--line-gold);border-radius:17px;background:transparent;color:var(--ink);font:600 .8rem var(--f-body);cursor:pointer}
+.jarfill button.on{background:var(--gold);border-color:var(--gold);color:#222A5C}

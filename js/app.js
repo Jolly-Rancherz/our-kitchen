@@ -3796,6 +3796,7 @@ const SWEET = [
   'Table for two, perfectly set.', 'Kitchen dance break earned. ♥', 'Proud of us, chef.', 'Good food, better company.',
 ];
 function afterCooked(id, first) {
+  useJars(id); // 2.0 #55
   if (first) { confetti(); playChime('marimba'); }
   const hasPhotoToday = (state.photos[id] || []).some((p) => p.date === todayISO());
   setTimeout(() => {
@@ -3921,7 +3922,7 @@ function viewGrocery() {
     }).join('') || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>'}</div>` : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
     ${items.length ? `<div class="gsummary"><span>${done} checked</span><span style="display:flex;gap:8px"><button class="btn sm ghost" id="gClear" ${done ? '' : 'disabled style="opacity:.4"'}>Clear checked</button><button class="btn sm ghost" id="gAll">Clear all</button></span></div>
     <p class="small muted" style="margin-top:10px">Checking something off marks it “Have it” in the Pantry. Sorted by aisle.</p>` : ''}
-    ${ui.instore ? forgotCard() : dueCard()}
+    ${ui.instore ? forgotCard() : dueCard()}${lowJarsCard()}
   </div>`);
   $('#view .wrap').classList.toggle('instore', !!ui.instore);
   const redraw = () => viewGrocery();
@@ -7216,7 +7217,8 @@ const pct = (v, of) => (v / of * 100).toFixed(3) + '%';
 function blendJars() { return visibleRecipes().filter((r) => r.category === 'spice-blends').sort((a, b) => a.num - b.num).slice(0, 8); }
 function jarBtn(r, i) {
   const n = pad2(r.num);
-  return `<button class="jar" data-blend="${r.id}" aria-label="${esc(r.title)}" style="left:${pct(RACK_X[i % 4], 366)};top:${pct(RACK_Y[Math.floor(i / 4)], 290)}">
+  const lv = jarLevelOf(r.title); const low = lv === 'low' || lv === 'out';
+  return `<button class="jar${low ? ' low' + (lv === 'out' ? ' out' : '') : ''}" data-blend="${r.id}" aria-label="${esc(r.title)}${low ? ` (jar ${lv === 'out' ? 'empty' : 'low'})` : ''}" style="left:${pct(RACK_X[i % 4], 366)};top:${pct(RACK_Y[Math.floor(i / 4)], 290)}">
     <img class="jb" src="${SHELF}jar-${n}.webp" alt="" decoding="async"><img class="jc" src="${SHELF}jarcap-${n}.webp" alt="" decoding="async"></button>`;
 }
 function spiceRackHTML() {
@@ -7257,7 +7259,7 @@ function sauceBody(s, lv) {
   const note = lv === 'basic' ? s.basic : lv === 'fancy' ? s.fancy : '';
   return `<div class="segtext qlv" role="group" aria-label="Level">${RLEVELS.map(([k, l]) => `<button data-sl="${k}" class="${lv === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${note ? `<p class="qnote"><b>${LEVEL_NAME[lv]}:</b> ${esc(note)}</p>` : ''}
-    <div class="qsec">What goes in<span>${esc(s.makes)}</span></div><ul class="qings">${s.items.map((it) => `<li>${ingLine(it, 1, false)}</li>`).join('')}</ul>
+    ${jarChips(s)}<div class="qsec">What goes in<span>${sauceJar(s.id) && sauceMl(s) ? `Fills a ${sauceJar(s.id)} ml jar` : esc(s.makes)}</span></div><ul class="qings">${s.items.map((it) => `<li>${ingLine(it, sauceJar(s.id) && sauceMl(s) ? sauceJar(s.id) / sauceMl(s) : 1, false)}</li>`).join('')}</ul>
     <div class="qsec">How to make it</div><ol class="qsteps">${s.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
     <div class="qsec">How long it keeps</div><p class="qkeep">Fridge: <b>${esc(s.keeps.fridge)}</b> · Freezer: <b>${s.keeps.freezer ? esc(s.keeps.freezer) : 'no'}</b>${s.keeps.tip ? `<br><span>${esc(s.keeps.tip)}</span>` : ''}</p>
     ${s.used.length ? `<div class="qsec">Used in</div>${usedRow(s.used)}` : ''}${s.goes.length ? `<div class="qsec">Great with</div>${usedRow(s.goes)}` : ''}`;
@@ -7271,6 +7273,7 @@ function openSauceCard(id) {
   const draw = (el) => {
     $('.qbody', el).innerHTML = sauceBody(s, sauceLv(id));
     $$('[data-sl]', el).forEach((b) => (b.onclick = () => { setSauceLv(id, b.dataset.sl); draw(el); }));
+    bindJarChips(el, s, () => draw(el));
     $$('a', el).forEach((a) => a.addEventListener('click', () => closeSheet(true)));
   };
   openSheet(`<div class="qcard"><div class="qk">Sauce Shelf · ${esc(fam)}</div><h2 class="qt">${esc(s.name)}</h2><div class="qbody"></div>
@@ -7282,6 +7285,7 @@ function viewSauces() {
   const fams = SAUCES.families.map(([k, n]) => [k, n, SAUCES.sauces.filter((s) => s.family === k)]).filter((f) => f[2].length);
   render(`<div class="wrap sauces"><div class="kicker">From every recipe<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The Sauce Shelf</h1>
     <p class="lead" style="margin-top:6px">Every sauce, gravy, glaze and dip in our book, each one its own little recipe.</p>
+    ${sauceMonthHTML()}
     ${fams.map(([k, n, list]) => `<div class="sec shelfsec"><div class="sec-title">${esc(n)}<span class="act">${list.length}</span></div>
       ${Array.from({ length: Math.ceil(list.length / 5) }, (_, i) => binHTML(list.slice(i * 5, i * 5 + 5))).join('')}
       <div class="slist">${list.map((s) => `<a href="#/sauce/${s.id}">${esc(s.name)}</a>`).join('')}</div></div>`).join('')}</div>`, 'sauces');
@@ -7298,6 +7302,7 @@ function viewSauce(id) {
       <div class="qcard page">${sauceBody(s, sauceLv(id))}</div>${s.keeps ? `<button class="btn ghost block" id="jarBtn" style="margin-top:14px">${svg('jar')}We made a batch · jar label</button>` : ''}</div>`, 'sauce-' + id);
     if ($('#jarBtn')) $('#jarBtn').onclick = () => openJarLabel(s.name, s.keeps, 'sauces');
     $$('[data-sl]').forEach((b) => (b.onclick = () => { setSauceLv(id, b.dataset.sl); draw(); }));
+    bindJarChips($('#view'), s, draw);
     const p = $('[data-pop]'); if (p) p.onclick = () => popThen(p, () => {});
   };
   draw(); kSound('lid');
@@ -7665,6 +7670,46 @@ function openSauceSwap(rid, groupName) {
 }
 // #53: made a batch of a sauce or blend? A dated jar label, and the jar goes on the pantry shelf with its best-by date
 function keepDays(txt) { const m = /(\d+)(?:\s*[–-]\s*(\d+))?\s*(day|week|month)/i.exec(txt || ''); if (!m) return null; const n = +(m[2] || m[1]); return n * ({ day: 1, week: 7, month: 30 }[m[3].toLowerCase()]); }
+// ---------------------------------------------------------------- the 2.0 update: shelf extras (#55, #56, #57, #58)
+// #55: a homemade jar (from a jar label) steps down a level each time a dinner that uses it is cooked; the rack jar
+// looks emptier when it's low, and the grocery list suggests making more
+const jarKey = (name) => pantryKey(name + ' homemade');
+function jarLevelOf(name) { const p = state.pantry[jarKey(name)]; return p && p.jar ? p.level : null; }
+function useJars(rid) {
+  if (!SAUCES) return; const names = [];
+  const bi = (SAUCES.blendIn || {})[rid]; if (bi && summary(bi[0])) names.push(summary(bi[0]).title);
+  SAUCES.sauces.forEach((sc) => { if ((sc.at || {})[rid]) names.push(sc.name); });
+  let ch = false; names.forEach((n) => { const p = state.pantry[jarKey(n)]; if (p && p.jar && LEVEL_DOWN[p.level]) { p.level = LEVEL_DOWN[p.level]; p.at = now(); ch = true; } });
+  if (ch) save();
+}
+function lowJarsCard() {
+  const l = blendJars().filter((r) => ['low', 'out'].includes(jarLevelOf(r.title))); if (!l.length) return '';
+  return `<div class="sec forgot lowjars"><div class="sec-title">Jars running low</div><div class="chips">${l.map((r) => `<a class="chip" href="#/r/${r.id}">${svg('jar')}Make more ${esc(r.title)}<small>${jarLevelOf(r.title) === 'out' ? 'empty' : 'low'}</small></a>`).join('')}</div></div>`;
+}
+// #56: one sauce a month, the same all month, with a tip and two dinners to use it in
+function sauceOfMonth(mk = monthKey()) {
+  if (!SAUCES) return null; const pool = SAUCES.sauces.filter((x) => [...x.used, ...x.goes].filter((id) => summary(id) && !state.hidden[id]).length >= 1 && (x.keeps && x.keeps.tip || x.basic || x.fancy));
+  if (!pool.length) return null; let h = 7; for (const ch of mk + 'sauce') h = (h * 31 + ch.charCodeAt(0)) >>> 0; return pool[h % pool.length];
+}
+function sauceMonthHTML() {
+  const sc = sauceOfMonth(); if (!sc) return ''; const month = new Date().toLocaleDateString('en-CA', { month: 'long' });
+  const ids = [...new Set([...sc.used, ...sc.goes])].filter((id) => summary(id) && !state.hidden[id]).slice(0, 2);
+  return `<div class="card som"><div class="kicker">Sauce of the month · ${esc(month)}<span class="rule"></span></div>
+    <a class="somh" href="#/sauce/${sc.id}"><img src="${SHELF}bottle-${sc.id}.webp" alt="" decoding="async"><span><b>${esc(sc.name)}</b><small>${esc(sc.keeps && sc.keeps.tip ? sc.keeps.tip : sc.fancy || sc.basic)}</small></span></a>
+    ${ids.length ? `<div class="qsec">Try it in</div>${usedRow(ids)}` : ''}</div>`;
+}
+// #57: sauces measured by the jar — the amounts scale to fill a 125, 250 or 500 ml jar
+const JARS_ML = [125, 250, 500];
+function sauceMl(s) {
+  const m = /(\d+)?\s*([½⅓¼¾⅔])?\s*cups?/i.exec(s.makes || ''); if (!m || (!m[1] && !m[2])) return null;
+  return ((+m[1] || 0) + ({ '½': 0.5, '⅓': 1 / 3, '¼': 0.25, '¾': 0.75, '⅔': 2 / 3 }[m[2]] || 0)) * 250;
+}
+const sauceJar = (id) => (ui.sjar || {})[id] || 0;
+function jarChips(s) {
+  const ml = sauceMl(s); if (!ml) return ''; const j = sauceJar(s.id);
+  return `<div class="jarfill" role="group" aria-label="Make enough for"><span>Fill a jar</span>${[0, ...JARS_ML].map((v) => `<button data-sj="${v}" class="${j === v ? 'on' : ''}" aria-pressed="${j === v}">${v ? v + ' ml' : 'As written'}</button>`).join('')}</div>`;
+}
+function bindJarChips(root, s, redraw) { $$('[data-sj]', root).forEach((b) => (b.onclick = () => { const m = ui.sjar || (ui.sjar = {}); const v = +b.dataset.sj; if (v) m[s.id] = v; else delete m[s.id]; redraw(); })); }
 function openJarLabel(name, keeps, cat) {
   const opts = [['fridge', 'Fridge', keepDays(keeps.fridge)], ['freezer', 'Freezer', keepDays(keeps.freezer)], ['cupboard', 'Cupboard', keepDays(keeps.room)]].filter((o) => o[2]);
   if (!opts.length) return;
