@@ -6219,6 +6219,18 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
+ "name": "2.0 update · final touches",
+ "id": "u200p-2026-11",
+ "date": "2026-11-30",
+ "intro": "A last pass over the whole app so every word shows in full.",
+ "notes": [
+  ["Nothing cut short", "Long names now wrap instead of trailing off with dots: the top bar, the spin wheel, Recently cooked, favourites, pantry jars, the level cards, the cover and the alarm"],
+  ["Spin the wheel", "Long dinner names fit their slice on two, three or four lines"],
+  ["Shared recipe cards", "Every ingredient on a shared image is written in full, with the type sized to fit"],
+  ["Cook mode", "The next-step line shows the step's name, clear and short"]
+ ]
+},
+{
  "name": "2.0 update · part 15",
  "id": "u200o-2026-11",
  "date": "2026-11-30",
