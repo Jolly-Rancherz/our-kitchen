@@ -416,6 +416,9 @@ exactly 812pt although the image continues.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
 
+## 2.0 update · spice blends once (2026-11-30)
+Corey: "You have the spice blends twice." Home showed the Spice Blends chapter as a Categories tile (the odd ninth, full width) and again as the Spice Rack section (`spiceRackHTML`, "8 blends ›" → `#/c/spice-blends`). Data was clean (8 blends, no duplicate ids or titles). Fix in `viewHome`: `tiles` = `withRecipes` minus spice-blends while the `spices` section isn't hidden in `homeLayout()`; hidden rack → the tile returns. Contents (the table of contents), the Kitchen Library "Spices" book, the cookbook chapters and search are single listings and unchanged. No saved data touched; the tile image is untouched.
+
 ## 2.0 update · final touches — the run-through (2026-11-30)
 "No text may run off any image or label: wrap it, never use an ellipsis." Removed every `text-overflow:ellipsis` and `-webkit-line-clamp` (tb-title, rc-t, alarm, lvbar, fs-card, ptok, cv-body, greet/wx) and every `'…'` cut in JS: `lvShort` returns the first clause in full; the spin wheel (`WL_FIT`) wraps a name onto 1–4 tspans, smaller each step; `shareImage` wraps each ingredient (`pcLines`) and steps the type down to fit; cook mode's next line is the step title only; the family-box card shows the story's first sentence. Checked with pwtest/t20p.mjs (wheel tspans inside the circle, no clipped leaf text) and a11y.mjs (axe: 0 issues).
 

@@ -3646,6 +3646,9 @@ function viewHome(partial) {
     const recent = state.recent.map((id) => recipes.find((r) => r.id === id)).filter(Boolean).slice(0, 8);
     const cats = INDEX.categories.filter((c) => c.slug !== XMAS).map((c) => ({ ...c, items: recipes.filter((r) => r.category === c.slug).sort((a, b) => a.num - b.num) })).filter((c) => c.slug !== HOLIDAY_CAT);
     const withRecipes = cats.filter((c) => c.items.length);
+    // the Spice Rack is the blends' home on Home: while it shows, the Categories grid leaves Spice Blends out (it was there twice).
+    // Hide the Spice Rack in Arrange Home and the tile comes back, so the chapter is always one tap away.
+    const tiles = homeLayout().hide.has('spices') ? withRecipes : withRecipes.filter((c) => c.slug !== 'spice-blends');
     const pk = recipes.find((r) => r.id === ui.pick);
     const plan = tonightPlan();
     const lefts = Object.values(state.leftovers).sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -3680,7 +3683,7 @@ function viewHome(partial) {
       ${nudge ? `<a class="nudge" href="#/r/${nudge.r.id}"><span>${svg('reset')}</span><span>It's been <b>${nudge.days} days</b> since ${esc(nudge.r.title)}. Cook it again?</span></a>` : ''}`),
       cats: `
       <div class="sec"><div class="sec-title">Categories</div>
-        <div class="cats">${withRecipes.map((c, i) => `<a class="cat-tile r${(i % 4) + 1}" href="#/c/${c.slug}" style="background:${c.colour}">${img(c.tile, '')}
+        <div class="cats">${tiles.map((c, i) => `<a class="cat-tile r${(i % 4) + 1}" href="#/c/${c.slug}" style="background:${c.colour}">${img(c.tile, '')}
           <div class="lbl"><b>${esc(c.name)}</b><span>${catNoun(c, c.items.length)}</span></div></a>`).join('')}</div></div>`,
       spices: spiceRackHTML(), sauces: sauceShelfHTML(),
       favs: favShelfHTML(favs),
@@ -6218,6 +6221,15 @@ function recapCard(rc, dismiss) {
 // tools/build_index.py reads and checks it). The top entry is the version shown at the foot of Settings, its id drives
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
+{
+ "name": "2.0 update · spice blends once",
+ "id": "u200q-2026-11",
+ "date": "2026-11-30",
+ "intro": "Spice blends now show up once on Home.",
+ "notes": [
+  ["One home for the blends", "The Spice Rack is where our blends live on Home, so the Categories grid no longer repeats a Spice Blends tile. Tap “8 blends ›” on the rack for the whole chapter. Hide the rack in Arrange Home and the tile comes back"]
+ ]
+},
 {
  "name": "2.0 update · final touches",
  "id": "u200p-2026-11",
