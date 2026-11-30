@@ -635,7 +635,7 @@ function comfortNudge(list) {
 function comfortHTML() {
   const wk = comfortWeek(); const c = state.comfort || {};
   return `<div class="sec"><div class="sec-title">This week we're feeling</div><div class="card comfort">${['Corey', 'Faith'].map((n) => { const v = c[n] && c[n].wk === wk ? c[n].v : 0;
-    return `<div class="cf-row"><b>${n}</b><div class="seg cf" role="group" aria-label="${n}: how adventurous this week">${COMFORT.map(([k, l]) => `<button data-cf="${n}" data-cv="${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`; }).join('')}
+    return `<div class="cf-row"><b>${n}</b><div class="seg cmf" role="group" aria-label="${n}: how adventurous this week">${COMFORT.map(([k, l]) => `<button data-cf="${n}" data-cv="${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`; }).join('')}
     <p class="small muted">${{ fav: 'Tonight’s pick leans toward dinners we already love.', new: 'Tonight’s pick leans toward recipes we haven’t made yet.' }[comfortMood()] || 'Tonight’s pick follows the season. Pick a mood to nudge it.'}</p></div></div>`;
 }
 function bindComfort() {
