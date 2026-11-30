@@ -212,6 +212,7 @@ const DEFAULT_STATE = () => ({
   dateMenus: {},       // monthKey -> { starter, main, dessert, at } date-in menu we chose
   // update 9 (added collections only — nothing above changes shape; acura gains paws: treatId -> ts, cooked entries gain level)
   levels: {},          // recipeId -> 'basic' | 'fancy' (last level used; missing = Classic, the recipe as written)
+  buyLog: {},          // 2.0 #72: { pantryKey: [iso dates we ticked it on the list] } (last 12)
   sauceSwap: {},       // 2.0 #54: { recipeId: { group, sauce, at } } a recipe's sauce swapped for another from the shelf
   pinNote: null,       // 2.0 #11: { text, by, at } the note pinned on Home
   cookSign: null,      // 2.0 #78: { date, who, by } tonight's who's-cooking sign (only counts on its date)
@@ -3770,7 +3771,7 @@ function viewGrocery() {
   $('#stBtn') && ($('#stBtn').onclick = openStaples);
   const tick = (id, li) => {
     const g = state.grocery[id]; if (!g) return; g.checked = !g.checked; g.at = now();
-    if (g.checked) { g.checkedAt = now(); g.checkedBy = state.profile.me || null; } else { delete g.checkedAt; delete g.checkedBy; }
+    if (g.checked) { g.checkedAt = now(); g.checkedBy = state.profile.me || null; logBuy(g.key); } else { delete g.checkedAt; delete g.checkedBy; unlogBuy(g.key); }
     if (g.checked && !g.dog) { const p = state.pantry[g.key] || { name: g.name, cat: g.cat }; state.pantry[g.key] = { ...p, level: 'have', at: now() }; }
     save(); if (li) li.classList.toggle('done', g.checked);
     setTimeout(redraw, 260);
@@ -3812,15 +3813,28 @@ function stopInstore() { ui.instore = false; if (storeLock) { storeLock.release(
 window.addEventListener('hashchange', () => { if (ui.instore && !/^#\/grocery/.test(location.hash)) stopInstore(); });
 document.addEventListener('visibilitychange', () => { if (ui.instore && document.visibilityState === 'visible' && /^#\/grocery/.test(location.hash)) storeLockOn(); });
 // "Forgot anything?": pantry items marked low or out, and staples, that aren't on the list yet
+// 2.0 #72: restock rhythm: each tick on the list notes the day we bought it (state.buyLog[key] = [iso...]); after 3 buys
+// we know roughly how often (milk weekly, rice monthly) and gently suggest it when it's usually due
+function logBuy(key) { const l = state.buyLog || (state.buyLog = {}); const d = todayISO(); const a = l[key] || (l[key] = []); if (a[a.length - 1] !== d) a.push(d); if (a.length > 12) a.splice(0, a.length - 12); }
+function unlogBuy(key) { const a = (state.buyLog || {})[key]; if (a && a[a.length - 1] === todayISO()) a.pop(); }
+function buyRhythm(key) {
+  const a = (state.buyLog || {})[key]; if (!a || a.length < 3) return null;
+  const ds = a.map((d) => new Date(d + 'T12:00').getTime()); const gaps = ds.slice(1).map((d, i) => (d - ds[i]) / 864e5).filter((g) => g >= 2);
+  if (gaps.length < 2) return null; const every = Math.round(gaps.reduce((x, y) => x + y, 0) / gaps.length);
+  const since = Math.round((new Date(todayISO() + 'T12:00') - ds[ds.length - 1]) / 864e5);
+  return { every, since, due: since >= Math.max(2, Math.round(every * 0.9)) };
+}
+const rhythmWord = (n) => (n <= 8 ? 'weekly' : n <= 16 ? 'every 2 weeks' : n <= 40 ? 'monthly' : `every ${Math.round(n / 7)} weeks`);
 function forgotList() {
-  const seen = new Set(Object.values(state.grocery).map((g) => g.key)); const out = []; // anything already on the list, ticked or not
+  const seen = new Set(Object.values(state.grocery).filter((g) => !g.checked || (g.checkedAt && todayISO() === new Date(g.checkedAt).toISOString().slice(0, 10)) || !buyRhythm(g.key)).map((g) => g.key)); const out = []; // anything on the list (a ticked staple that's due again counts as off it)
+  Object.keys(state.buyLog || {}).forEach((key) => { const b = buyRhythm(key); const p = state.pantry[key]; if (b && b.due && !seen.has(key) && p && p.name && p.level !== 'lots') { seen.add(key); out.push({ key, name: p.name, cat: p.cat, why: 'due', every: b.every }); } });
   Object.entries(state.pantry).forEach(([key, p]) => { if ((p.level === 'low' || p.level === 'out') && !seen.has(key)) { seen.add(key); out.push({ key, name: p.name, cat: p.cat, why: p.level === 'out' ? 'out' : 'low' }); } });
   staplesList().forEach((x) => { const key = pantryKey(x.name); if (!seen.has(key) && levelOf(key) !== 'lots') { seen.add(key); out.push({ key, name: x.name, cat: x.cat, why: 'staple' }); } });
   return out.slice(0, 10);
 }
 function forgotCard() {
   const l = forgotList(); if (!l.length) return '';
-  return `<div class="sec forgot"><div class="sec-title">Forgot anything?</div><div class="chips">${l.map((x, i) => `<button class="chip" data-forgot="${i}">${svg('plus')}${esc(x.name)}<small>${x.why === 'staple' ? 'staple' : x.why === 'out' ? 'out' : 'low'}</small></button>`).join('')}</div></div>`;
+  return `<div class="sec forgot"><div class="sec-title">Forgot anything?</div><div class="chips">${l.map((x, i) => `<button class="chip" data-forgot="${i}">${svg('plus')}${esc(x.name)}<small>${x.why === 'due' ? `usually ${rhythmWord(x.every)}` : x.why === 'staple' ? 'staple' : x.why === 'out' ? 'out' : 'low'}</small></button>`).join('')}</div></div>`;
 }
 // hold a grocery row: which recipes need it, what we paid for it here, and a Flipp search
 function longPress(el, fn) {
