@@ -520,6 +520,7 @@ const routes = [
   [/^#\/acura$/, viewAcura],
   [/^#\/acura\/t\/([\w-]+)$/, viewTreat],
   [/^#\/acura\/safety$/, viewAcuraSafety],
+  [/^#\/acura\/birthday$/, viewAcuraBirthday],
   [/^#\/places$/, viewPlaces],
   [/^#\/sauces$/, viewSauces],
   [/^#\/sauce\/([\w-]+)$/, viewSauce],
@@ -4611,12 +4612,14 @@ async function viewAcura() {
       <div class="ac-plaque">${bowlArt()}<div class="ac-k">${PAW('sm')}Homemade · vet-safe${PAW('sm')}</div><h1 class="ac-h">Acura’s Kitchen</h1><p class="lead hand">Pawfect treats, made with love for our good pup</p></div></div>
     <div class="ac-words" style="background-image:${acPattern()}" aria-hidden="true"><span class="bone w1">Acura</span><span class="bone w2">Good pup</span><span class="bone w3">Treat time</span></div>
     <div class="wrap" style="padding-top:6px">
-      ${bd && bd.days <= 14 ? `<div class="ac-bday">${PAW()}<span>${bd.days === 0 ? `Happy birthday, Acura! ${bd.age > 0 ? bd.age + ' today' : ''} ♥ Bake something special.` : `Acura’s birthday is in ${bd.days} day${bd.days === 1 ? '' : 's'} — Pupsicles party?`}</span></div>` : ''}
+      ${bd && bd.days <= 14 ? `<a class="ac-bday" href="#/acura/birthday">${PAW()}<span>${bd.days === 0 ? `Happy birthday, Acura! ${bd.age > 0 ? bd.age + ' today' : ''} ♥ Bake something special.` : `Acura’s birthday is in ${bd.days} day${bd.days === 1 ? '' : 's'} — Pupsicles party?`}</span>${svg('chevR')}</a>` : ''}
       <div class="ac-jar"><div class="aj-k">${BONE('sm')}TREAT JAR</div>
         ${fresh.length ? `<ul>${fresh.map((x) => `<li><a href="#/acura/t/${x.t.id}"><b>${esc(x.t.title)}</b><span>baked ${esc(dayWord(x.b.date))} · ${x.left === 0 ? '<em class="warnc">use today</em>' : x.left === 1 ? 'good until tomorrow' : 'good until ' + esc(dayWord(x.until))}</span></a><button class="linkbtn" data-gone="${x.b.id}">All gone</button></li>`).join('')}</ul>` : `<p>The jar is empty — treat time? Pick a recipe below.</p>`}
         <div class="aj-count">${ajCount(given, tb)}</div>
-        ${a.profile && a.profile.allergies ? `<p class="ac-allergy">${PAW('sm')}Vet note: ${esc(a.profile.allergies)}</p>` : ''}
+
         ${tb ? '' : `<button class="linkbtn" id="acProf2">Add Acura’s weight for a daily treat guide</button>`}</div>
+      ${vetCardHTML()}
+      <button class="btn ghost block acbatch" id="acBatch">${svg('oven')}Bake two at once</button>
       <div class="pupq"><div class="aj-k">${PAW('sm')}CAN ACURA EAT THIS?</div><label class="search">${svg('search')}<input id="pupQ" type="search" placeholder="e.g. carrots, grapes, cheese" autocomplete="off" enterkeyhint="search"></label><div id="pupRes" class="pupresults"></div></div>
       <div class="bonechips">${AC_CHIPS.map(([v, n]) => `<button class="bone ${k === v ? 'on' : ''}" data-ac="${v}">${v === 'favs' ? PAW('sm') : ''}${esc(n)}</button>`).join('')}</div>
       <div class="ac-list">${acListHTML(D, list, k)}</div>
@@ -4636,12 +4639,63 @@ async function viewAcura() {
     $('#acMinus').onclick = () => { const g = g0(); if (g[today]) { g[today]--; if (!g[today]) delete g[today]; save(); upd(); } };
   };
   bindCount();
-  $('#acProf').onclick = openAcuraProfile; $('#acProf2') && ($('#acProf2').onclick = openAcuraProfile);
+  $('#acProf').onclick = openAcuraProfile; $('#acProf2') && ($('#acProf2').onclick = openAcuraProfile); $('#acVet') && ($('#acVet').onclick = openAcuraProfile); $('#acBatch').onclick = () => openBatchPlan(D);
   let pq; $('#pupQ').oninput = (e) => { clearTimeout(pq); pq = setTimeout(() => { const r = $('#pupRes'); r.innerHTML = pupSearchHTML(e.target.value, D); }, 120); };
   bindAcuraWall($('#acWall'));
   $$('[data-gone]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); const bt = a.baked[b.dataset.gone]; bt.gone = todayISO(); save(); redraw(); toast('Jar cleared — time for a new batch?', 'Undo', () => { delete bt.gone; save(); redraw(); }); }));
 }
 
+// ---------------------------------------------------------------- the 2.0 update: Acura's extras (#88, #86, #85)
+// #88: a vet-notes card (weight, her food, allergies) on her page; a treat with a listed allergy gets a heads-up
+function vetCardHTML() {
+  const p = AC().profile || {}; const bd = pupBirthday();
+  if (!p.weight && !p.food && !p.allergies) return `<button class="vetcard empty" id="acVet"><div class="aj-k">${PAW('sm')}VET NOTES</div><span>Add her weight, food and any allergies — the treat guide uses them.</span></button>`;
+  return `<div class="vetcard"><div class="aj-k">${PAW('sm')}VET NOTES<button class="linkbtn" id="acVet">Edit</button></div><dl>
+    ${p.weight ? `<dt>Weight</dt><dd>${esc(p.weight)} ${p.unit === 'lb' ? 'lb' : 'kg'}</dd>` : ''}${p.food ? `<dt>Food</dt><dd>${esc(p.food)}</dd>` : ''}${p.allergies ? `<dt>Allergies</dt><dd>${esc(p.allergies)}</dd>` : ''}</dl>
+    ${p.birthday ? `<a class="linkbtn" href="#/acura/birthday">Her birthday page${bd ? ` · ${bd.days === 0 ? 'today!' : bd.days + ' day' + (bd.days === 1 ? '' : 's') + ' to go'}` : ''} ›</a>` : ''}</div>`;
+}
+function allergyHit(t) {
+  const al = ((AC().profile || {}).allergies || '').toLowerCase(); if (!al) return null;
+  const words = al.split(/[^a-z]+/).filter((w) => w.length > 3 && !['allergy', 'allergic', 'itchy', 'skin', 'vet', 'notes', 'with', 'from', 'only', 'none', 'treats'].includes(w));
+  const names = t.groups.flatMap((g) => g.items.map((it) => (it.name || '').toLowerCase()));
+  return words.find((w) => names.some((n) => n.includes(w))) || null;
+}
+function vetLine(t) {
+  const p = AC().profile || {}; if (!p.allergies) return ''; const hit = allergyHit(t);
+  return `<div class="ac-vet ${hit ? 'warn' : ''}">${PAW('sm')}<span>${hit ? `Heads up: this has <b>${esc(hit)}</b>, and her vet note says “${esc(p.allergies)}”.` : `Vet note: ${esc(p.allergies)}`}</span></div>`;
+}
+// #86: her birthday page — years with us, a special treat and her photos from the past year
+async function viewAcuraBirthday() {
+  setTop({ title: 'ACURA’S BIRTHDAY', back: '#/acura' });
+  const D = await loadAcura(); const p = AC().profile || {}; const bd = pupBirthday();
+  if (!p.birthday || !bd) { render(`<div class="wrap"><div class="empty" data-art="acura">Add Acura’s birthday or gotcha day in her profile and her birthday page appears here.</div><button class="btn primary block" id="acVet" style="margin-top:12px">Open her profile</button></div>`); $('#acVet').onclick = openAcuraProfile; return; }
+  const born = dateOf(p.birthday); const t0 = new Date(); t0.setHours(0, 0, 0, 0); const days = Math.max(0, Math.round((t0 - born) / 864e5)); const yrs = Math.floor(days / 365.25);
+  const yearAgo = isoOf(new Date(t0.getFullYear() - 1, t0.getMonth(), t0.getDate()));
+  const ps = Object.values(AC().photos || {}).filter((x) => x.date >= yearAgo).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const cake = D && (D.treats.find((x) => x.id === 'birthday-pupcakes') || D.treats[0]);
+  render(`<div class="ac"><div class="wrap acbd"><div class="kicker">${PAW('sm')}Good pup<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Acura’s birthday</h1>
+    <div class="bdcount"><div><b>${yrs}</b><span>year${yrs === 1 ? '' : 's'} old</span></div><div><b>${days.toLocaleString('en-CA')}</b><span>days with us</span></div><div><b>${bd.days === 0 ? '🎂' : bd.days}</b><span>${bd.days === 0 ? 'today!' : 'days to go'}</span></div></div>
+    ${cake ? `<div class="sec"><div class="sec-title">${PAW('sm')}The birthday treat</div><a class="ac-card" href="#/acura/t/${cake.id}"><div class="im">${img(thumb(cake.image), cake.title)}</div><div class="ac-b"><b>${esc(cake.title)}</b><span class="sub">${esc(cake.subtitle)}</span></div></a></div>` : ''}
+    <div class="sec"><div class="sec-title">${PAW('sm')}Her year in photos</div>${ps.length ? `<div class="photos">${ps.map((x) => `<div class="ph"><img src="${x.data}" alt="Acura on ${esc(x.date)}"><span>${esc(shortDate(x.date))}</span></div>`).join('')}</div>` : '<p class="small muted">Photos added to her wall this year show up here.</p>'}</div></div></div>`, 'acura-bday');
+}
+// #85: bake two treats the same day when they share an oven temperature, so one oven session makes a week of treats
+const ovenOf = (t) => { const m = /(\d{3})\s*°C/.exec(t.steps.map((x) => (typeof x === 'string' ? x : x.text || '')).join(' ')); return m && t.cook ? +m[1] : null; };
+function openBatchPlan(D) {
+  const by = {}; D.treats.forEach((t) => { const o = ovenOf(t); if (o) (by[o] = by[o] || []).push(t); });
+  const temps = Object.keys(by).filter((k) => by[k].length > 1).sort(); const pick = new Set();
+  const draw = (b) => {
+    const sel = [...pick].map((id) => D.treats.find((t) => t.id === id)); const temp = sel.length ? ovenOf(sel[0]) : null;
+    const plan = sel.length === 2 ? (() => { const [x, y] = sel.sort((p, q) => q.cook - p.cook); const gap = x.cook - y.cook;
+      return `<ol class="hm-tl"><li><b>0 min</b><span>Heat the oven to ${temp}°C and make both doughs</span></li><li><b>Start</b><span>${esc(x.title)} goes in (${x.cook} min)</span></li>${gap > 0 ? `<li><b>+${gap} min</b><span>${esc(y.title)} goes in on the other rack (${y.cook} min)</span></li>` : `<li><b>Start</b><span>${esc(y.title)} goes in on the other rack</span></li>`}<li><b>+${x.cook} min</b><span>Both come out together. Cool on a rack before the treat jar</span></li></ol>
+        <p class="small">Makes ${esc(x.makes)} and ${esc(y.makes)}. Swap the trays halfway if one browns faster.</p>`; })() : '';
+    b.innerHTML = `<h2>${PAW('sm')} Bake two at once</h2><p class="sub">Pick two treats that bake at the same temperature. One oven session, a week of treats.</p>
+      ${temps.map((k) => `<div class="fgroup"><h4>${k}°C</h4>${by[k].map((t) => `<button class="hm-pick ${pick.has(t.id) ? 'on' : ''}" data-bp="${t.id}" ${temp && +k !== temp ? 'disabled' : ''}><span class="box">${CHECK}</span><span><b>${esc(t.title)}</b><small>${t.cook} min in the oven</small></span></button>`).join('')}</div>`).join('')}
+      ${plan ? `<div class="fgroup"><h4>The plan</h4>${plan}</div>` : `<p class="small muted">${pick.size ? 'Pick one more.' : ''}</p>`}
+      <div class="foot"><button class="btn primary" data-close>Done</button></div>`;
+    $$('[data-bp]', b).forEach((x) => (x.onclick = () => { const id = x.dataset.bp; if (pick.has(id)) pick.delete(id); else { if (pick.size === 2) pick.delete([...pick][0]); pick.add(id); } const y = b.parentElement.scrollTop; draw(b); b.parentElement.scrollTop = y; }));
+  };
+  openSheet('<div></div>', (b) => draw(b));
+}
 async function viewTreat(id) {
   const D = await loadAcura(); const t = D && D.treats.find((x) => x.id === id);
   if (!t) { setTop({ title: 'ACURA’S KITCHEN', back: '#/acura' }); render('<div class="wrap"><div class="empty" data-art="acura">That treat could not be found.</div></div>'); return; }
@@ -4659,6 +4713,7 @@ async function viewTreat(id) {
   <div class="serves"><strong>Makes ${esc(t.makes)}</strong><span class="muted">${esc(t.kcal || '')}</span></div>
   <div class="wrap">
     <div class="ac-dogsafe">${PAW()}<div><b>Why it’s dog-safe</b><p>${esc(t.dogSafe)}</p></div></div>
+    ${vetLine(tt)}
     ${tb && kc ? `<p class="small muted ac-budget">For Acura (${r1(tb.kg)} kg): about <b>${Math.max(1, Math.floor(tb.treats / kc))} a day</b> stays inside the 10% treat budget (~${tb.treats} kcal).</p>` : ''}
     ${batches.length ? '' : scratchCard(sid, t.funFact, true)}
     ${levelBar(t, sid, lv, true)}
@@ -4735,10 +4790,11 @@ function openAcuraProfile() {
     <div class="field"><label>Units</label><div class="segtext" id="apU" style="grid-template-columns:1fr 1fr"><button data-u="kg" class="${p.unit !== 'lb' ? 'on' : ''}">kg</button><button data-u="lb" class="${p.unit === 'lb' ? 'on' : ''}">lb</button></div></div></div>
     <div class="field"><label>Birthday or gotcha day (optional)</label><input id="apB" type="date" value="${esc(p.birthday || '')}"></div>
     <div class="field"><label>Allergies or vet notes (optional)</label><input id="apA" maxlength="80" value="${esc(p.allergies || '')}" placeholder="e.g. no chicken — itchy skin" autocomplete="off"></div>
+    <div class="field"><label>Her food (optional)</label><input id="apF" maxlength="60" value="${esc(p.food || '')}" placeholder="e.g. Acana Puppy, 1 cup twice a day" autocomplete="off"></div>
     <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn primary" id="apOk">Save</button></div>`, (b) => {
     let unit = p.unit || 'kg';
     $$('#apU button', b).forEach((x) => (x.onclick = () => { unit = x.dataset.u; $$('#apU button', b).forEach((y) => y.classList.toggle('on', y === x)); }));
-    $('#apOk', b).onclick = () => { const a = AC(); a.profile = { ...(a.profile || {}), weight: $('#apW', b).value, unit, birthday: $('#apB', b).value || '', allergies: $('#apA', b).value.trim() }; save(); closeSheet(); toast('Saved — good pup ♥'); router(); };
+    $('#apOk', b).onclick = () => { const a = AC(); a.profile = { ...(a.profile || {}), weight: $('#apW', b).value, unit, birthday: $('#apB', b).value || '', allergies: $('#apA', b).value.trim(), food: $('#apF', b).value.trim() }; save(); closeSheet(); toast('Saved — good pup ♥'); router(); };
   });
 }
 
@@ -7551,6 +7607,7 @@ function crumbTrail(h) {
   if ((m = /^#\/guide\/(\w+)$/.exec(h))) { const g = $(`#g-${m[1]} h2, #g-${m[1]} .sec-title`); return [R, ['#/library', 'Library'], ['#/guide', 'Guide'], [null, g ? g.textContent.trim() : 'Guide']]; }
   if (/^#\/guide$/.test(h)) return [R, ['#/library', 'Library'], [null, 'Guide']];
   if (/^#\/acura\/safety$/.test(h)) return [TAB_HOME.acura, [null, 'Food safety']];
+  if (/^#\/acura\/birthday$/.test(h)) return [TAB_HOME.acura, [null, 'Her birthday']];
   if (TAB_ROOTS[h] !== undefined || /^#\/(book|add|settings|scan|ideas|christmas|holiday)/.test(h)) return null;
   const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', wheel: 'Spice wheel', passport: 'Dinner passport', box: 'Family recipe box', planner: 'The planner', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
   m = /^#\/([a-z]+)/.exec(h); return m && names[m[1]] ? [tab, [null, names[m[1]]]] : null;

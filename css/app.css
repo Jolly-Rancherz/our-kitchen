@@ -2780,3 +2780,22 @@ html[data-theme="dark"] .stamp2.got:nth-child(3n+2){border-color:#8FA6DC;color:#
 .cdown .cd-step b{font-family:"Cinzel";font-variant-numeric:oldstyle-nums}
 .cdown .cd-step a{color:var(--ink);overflow-wrap:anywhere}
 .passlink svg,.boxbtn svg,.hm-plan svg,.stphbtn svg,.lowjars .chip svg,#plWeek svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* ---- the 2.0 update: Acura's extras ---- */
+.vetcard{display:block;width:100%;margin-top:14px;padding:12px 14px;border:1.25px dashed var(--line-gold);background:var(--card);color:var(--ink);text-align:left;font:inherit}
+.vetcard .aj-k{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vetcard.empty span{display:block;margin-top:6px;font-size:.86rem;color:var(--ink2);line-height:1.35}
+.vetcard dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px;font-size:.9rem;line-height:1.35}
+.vetcard dt{font-weight:700;color:var(--ink2)}
+.vetcard dd{overflow-wrap:anywhere}
+.vetcard>.linkbtn{display:inline-block;margin-top:8px}
+.acbatch{margin-top:12px}
+.acbatch svg{fill:none;stroke:currentColor;stroke-width:1.7}
+.ac-vet{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 12px;border-left:3px solid var(--gold);background:rgba(201,162,74,.1);font-size:.88rem;line-height:1.4}
+.ac-vet.warn{border-left-color:#7A4A96;background:rgba(122,74,150,.12)}
+a.ac-bday{display:flex;align-items:center;color:inherit;text-decoration:none}
+a.ac-bday>svg:last-child{width:16px;height:16px;margin-left:auto;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.bdcount{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.bdcount>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;background:var(--tile1);color:#F6F0E4;text-align:center}
+.bdcount>div:nth-child(2){background:var(--tile2)}.bdcount>div:nth-child(3){background:var(--tile3)}
+.bdcount b{font-family:"Cinzel";font-size:1.5rem;font-variant-numeric:oldstyle-nums;line-height:1.1}
+.bdcount span{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-soft)}
