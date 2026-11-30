@@ -2856,3 +2856,4 @@ html.big .qp-l button{font-size:1.42rem}
 .comfort .cf-row>b{font-weight:700;font-size:.92rem}
 .seg.cf{grid-template-columns:repeat(3,1fr);width:100%}
 .seg.cf button{height:auto;min-height:40px;padding:6px 4px;line-height:1.2;overflow-wrap:anywhere}
+.seg.cf button.on{background:var(--tile2);color:#F6F0E4}
