@@ -5976,6 +5976,20 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
+ "name": "2.0 update · part 13",
+ "id": "u200m-2026-11",
+ "date": "2026-11-30",
+ "intro": "A planner page, a family recipe box, and the app gets to know our tastes.",
+ "notes": [
+  ["Not tonight, and why", "Tap Not tonight and you can say why: too long, had it lately or missing stuff. Tonight's pick and Spin the wheel remember"],
+  ["On our special days", "On our anniversary, Valentine's, Easter, Thanksgiving and Christmas, Home shows what we cooked that day in past years"],
+  ["Our taste map", "On the Us tab, a little map of what each of us loves (creamy, crispy, sweet, savoury, fresh, cosy), drawn from our hearts and loves"],
+  ["Dinner passport", "A stamp for every cuisine we've cooked, from Italian to Chinese takeout. Find it on the Us tab"],
+  ["The family recipe box", "Mom's Famous Potato Soup and any recipe we add live in a wooden box of handwritten cards. Tap “Keep in the family box” on a recipe"],
+  ["The planner", "The week's dinners on a café chalkboard (pull down from the top, or hold the Grocery tab). Build a holiday menu and tap “Put the countdown on the planner” for a timeline that works back from dinner"]
+ ]
+},
+{
  "name": "2.0 update · part 12",
  "id": "u200l-2026-11",
  "date": "2026-11-30",

@@ -57,7 +57,7 @@ that every saved value survived (see `/workspace/cookbook/tools/preserve_*.mjs` 
   treat page and scroll), `ourDish` ({ id, date, remind, at, seen }), `acura.paws` (treat id → time approved).
   Cooked entries made in Update 9 also carry `level`. The default timer sound for NEW installs is 'bell'; a saved
   pick is kept
-- 2.0 added (add-only): `pins` (part 11), `stepPhotos` (part 11), plus `sauceSwap`, `buyLog`, `pinNote`, `cookSign` (parts 6–9)
+- 2.0 added (add-only): `pins`, `stepPhotos` (part 11), `notTonight`, `familyBox`, `hmenu` (part 13), plus `sauceSwap`, `buyLog`, `pinNote`, `cookSign` (parts 6–9)
 - Update 9.1 added (add-only): `scratched` (recipe id or `acura-<treat id>` → time the first-time scratch card was
   revealed)
 
@@ -415,6 +415,16 @@ exactly 812pt although the image continues.
 - 15 new price keys (prices.json now 129). `nameFor` also singularizes potato/apple/cake at a quantity of 1.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
+
+## 2.0 update · part 13 — not tonight, special days, taste map, passport, family recipe box, planner (2026-11-30)
+IDEAS_redesign #96, #80, #82, #118, #117, #120, #92.
+- #96 `state.notTonight[id] = { why, at }` (added key). `NT_REASONS` long (no block) / recent 21 days / missing 5 days; `ntFilter` used for Tonight's pick (`seasonalPick`, `choose`) and `spinPool` (blocked ids); two "too long" in 30 days → weeknight picks ≤ 40 min. Reason chips (`ntWhy`) appear under the pick after Not tonight. The monthly cover still uses the unfiltered pool.
+- #80 `specialToday()` (anniversary from settings, HOLIDAY_DAY valentines/easter/thanksgiving, Dec 24/25) + `specialMemory()` (same day in the last 10 years) → `specialCard`; replaces the ±3-day "One year ago" card that day (same dismiss key flashSeen).
+- #82 `FLAVOURS` regexes over title + subtitle; `tasteMap()` from cooked hearts (h − 2) and favBy loves (+4), normalised per person; SVG radar on the Us tab (`.tmap`).
+- #118 `CUISINES` (regex or category) → `passport()` and `viewPassport()` at `#/passport` (Us tab, crumbs). Only cuisines with a recipe in the book get a stamp space. Grid class `.ppgrid` (`.stamps` is the cooked-stamp row).
+- #117 build_index adds `family` to each index entry. `inBox(r)` = family or `state.familyBox[id]` (added key); `viewBox()` at `#/box`; recipe page: "Keep in the family box" toggle or "In our family recipe box ›".
+- #120 `viewPlanner()` at `#/planner`: `chalkHTML()` (next 7 days via `plannedFor`), Plan the week; linked from the drawer and the Grocery tab's hold menu. The Kitchen Table stays on Home.
+- #92 openHolidayMenu → "Put the countdown on the planner" saves `state.hmenu = { name, ids, eat, date }` (added key; date from `holidayDateFor`); `countdownSteps()` loads each recipe for `thaw` (fridge move at 9 am/6 pm before), desserts the day before at 2 pm, then each start time; shown day by day (`.cdown`), Clear removes it.
 
 ## 2.0 update · part 12 — budget ledger, plates, weather, price lines; low jars, sauce of the month, fill a jar, spice wheel (2026-11-30)
 IDEAS_redesign #73, #74, #75, #77, #55, #56, #57, #58.
