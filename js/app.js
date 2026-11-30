@@ -569,6 +569,16 @@ function greeting() {
   return part + ', Corey & Faith';
 }
 function daysSince(iso) { const [y, m, d] = iso.split('-').map(Number); return Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(y, m - 1, d)) / 864e5); }
+// 2.0 #96: "Not tonight" can say why; future picks remember (state.notTonight[id] = { why, at }, added key)
+const NT_REASONS = [['long', 'Too long tonight', 0], ['recent', 'Had it lately', 21], ['missing', 'Missing stuff', 5]];
+function ntBlocked(id) { const n = (state.notTonight || {})[id]; if (!n) return false; const r = NT_REASONS.find((x) => x[0] === n.why); return !!r && r[2] > 0 && now() - n.at < r[2] * 864e5; }
+function ntWantsQuick() { return Object.values(state.notTonight || {}).filter((n) => n.why === 'long' && now() - n.at < 30 * 864e5).length >= 2; }
+function ntFilter(list) { let l = list.filter((r) => !ntBlocked(r.id)); if (ntWantsQuick() && ![0, 6].includes(new Date().getDay())) { const q = l.filter((r) => (r.total || 99) <= 40); if (q.length) l = q; } return l.length ? l : list; }
+function ntWhy(sec, id) {
+  let w = $('.ntwhy', sec); if (!w) { sec.insertAdjacentHTML('beforeend', '<div class="ntwhy" role="group" aria-label="Why not tonight?"></div>'); w = $('.ntwhy', sec); }
+  const t = summary(id); w.innerHTML = `<span>Why not ${t ? esc(t.title) : 'that one'}?</span>${NT_REASONS.map(([k, l]) => `<button class="chip" data-nt="${k}">${l}</button>`).join('')}`;
+  $$('[data-nt]', w).forEach((b) => (b.onclick = () => { const m = state.notTonight || (state.notTonight = {}); m[id] = { why: b.dataset.nt, at: now() }; save(); w.innerHTML = `<span>Noted ♥ ${b.dataset.nt === 'long' ? 'We’ll lean quicker on weeknights.' : 'We’ll leave it a while.'}</span>`; }));
+}
 function seasonalPick(recipes) {
   if (!recipes.length) return null;
   const mo = new Date().getMonth();
@@ -3309,6 +3319,7 @@ function spinPool() {
   const no = new Set(); const wk = isoPlus(-7);
   Object.values(state.picks).forEach((p) => { if (!p.ok && p.date >= wk) no.add(p.recipeId); });
   Object.entries(state.ratings).forEach(([id, v]) => { if (v && v <= 2) no.add(id); });
+  Object.keys(state.notTonight || {}).forEach((id) => { if (ntBlocked(id)) no.add(id); });
   realDinners().forEach((c) => { const meh = Object.values(c.reactions || {}).filter((v) => v === 'meh').length; const h = Object.values(c.hearts || {}).filter(Boolean); if (meh >= 2 || (h.length && h.reduce((a, x) => a + x, 0) / h.length <= 2)) no.add(c.recipeId); });
   const filt = !!(ui.q || filterCount());
   const all = dinnerPool(visibleRecipes()).filter((r) => !filt || matchesFilters(r));
@@ -3428,7 +3439,7 @@ function viewHome(partial) {
   partial = partial === true && !!$('#homeBody') && !!$('#q');
   if (!partial) { setTop({ title: 'OUR KITCHEN', left: `<a class="iconbtn bookbtn" href="#/book/title" aria-label="Open our cookbook">${svg('book')}</a>` }); HOME_CARDS.clear(); syncPlanToTonight(); }
   const recipes = visibleRecipes(); const dinners = dinnerPool(recipes);
-  ui.pick = ui.pick && dinners.find((r) => r.id === ui.pick) ? ui.pick : seasonalPick(dinners);
+  ui.pick = ui.pick && dinners.find((r) => r.id === ui.pick) ? ui.pick : seasonalPick(ntFilter(dinners));
   const searching = ui.q || filterCount();
   let body = '';
   if (searching) {
@@ -3540,7 +3551,7 @@ function viewHome(partial) {
   // once horizontal it owns the gesture (preventDefault), so the page can't scroll during a sideways swipe.
   const pc = $('.sec.pick:not(.tonight) .pick-card');
   if (pc && $('#pickNo')) {
-    const others = () => dinners.filter((r) => r.id !== ui.pick);
+    const others = () => ntFilter(dinners).filter((r) => r.id !== ui.pick);
     const choose = () => { const o = others(); return o.length ? o[Math.floor(Math.random() * o.length)] : null; };
     let pre = null; // the next photo as a ready <img> element, swapped in whole (the visible one never shows blank)
     const preload = (r) => { pre = null; if (!r || !r.image) return Promise.resolve(); const im = new Image(); im.alt = r.title; im.className = 'ld'; im.src = r.image; pre = im;
@@ -3558,7 +3569,7 @@ function viewHome(partial) {
     };
     const advance = (fromSwipe) => {
       if (busy) return; if (!next) { toast("It's the only recipe in the book so far — more are coming soon ♥"); pc.style.transform = ''; return; }
-      busy = true; logPick(ui.pick, false); const r = next; ui.pick = r.id;
+      busy = true; logPick(ui.pick, false); const was = ui.pick; const r = next; ui.pick = r.id; ntWhy(pc.closest('.sec'), was);
       pc.style.transition = 'transform .16s ease-in, opacity .16s ease-in'; pc.style.transform = 'translate3d(-48px,0,0)'; pc.style.opacity = '0';
       Promise.all([ready, new Promise((ok) => setTimeout(ok, 160))]).then(() => {
         fill(r); pc.style.transition = 'none'; pc.style.transform = 'translate3d(36px,0,0)';
