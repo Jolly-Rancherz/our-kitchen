@@ -556,10 +556,44 @@ function matchesFilters(r) {
   return true;
 }
 const filterCount = () => Object.values(ui.filters).reduce((a, s) => a + s.length, 0);
+// 2.0 #12: a recipe that arrives in a later update gets a little NEW postage stamp for two weeks. state.bookSeen[id] =
+// when this phone first saw it (added key); the first run marks the whole book as seen (0), so only later arrivals stamp.
+function markBookSeen() {
+  if (!INDEX || !INDEX.recipes) return; let ch = false;
+  if (!state.bookSeen) { state.bookSeen = {}; INDEX.recipes.forEach((r) => { state.bookSeen[r.id] = 0; }); ch = true; }
+  else INDEX.recipes.forEach((r) => { if (!(r.id in state.bookSeen)) { state.bookSeen[r.id] = now(); ch = true; } });
+  if (ch) save();
+}
+const isNewInBook = (r) => !r.custom && !!(state.bookSeen && state.bookSeen[r.id]) && now() - state.bookSeen[r.id] < 14 * 864e5;
+const NEW_STAMP = '<span class="newstamp" aria-label="New in the book"><i>NEW</i></span>';
+// 2.0 #20: search opens like a lined notepad page: our recent searches in the note hand, plus a few ideas.
+// state.recentQ (added key) keeps the last 6 searches that found something.
+const QPAD_IDEAS = [['chicken + rice', 'q'], ['Under 30 min', 'time:under-30'], ['potatoes', 'q'], ['One pan', 'method:one-pan'], ['pasta + cheese', 'q'], ['Date night', 'occasion:date-night']];
+function qpadHTML() {
+  const rec = (state.recentQ || []).slice(0, 6);
+  return `<div class="qp-k">${rec.length ? 'Lately we looked for' : 'Try'}${rec.length ? '<button class="linkbtn" data-qp-clear>Clear</button>' : ''}</div>
+    ${rec.length ? `<ul class="qp-l">${rec.map((t) => `<li><button data-qp="${esc(t)}">${esc(t)}</button></li>`).join('')}</ul><div class="qp-k">Ideas</div>` : ''}
+    <ul class="qp-l">${QPAD_IDEAS.map(([t, k]) => `<li><button ${k === 'q' ? `data-qp="${esc(t)}"` : `data-qf="${k}"`}>${esc(t)}</button></li>`).join('')}</ul>`;
+}
+function bindQPad(q) {
+  const pad = $('#qPad'); if (!pad) return;
+  const show = () => { if (q.value || filterCount()) { pad.hidden = true; return; } pad.innerHTML = qpadHTML(); pad.hidden = false; };
+  const remember = () => { const v = q.value.trim(); if (v.length < 3) return; const o = ui.q; ui.q = v; const hit = visibleRecipes().some(matchesFilters); ui.q = o; if (!hit) return; state.recentQ = [v, ...(state.recentQ || []).filter((x) => x.toLowerCase() !== v.toLowerCase())].slice(0, 6); save(); };
+  q.addEventListener('focus', show); q.addEventListener('input', () => { if (q.value) pad.hidden = true; else show(); });
+  q.addEventListener('change', remember); q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) pad.hidden = true; }, 150));
+  pad.onpointerdown = (e) => e.preventDefault(); // keep the keyboard and focus while tapping a line
+  pad.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-qp-clear')) { delete state.recentQ; save(); pad.innerHTML = qpadHTML(); return; }
+    pad.hidden = true;
+    if (b.dataset.qp) { ui.q = b.dataset.qp; q.value = ui.q; remember(); viewHome(); return; }
+    const [k, v] = b.dataset.qf.split(':'); ui.filters[k] = [...new Set([...(ui.filters[k] || []), v])]; q.blur(); viewHome();
+  };
+}
 function rcard(r) {
   const fav = state.favourites[r.id];
   return `<a class="rcard" href="#/r/${r.id}">
-    <div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}</div>
+    <div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}${isNewInBook(r) ? NEW_STAMP : ''}</div>
     <div><div class="num">${esc(recipeTag(r))}${r.custom ? ' · ours' : ''}</div>
       <div class="t">${esc(r.title)}</div>
       <div class="meta"><b>${r.price}</b><span>${r.total} min</span><span>~${money(r.cost)}</span>${fav ? `<svg class="heart" viewBox="0 0 24 24">${ICON.heart}</svg>` : ''}${state.ourDish && state.ourDish.id === r.id ? '<em class="odmark">our dish</em>' : ''}</div></div></a>`;
@@ -3567,6 +3601,7 @@ function viewHome(partial) {
       ${dn && dn.days <= 14 ? `<a class="dnline" href="#/us">${svg('heart')}<span>${esc(dnWords(dn))}${dn.s ? ' — ' + esc(dn.s.title) : ''}</span></a>` : ''}
       <div class="searchrow"><label class="search">${svg('search')}<input id="q" type="search" placeholder="Search recipes or ingredients" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"><button class="clear" id="qClear" aria-label="Clear search" ${ui.q ? '' : 'hidden'}>×</button></label>
         <button class="filterbtn ${fc ? 'on' : ''}" id="filterBtn" aria-label="Filters">${svg('filter')}${fc ? `<b>${fc}</b>` : ''}</button></div>
+      <div class="qpad" id="qPad" hidden></div>
       ${fc ? `<div class="activefilters">${Object.entries(ui.filters).flatMap(([k, s]) => s.map((v) => `<button data-k="${k}" data-v="${esc(v)}">${esc(TAGLABEL[k + ':' + v])}</button>`)).join('')}</div>` : ''}
     </div><div class="wrap" id="homeBody" style="padding-top:0">${body}</div>`);
   const q = $('#q'); const qc = $('#qClear');
@@ -3577,6 +3612,7 @@ function viewHome(partial) {
   };
   qc.onpointerdown = (e) => e.preventDefault(); // keep the keyboard steady
   qc.onclick = (e) => { e.preventDefault(); clearTimeout(viewHome.qT); ui.q = ''; q.value = ''; qc.hidden = true; viewHome(true); };
+  bindQPad(q);
   $('#filterBtn').onclick = openFilters;
   const redraw = () => viewHome();
   $('#clearAll') && ($('#clearAll').onclick = () => { ui.q = ''; ui.filters = {}; viewHome(); });
@@ -8356,6 +8392,7 @@ async function boot() {
   const t0 = performance.now();
   applySeason();
   try { await Promise.all([loadIndex(), loadPrices(), loadSauces()]); } catch (e) { render('<div class="wrap"><div class="empty">Could not load recipes. Check your connection and reopen the app.</div></div>'); }
+  if (INDEX) markBookSeen(); // 2.0 #12
   checkMilestones(true); syncXmasTab();
   setTimeout(() => takeSnapshot('auto'), 4000); // a safety snapshot shortly after opening (skipped if a recent one matches)
   await router();

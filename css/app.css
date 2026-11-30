@@ -2818,3 +2818,20 @@ body.acura{--on-tile:#F6F0E4}
 #offTag{position:absolute;right:12px;top:calc(100% + 2px);max-width:calc(100% - 24px);background:#F6F0E4;color:#2B2433;border:1px solid #C9A24A;border-radius:0 0 8px 8px;padding:3px 10px;font-size:.72rem;font-weight:600;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s;box-shadow:0 2px 6px rgba(34,42,92,.18)}
 #offTag.on{opacity:1;visibility:visible;transition:opacity .25s ease}
 @media (prefers-reduced-motion:reduce){#offTag{transition:none}}
+/* ---- 2.0 update · part 15: batch 4 ---- */
+/* #12 NEW postage stamp on a recipe card (two weeks after a recipe arrives) */
+.rcard .im{position:relative}
+.newstamp{position:absolute;top:5px;left:5px;padding:3px;background:#F6F0E4;
+  -webkit-mask:radial-gradient(circle 2.2px at 2.5px 2.5px,#0000 98%,#000) -2.5px -2.5px/5px 5px;mask:radial-gradient(circle 2.2px at 2.5px 2.5px,#0000 98%,#000) -2.5px -2.5px/5px 5px;
+  box-shadow:0 1px 3px rgba(34,42,92,.25)}
+.newstamp i{display:block;font-style:normal;font-family:"Cinzel";font-weight:700;font-size:.6rem;letter-spacing:.12em;line-height:1;color:#7A4A96;border:1px solid #7A4A96;padding:3px 4px 2px}
+/* #20 search as a notepad page */
+.qpad{margin-top:8px;padding:6px 14px 10px 30px;background:var(--card);border:1px solid var(--line);border-left:0;position:relative;
+  background-image:repeating-linear-gradient(180deg,transparent 0 33px,rgba(62,90,158,.22) 33px 34px);box-shadow:0 6px 14px -8px rgba(34,42,92,.35)}
+.qpad::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:1px;background:rgba(122,74,150,.45)}
+.qpad[hidden]{display:none}
+.qp-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;font-family:"Cinzel";font-weight:600;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.qp-k .linkbtn{padding:0;min-height:0;font-family:inherit;letter-spacing:.06em}
+.qp-l{list-style:none;margin:0;padding:0}
+.qp-l button{display:block;width:100%;min-height:34px;padding:2px 0;text-align:left;background:none;border:0;font-family:"Caveat","Instrument Serif",cursive;font-size:1.3rem;line-height:30px;color:var(--ink);overflow-wrap:anywhere}
+html.big .qp-l button{font-size:1.42rem}
