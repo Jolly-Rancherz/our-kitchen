@@ -5631,6 +5631,38 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
+ "name": "2.0 update · part 1",
+ "id": "u200a-2026-11",
+ "date": "2026-11-29",
+ "intro": "The 2.0 update starts here: a new look for the whole kitchen, built in parts.",
+ "notes": [
+  [
+   "New colours and paper",
+   "Midnight blue and indigo with antique gold and cream. Dark mode is a blue-violet ink wash; light mode is cream paper with soft blue washes at the edges"
+  ],
+  [
+   "Seasonal paper",
+   "The page changes with the season and the holidays (Christmas, Halloween, Valentine's). Settings → Look & feel → Paper picks a fixed Classic, Linen or Parchment paper instead"
+  ],
+  [
+   "Kitchen textures",
+   "A little flour dust, seasoning flecks and a few scorch marks. Turn them off in Settings if you like it cleaner"
+  ],
+  [
+   "Calm mode",
+   "One switch stills every animation: no page turns, pops or falling snow"
+  ],
+  [
+   "Settings, sorted",
+   "Look & feel, Seasonal touches, Sounds, Cooking and the rest, each in its own section. New: alarm volume, the level recipes start on (Basic, Classic or Fancy), and Keep screen awake"
+  ],
+  [
+   "Five new timer alarms",
+   "Egg timer, Wooden spoon, Glass clink, Kettle whistle and Music box"
+  ]
+ ]
+},
+{
  "name": "Update 14.3",
  "id": "u143-2026-11",
  "date": "2026-11-25",
