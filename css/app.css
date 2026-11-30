@@ -2818,3 +2818,60 @@ body.acura{--on-tile:#F6F0E4}
 #offTag{position:absolute;right:12px;top:calc(100% + 2px);max-width:calc(100% - 24px);background:#F6F0E4;color:#2B2433;border:1px solid #C9A24A;border-radius:0 0 8px 8px;padding:3px 10px;font-size:.72rem;font-weight:600;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s;box-shadow:0 2px 6px rgba(34,42,92,.18)}
 #offTag.on{opacity:1;visibility:visible;transition:opacity .25s ease}
 @media (prefers-reduced-motion:reduce){#offTag{transition:none}}
+/* ---- 2.0 update · part 15: batch 4 ---- */
+/* #12 NEW postage stamp on a recipe card (two weeks after a recipe arrives) */
+.rcard .im{position:relative}
+.newstamp{position:absolute;top:5px;left:5px;padding:3px;background:#F6F0E4;
+  -webkit-mask:radial-gradient(circle 2.2px at 2.5px 2.5px,#0000 98%,#000) -2.5px -2.5px/5px 5px;mask:radial-gradient(circle 2.2px at 2.5px 2.5px,#0000 98%,#000) -2.5px -2.5px/5px 5px;
+  box-shadow:0 1px 3px rgba(34,42,92,.25)}
+.newstamp i{display:block;font-style:normal;font-family:"Cinzel";font-weight:700;font-size:.6rem;letter-spacing:.12em;line-height:1;color:#7A4A96;border:1px solid #7A4A96;padding:3px 4px 2px}
+/* #20 search as a notepad page */
+.qpad{margin-top:8px;padding:6px 14px 10px 30px;background:var(--card);border:1px solid var(--line);border-left:0;position:relative;
+  background-image:repeating-linear-gradient(180deg,transparent 0 33px,rgba(62,90,158,.22) 33px 34px);box-shadow:0 6px 14px -8px rgba(34,42,92,.35)}
+.qpad::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:1px;background:rgba(122,74,150,.45)}
+.qpad[hidden]{display:none}
+.qp-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;font-family:"Cinzel";font-weight:600;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.qp-k .linkbtn{padding:0;min-height:0;font-family:inherit;letter-spacing:.06em}
+.qp-l{list-style:none;margin:0;padding:0}
+.qp-l button{display:block;width:100%;min-height:34px;padding:2px 0;text-align:left;background:none;border:0;font-family:"Caveat","Instrument Serif",cursive;font-size:1.3rem;line-height:30px;color:var(--ink);overflow-wrap:anywhere}
+html.big .qp-l button{font-size:1.42rem}
+/* #83 postcards from dinners */
+.tl-acts{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.pcprev{margin-top:12px;background:var(--bg2);padding:8px}
+.pcprev img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#F6F0E4}
+#pcSend svg{fill:none;stroke:currentColor}
+/* #114 remix cards */
+.remixbtn{margin-top:14px}
+.remixbtn svg{fill:none;stroke:currentColor}
+.remix{display:grid;gap:10px;margin-top:10px}
+.rmx{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold)}
+.rmx-n{width:30px;height:30px;display:grid;place-items:center;background:var(--tile2);color:#F6F0E4;font-family:"Cinzel";font-weight:700}
+.rmx b{display:block;font-family:"Cinzel";font-weight:650;font-size:.98rem;line-height:1.2;overflow-wrap:anywhere}
+.rmx p{margin-top:4px;font-size:.9rem;line-height:1.4;color:var(--ink2)}
+.rmx-have{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:.8rem;font-weight:600;color:var(--group)}
+.rmx-have svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
+.rmx .linkbtn{margin-top:2px}
+/* #98 the comfort scale */
+.comfort .cf-row{display:grid;gap:6px;margin-bottom:12px}
+.comfort .cf-row>b{font-weight:700;font-size:.92rem}
+.seg.cmf{grid-template-columns:repeat(3,1fr);width:100%}
+.seg.cmf button{height:auto;min-height:40px;padding:6px 4px;line-height:1.2;overflow-wrap:anywhere}
+.seg.cmf button.on{background:var(--tile2);color:#F6F0E4}
+/* #115 kitchen radio */
+.rad{background:#222A5C;color:#F6F0E4;padding:14px;border-radius:14px 14px 6px 6px;box-shadow:inset 0 0 0 3px #3E5A9E,0 6px 14px -8px rgba(34,42,92,.5)}
+.rad-top{display:grid;grid-template-columns:1fr 64px;gap:14px;align-items:center}
+.rad-grille{height:52px;border-radius:6px;background:repeating-linear-gradient(90deg,rgba(246,240,228,.22) 0 2px,transparent 2px 7px),#2B2433}
+.rad-knob{width:64px;height:64px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#E2C47A,#C9A24A 55%,#8C6A24);box-shadow:0 3px 6px rgba(0,0,0,.35);position:relative;transform:rotate(var(--kr,0deg));transition:transform .75s cubic-bezier(.2,.7,.2,1)}
+.rad-knob i{position:absolute;left:50%;top:6px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#222A5C}
+.rad-dial{position:relative;margin-top:12px;height:40px;background:#F6F0E4;border-radius:4px;overflow:hidden}
+.rad-ticks{display:flex;justify-content:space-between;padding:4px 8px 0;font-family:"Cinzel";font-weight:600;font-size:.62rem;color:#2B2433;background:repeating-linear-gradient(90deg,#2B2433 0 1px,transparent 1px 10px) 0 100%/100% 9px no-repeat;height:100%}
+.rad-needle{position:absolute;top:2px;bottom:2px;width:3px;margin-left:-1.5px;background:#7A4A96;transition:left .75s cubic-bezier(.2,.7,.2,1)}
+.rad-out{margin-top:12px;min-height:44px;display:flex;flex-direction:column;gap:2px}
+.rad-out .rad-st{font-family:"Cinzel";font-weight:600;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#ECDDB4}
+.rad-out a{font-family:"Cinzel";font-weight:650;font-size:1.05rem;line-height:1.25;color:#F6F0E4;text-decoration:underline;text-decoration-color:#C9A24A;text-underline-offset:3px;overflow-wrap:anywhere}
+.rad-hint{font-size:.9rem;color:#ECDDB4}
+.rad-out.tuning{opacity:.75}
+@media (prefers-reduced-motion:reduce){.rad-knob,.rad-needle{transition:none}}
+/* #101 the chapter's hero ingredient, close up */
+.herox{margin:4px 0 14px;aspect-ratio:16/8;overflow:hidden;background:#222A5C;box-shadow:0 0 0 3px var(--card),0 0 0 4px rgba(201,162,74,.45)}
+.herox img{display:block;width:100%;height:100%;object-fit:cover}

@@ -556,10 +556,44 @@ function matchesFilters(r) {
   return true;
 }
 const filterCount = () => Object.values(ui.filters).reduce((a, s) => a + s.length, 0);
+// 2.0 #12: a recipe that arrives in a later update gets a little NEW postage stamp for two weeks. state.bookSeen[id] =
+// when this phone first saw it (added key); the first run marks the whole book as seen (0), so only later arrivals stamp.
+function markBookSeen() {
+  if (!INDEX || !INDEX.recipes) return; let ch = false;
+  if (!state.bookSeen) { state.bookSeen = {}; INDEX.recipes.forEach((r) => { state.bookSeen[r.id] = 0; }); ch = true; }
+  else INDEX.recipes.forEach((r) => { if (!(r.id in state.bookSeen)) { state.bookSeen[r.id] = now(); ch = true; } });
+  if (ch) save();
+}
+const isNewInBook = (r) => !r.custom && !!(state.bookSeen && state.bookSeen[r.id]) && now() - state.bookSeen[r.id] < 14 * 864e5;
+const NEW_STAMP = '<span class="newstamp" aria-label="New in the book"><i>NEW</i></span>';
+// 2.0 #20: search opens like a lined notepad page: our recent searches in the note hand, plus a few ideas.
+// state.recentQ (added key) keeps the last 6 searches that found something.
+const QPAD_IDEAS = [['chicken + rice', 'q'], ['Under 30 min', 'time:under-30'], ['potatoes', 'q'], ['One pan', 'method:one-pan'], ['pasta + cheese', 'q'], ['Date night', 'occasion:date-night']];
+function qpadHTML() {
+  const rec = (state.recentQ || []).slice(0, 6);
+  return `<div class="qp-k">${rec.length ? 'Lately we looked for' : 'Try'}${rec.length ? '<button class="linkbtn" data-qp-clear>Clear</button>' : ''}</div>
+    ${rec.length ? `<ul class="qp-l">${rec.map((t) => `<li><button data-qp="${esc(t)}">${esc(t)}</button></li>`).join('')}</ul><div class="qp-k">Ideas</div>` : ''}
+    <ul class="qp-l">${QPAD_IDEAS.map(([t, k]) => `<li><button ${k === 'q' ? `data-qp="${esc(t)}"` : `data-qf="${k}"`}>${esc(t)}</button></li>`).join('')}</ul>`;
+}
+function bindQPad(q) {
+  const pad = $('#qPad'); if (!pad) return;
+  const show = () => { if (q.value || filterCount()) { pad.hidden = true; return; } pad.innerHTML = qpadHTML(); pad.hidden = false; };
+  const remember = () => { const v = q.value.trim(); if (v.length < 3) return; const o = ui.q; ui.q = v; const hit = visibleRecipes().some(matchesFilters); ui.q = o; if (!hit) return; state.recentQ = [v, ...(state.recentQ || []).filter((x) => x.toLowerCase() !== v.toLowerCase())].slice(0, 6); save(); };
+  q.addEventListener('focus', show); q.addEventListener('input', () => { if (q.value) pad.hidden = true; else show(); });
+  q.addEventListener('change', remember); q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) pad.hidden = true; }, 150));
+  pad.onpointerdown = (e) => e.preventDefault(); // keep the keyboard and focus while tapping a line
+  pad.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-qp-clear')) { delete state.recentQ; save(); pad.innerHTML = qpadHTML(); return; }
+    pad.hidden = true;
+    if (b.dataset.qp) { ui.q = b.dataset.qp; q.value = ui.q; remember(); viewHome(); return; }
+    const [k, v] = b.dataset.qf.split(':'); ui.filters[k] = [...new Set([...(ui.filters[k] || []), v])]; q.blur(); viewHome();
+  };
+}
 function rcard(r) {
   const fav = state.favourites[r.id];
   return `<a class="rcard" href="#/r/${r.id}">
-    <div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}</div>
+    <div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}${isNewInBook(r) ? NEW_STAMP : ''}</div>
     <div><div class="num">${esc(recipeTag(r))}${r.custom ? ' · ours' : ''}</div>
       <div class="t">${esc(r.title)}</div>
       <div class="meta"><b>${r.price}</b><span>${r.total} min</span><span>~${money(r.cost)}</span>${fav ? `<svg class="heart" viewBox="0 0 24 24">${ICON.heart}</svg>` : ''}${state.ourDish && state.ourDish.id === r.id ? '<em class="odmark">our dish</em>' : ''}</div></div></a>`;
@@ -584,8 +618,34 @@ function ntWhy(sec, id) {
   const t = summary(id); w.innerHTML = `<span>Why not ${t ? esc(t.title) : 'that one'}?</span>${NT_REASONS.map(([k, l]) => `<button class="chip" data-nt="${k}">${l}</button>`).join('')}`;
   $$('[data-nt]', w).forEach((b) => (b.onclick = () => { const m = state.notTonight || (state.notTonight = {}); m[id] = { why: b.dataset.nt, at: now() }; save(); w.innerHTML = `<span>Noted ♥ ${b.dataset.nt === 'long' ? 'We’ll lean quicker on weeknights.' : 'We’ll leave it a while.'}</span>`; }));
 }
+// 2.0 #98: the comfort scale — each of us says how adventurous we feel this week (1 old favourites · 2 a bit of both ·
+// 3 something new); state.comfort[name] = { v, wk } (added key; wk = the Monday it was set, so it fades next week).
+const COMFORT = [[1, 'Old favourites'], [2, 'A bit of both'], [3, 'Something new']];
+const comfortWeek = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoOf(d); };
+function comfortMood() {
+  const wk = comfortWeek(); const vs = Object.values(state.comfort || {}).filter((x) => x && x.wk === wk).map((x) => x.v); if (!vs.length) return null;
+  const a = vs.reduce((x, y) => x + y, 0) / vs.length; return a <= 1.5 ? 'fav' : a >= 2.5 ? 'new' : null;
+}
+function comfortNudge(list) {
+  const m = comfortMood(); if (!m) return list;
+  const made = new Set(Object.values(state.cooked).map((c) => c.recipeId));
+  const sub = list.filter((r) => (m === 'fav' ? made.has(r.id) || state.favourites[r.id] : !made.has(r.id)));
+  return sub.length >= 3 ? sub : list;
+}
+function comfortHTML() {
+  const wk = comfortWeek(); const c = state.comfort || {};
+  return `<div class="sec"><div class="sec-title">This week we're feeling</div><div class="card comfort">${['Corey', 'Faith'].map((n) => { const v = c[n] && c[n].wk === wk ? c[n].v : 0;
+    return `<div class="cf-row"><b>${n}</b><div class="seg cmf" role="group" aria-label="${n}: how adventurous this week">${COMFORT.map(([k, l]) => `<button data-cf="${n}" data-cv="${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`; }).join('')}
+    <p class="small muted">${{ fav: 'Tonight’s pick leans toward dinners we already love.', new: 'Tonight’s pick leans toward recipes we haven’t made yet.' }[comfortMood()] || 'Tonight’s pick follows the season. Pick a mood to nudge it.'}</p></div></div>`;
+}
+function bindComfort() {
+  $$('[data-cf]').forEach((b) => (b.onclick = () => { const n = b.dataset.cf, v = +b.dataset.cv; state.comfort = state.comfort || {}; const cur = state.comfort[n];
+    if (cur && cur.wk === comfortWeek() && cur.v === v) delete state.comfort[n]; else state.comfort[n] = { v, wk: comfortWeek() }; ui.pick = null; save();
+    const card = b.closest('.sec'); if (card) { const t = document.createElement('div'); t.innerHTML = comfortHTML(); card.replaceWith(t.firstElementChild); bindComfort(); } }));
+}
 function seasonalPick(recipes) {
   if (!recipes.length) return null;
+  recipes = comfortNudge(recipes);
   const mo = new Date().getMonth();
   const cold = mo >= 9 || mo <= 2;
   const pool = recipes.filter((r) => cold ? (r.category === 'comfort-soups' || (r.tags.occasion || []).includes('comfort-night')) : (r.tags.time || []).includes('under-30'));
@@ -596,6 +656,7 @@ function seasonalPick(recipes) {
 function pickKicker(r) {
   const mo = new Date().getMonth();
   if ((mo >= 9 || mo <= 2) && r.category === 'comfort-soups') return "Tonight's pick · soup season";
+  const cm = comfortMood(); if (cm === 'new') return "Tonight's pick · something new"; // 2.0 #98
   if (state.favourites[r.id]) return "Tonight's pick · a favourite";
   return "Tonight's pick";
 }
@@ -836,6 +897,7 @@ async function viewRecipe(id) {
     ${pairsHTML(r, isBlend ? null : (leftoverPair(r) || [])[0])}
     ${familyTreeHTML(id)}
 
+    ${isBlend || (s.tags.course || []).includes('dessert') ? '' : `<button class="btn ghost block remixbtn" id="remixBtn">${svg('dice')}Remix it — three twists</button>`}
     <div class="sec row2">
       ${r.swap ? `<div class="mini"><h3>SWAP</h3><p>${tx(r.swap)}</p></div>` : ''}
       ${r.leftovers ? `<div class="mini navy"><h3>LEFTOVERS</h3><p>${tx(r.leftovers)}</p></div>` : ''}
@@ -881,6 +943,7 @@ async function viewRecipe(id) {
   setInk(s.category); runningHead(c.name, r.title); // 2.0 #42, #37
 
   $$('[data-ssw]').forEach((b) => (b.onclick = () => openSauceSwap(id, b.dataset.ssw)));
+  $('#remixBtn') && ($('#remixBtn').onclick = () => openRemix(r));
   if ($('#jarBtn')) $('#jarBtn').onclick = () => openJarLabel(r.title, r.keeps, 'spices');
   $('#favBtn').onclick = (e) => { toggleFav(id, e.currentTarget); e.currentTarget.classList.toggle('on', !!state.favourites[id]); };
   $$('.checklist li[data-i]').forEach((li) => (li.onclick = (e) => {
@@ -2372,11 +2435,91 @@ function viewStory() {
     ${months.length ? months.map((m) => { const rc = monthRecap(m.k); return `<div class="sec"><div class="sec-title">${esc(monthName(m.k))}</div>${rc && m.k !== monthKey() ? recapCard(rc) : ''}
       <ul class="timeline">${m.items.map((c) => { const ph = photoFor(c); return `<li><span class="dot"></span><div class="tl-body"><div class="tl-d">${esc(shortDate(c.date))}${c.by ? ' · ' + esc(c.by === 'Both' ? 'cooked together' : c.by + ' cooked') : ''}</div>
         <div class="tl-t">${c.recipeId !== 'other' && summary(c.recipeId) ? `<a href="#/r/${c.recipeId}">${esc(c.title)}</a>` : esc(c.title)}</div>
-        ${reactLine(c) ? `<button class="tl-r" data-react="${c.id}">${esc(reactLine(c))}</button>` : `<button class="linkbtn" data-react="${c.id}">How was it?</button>`}
+        <div class="tl-acts">${reactLine(c) ? `<button class="tl-r" data-react="${c.id}">${esc(reactLine(c))}</button>` : `<button class="linkbtn" data-react="${c.id}">How was it?</button>`}<button class="linkbtn" data-pc="${c.id}">Postcard</button></div>
         ${ph.length ? `<div class="tl-ph">${ph.slice(0, 3).map((p) => `<img src="${p.data}" alt="" loading="lazy">`).join('')}</div>` : ''}</div></li>`; }).join('')}</ul></div>`; }).join('')
       : '<div class="empty" style="margin-top:16px">Tap “Mark as cooked” after dinner and it becomes part of our story — with photos and dates.</div>'}
   </div>`);
   $$('[data-react]').forEach((b) => (b.onclick = () => openReact(state.cooked[b.dataset.react], viewStory)));
+  $$('[data-pc]').forEach((b) => (b.onclick = () => openPostcard(state.cooked[b.dataset.pc])));
+}
+// 2.0 #114: Remix — three twists on a dinner using what we have (rice for pasta, chicken for shrimp...), all within our
+// food rules (mild, dried herbs, no mushrooms, mustard or olives). Twists we have the makings of come first.
+const REMIX = [
+  [/\b(pasta|penne|spaghetti|linguine|fettuccine|rotini|macaroni|rigatoni|tortellini)\b/, 'rice', 'Rice instead of pasta', 'Cook about ½ cup of dry rice per serving while the sauce simmers, then spoon the sauce over. Same sauce, cosier bowl.'],
+  [/\b(pasta|penne|spaghetti|linguine|fettuccine|rotini|macaroni|rigatoni)\b/, 'potato', 'Over mashed potatoes', 'Skip the pasta and serve the sauce over buttery mashed potatoes, about 1 medium potato each.'],
+  [/\brice\b(?! vinegar)/, 'noodle', 'Noodles instead of rice', 'Toss everything with cooked egg noodles or spaghetti instead of rice. Add a splash of the cooking water to loosen the sauce.'],
+  [/\brice\b(?! vinegar)/, 'potato', 'Crispy potatoes instead of rice', 'Air-fry 1 cm potato cubes at 200°C for 18–20 minutes, shaking halfway, and serve everything over them.'],
+  [/potato/, 'rice', 'Rice instead of potatoes', 'Serve it over fluffy rice instead. Start the rice first; it takes about 18 minutes.'],
+  [/chicken/, 'shrimp', 'Shrimp instead of chicken', 'Use the same weight of peeled shrimp. Add them near the end and cook just 2–3 minutes, until pink and curled.'],
+  [/shrimp/, 'chicken', 'Chicken instead of shrimp', 'Cut chicken into bite-size pieces and cook them through first (74°C inside) before adding the sauce.'],
+  [/ground beef|beef mince|lean beef/, 'turkey', 'Ground turkey instead of beef', 'Use the same amount, with a little extra oil since turkey is leaner. Cook until no pink remains (74°C).'],
+  [/ground turkey/, 'beef', 'Ground beef instead of turkey', 'Use the same amount and drain the extra fat after browning (71°C inside).'],
+  [/pork/, 'chicken', 'Chicken thighs instead of pork', 'Boneless chicken thighs work the same way. Cook to 74°C inside.'],
+  [/tortilla|wrap|bun|bread/, 'rice', 'Make it a bowl', 'Skip the bread and pile everything over rice with the same toppings.'],
+  [/./, 'peas', 'Add a veg', 'Stir a big handful of frozen peas into the pan for the last 3 minutes.'],
+  [/./, 'spinach', 'A handful of greens', 'Wilt a couple of handfuls of baby spinach in at the end, just until it softens.'],
+  [/pasta|potato|rice|tortilla/, 'mozzarella', 'A cheesy finish', 'Top with shredded mozzarella and melt it under the broiler for 2 minutes. Watch it closely.'],
+];
+function remixFor(r) {
+  const txt = r.groups.flatMap((g) => g.items.map((it) => (it.name || '').toLowerCase())).join(' | ') + ' | ' + r.title.toLowerCase();
+  const have = (w) => Object.entries(state.pantry).some(([k, p]) => k.includes(w) && p.level !== 'out');
+  const seen = new Set();
+  return REMIX.filter(([re, w]) => re.test(txt) && !new RegExp('\\b' + w).test(txt)).filter(([, , t]) => (seen.has(t) ? false : seen.add(t)))
+    .map(([, w, t, how]) => ({ t, how, w, have: have(w) })).sort((a, b) => b.have - a.have).slice(0, 3);
+}
+function openRemix(r) {
+  const tw = remixFor(r);
+  openSheet(`<h2>Remix ${esc(r.title)}</h2><p class="sub">Three twists on the same dinner. The ones we have the makings of come first.</p>
+    ${tw.length ? `<div class="remix">${tw.map((x, i) => `<div class="rmx"><div class="rmx-n">${i + 1}</div><div><b>${esc(x.t)}</b><p>${esc(x.how)}</p>${x.have ? `<span class="rmx-have">${CHECK}We have ${esc(x.w)}</span>` : `<button class="linkbtn" data-rmx="${esc(x.w)}">Add ${esc(x.w)} to the list</button>`}</div></div>`).join('')}</div>` : '<p class="small muted">No twists for this one. It is already just right.</p>'}
+    <p class="small muted" style="margin-top:10px">Twists keep to our rules: mild, dried herbs, no mushrooms, mustard or olives.</p>
+    <div class="foot"><button class="btn primary" data-close>Done</button></div>`, (b) => {
+    $$('[data-rmx]', b).forEach((x) => (x.onclick = () => { const n = x.dataset.rmx; addGrocery(n, guessCat(n), pantryKey(n), r.title); save(); x.outerHTML = `<span class="rmx-have">${CHECK}On the list</span>`; toast(`${n} added to the list`); }));
+  });
+}
+// 2.0 #83: turn a cooked dinner into a postcard (our photo from that day or the book's, the date, a note) to send to family.
+// Drawn on a canvas; every line wraps and the type shrinks until it fits, so nothing is ever cut off.
+function pcLines(g, txt, maxW) { const out = []; let line = ''; String(txt || '').split(/\s+/).filter(Boolean).forEach((w) => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); if (line) out.push(line); return out; }
+function pcFit(g, txt, font, sizes, maxW, maxLines) { for (const z of sizes) { g.font = font(z); const ls = pcLines(g, txt, maxW); if (ls.length <= maxLines && ls.every((l) => g.measureText(l).width <= maxW)) return { z, ls }; } const z = sizes[sizes.length - 1]; g.font = font(z); return { z, ls: pcLines(g, txt, maxW) }; }
+async function drawPostcard(c, note) {
+  try { await Promise.all([document.fonts.load('700 40px Cinzel'), document.fonts.load('500 40px Caveat'), document.fonts.load('italic 40px "Instrument Serif"')]); } catch (e) {}
+  const W = 1500, H = 1000; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const cream = '#F6F0E4', ink = '#2B2433', plum = '#7A4A96', navy = '#222A5C', gold = '#C9A24A';
+  g.fillStyle = cream; g.fillRect(0, 0, W, H); g.strokeStyle = gold; g.lineWidth = 4; g.strokeRect(24, 24, W - 48, H - 48);
+  const r = summary(c.recipeId); const mine = (state.photos[c.recipeId] || []).filter((p) => p.date === c.date)[0];
+  const ph = await loadImg(mine ? mine.data : r && r.image ? r.image : '');
+  const px = 70, py = 70, pw = 700, phh = H - 140;
+  g.fillStyle = '#fff'; g.fillRect(px - 14, py - 14, pw + 28, phh + 28);
+  if (ph) { const sc = Math.max(pw / ph.width, phh / ph.height); const sw = pw / sc, sh = phh / sc; g.drawImage(ph, (ph.width - sw) / 2, (ph.height - sh) / 2, sw, sh, px, py, pw, phh); } else { g.fillStyle = navy; g.fillRect(px, py, pw, phh); }
+  const x0 = 840, x1 = W - 70, cw = x1 - x0;
+  g.strokeStyle = plum; g.lineWidth = 3; g.strokeRect(x1 - 130, 70, 130, 150); g.strokeRect(x1 - 122, 78, 114, 134);
+  g.fillStyle = plum; g.font = '700 20px Cinzel'; g.textAlign = 'center'; g.fillText('OUR', x1 - 65, 130); g.fillText('KITCHEN', x1 - 65, 158); g.font = '40px serif'; g.fillText('♥', x1 - 65, 204);
+  g.textAlign = 'left'; g.fillStyle = gold; g.font = '700 26px Cinzel'; g.fillText('A POSTCARD', x0, 100);
+  g.fillStyle = ink; g.font = 'italic 34px "Instrument Serif"'; g.fillText(shortDate(c.date), x0, 146);
+  const tw = cw - 160; const t = pcFit(g, c.title, (z) => `700 ${z}px Cinzel`, [52, 46, 40, 34, 30], tw, 3); let y = 230;
+  t.ls.forEach((l) => { g.fillText(l, x0, y); y += t.z * 1.2; }); y = Math.max(y, 250) + 20;
+  g.fillStyle = gold; g.fillRect(x0, y, cw, 3); y += 60;
+  const room = H - 150 - y; const n = pcFit(g, note, (z) => `500 ${z}px Caveat`, [56, 50, 44, 38, 34, 30, 26], cw, 99);
+  let lh = n.z * 1.15; while (n.ls.length * lh > room && n.z > 18) { n.z -= 2; g.font = `500 ${n.z}px Caveat`; n.ls = pcLines(g, note, cw); lh = n.z * 1.15; }
+  g.fillStyle = navy; g.font = `500 ${n.z}px Caveat`; n.ls.forEach((l) => { g.fillText(l, x0, y); y += lh; });
+  g.fillStyle = plum; g.font = 'italic 32px "Instrument Serif"'; g.fillText('Love, Corey ♥ Faith', x0, H - 90);
+  return cv;
+}
+function openPostcard(c) {
+  if (!c) return;
+  const def = c.note || (reactLine(c) ? `We made this on ${shortDate(c.date)} — ${reactLine(c)}.` : `We made this for dinner on ${shortDate(c.date)}. Thinking of you!`);
+  openSheet(`<h2>Send a postcard</h2><p class="sub">${esc(c.title)} · ${esc(shortDate(c.date))}</p>
+    <div class="field"><label for="pcNote">A note on the back</label><textarea id="pcNote" rows="3" maxlength="220">${esc(def)}</textarea></div>
+    <div class="pcprev"><img id="pcImg" alt="The postcard"></div>
+    <div class="foot"><button class="btn" data-close>Close</button><button class="btn primary" id="pcSend">${svg('share')}Send it</button></div>`, (b) => {
+    let cv = null; let tm = 0;
+    const draw = async () => { cv = await drawPostcard(c, $('#pcNote', b).value.trim()); const im = $('#pcImg', b); if (im) im.src = cv.toDataURL('image/jpeg', 0.85); };
+    $('#pcNote', b).oninput = () => { clearTimeout(tm); tm = setTimeout(draw, 350); }; draw();
+    $('#pcSend', b).onclick = async () => {
+      if (!cv) await draw(); const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.9)); const file = new File([blob], slug(c.title) + '-postcard.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: c.title }).catch(() => {}); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Postcard saved');
+    };
+  });
 }
 function reactPicker(cur) {
   return ['Corey', 'Faith'].map((n) => `<div class="setrow" style="border:0;padding:6px 0"><span class="l"><b>${n}</b></span><div class="seg react" data-who="${n}">${REACT.map(([k, l]) => `<button type="button" data-rv="${k}" class="${cur[n] === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`).join('');
@@ -3203,6 +3346,7 @@ function kSound(kind) {
   };
   if (kind === 'spoon') { burst(0, 0.06, 900, 6, 0.22); tone(420, 0, 0.08, 0.05, 'triangle'); }
   else if (kind === 'lid') { burst(0, 0.16, 2600, 1.2, 0.05, 'highpass'); tone(1850, 0.15, 0.32, 0.03); tone(2780, 0.15, 0.22, 0.018); }
+  else if (kind === 'static') { burst(0, 0.75, 1700, 0.5, 0.03); for (let i = 0; i < 5; i++) burst(0.05 + Math.random() * 0.55, 0.025, 4200, 2, 0.04); } // 2.0 #115: soft radio static
   else if (kind === 'page') { for (let i = 0; i < 4; i++) burst(i * 0.045, 0.07, 3200 - i * 300, 0.8, 0.05 - i * 0.008); }
 }
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.btn,.chip,.iconbtn,#tabbar a,.seg button,.segtext button,.checklist li,.bone')) { actx(); if (e.target.closest('.checklist li') && !e.target.closest('button')) kSound('spoon'); else tapSound(); } }, true);
@@ -3278,6 +3422,8 @@ function sortRecipes(list) {
 }
 function sortChips() { return `<div class="sortrow" role="group" aria-label="Sort">${SORTS.map(([k, n]) => `<button class="${(ui.sort || 'book') === k ? 'on' : ''}" data-sort="${k}">${n}</button>`).join('')}</div>`; }
 function bindSort(redraw) { $$('[data-sort]').forEach((b) => (b.onclick = () => { ui.sort = b.dataset.sort; ui.sorted = true; redraw(); })); }
+// 2.0 #101: each chapter's hero ingredient, drawn close up (assets/hero/<slug>.webp), under the chapter divider
+const HERO_ART = ['chicken', 'pasta-italian', 'beef-turkey', 'steak-pork', 'seafood', 'takeout-at-home', 'comfort-soups', 'breakfast', 'spice-blends'];
 function viewCategory(slugName) {
   if (slugName === HOLIDAY_CAT) { go('#/holidays'); return; }
   const c = catOf(slugName);
@@ -3288,6 +3434,7 @@ function viewCategory(slugName) {
   render(`<div class="wrap"><div class="chapter">${openerArt(slugName)}<div class="ch-k">Chapter ${roman(ci || 1)}</div>${ORN}
     <h1 class="ch-t">${esc(c.name)}</h1>
     <p class="ch-s">${catNoun(c, items.length)}</p>${ORN}</div>
+    ${HERO_ART.includes(slugName) ? `<figure class="herox">${img('assets/hero/' + slugName + '.webp', '')}</figure>` : ''}
     ${items.length > 1 ? sortChips() : ''}
     <div class="rlist" style="margin-top:14px">${items.map(rcard).join('') || '<div class="empty">No recipes here yet.</div>'}</div></div>`);
   bindSort(() => viewCategory(slugName)); setInk(slugName); if (!ui.sorted) kSound('page'); ui.sorted = false;
@@ -3510,7 +3657,7 @@ function viewHome(partial) {
     const tmr = plannedFor(isoPlus(1)); const thaw = tmr ? thawLine(summary(tmr)) : '';
     // 2.0 #9: one headline (tonight's plan or the pick), then every other section in the order set in Arrange Home (#95)
     const secs = {
-      cover: coverHTML(dinners), door: doorHTML(), strip: filmStripHTML(), moods: moodsHTML(), season: seasonHTML(), acura: acuraCornerHTML(),
+      cover: coverHTML(dinners), door: doorHTML(), strip: filmStripHTML(), moods: moodsHTML(), radio: radioHTML(), season: seasonHTML(), acura: acuraCornerHTML(),
       table: kitchenTable(recipes, favs),
       notes: quietNotes(`${holidaySticker()}${surpriseNote()}
       ${showAn ? `<div class="annv"><div class="fk">${an.days === 1 ? 'TOMORROW' : `IN ${an.days} DAYS`} · ${an.yrs}-YEAR ANNIVERSARY<button class="x" id="anX" aria-label="Dismiss">×</button></div><p>${an.sug ? `How about <b>${esc(an.sug.title)}</b> — ${esc(an.sigWhy)}?` : 'Plan something special to cook together.'}</p>${an.sug ? `<div class="btnrow" style="margin-top:10px"><a class="btn sm ghost" href="#/r/${an.sug.id}">Open recipe</a><button class="btn sm gold" id="anPlan">Plan date night</button></div>` : ''}</div>` : ''}
@@ -3567,6 +3714,7 @@ function viewHome(partial) {
       ${dn && dn.days <= 14 ? `<a class="dnline" href="#/us">${svg('heart')}<span>${esc(dnWords(dn))}${dn.s ? ' — ' + esc(dn.s.title) : ''}</span></a>` : ''}
       <div class="searchrow"><label class="search">${svg('search')}<input id="q" type="search" placeholder="Search recipes or ingredients" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"><button class="clear" id="qClear" aria-label="Clear search" ${ui.q ? '' : 'hidden'}>×</button></label>
         <button class="filterbtn ${fc ? 'on' : ''}" id="filterBtn" aria-label="Filters">${svg('filter')}${fc ? `<b>${fc}</b>` : ''}</button></div>
+      <div class="qpad" id="qPad" hidden></div>
       ${fc ? `<div class="activefilters">${Object.entries(ui.filters).flatMap(([k, s]) => s.map((v) => `<button data-k="${k}" data-v="${esc(v)}">${esc(TAGLABEL[k + ':' + v])}</button>`)).join('')}</div>` : ''}
     </div><div class="wrap" id="homeBody" style="padding-top:0">${body}</div>`);
   const q = $('#q'); const qc = $('#qClear');
@@ -3577,7 +3725,8 @@ function viewHome(partial) {
   };
   qc.onpointerdown = (e) => e.preventDefault(); // keep the keyboard steady
   qc.onclick = (e) => { e.preventDefault(); clearTimeout(viewHome.qT); ui.q = ''; q.value = ''; qc.hidden = true; viewHome(true); };
-  $('#filterBtn').onclick = openFilters;
+  bindQPad(q);
+  $('#filterBtn').onclick = openFilters; bindRadio();
   const redraw = () => viewHome();
   $('#clearAll') && ($('#clearAll').onclick = () => { ui.q = ''; ui.filters = {}; viewHome(); });
   bindSort(viewHome);
@@ -3590,7 +3739,7 @@ function viewHome(partial) {
   // once horizontal it owns the gesture (preventDefault), so the page can't scroll during a sideways swipe.
   const pc = $('.sec.pick:not(.tonight) .pick-card');
   if (pc && $('#pickNo')) {
-    const others = () => ntFilter(dinners).filter((r) => r.id !== ui.pick);
+    const others = () => comfortNudge(ntFilter(dinners)).filter((r) => r.id !== ui.pick);
     const choose = () => { const o = others(); return o.length ? o[Math.floor(Math.random() * o.length)] : null; };
     let pre = null; // the next photo as a ready <img> element, swapped in whole (the visible one never shows blank)
     const preload = (r) => { pre = null; if (!r || !r.image) return Promise.resolve(); const im = new Image(); im.alt = r.title; im.className = 'ld'; im.src = r.image; pre = im;
@@ -4553,11 +4702,11 @@ function viewUs() {
     </div>${pend.length ? `<div class="pendtt">${pend.map((t) => `<button data-tt="${t.recipeId}">${svg('thumbUp')}<span>Taste test waiting: <b>${esc(summary(t.recipeId).title)}</b> — reveal</span></button>`).join('')}</div>` : ''}</div>
     ${challengeCard()}
     ${badgeGrid()}
-    ${tasteMapHTML()}${(() => { const l = passport(); const n = l.filter((x) => x.got).length; return l.length ? `<div class="sec"><a class="passlink" href="#/passport"><span class="pp">${svg('book')}</span><span><b>Our dinner passport</b><small>${n} of ${l.length} stamps</small></span>${svg('chevR')}</a></div>` : ''; })()}
+    ${comfortHTML()}${tasteMapHTML()}${(() => { const l = passport(); const n = l.filter((x) => x.got).length; return l.length ? `<div class="sec"><a class="passlink" href="#/passport"><span class="pp">${svg('book')}</span><span><b>Our dinner passport</b><small>${n} of ${l.length} stamps</small></span>${svg('chevR')}</a></div>` : ''; })()}
     <div class="sec"><div class="sec-title">Our favourites</div>${favs.length ? `<div class="hrow">${favs.map((r) => `<a class="mini-card" href="#/r/${r.id}"><div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}${isCoupleFav(r.id) ? `<i class="gh">${svg('heart')}</i>` : ''}</div><div class="t">${esc(r.title)}</div><div class="m">${isCoupleFav(r.id) ? 'Both of you ♥' : (() => { const w = Object.keys(favWho(r.id)); return w.length ? esc(w[0]) + '’s favourite' : r.price + ' · ' + r.total + ' min'; })()}</div></a>`).join('')}</div><p class="small muted" style="margin-top:6px">Gold heart = you both love it. Tap the hats under “Who loves it” on a recipe.</p>` : '<div class="empty" data-art="heart">Heart a recipe and it shows up here.</div>'}</div>
     <div class="sec"><div class="sec-title">Photo memories</div>${photos.length ? `<div class="photos">${photos.map((p) => `<a class="ph" href="#/r/${p.rid}"><img src="${p.data}" alt="">${stampHTML(p, true)}<span>${esc(shortDate(p.date))}</span></a>`).join('')}</div>` : '<div class="empty">Add a photo from any recipe page after you cook it.</div>'}</div>
   </div>`);
-  $('#tFlip').onclick = openCoinFlip;
+  $('#tFlip').onclick = openCoinFlip; bindComfort();
   $('#tTaste').onclick = () => { const p = Object.values(state.tasteTests).find((t) => !t.result && summary(t.recipeId)); if (p) openTasteTest(p.recipeId); else openTastePick(); };
   $('#tJar').onclick = openDessertJar;
   $('#tMusic').onclick = openPlaylist;
@@ -6063,6 +6212,21 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
+ "name": "2.0 update · part 15",
+ "id": "u200o-2026-11",
+ "date": "2026-11-30",
+ "intro": "A kitchen radio, postcards from dinners, and three ways to remix any recipe.",
+ "notes": [
+  ["Kitchen radio", "Turn the knob on Home and it tunes into a station (Weeknight, Rainy day, Date night and more) and lands on a dinner, with a little soft static"],
+  ["Remix it", "On any dinner, tap Remix for three twists using what we have, like rice instead of pasta or shrimp instead of chicken"],
+  ["Postcards from dinners", "In Our story, tap Postcard on any dinner to send family a card with the photo, the date and a note"],
+  ["This week we're feeling", "On the Us tab, each of us picks old favourites, a bit of both or something new, and Tonight's pick leans that way"],
+  ["Search as a notepad", "Tap search and it opens like a notepad page with our recent searches and a few ideas"],
+  ["NEW stamps", "Recipes that arrive in an update get a little NEW postage stamp for two weeks"],
+  ["Close-ups for each chapter", "Every chapter now opens with a drawing of its hero ingredient"]
+ ]
+},
+{
  "name": "2.0 update · part 14",
  "id": "u200n-2026-11",
  "date": "2026-11-30",
@@ -7552,6 +7716,30 @@ function moodList(key) {
   const score = (r) => (state.ratings[r.id] || 0) * 2 + (state.favourites[r.id] ? 3 : 0) + cookedEntries(r.id).length;
   return key === 'cheap' ? list.sort((a, b) => score(b) - score(a) || a.cost - b.cost) : list.sort((a, b) => score(b) - score(a) || a.title.localeCompare(b.title));
 }
+// 2.0 #115: the kitchen radio — turn the dial and it lands on a "station" (one of the moods) and a random dinner from it,
+// with a little soft static (Gentle sounds only). Not the spin wheel: one station, one dinner, a radio needle.
+const RADIO_FM = ['88.1', '91.5', '94.3', '97.7', '101.1', '104.5'];
+function radioHTML() {
+  const sts = MOODS.filter(([k]) => moodList(k).length); if (!sts.length) return '';
+  const at = ui.radio ? ui.radio.pos : 50;
+  return `<div class="sec radio"><div class="sec-title">Kitchen radio</div><div class="rad">
+    <div class="rad-top"><div class="rad-grille" aria-hidden="true"></div><button class="rad-knob" id="radKnob" aria-label="Turn the dial for a dinner" style="--kr:${ui.radio ? ui.radio.turn : 0}deg"><i></i></button></div>
+    <div class="rad-dial" aria-hidden="true"><div class="rad-ticks">${['88', '92', '96', '100', '104', '108'].map((f) => `<span>${f}</span>`).join('')}</div><i class="rad-needle" style="left:${at}%"></i></div>
+    <div class="rad-out" id="radOut" aria-live="polite">${ui.radio ? radioOut(ui.radio) : '<span class="rad-hint">Turn the knob for tonight’s dinner.</span>'}</div></div></div>`;
+}
+function radioOut(rd) { const r = summary(rd.id); const m = MOODS.find((x) => x[0] === rd.k); return r && m ? `<span class="rad-st">${RADIO_FM[MOODS.indexOf(m)] || ''} FM · ${esc(m[1])}</span><a href="#/r/${r.id}">${esc(r.title)}</a>` : ''; }
+function bindRadio() {
+  const k = $('#radKnob'); if (!k) return;
+  k.onclick = () => {
+    const sts = MOODS.map((m, i) => [m, i]).filter(([m]) => moodList(m[0]).length); const prev = ui.radio && ui.radio.k;
+    const pick = sts.filter(([m]) => m[0] !== prev); const [m, i] = (pick.length ? pick : sts)[Math.floor(Math.random() * (pick.length || sts.length))];
+    const pool = comfortNudge(ntFilter(moodList(m[0]))); const list = pool.length ? pool : moodList(m[0]); const r = list[Math.floor(Math.random() * list.length)];
+    const pos = 8 + (i / Math.max(1, MOODS.length - 1)) * 84; const turn = ((ui.radio && ui.radio.turn) || 0) + 140 + Math.round(Math.random() * 160);
+    ui.radio = { k: m[0], id: r.id, pos, turn }; kSound('static');
+    k.style.setProperty('--kr', turn + 'deg'); const n = $('.rad-needle'); if (n) n.style.left = pos + '%';
+    const out = $('#radOut'); if (out) { out.classList.add('tuning'); out.innerHTML = '<span class="rad-hint">Tuning in</span>'; setTimeout(() => { out.classList.remove('tuning'); out.innerHTML = radioOut(ui.radio); }, reducedMotion() ? 0 : 750); }
+  };
+}
 function moodsHTML() {
   const tiles = MOODS.map(([k, n, sub]) => { const l = moodList(k); return l.length ? [k, n, sub, l] : null; }).filter(Boolean);
   if (!tiles.length) return '';
@@ -8162,7 +8350,7 @@ function waitTip(r, i) {
 // Faith's phones can differ; a section added later slots in after its default neighbour.
 ICON.grip = '<path d="M5 8h14M5 12h14M5 16h14"/>';
 ICON.thermo = '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9v7"/><circle cx="12" cy="17.2" r="1.2"/>';
-const HOME_SECS = [['cover', 'This month’s cover'], ['door', 'Pinned note & who’s cooking'], ['table', 'The Kitchen Table'], ['notes', 'Reminders & notes'], ['strip', 'Cooked this week'], ['cats', 'Categories'], ['moods', 'By the mood'], ['spices', 'Spice Rack'], ['sauces', 'Sauce Shelf'], ['favs', 'Favourites'], ['season', 'In season now'], ['acura', 'Acura’s corner'], ['cooked', 'Recently cooked'], ['week', 'Recipe of the week'], ['viewed', 'Recently viewed'], ['contents', 'Contents'], ['library', 'Kitchen Library']];
+const HOME_SECS = [['cover', 'This month’s cover'], ['door', 'Pinned note & who’s cooking'], ['table', 'The Kitchen Table'], ['notes', 'Reminders & notes'], ['strip', 'Cooked this week'], ['cats', 'Categories'], ['moods', 'By the mood'], ['radio', 'Kitchen radio'], ['spices', 'Spice Rack'], ['sauces', 'Sauce Shelf'], ['favs', 'Favourites'], ['season', 'In season now'], ['acura', 'Acura’s corner'], ['cooked', 'Recently cooked'], ['week', 'Recipe of the week'], ['viewed', 'Recently viewed'], ['contents', 'Contents'], ['library', 'Kitchen Library']];
 const HOME_KEY = 'ourkitchen.home';
 function homeLayout() {
   let o = {}; try { o = JSON.parse(localStorage.getItem(HOME_KEY)) || {}; } catch { o = {}; }
@@ -8356,6 +8544,7 @@ async function boot() {
   const t0 = performance.now();
   applySeason();
   try { await Promise.all([loadIndex(), loadPrices(), loadSauces()]); } catch (e) { render('<div class="wrap"><div class="empty">Could not load recipes. Check your connection and reopen the app.</div></div>'); }
+  if (INDEX) markBookSeen(); // 2.0 #12
   checkMilestones(true); syncXmasTab();
   setTimeout(() => takeSnapshot('auto'), 4000); // a safety snapshot shortly after opening (skipped if a recent one matches)
   await router();

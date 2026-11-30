@@ -57,7 +57,7 @@ that every saved value survived (see `/workspace/cookbook/tools/preserve_*.mjs` 
   treat page and scroll), `ourDish` ({ id, date, remind, at, seen }), `acura.paws` (treat id → time approved).
   Cooked entries made in Update 9 also carry `level`. The default timer sound for NEW installs is 'bell'; a saved
   pick is kept
-- 2.0 added (add-only): `pins`, `stepPhotos` (part 11), `notTonight`, `familyBox`, `hmenu` (part 13), `fridgePhoto` (part 14), plus `sauceSwap`, `buyLog`, `pinNote`, `cookSign` (parts 6–9)
+- 2.0 added (add-only): `pins`, `stepPhotos` (part 11), `notTonight`, `familyBox`, `hmenu` (part 13), `fridgePhoto` (part 14), `bookSeen`, `recentQ`, `comfort` (part 15), plus `sauceSwap`, `buyLog`, `pinNote`, `cookSign` (parts 6–9)
 - Update 9.1 added (add-only): `scratched` (recipe id or `acura-<treat id>` → time the first-time scratch card was
   revealed)
 
@@ -415,6 +415,16 @@ exactly 812pt although the image continues.
 - 15 new price keys (prices.json now 129). `nameFor` also singularizes potato/apple/cake at a quantity of 1.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
+
+## 2.0 update · part 15 — batch 4: NEW stamp, search notepad, postcards, remix, comfort scale, kitchen radio, hero close-ups (2026-11-30)
+IDEAS_redesign #12, #20, #83, #114, #98, #115, #101.
+- #12 `markBookSeen()` at boot after loadIndex: `state.bookSeen[id]` (added key) = first time this phone saw the recipe; the first run marks the whole book 0. `isNewInBook(r)` (< 14 days, not custom) → `NEW_STAMP` (`.newstamp`, perforated mask) in `rcard`'s image.
+- #20 `#qPad` under Home search: `qpadHTML()` (recent `state.recentQ`, added key, max 6, saved on change/idea tap only when the search finds something) + `QPAD_IDEAS` (queries or filter keys). Pointerdown is prevented so the keyboard stays.
+- #83 Our story timeline → Postcard (`data-pc`) → `openPostcard(c)`: `drawPostcard` (1500×1000 canvas; `pcFit`/`pcLines` wrap and shrink type, never cut) with our photo from that day or the book's; share as a file or download.
+- #114 `REMIX` rules (base/protein/veg/cheese swaps, all within the food rules) → `remixFor(r)` (skips swaps to something already in it; pantry-have first) → `openRemix(r)` from `#remixBtn` (not blends or desserts); "Add X to the list".
+- #98 `state.comfort[name] = { v 1–3, wk Monday }` (added key) on the Us tab (`comfortHTML`, seg class `.cmf`; `.cf` is the coin flip). `comfortMood()` (avg ≤ 1.5 fav, ≥ 2.5 new) → `comfortNudge()` narrows Tonight's pick (seasonalPick + next pick) when ≥ 3 remain; kicker says "something new".
+- #115 Home section `radio` (HOME_SECS, drag order) → `radioHTML()`/`bindRadio()`: stations are the MOODS with recipes, needle + knob move (no motion in calm/reduced), `kSound('static')` only with Gentle sounds; `ui.radio` keeps the last station this visit.
+- #101 `HERO_ART` close-ups (assets/hero/<slug>.webp, 800 px) under each chapter divider (`.herox`). Generated in the concept-art style, dried herbs only.
 
 ## 2.0 update · part 14 — Acura vet notes, birthday page, bake two at once; summer tab; fridge photo; offline tag; accessibility (2026-11-30)
 IDEAS_redesign #88, #86, #85, #94, #69, #113, #112.
