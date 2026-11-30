@@ -2632,3 +2632,42 @@ html.calm .hero .tile img.ourph,html.calm .cmpline{transition:none}
 .fnode small{font-size:.72rem;color:var(--ink2);overflow-wrap:anywhere}
 .fnode.me{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .fnode.sauce{background:rgba(201,162,74,.12)}
+/* ---- the 2.0 update: the budget as a ledger ---- */
+/* #77 budget weather */
+.bigtotal{position:relative}
+.bwx{position:absolute;top:10px;right:12px;display:flex;flex-direction:column;align-items:center;gap:1px;max-width:76px;text-align:center}
+.bwx svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bwx small{font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.15}
+.bwx.wx-sun,.bwx.wx-part{color:var(--gold)}
+.bwx.wx-cloud{color:#C9B8E8}.bwx.wx-rain{color:#C9B8E8}
+/* #74 two plates of coins */
+.plates h3{margin-bottom:8px}
+.plrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plate2{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.plate2 .coins{display:flex;flex-direction:column-reverse;align-items:center;height:74px;justify-content:flex-start;margin-bottom:-12px;position:relative;z-index:1}
+.plate2 .coins i{display:block;width:34px;height:8px;margin-top:-1px;border-radius:50%;background:linear-gradient(#E3C276,#B08A34);border:1px solid #8E6C24;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.plate2 .coins i:nth-child(odd){transform:translateX(1.5px)}
+.plate2 .pl{width:100%;max-width:120px;height:30px;fill:#F6F0E4;stroke:#9AA0B4;stroke-width:1.2}
+html[data-theme="dark"] .plate2 .pl{fill:#2E3570;stroke:#7E86B8}
+.plate2.take .coins i{background:linear-gradient(#D9D2C4,#A69E8E);border-color:#8A826F}
+.plate2 b{font-family:"Cinzel";font-weight:700;font-size:1.05rem;margin-top:4px;font-variant-numeric:oldstyle-nums}
+.plate2 span{font-size:.74rem;color:var(--ink2);line-height:1.25}
+.plates p{margin-top:8px;text-align:center}
+/* #73 ledger */
+.inkg{display:block;width:100%;height:auto;margin:2px 0 6px}
+.inkg .band{fill:rgba(201,162,74,.14)}
+.inkg .base{stroke:var(--line);stroke-width:1}
+.inkg polyline{fill:none;stroke:#3E5A9E;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+html[data-theme="dark"] .inkg polyline{stroke:#C9B8E8}
+.inkg circle{fill:var(--gold)}
+.cooked.ledger{background-image:linear-gradient(90deg,transparent calc(100% - 92px),rgba(201,162,74,.35) calc(100% - 92px),rgba(201,162,74,.35) calc(100% - 91px),transparent calc(100% - 91px))}
+.cooked.ledger .t{font-family:var(--f-note);font-size:1.12rem;font-weight:600;line-height:1.15}
+.cooked.ledger .lr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:80px}
+.cooked.ledger .run{font-family:"Cinzel";font-size:.72rem;color:var(--muted);font-variant-numeric:oldstyle-nums}
+.cooked.ledger .run::before{content:"= "}
+/* #75 price sparkline */
+.spark{display:inline-flex;align-items:center;gap:3px;margin-left:6px;vertical-align:middle}
+.spark svg{width:40px;height:13px;fill:none;stroke:var(--muted);stroke-width:1.3;stroke-linejoin:round;overflow:visible}
+.spark circle{fill:var(--gold);stroke:none}
+.spark small{font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-deep,#9E7A2A)}
+.cooked.prices .pr{display:flex;align-items:center;gap:6px}

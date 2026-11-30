@@ -1362,10 +1362,10 @@ function viewBudget() {
   else if (total < lo) msg = `${money(lo - total)} left before ${money(lo)}${isNow ? ` with ${daysLeft} day${daysLeft === 1 ? '' : 's'} to go` : ''}. Average so far ${money(total / entries.length)} a dinner.`;
   else if (total <= hi) msg = `Inside your ${money(lo)}–${money(hi)} range. ${money(hi - total)} of wiggle room left.`;
   else msg = `${money(total - hi)} over ${money(hi)}. A couple of $ nights (like Mom's potato soup) will balance it out.`;
-  let pace = '';
+  let pace = ''; let wxProj = null; const runs = runningTotals(entries);
   if (isNow && entries.length && d.getDate() >= 3) {
     const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-    const proj = (total / d.getDate()) * dim;
+    const proj = (total / d.getDate()) * dim; wxProj = proj;
     pace = proj < lo * 0.9 ? `On pace for about ${money(proj)} this month — comfortably under. Room for a $$$ date night.`
       : proj <= hi ? `On pace for about ${money(proj)} this month — right on track.`
       : `On pace for about ${money(proj)} — roughly ${money(proj - hi)} over. A few $ dinners this week will pull it back.`;
@@ -1374,13 +1374,14 @@ function viewBudget() {
     <div class="kicker">Dinner money<span class="rule"></span></div>
     <p class="lead hand">Good dinners that are kind to our wallet.</p>
     <div class="monthnav"><button id="mPrev" aria-label="Previous month">${svg('chevL')}</button><div class="m">${esc(monthName(key).toUpperCase())}</div><button id="mNext" aria-label="Next month" ${isNow ? 'disabled style="opacity:.3"' : ''}>${svg('chevR')}</button></div>
-    <div class="bigtotal"><div class="lbl">SPENT ON DINNERS</div><div class="amt">${money(total, total % 1 !== 0)}<small>of ${money(lo)}–${money(hi)}</small></div>
+    <div class="bigtotal">${entries.length ? wxHTML(budgetWeather(total, wxProj, lo, hi)) : ''}<div class="lbl">SPENT ON DINNERS</div><div class="amt">${money(total, total % 1 !== 0)}<small>of ${money(lo)}–${money(hi)}</small></div>
       <div class="bar"><div class="fill ${total > hi ? 'over' : ''}" style="width:${pct(total)}%"></div><div class="band" style="left:${pct(lo)}%;width:${pct(hi) - pct(lo)}%"></div></div>
       <div class="barlbl"><span>$0</span><span>target ${money(lo)}–${money(hi)}</span></div>
       <p>${esc(msg)}</p>${pace ? `<p class="pace">${esc(pace)}</p>` : ''}</div>
+    ${platesHTML(entries, takeoutCost)}
     ${isNow ? fundCard(total) : ''}
     <div class="sec"><div class="sec-title">Cooked this month<button class="act" id="addOther">+ Add</button><button class="act" id="scanB">Scan receipt</button></div>
-      ${entries.length ? `<ul class="cooked">${entries.map((c) => `<li><div><div class="t">${esc(c.title)}</div><div class="d">${esc(shortDate(c.date))}${c.receipt ? '<span class="est">grocery receipt</span>' : c.inReceipts ? '<span class="est">counted in receipts</span>' : c.estimate ? '<span class="est">estimate</span>' : '<span class="est">receipt</span>'}${c.by ? ' · ' + esc(c.by === 'Both' ? 'both' : c.by) : ''}</div></div><button class="a" data-e="${c.id}">${c.inReceipts ? '—' : money(c.amount, true)}</button></li>`).join('')}</ul>` : '<div class="empty">No dinners logged this month yet. Cook something and it shows up here with what it cost.</div>'}
+      ${entries.length ? `${inkGraph(entries, key, lo, hi)}<ul class="cooked ledger">${entries.map((c) => `<li><div><div class="t">${esc(c.title)}</div><div class="d">${esc(shortDate(c.date))}${c.receipt ? '<span class="est">grocery receipt</span>' : c.inReceipts ? '<span class="est">counted in receipts</span>' : c.estimate ? '<span class="est">estimate</span>' : '<span class="est">receipt</span>'}${c.by ? ' · ' + esc(c.by === 'Both' ? 'both' : c.by) : ''}</div></div><div class="lr"><button class="a" data-e="${c.id}">${c.inReceipts ? '—' : money(c.amount, true)}</button><span class="run">${money(runs[c.id], runs[c.id] % 1 !== 0)}</span></div></li>`).join('')}</ul>` : '<div class="empty">No dinners logged this month yet. Cook something and it shows up here with what it cost.</div>'}
     </div>
     <div class="sec"><div class="sec-title">Us, so far</div>
       <div class="statgrid"><div class="s"><b>${all.length}</b><span>Meals cooked</span></div><div class="s"><b>${entries.length}</b><span>This month</span></div>
@@ -1395,6 +1396,42 @@ function viewBudget() {
   $('#addOther').onclick = () => editEntry(null);
   $('#scanB').onclick = openScan;
   bindFund(viewBudget);
+}
+// ---------------------------------------------------------------- the 2.0 update: the budget as a ledger (#73, #74, #75, #77)
+// #77: the month's spending as weather — sun when we're under, cloud on the line, rain when it's running over
+const BWX = {
+  sun: ['Sunny', '<circle cx="20" cy="20" r="7"/><path d="M20 5v4M20 31v4M5 20h4M31 20h4M9.4 9.4l2.8 2.8M27.8 27.8l2.8 2.8M9.4 30.6l2.8-2.8M27.8 12.2l2.8-2.8"/>'],
+  part: ['Mostly sunny', '<circle cx="15" cy="15" r="6"/><path d="M15 4v3M4 15h3M7.2 7.2l2 2M22.8 7.2l-2 2"/><path d="M14 32h17a6 6 0 0 0 0-12 8 8 0 0 0-15 2 5 5 0 0 0-2 10z"/>'],
+  cloud: ['Cloudy', '<path d="M11 30h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z"/>'],
+  rain: ['Rainy', '<path d="M11 24h19a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-2 12z"/><path d="M14 29l-2 5M21 29l-2 5M28 29l-2 5"/>'],
+};
+function budgetWeather(total, proj, lo, hi) { const v = proj != null ? proj : total; return v < lo * 0.9 ? 'sun' : v <= hi ? 'part' : v <= hi * 1.1 ? 'cloud' : 'rain'; }
+const wxHTML = (k) => `<span class="bwx wx-${k}" title="${BWX[k][0]}"><svg viewBox="0 0 40 40" aria-hidden="true">${BWX[k][1]}</svg><small>${BWX[k][0]}</small></span>`;
+// #74: what the month's dinners cost us against the same nights as takeout, as two plates of coins
+function platesHTML(entries, takeout) {
+  const n = entries.filter((c) => !c.receipt).length; if (!n) return '';
+  const ours = entries.reduce((a, c) => a + mealCost(c), 0); const out = n * takeout; if (out <= 0) return '';
+  const coins = (v) => Math.max(1, Math.round((v / Math.max(out, ours)) * 9));
+  const plate = (v, cls, lbl) => `<div class="plate2 ${cls}"><div class="coins">${Array.from({ length: coins(v) }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><svg class="pl" viewBox="0 0 120 30" aria-hidden="true"><ellipse cx="60" cy="15" rx="56" ry="12"/><ellipse cx="60" cy="15" rx="38" ry="7"/></svg><b>${money(v)}</b><span>${lbl}</span></div>`;
+  return `<div class="card plates"><h3>Cooking vs takeout</h3><div class="plrow">${plate(ours, 'ours', `${n} dinner${n === 1 ? '' : 's'} we cooked`)}${plate(out, 'take', 'the same as takeout')}</div><p class="small">${ours < out ? `We kept <b>${money(out - ours)}</b> this month by cooking ♥` : 'About the same as takeout this month.'}</p></div>`;
+}
+// #73: the month in ink — running total by day against the target band
+function inkGraph(entries, key, lo, hi) {
+  const [y, m] = key.split('-').map(Number); const dim = new Date(y, m, 0).getDate(); const asc = entries.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (!asc.length) return '';
+  let run = 0; const pts = [[0, 0]]; asc.forEach((c) => { run += Number(c.amount || 0); pts.push([+c.date.slice(8, 10), run]); });
+  const top = Math.max(hi * 1.1, run * 1.05); const X = (d) => (8 + (d / dim) * 284).toFixed(1); const Y = (v) => (70 - (v / top) * 62).toFixed(1);
+  return `<svg class="inkg" viewBox="0 0 300 78" role="img" aria-label="Running total this month, ${money(run)}"><rect x="8" y="${Y(hi)}" width="284" height="${(Y(lo) - Y(hi)).toFixed(1)}" class="band"/><path class="base" d="M8 70h284"/>
+    <polyline points="${pts.map(([d, v]) => X(d) + ',' + Y(v)).join(' ')}"/><circle cx="${X(pts[pts.length - 1][0])}" cy="${Y(run)}" r="3"/></svg>`;
+}
+function runningTotals(entries) { const asc = entries.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0))); const m = {}; let t = 0; asc.forEach((c) => { t += Number(c.amount || 0); m[c.id] = t; }); return m; }
+// #75: a tiny line of what we've paid for an item (receipts), newest on the right
+function priceSpark(key) {
+  const l = (state.priceLog || {})[key] || []; if (l.length < 2) return '';
+  const v = l.map((x) => x.price); const lo = Math.min(...v), hi = Math.max(...v); const rg = hi - lo || 1;
+  const pts = v.map((p, i) => `${(2 + (i / (v.length - 1)) * 40).toFixed(1)},${(12 - ((p - lo) / rg) * 10).toFixed(1)}`);
+  const last = v[v.length - 1]; const word = last <= lo ? 'lowest we\'ve paid' : last >= hi ? 'highest we\'ve paid' : 'in the usual range';
+  return `<span class="spark" role="img" aria-label="Price trend, ${money(last, true)}, ${word}"><svg viewBox="0 0 44 14"><polyline points="${pts.join(' ')}"/><circle cx="${pts[pts.length - 1].split(',')[0]}" cy="${pts[pts.length - 1].split(',')[1]}" r="1.8"/></svg>${last <= lo ? '<small>low</small>' : ''}</span>`;
 }
 function editEntry(c) {
   const isNew = !c;
@@ -3840,7 +3877,7 @@ const ribsHTML = (g) => { const r = (g.from || '').split(', ').filter((f) => RIB
 function grocRow(g, gd) {
   const who = gd && gd.split && gd.split[g.id];
   return `<li data-g="${g.id}" class="swr ${g.checked ? 'done' : ''}"><div class="swb"><span>${svg('check')}${g.checked ? 'Untick' : 'Got it'}</span><span>Delete${svg('close')}</span></div>
-    <div class="swf"><span class="box">${CHECK}</span><span class="txt">${ribsHTML(g)}<span class="gn">${esc(g.name)}</span>${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
+    <div class="swf"><span class="box">${CHECK}</span><span class="txt">${ribsHTML(g)}<span class="gn">${esc(g.name)}</span>${priceSpark(g.key)}${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
     ${gd ? `<button class="whobtn ${who ? 'on' : ''}" data-who="${g.id}" aria-label="Who grabs ${esc(g.name)}">${who ? hat(who, 18) : '<span class="nobody">who?</span>'}</button>` : `<button class="del" data-del="${g.id}" aria-label="Remove ${esc(g.name)}">×</button>`}</div></li>`;
 }
 function dateModeCard(items) {
@@ -4699,7 +4736,7 @@ function openPriceList() {
     return { k, p, before, up: before != null && p.price >= before * PRICE_JUMP.ratio && p.price - before >= PRICE_JUMP.min };
   }).sort((a, b) => b.up - a.up || String(a.p.name || a.k).localeCompare(String(b.p.name || b.k)));
   openSheet(`<h2>Prices we've paid</h2><p class="sub">From your scanned receipts. A gold note means it went up a lot since last time.</p>
-    <ul class="cooked prices">${rows.map((x) => `<li><div><div class="t">${esc(x.p.name || x.k)}</div><div class="d">${esc(shortDate(x.p.date))}${x.before != null ? ` · was ${money(x.before, true)}` : ''}${x.up ? ' <span class="upnote">up</span>' : ''}</div></div><b>${money(x.p.price, true)}</b></li>`).join('')}</ul>
+    <ul class="cooked prices">${rows.map((x) => `<li><div><div class="t">${esc(x.p.name || x.k)}</div><div class="d">${esc(shortDate(x.p.date))}${x.before != null ? ` · was ${money(x.before, true)}` : ''}${x.up ? ' <span class="upnote">up</span>' : ''}</div></div><span class="pr">${priceSpark(x.k)}<b>${money(x.p.price, true)}</b></span></li>`).join('')}</ul>
     <div class="foot"><button class="btn primary" data-close>Close</button></div>`);
 }
 
