@@ -7915,7 +7915,7 @@ function viewPassport() {
   const l = passport(); const n = l.filter((x) => x.got).length;
   render(`<div class="wrap passpg"><div class="kicker">Corey ♥ Faith<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Our dinner passport</h1>
     <p class="lead" style="margin-top:6px">${n} of ${l.length} stamps. Cook a dinner from a new place and it gets stamped.</p>
-    <div class="stamps">${l.map((x, i) => `<div class="stamp2 ${x.got ? 'got' : ''}" style="--r:${((i * 37) % 13) - 6}deg"><b>${esc(x.n)}</b>${x.got ? `<span>${x.got.n}× · since ${esc(dateOf(x.got.first).toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }))}</span>` : `<span>not yet · ${x.book} in the book</span>`}</div>`).join('')}</div></div>`, 'passport');
+    <div class="ppgrid">${l.map((x, i) => `<div class="stamp2 ${x.got ? 'got' : ''}" style="--r:${((i * 37) % 13) - 6}deg"><b>${esc(x.n)}</b>${x.got ? `<span>${x.got.n}× · since ${esc(dateOf(x.got.first).toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }))}</span>` : `<span>not yet · ${x.book} in the book</span>`}</div>`).join('')}</div></div>`, 'passport');
 }
 // ---------------------------------------------------------------- the 2.0 update: holiday menus and surprises (#93, #81)
 // #93: pick a main, sides and a dessert from a holiday's recipes, then get one merged grocery list and one timeline

@@ -2737,7 +2737,7 @@ html[data-theme="dark"] .tlegend i.tc{border-color:#8FA6DC}html[data-theme="dark
 .passlink>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .passlink b{font-family:var(--f-title);font-size:.98rem}.passlink small{font-size:.8rem;color:var(--ink2)}
 .passlink>svg{width:18px;height:18px;color:var(--gold)}
-.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px;margin-top:16px;padding:16px 12px;background:var(--card);border:1px solid var(--line-gold);background-image:repeating-linear-gradient(0deg,transparent 0 23px,rgba(122,74,150,.07) 23px 24px)}
+.ppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px;margin-top:16px;padding:16px 12px;background:var(--card);border:1px solid var(--line-gold);background-image:repeating-linear-gradient(0deg,transparent 0 23px,rgba(122,74,150,.07) 23px 24px)}
 .stamp2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;padding:12px;border:2px dashed var(--line);border-radius:50%;text-align:center;color:var(--muted);transform:rotate(var(--r,0deg))}
 .stamp2 b{font-family:var(--f-title);font-size:.86rem;line-height:1.15;overflow-wrap:anywhere}
 .stamp2 span{font-size:.7rem;line-height:1.25}
@@ -2779,3 +2779,4 @@ html[data-theme="dark"] .stamp2.got:nth-child(3n+2){border-color:#8FA6DC;color:#
 .cdown .cd-step{display:grid;grid-template-columns:5.4em 1fr;gap:8px;padding:5px 0;font-size:.9rem;line-height:1.35}
 .cdown .cd-step b{font-family:"Cinzel";font-variant-numeric:oldstyle-nums}
 .cdown .cd-step a{color:var(--ink);overflow-wrap:anywhere}
+.passlink svg,.boxbtn svg,.hm-plan svg,.stphbtn svg,.lowjars .chip svg,#plWeek svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
