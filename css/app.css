@@ -2072,3 +2072,100 @@ body:not(.book):not(.acura):not(.xmas) #view{background-color:var(--bg);backgrou
 /* calm mode: everything holds still, the same as the phone's Reduce Motion */
 html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
 html.calm #season{display:none}
+
+/* ---------- 2.0: Spice Rack and Sauce Shelf ---------- */
+.shelfsec .sec-title .act{text-decoration:none}
+.rack{position:relative;aspect-ratio:366/290;margin:4px -6px 0}
+.bin{position:relative;aspect-ratio:362/166;margin:2px -6px 0}
+.rack>img.rk,.bin>img.bk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rack>img.front,.bin>img.front{z-index:2}
+.jar,.bottle{position:absolute;padding:0;display:block;transform-origin:50% 96%;-webkit-touch-callout:none}
+.jar{width:19.672%;height:37.931%}
+.bottle{top:3.614%;width:17.68%;height:90.361%}
+.jar img,.bottle img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jar .jc,.bottle .bc{transform-origin:50% 20%}
+/* the pop: a quick tip with a settle (compositor-only), and the lid springs up and back */
+.jar.pop,.bottle.pop{animation:tipjar .62s cubic-bezier(.3,1.4,.5,1)}
+.jar.pop .jc,.bottle.pop .bc{animation:poplid .62s cubic-bezier(.3,1.5,.5,1)}
+@keyframes tipjar{0%{transform:rotate(0)}30%{transform:rotate(-7deg) translateY(-3%)}62%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+@keyframes poplid{0%{transform:none}28%{transform:translateY(-14%) rotate(-12deg)}60%{transform:translateY(-4%) rotate(4deg)}100%{transform:none}}
+.jar:active,.bottle:active{filter:brightness(1.06)}
+@media (prefers-reduced-motion:reduce){.jar.pop,.bottle.pop,.jar.pop .jc,.bottle.pop .bc{animation:none}}
+.slist{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
+.slist a{font-size:.86rem;font-weight:600;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line-gold);text-underline-offset:3px}
+/* quick cards (sheet) and the sauce page */
+.qcard .qk{font-family:"Cinzel";font-weight:600;font-size:.68rem;letter-spacing:.16em;color:var(--kicker);text-transform:uppercase;margin-top:6px}
+.qcard .qt{font-family:"Cinzel";font-weight:700;font-size:1.4rem;line-height:1.1;color:var(--ink);margin-top:4px}
+.qcard .qs{font-family:"Instrument Serif";font-style:italic;font-size:1.05rem;color:var(--ink2);margin-top:4px}
+.qcard .qsec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:"Cinzel";font-weight:600;font-size:.72rem;letter-spacing:.14em;color:var(--kicker);text-transform:uppercase;margin:16px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line-gold)}
+.qcard .qsec span{font-family:"Outfit";font-weight:500;font-size:.78rem;letter-spacing:0;text-transform:none;color:var(--muted);text-align:right}
+.qcard .qings{list-style:none}
+.qcard .qings li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:.95rem;line-height:1.35}
+.qcard .qings li .met,.qcard .qings li .note{color:var(--muted)}
+.qcard .qsteps{padding-left:1.3em}
+.qcard .qsteps li{padding:4px 0;font-size:.95rem;line-height:1.4}
+.qcard .qsteps li::marker{font-family:"Cinzel";font-weight:700;color:var(--gold-deep)}
+.qcard .qkeep{font-size:.92rem;line-height:1.45}.qcard .qkeep span{color:var(--muted);font-size:.86rem}
+.qcard .qlv{margin-top:12px}
+.qcard .qnote{margin-top:8px;font-size:.9rem;color:var(--ink2);line-height:1.35}
+.qcard .hrow{margin-top:4px}
+.qcard.page{margin-top:6px}
+.s1head{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:end;margin-top:4px}
+.bottle.solo{position:relative;width:76px;height:178px;top:auto}
+.qjar{display:inline-flex;vertical-align:-3px;margin-left:8px;width:24px;height:24px;align-items:center;justify-content:center;border:1px solid var(--line-gold);border-radius:6px;color:var(--gold-deep)}
+.qjar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+html[data-theme="dark"] .qjar{color:var(--gold-soft)}
+.qline{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:4px 0 8px;padding:9px 10px;border:1px solid var(--line-gold);border-radius:10px;background:var(--card);font-size:.86rem;line-height:1.3;color:var(--ink2)}
+.qline>svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--gold-deep);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+html[data-theme="dark"] .qline>svg{stroke:var(--gold-soft)}
+.qline span{flex:1}
+
+/* ---------- 2.0: recipe page — the photo, then a recipe card clipped over it (#23), page numbers (#36), at a glance (#27) */
+.r-top{position:relative;padding-top:6px}
+.r-top .hero{margin-top:8px;height:250px}
+.r-top .hero .stamp{bottom:auto;top:16px}
+.r-head.rc23{position:relative;z-index:3;margin:-46px calc(var(--gutter) + 6px) 0 calc(var(--gutter) - 4px);padding:16px 16px 13px;background:var(--card);border:1px solid var(--line-gold);border-radius:3px;transform:rotate(-.6deg);
+  box-shadow:0 1px 1px rgba(30,20,10,.10),0 10px 22px -12px rgba(20,16,40,.45);
+  background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(62,90,158,.10) 25px 26px),linear-gradient(90deg,transparent 0 30px,rgba(154,74,42,.16) 30px 31px,transparent 31px)}
+html[data-theme="dark"] .r-head.rc23{background-color:#262D63;background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(201,184,232,.07) 25px 26px),linear-gradient(90deg,transparent 0 30px,rgba(201,162,74,.18) 30px 31px,transparent 31px)}
+.r-head.rc23 .h1{margin-top:6px;font-size:1.6rem}
+.r-head.rc23>*{transform:rotate(.6deg)}
+.r-head.rc23 .clip{position:absolute;top:-13px;left:50%;width:46px;height:26px;margin-left:-23px;transform:none;pointer-events:none;
+  background:linear-gradient(180deg,#3A3F52,#1E2130 55%,#3A3F52);border-radius:4px 4px 2px 2px;box-shadow:0 2px 3px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.r-head.rc23 .clip::before{content:"";position:absolute;left:7px;right:7px;top:-9px;height:12px;border:2px solid #9AA0B4;border-bottom:0;border-radius:7px 7px 0 0}
+.kicker .pg{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-size:.92rem;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:2px}
+.rc-meta{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:9px;font-size:.84rem;font-weight:600;color:var(--ink2)}
+.rc-meta span{font-variant-numeric:tabular-nums}
+.rc-meta span+span::before{content:"·";margin:0 8px;color:var(--gold)}
+.rc-meta span:last-child{min-width:6.2em}
+.glance{display:flex;justify-content:space-between;gap:4px;margin:14px var(--gutter) 2px;padding:9px 6px 8px;border-top:1px solid var(--line-gold);border-bottom:1px solid var(--line-gold)}
+.glance span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
+.glance svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.glance b{font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.15}
+/* #30 three level cards, slightly fanned; the chosen one sits forward */
+.lvbar{border:0;overflow:visible;gap:0;padding:6px 4px 2px}
+.lvbar button{position:relative;border:1.25px solid var(--line-gold);border-left:1.25px solid var(--line-gold);background:var(--card);border-radius:4px;padding:10px 6px 9px;gap:3px;box-shadow:0 6px 12px -9px rgba(20,16,40,.5);transition:transform .2s ease,background-color .18s ease,color .18s ease}
+.lvbar button:nth-child(1){transform:rotate(-2.2deg) translateX(5px)}
+.lvbar button:nth-child(2){z-index:1}
+.lvbar button:nth-child(3){transform:rotate(2.2deg) translateX(-5px)}
+.lvbar button.on{z-index:2;transform:translateY(-4px);background:var(--tile1);border-color:var(--tile1)}
+.lvbar i{font-style:normal;font-size:.68rem;line-height:1.2;color:var(--ink2);text-align:center;min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lvbar button.on i{color:#F6F0E4}
+html.calm .lvbar button{transform:none!important}
+/* #62 heat dial, #31 margin notes */
+.heat{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:0 6px 0 3px;height:20px;border:1px solid var(--line-gold);border-radius:10px;font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);vertical-align:1px}
+.heat svg{width:16px;height:16px;fill:none;stroke:#9A4A2A;stroke-width:1.8;stroke-linecap:round}
+html[data-theme="dark"] .heat svg{stroke:#E0A070}
+.margin{display:block;margin:6px 0 2px;padding-left:10px;border-left:2px solid var(--gold);font-family:"Caveat";font-size:1.12rem;line-height:1.15;color:var(--group)}
+/* #33 tomorrow's leftovers */
+.lplan{margin-top:22px;padding:14px;border:1.25px dashed var(--line-gold);border-radius:6px;background:var(--card)}
+.lplan .lk{font-family:"Instrument Serif";font-style:italic;font-size:1.1rem;color:var(--ink2)}
+.lplan .lt{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;margin:10px 0}
+.lplan .lt img{width:54px;height:54px;object-fit:cover;border-radius:4px}
+.lplan .lt b{display:block;font-weight:600}.lplan .lt small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+/* #39 pencil ticks: a graphite tick drawn in, not a filled box */
+li.done .box,.done>.box{background:transparent}
+.box svg{stroke:#4A4656;stroke-width:2.4;stroke-dasharray:28;stroke-dashoffset:28;opacity:1;transform:none;transition:stroke-dashoffset .3s ease}
+li.done .box svg,.done>.box svg{stroke-dashoffset:0}
+html[data-theme="dark"] .box svg{stroke:#E8DFCF}
+html.calm .box svg{transition:none}

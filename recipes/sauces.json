@@ -1,0 +1,2604 @@
+{
+ "families": [
+  [
+   "creamy",
+   "Creamy"
+  ],
+  [
+   "gravy",
+   "Gravies & pan sauces"
+  ],
+  [
+   "sweet",
+   "Sweet & sticky"
+  ],
+  [
+   "dips",
+   "Dips & dressings"
+  ]
+ ],
+ "sauces": [
+  {
+   "id": "garlic-parmesan",
+   "at": {
+    "chicken-03": "Garlic Parmesan sauce"
+   },
+   "name": "Garlic Parmesan Sauce",
+   "label": [
+    "Garlic",
+    "Parm"
+   ],
+   "family": "creamy",
+   "from": "chicken-03",
+   "serves": 4,
+   "used": [
+    "chicken-03"
+   ],
+   "goes": [],
+   "colour": [
+    "#EFE6CC",
+    "#2B2433",
+    "#C9A24A"
+   ],
+   "makes": "About 2 cups, for 4",
+   "items": [
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 28,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 6,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "minced"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "all-purpose flour"
+    },
+    {
+     "qty": 0.75,
+     "unit": "cup",
+     "name": "chicken broth",
+     "metric": {
+      "qty": 180,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1.25,
+     "unit": "cup",
+     "name": "35% whipping cream",
+     "metric": {
+      "qty": 310,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.75,
+     "unit": "cup",
+     "name": "grated Parmesan",
+     "note": "plus extra",
+     "metric": {
+      "qty": 75,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "dried Italian seasoning"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "salt",
+     "note": "to taste"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "black pepper"
+    }
+   ],
+   "steps": [
+    "Melt the butter in a skillet over medium-low. Cook the garlic 1 minute without browning.",
+    "Stir in the flour for 30 seconds, then whisk in the broth until smooth.",
+    "Add the cream and Italian seasoning and simmer 3–4 minutes until it coats a spoon.",
+    "Off the heat, stir in the Parmesan. Season with the salt and pepper."
+   ],
+   "keeps": {
+    "fridge": "3 days",
+    "freezer": null,
+    "tip": "Cream sauces split in the freezer. Rewarm gently with a splash of milk."
+   },
+   "basic": "Use milk instead of cream and skip the Italian seasoning.",
+   "fancy": "Finish with a little lemon zest and extra Parmesan."
+  },
+  {
+   "id": "alfredo",
+   "at": {
+    "pasta-italian-01": "Alfredo sauce"
+   },
+   "name": "Alfredo Sauce",
+   "label": [
+    "Alfredo"
+   ],
+   "family": "creamy",
+   "from": "pasta-italian-01",
+   "serves": 4,
+   "used": [
+    "pasta-italian-01"
+   ],
+   "goes": [],
+   "colour": [
+    "#F1E9D2",
+    "#3E5A9E",
+    "#222A5C"
+   ],
+   "makes": "About 3 cups, for 4 servings of pasta",
+   "items": [
+    {
+     "qty": 4,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 56,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 6,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "minced"
+    },
+    {
+     "qty": 2,
+     "unit": "cup",
+     "name": "35% whipping cream",
+     "metric": {
+      "qty": 500,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1.5,
+     "unit": "cup",
+     "name": "grated Parmesan",
+     "note": "plus extra to serve",
+     "metric": {
+      "qty": 150,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "garlic powder"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "black pepper"
+    },
+    {
+     "qty": null,
+     "unit": null,
+     "name": "salt",
+     "note": "to taste"
+    }
+   ],
+   "steps": [
+    "Melt the butter in a skillet over medium-low. Cook the garlic 1 minute until fragrant, without browning.",
+    "Pour in the cream and simmer gently 3–4 minutes until slightly thickened.",
+    "Turn the heat to low and whisk in the Parmesan a handful at a time, then the garlic powder and pepper.",
+    "Taste for salt. Toss with hot pasta, loosening with a splash of pasta water."
+   ],
+   "keeps": {
+    "fridge": "3 days",
+    "freezer": null,
+    "tip": "It separates when frozen. Rewarm on low with a splash of milk, whisking."
+   },
+   "basic": "Just butter, garlic, cream and Parmesan.",
+   "fancy": "Lemon zest and an extra handful of Parmesan at the end."
+  },
+  {
+   "id": "rose",
+   "at": {
+    "pasta-italian-15": "Rosé sauce"
+   },
+   "name": "Rosé Sauce",
+   "label": [
+    "Rosé"
+   ],
+   "family": "creamy",
+   "from": "pasta-italian-15",
+   "serves": 4,
+   "used": [
+    "pasta-italian-15"
+   ],
+   "goes": [],
+   "colour": [
+    "#D9826A",
+    "#2B2433",
+    "#7A4A96"
+   ],
+   "makes": "About 5 cups, for 4 servings of pasta",
+   "items": [
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 28,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": null,
+     "name": "yellow onion",
+     "note": "finely diced"
+    },
+    {
+     "qty": 3,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "minced"
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "tomato paste"
+    },
+    {
+     "qty": 1,
+     "unit": null,
+     "name": "can (796 ml) crushed tomatoes"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "dried Italian seasoning"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "granulated sugar"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "salt"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "black pepper"
+    },
+    {
+     "qty": 1,
+     "unit": "cup",
+     "name": "35% whipping cream",
+     "metric": {
+      "qty": 250,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "grated Parmesan"
+    }
+   ],
+   "steps": [
+    "Melt the butter in a large deep skillet over medium. Cook the onion 5 minutes until soft, add the garlic 30 seconds, then the tomato paste 1 minute.",
+    "Add the crushed tomatoes, Italian seasoning, sugar, salt and pepper and simmer 10 minutes.",
+    "Stir in the cream, bring back to a gentle simmer, then stir in the Parmesan until smooth."
+   ],
+   "keeps": {
+    "fridge": "4 days",
+    "freezer": null,
+    "tip": "Freeze the tomato part before the cream goes in, then add cream when you rewarm it."
+   },
+   "basic": "Skip the onion and use garlic powder.",
+   "fancy": "A splash of vodka with the tomatoes, simmered off."
+  },
+  {
+   "id": "cheese-sauce",
+   "at": {
+    "pasta-italian-05": "Cheese sauce",
+    "christmas-04": "Cheese sauce"
+   },
+   "name": "Cheese Sauce",
+   "label": [
+    "Cheese",
+    "Sauce"
+   ],
+   "family": "creamy",
+   "from": "pasta-italian-05",
+   "serves": 6,
+   "used": [
+    "pasta-italian-05",
+    "christmas-04"
+   ],
+   "goes": [],
+   "colour": [
+    "#E9A93A",
+    "#222A5C",
+    "#9A4A2A"
+   ],
+   "makes": "About 7 cups, for a 9×13 pan",
+   "items": [
+    {
+     "qty": 6,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 84,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 0.3333333333333333,
+     "unit": "cup",
+     "name": "all-purpose flour",
+     "metric": {
+      "qty": 40,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 3,
+     "unit": "cup",
+     "name": "whole milk",
+     "note": "warmed",
+     "metric": {
+      "qty": 750,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "can",
+     "name": "evaporated milk",
+     "note": "370 ml"
+    },
+    {
+     "qty": 1.25,
+     "unit": "tsp",
+     "name": "salt"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "black pepper"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "garlic powder"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "onion powder"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "sweet paprika",
+     "note": "mild, not hot"
+    },
+    {
+     "qty": 4,
+     "unit": "cup",
+     "name": "shredded old cheddar",
+     "note": "from a 400 g block, divided",
+     "metric": {
+      "qty": 400,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 1.5,
+     "unit": "cup",
+     "name": "shredded mozzarella",
+     "metric": {
+      "qty": 150,
+      "unit": "g"
+     }
+    }
+   ],
+   "steps": [
+    "Melt the butter in a large pot over medium. Whisk in the flour and cook 1 minute.",
+    "Slowly whisk in the warm milk, then the evaporated milk. Simmer, whisking, 4–5 minutes until it coats a spoon.",
+    "Off the heat, stir in the seasonings, then the cheddar and mozzarella a handful at a time until smooth."
+   ],
+   "keeps": {
+    "fridge": "4 days",
+    "freezer": "2 months",
+    "tip": "Rewarm on low with a splash of milk. Frozen, it can turn a little grainy."
+   },
+   "basic": "Cheddar only and skip the paprika.",
+   "fancy": "Swap a cup of the cheddar for Gruyère."
+  },
+  {
+   "id": "cream-sauce",
+   "at": {
+    "holidays-03": "Cream sauce"
+   },
+   "name": "Parmesan Cream Sauce",
+   "label": [
+    "Cream",
+    "Sauce"
+   ],
+   "family": "creamy",
+   "from": "holidays-03",
+   "serves": 6,
+   "used": [
+    "holidays-03"
+   ],
+   "goes": [],
+   "colour": [
+    "#EDE3CE",
+    "#4A3A8C",
+    "#3E5A9E"
+   ],
+   "makes": "About 2½ cups, for 6",
+   "items": [
+    {
+     "qty": 3,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 42,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 0.5,
+     "unit": null,
+     "name": "yellow onions",
+     "note": "finely diced"
+    },
+    {
+     "qty": 2,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "minced"
+    },
+    {
+     "qty": 3,
+     "unit": "tbsp",
+     "name": "all-purpose flour"
+    },
+    {
+     "qty": 1,
+     "unit": "cup",
+     "name": "chicken broth",
+     "metric": {
+      "qty": 250,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "cup",
+     "name": "milk",
+     "metric": {
+      "qty": 250,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "soy sauce",
+     "note": "for savoury depth"
+    },
+    {
+     "qty": 0.25,
+     "unit": "cup",
+     "name": "grated Parmesan"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "salt"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "black pepper"
+    }
+   ],
+   "steps": [
+    "Melt the butter in a skillet over medium. Cook the onion 4 minutes until soft, then the garlic 30 seconds.",
+    "Stir in the flour 1 minute, then whisk in the broth and milk. Simmer 3–4 minutes until thick.",
+    "Stir in the soy sauce, Parmesan, salt and pepper."
+   ],
+   "keeps": {
+    "fridge": "3 days",
+    "freezer": null,
+    "tip": "Rewarm on low; thin with milk."
+   },
+   "basic": "Skip the Parmesan and soy sauce.",
+   "fancy": "Melt in a handful of Gruyère."
+  },
+  {
+   "id": "pan-gravy",
+   "at": {
+    "holidays-01": "Pan gravy",
+    "chicken-22": "Gravy",
+    "christmas-01": "Pan gravy",
+    "holidays-10": "Pan gravy",
+    "beef-turkey-19": "Gravy"
+   },
+   "name": "Pan Gravy",
+   "label": [
+    "Pan",
+    "Gravy"
+   ],
+   "family": "gravy",
+   "from": "holidays-01",
+   "serves": 4,
+   "used": [
+    "holidays-01",
+    "chicken-22",
+    "christmas-01",
+    "holidays-10",
+    "beef-turkey-19"
+   ],
+   "goes": [],
+   "colour": [
+    "#7A4A2A",
+    "#2B2433",
+    "#C9A24A"
+   ],
+   "makes": "About 2 cups, for 4",
+   "items": [
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 14,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 3,
+     "unit": "tbsp",
+     "name": "all-purpose flour"
+    },
+    {
+     "qty": 2,
+     "unit": "cup",
+     "name": "chicken broth",
+     "metric": {
+      "qty": 500,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "salt"
+    }
+   ],
+   "steps": [
+    "Pour the roasting juices into a cup and spoon off all but 2 tbsp of the fat.",
+    "Set the pan over medium with the butter and that fat. Whisk in the flour and cook 1 minute.",
+    "Whisk in the broth and the juices, scraping up the browned bits, and simmer 5 minutes until thick. Season."
+   ],
+   "keeps": {
+    "fridge": "3–4 days",
+    "freezer": "3 months",
+    "tip": "Freeze in a jar with room at the top. Whisk while it rewarms."
+   },
+   "basic": "Broth and flour only, no butter.",
+   "fancy": "A splash of cream or a knob of cold butter whisked in at the end."
+  },
+  {
+   "id": "onion-gravy",
+   "at": {
+    "steak-pork-09": "Onion gravy",
+    "beef-turkey-09": "Onion gravy"
+   },
+   "name": "Onion Gravy",
+   "label": [
+    "Onion",
+    "Gravy"
+   ],
+   "family": "gravy",
+   "from": "steak-pork-09",
+   "serves": 4,
+   "used": [
+    "steak-pork-09",
+    "beef-turkey-09"
+   ],
+   "goes": [],
+   "colour": [
+    "#6A3E22",
+    "#222A5C",
+    "#9A6236"
+   ],
+   "makes": "About 2½ cups, for 4",
+   "items": [
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 28,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 2,
+     "unit": null,
+     "name": "yellow onions",
+     "note": "thinly sliced"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "packed brown sugar"
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "all-purpose flour"
+    },
+    {
+     "qty": 2,
+     "unit": "cup",
+     "name": "beef broth",
+     "metric": {
+      "qty": 500,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "Worcestershire sauce"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "dried thyme"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "black pepper"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "salt"
+    }
+   ],
+   "steps": [
+    "Melt the butter in a skillet over medium. Cook the onions with the brown sugar 12–15 minutes, stirring often, until deep golden.",
+    "Sprinkle in the flour and stir 1 minute.",
+    "Slowly stir in the broth, then the Worcestershire, thyme, pepper and salt. Simmer 4–5 minutes until thick."
+   ],
+   "keeps": {
+    "fridge": "4 days",
+    "freezer": "3 months",
+    "tip": "It freezes well. Rewarm with a splash of broth."
+   },
+   "basic": "Plain onions in broth gravy, no Worcestershire or thyme.",
+   "fancy": "A splash of cream at the end."
+  },
+  {
+   "id": "swedish-gravy",
+   "at": {
+    "comfort-soups-06": "Gravy"
+   },
+   "name": "Swedish Cream Gravy",
+   "label": [
+    "Swedish",
+    "Gravy"
+   ],
+   "family": "gravy",
+   "from": "comfort-soups-06",
+   "serves": 4,
+   "used": [
+    "comfort-soups-06"
+   ],
+   "goes": [],
+   "colour": [
+    "#B88456",
+    "#2B2433",
+    "#3E5A9E"
+   ],
+   "makes": "About 2½ cups, for 4",
+   "items": [
+    {
+     "qty": 3,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 42,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 3,
+     "unit": "tbsp",
+     "name": "all-purpose flour"
+    },
+    {
+     "qty": 2,
+     "unit": "cup",
+     "name": "beef broth",
+     "metric": {
+      "qty": 500,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "35% whipping cream",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "Worcestershire sauce"
+    }
+   ],
+   "steps": [
+    "Melt the butter in a skillet over medium. Whisk in the flour and cook 1 minute, until light brown.",
+    "Whisk in the broth a little at a time, then the cream and Worcestershire.",
+    "Simmer 2 minutes until it coats a spoon."
+   ],
+   "keeps": {
+    "fridge": "3–4 days",
+    "freezer": "3 months",
+    "tip": "Freeze it with the meatballs. Rewarm gently."
+   },
+   "basic": "Use milk instead of cream.",
+   "fancy": "A spoonful of red currant or cranberry jelly stirred in."
+  },
+  {
+   "id": "red-wine",
+   "at": {
+    "holidays-06": "Red wine sauce"
+   },
+   "name": "Red Wine Pan Sauce",
+   "label": [
+    "Red Wine",
+    "Sauce"
+   ],
+   "family": "gravy",
+   "from": "holidays-06",
+   "serves": 2,
+   "used": [
+    "holidays-06"
+   ],
+   "goes": [],
+   "colour": [
+    "#5E1A24",
+    "#2B2433",
+    "#C9A24A"
+   ],
+   "makes": "About ½ cup, for 2",
+   "items": [
+    {
+     "qty": 0.25,
+     "unit": null,
+     "name": "yellow onions",
+     "note": "very finely diced"
+    },
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "dry red wine",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "beef broth",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "butter",
+     "note": "cold",
+     "metric": {
+      "qty": 14,
+      "unit": "g"
+     }
+    }
+   ],
+   "steps": [
+    "Pour off all but 1 tbsp fat from the steak pan. Cook the onion over medium 1 minute.",
+    "Add the wine and boil, scraping, until reduced by half, 2–3 minutes.",
+    "Add the broth and boil 3 minutes until syrupy. Off the heat, swirl in the cold butter."
+   ],
+   "keeps": {
+    "fridge": "3 days",
+    "freezer": null,
+    "tip": "Best made fresh in the steak pan."
+   },
+   "basic": "Skip it and top the steak with garlic butter.",
+   "fancy": "Add a pinch of dried thyme with the wine."
+  },
+  {
+   "id": "red-sauce",
+   "at": {
+    "beef-turkey-17": "Red sauce"
+   },
+   "name": "Red Enchilada Sauce",
+   "label": [
+    "Red",
+    "Sauce"
+   ],
+   "family": "gravy",
+   "from": "beef-turkey-17",
+   "serves": 4,
+   "used": [
+    "beef-turkey-17"
+   ],
+   "goes": [],
+   "colour": [
+    "#8E2E1C",
+    "#222A5C",
+    "#6E7440"
+   ],
+   "makes": "About 2 cups, for 4",
+   "items": [
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "canola or vegetable oil"
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "all-purpose flour"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "mild chili powder"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "ground cumin"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "garlic powder"
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "tomato paste"
+    },
+    {
+     "qty": 2,
+     "unit": "cup",
+     "name": "chicken broth",
+     "metric": {
+      "qty": 500,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "salt"
+    }
+   ],
+   "steps": [
+    "Heat the oil in a pot over medium. Whisk in the flour, chili powder, cumin and garlic powder for 1 minute.",
+    "Whisk in the tomato paste, then the broth.",
+    "Simmer 8–10 minutes until it coats a spoon. Season with the salt."
+   ],
+   "keeps": {
+    "fridge": "5 days",
+    "freezer": "3 months",
+    "tip": "Freeze in 2-cup jars. It's mild: the chili powder is the mild kind."
+   },
+   "basic": "Use 2 tsp chili powder for an even milder sauce.",
+   "fancy": "A square of dark chocolate melted in at the end."
+  },
+  {
+   "id": "garlic-butter",
+   "at": {
+    "steak-pork-01": "Garlic butter"
+   },
+   "name": "Garlic Butter",
+   "label": [
+    "Garlic",
+    "Butter"
+   ],
+   "family": "gravy",
+   "from": "steak-pork-01",
+   "serves": 4,
+   "used": [
+    "steak-pork-01"
+   ],
+   "goes": [],
+   "colour": [
+    "#E9C766",
+    "#2B2433",
+    "#222A5C"
+   ],
+   "makes": "About ⅓ cup, for 4",
+   "items": [
+    {
+     "qty": 4,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 56,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 6,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "minced"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "dried thyme"
+    }
+   ],
+   "steps": [
+    "Melt the butter in the pan over medium-low.",
+    "Add the garlic and thyme and cook 30–60 seconds until fragrant. Don't let it brown.",
+    "Toss the steak or vegetables in it right away."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": "3 months",
+    "tip": "Chill it in a little dish and slice off coins for steak, bread or vegetables."
+   },
+   "basic": "Butter and garlic only.",
+   "fancy": "A squeeze of lemon and a little grated Parmesan."
+  },
+  {
+   "id": "pan-sauce",
+   "at": {
+    "christmas-12": "Pan sauce"
+   },
+   "name": "Roast Pan Sauce",
+   "label": [
+    "Pan",
+    "Sauce"
+   ],
+   "family": "gravy",
+   "from": "christmas-12",
+   "serves": 6,
+   "used": [
+    "christmas-12"
+   ],
+   "goes": [],
+   "colour": [
+    "#8A5A30",
+    "#4A3A8C",
+    "#C9A24A"
+   ],
+   "makes": "About ¾ cup, for 6",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "chicken broth",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 2,
+     "unit": "tsp",
+     "name": "cornstarch",
+     "note": "mixed with 1 tbsp cold water"
+    }
+   ],
+   "steps": [
+    "Scrape the roasting pan juices into a small saucepan with the broth and bring to a boil.",
+    "Stir in the cornstarch mixture and simmer 1 minute, until glossy.",
+    "Season with salt and pepper."
+   ],
+   "keeps": {
+    "fridge": "3–4 days",
+    "freezer": "3 months",
+    "tip": "Freeze with the sliced roast so it stays moist."
+   },
+   "basic": "Just the pan juices, spooned over.",
+   "fancy": "A splash of apple cider in with the broth."
+  },
+  {
+   "id": "honey-garlic",
+   "at": {
+    "chicken-01": "Honey garlic sauce",
+    "chicken-24": "Honey garlic sauce",
+    "seafood-01": "Honey garlic glaze",
+    "steak-pork-03": "Honey garlic glaze",
+    "christmas-14": "Glaze"
+   },
+   "name": "Honey Garlic Sauce",
+   "label": [
+    "Honey",
+    "Garlic"
+   ],
+   "family": "sweet",
+   "from": "chicken-01",
+   "serves": 4,
+   "used": [
+    "chicken-01",
+    "chicken-24",
+    "seafood-01",
+    "steak-pork-03",
+    "christmas-14"
+   ],
+   "goes": [],
+   "colour": [
+    "#C27F22",
+    "#2B2433",
+    "#C9A24A"
+   ],
+   "makes": "About 1 cup, for 4",
+   "items": [
+    {
+     "qty": 0.3333333333333333,
+     "unit": "cup",
+     "name": "honey",
+     "metric": {
+      "qty": 80,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.25,
+     "unit": "cup",
+     "name": "soy sauce",
+     "metric": {
+      "qty": 60,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 6,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "minced"
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 28,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "apple cider vinegar"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "cornstarch",
+     "note": "mixed with 2 tbsp cold water"
+    }
+   ],
+   "steps": [
+    "Warm the honey, soy sauce, garlic and butter in a skillet over medium until bubbling, 1–2 minutes.",
+    "Stir in the vinegar, then the cornstarch mixture.",
+    "Cook 30–60 seconds until glossy and lightly thick. It goes fast."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": "3 months",
+    "tip": "It thickens in the fridge; warm it with a spoon of water."
+   },
+   "basic": "Honey, soy sauce and garlic only.",
+   "fancy": "Brown the butter first for a nutty glaze."
+  },
+  {
+   "id": "teriyaki",
+   "at": {
+    "chicken-06": "Teriyaki sauce"
+   },
+   "name": "Teriyaki Sauce",
+   "label": [
+    "Teriyaki"
+   ],
+   "family": "sweet",
+   "from": "chicken-06",
+   "serves": 4,
+   "used": [
+    "chicken-06"
+   ],
+   "goes": [],
+   "colour": [
+    "#2E160B",
+    "#9A3322",
+    "#2B2433"
+   ],
+   "makes": "About 1 cup, for 4",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "soy sauce",
+     "note": "low-sodium if you have it",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.33,
+     "unit": "cup",
+     "name": "water",
+     "metric": {
+      "qty": 80,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 3,
+     "unit": "tbsp",
+     "name": "honey"
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "packed brown sugar"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "rice vinegar"
+    },
+    {
+     "qty": 3,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "minced"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "ground ginger"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "cornstarch",
+     "note": "mixed with 2 tbsp cold water"
+    }
+   ],
+   "steps": [
+    "Whisk the soy sauce, water, honey, brown sugar, vinegar, garlic and ginger in a jug.",
+    "Pour into a hot pan and simmer 2 minutes.",
+    "Stir in the cornstarch mixture and simmer 1 minute more until glossy."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": "3 months",
+    "tip": "Keep a jar ready for quick rice bowls."
+   },
+   "basic": "Soy sauce, honey, garlic and cornstarch only.",
+   "fancy": "Toasted sesame seeds stirred in at the end."
+  },
+  {
+   "id": "orange",
+   "at": {
+    "chicken-10": "Orange sauce"
+   },
+   "name": "Orange Sauce",
+   "label": [
+    "Orange",
+    "Sauce"
+   ],
+   "family": "sweet",
+   "from": "chicken-10",
+   "serves": 4,
+   "used": [
+    "chicken-10"
+   ],
+   "goes": [],
+   "colour": [
+    "#E07A1C",
+    "#2B2433",
+    "#222A5C"
+   ],
+   "makes": "About 1½ cups, for 4",
+   "items": [
+    {
+     "qty": 1,
+     "unit": "cup",
+     "name": "orange juice",
+     "note": "from the carton",
+     "metric": {
+      "qty": 250,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 2,
+     "unit": null,
+     "name": "navel oranges",
+     "note": "zest of both + juice of 1"
+    },
+    {
+     "qty": 0.33,
+     "unit": "cup",
+     "name": "packed brown sugar",
+     "metric": {
+      "qty": 70,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 3,
+     "unit": "tbsp",
+     "name": "soy sauce",
+     "note": "low-sodium if you have it"
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "rice vinegar"
+    },
+    {
+     "qty": 3,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "minced"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "ground ginger"
+    },
+    {
+     "qty": 1.5,
+     "unit": "tbsp",
+     "name": "cornstarch",
+     "note": "mixed with 3 tbsp cold water"
+    }
+   ],
+   "steps": [
+    "Simmer the orange juice, zest, the juice of one orange, brown sugar, soy sauce, vinegar, garlic and ginger in a skillet over medium 3–4 minutes.",
+    "Stir in the cornstarch mixture and simmer 1 minute until thick and glossy."
+   ],
+   "keeps": {
+    "fridge": "5 days",
+    "freezer": "3 months",
+    "tip": "Warm with a splash of water before tossing."
+   },
+   "basic": "Carton juice only, no zest or ginger.",
+   "fancy": "A little honey and sesame seeds on top."
+  },
+  {
+   "id": "bbq",
+   "at": {
+    "steak-pork-05": "BBQ sauce",
+    "steak-pork-08": "BBQ sauce",
+    "chicken-18": "BBQ glaze"
+   },
+   "name": "BBQ Sauce",
+   "label": [
+    "BBQ"
+   ],
+   "family": "sweet",
+   "from": "steak-pork-05",
+   "serves": 6,
+   "used": [
+    "steak-pork-05",
+    "steak-pork-08",
+    "chicken-18"
+   ],
+   "goes": [],
+   "colour": [
+    "#7C2214",
+    "#1E1A22",
+    "#8E3B26"
+   ],
+   "makes": "About 1½ cups, for 6",
+   "items": [
+    {
+     "qty": 1,
+     "unit": "cup",
+     "name": "ketchup",
+     "metric": {
+      "qty": 250,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.33,
+     "unit": "cup",
+     "name": "packed brown sugar",
+     "metric": {
+      "qty": 65,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 3,
+     "unit": "tbsp",
+     "name": "apple cider vinegar"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "Worcestershire sauce"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "garlic powder"
+    }
+   ],
+   "steps": [
+    "Stir the ketchup, brown sugar, vinegar, Worcestershire and garlic powder together in a small pot.",
+    "Simmer 5 minutes, stirring, until slightly thick."
+   ],
+   "keeps": {
+    "fridge": "2 weeks",
+    "freezer": "3 months",
+    "tip": "Sweet and smoky with no heat. Keep a jar in the fridge door."
+   },
+   "basic": "Ketchup and brown sugar only.",
+   "fancy": "Add ½ tsp sweet smoked paprika and a spoon of molasses."
+  },
+  {
+   "id": "maple-glaze",
+   "at": {
+    "steak-pork-07": "Maple glaze",
+    "christmas-05": "Maple glaze"
+   },
+   "name": "Maple Glaze",
+   "label": [
+    "Maple",
+    "Glaze"
+   ],
+   "family": "sweet",
+   "from": "steak-pork-07",
+   "serves": 4,
+   "used": [
+    "steak-pork-07",
+    "christmas-05"
+   ],
+   "goes": [],
+   "colour": [
+    "#A0521C",
+    "#222A5C",
+    "#C9A24A"
+   ],
+   "makes": "About ⅓ cup, for 4",
+   "items": [
+    {
+     "qty": 0.25,
+     "unit": "cup",
+     "name": "maple syrup",
+     "metric": {
+      "qty": 60,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "soy sauce",
+     "note": "low-sodium if you have it"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "apple cider vinegar"
+    },
+    {
+     "qty": 2,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "minced"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 14,
+      "unit": "g"
+     }
+    }
+   ],
+   "steps": [
+    "Stir the maple syrup, soy sauce, vinegar and garlic together.",
+    "Brush it on in the oven, then simmer what's left in the pan with the butter 1–2 minutes until syrupy."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": "3 months",
+    "tip": "Real maple syrup only; pancake syrup burns."
+   },
+   "basic": "Maple syrup and soy sauce only.",
+   "fancy": "A pinch of cinnamon and a knob of butter at the end."
+  },
+  {
+   "id": "ketchup-glaze",
+   "at": {
+    "beef-turkey-11": "Glaze"
+   },
+   "name": "Brown Sugar Ketchup Glaze",
+   "label": [
+    "Ketchup",
+    "Glaze"
+   ],
+   "family": "sweet",
+   "from": "beef-turkey-11",
+   "serves": 6,
+   "used": [
+    "beef-turkey-11"
+   ],
+   "goes": [],
+   "colour": [
+    "#A3261A",
+    "#2B2433",
+    "#C9A24A"
+   ],
+   "makes": "About ½ cup, for one meatloaf",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "ketchup",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "packed brown sugar"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "apple cider vinegar"
+    }
+   ],
+   "steps": [
+    "Stir the ketchup, brown sugar and vinegar together.",
+    "Spread half on before baking and the rest for the last 15 minutes."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": "3 months",
+    "tip": ""
+   },
+   "basic": "Ketchup only.",
+   "fancy": "A spoon of maple syrup and a pinch of sweet paprika."
+  },
+  {
+   "id": "honey-orange",
+   "at": {
+    "christmas-02": "Glaze"
+   },
+   "name": "Honey-Orange Glaze",
+   "label": [
+    "Honey",
+    "Orange"
+   ],
+   "family": "sweet",
+   "from": "christmas-02",
+   "serves": 8,
+   "used": [
+    "christmas-02"
+   ],
+   "goes": [],
+   "colour": [
+    "#D58A2A",
+    "#4A3A8C",
+    "#C9A24A"
+   ],
+   "makes": "About 1 cup, for a ham",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "packed brown sugar",
+     "metric": {
+      "qty": 100,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 0.25,
+     "unit": "cup",
+     "name": "honey",
+     "metric": {
+      "qty": 60,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.25,
+     "unit": "cup",
+     "name": "orange juice",
+     "metric": {
+      "qty": 60,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "finely grated orange zest",
+     "note": "from 1 orange"
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "butter",
+     "metric": {
+      "qty": 28,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "ground cloves"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "ground cinnamon"
+    }
+   ],
+   "steps": [
+    "Simmer the brown sugar, honey, orange juice, zest, butter, cloves and cinnamon in a small saucepan over medium.",
+    "Stir 3–4 minutes until syrupy. It thickens more as it cools."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": "3 months",
+    "tip": "Lovely on carrots and pork chops too."
+   },
+   "basic": "Brown sugar and honey only.",
+   "fancy": "A splash of vanilla and extra orange zest."
+  },
+  {
+   "id": "katsu",
+   "at": {
+    "takeout-at-home-09": "Katsu sauce"
+   },
+   "name": "Katsu Sauce",
+   "label": [
+    "Katsu"
+   ],
+   "family": "sweet",
+   "from": "takeout-at-home-09",
+   "serves": 4,
+   "used": [
+    "takeout-at-home-09"
+   ],
+   "goes": [],
+   "colour": [
+    "#3A1A10",
+    "#9A3322",
+    "#C9A24A"
+   ],
+   "makes": "About ½ cup, for 4",
+   "items": [
+    {
+     "qty": 0.25,
+     "unit": "cup",
+     "name": "ketchup",
+     "metric": {
+      "qty": 60,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "Worcestershire sauce"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "soy sauce",
+     "note": "low-sodium if you have it"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "granulated sugar"
+    }
+   ],
+   "steps": [
+    "Stir the ketchup, Worcestershire, soy sauce and sugar together until the sugar dissolves."
+   ],
+   "keeps": {
+    "fridge": "2 weeks",
+    "freezer": null,
+    "tip": "Keeps in a squeeze bottle in the fridge door."
+   },
+   "basic": "Ketchup and Worcestershire only.",
+   "fancy": "A spoon of applesauce for a fruitier sauce."
+  },
+  {
+   "id": "peanut",
+   "at": {
+    "takeout-at-home-10": "Peanut sauce"
+   },
+   "name": "Peanut Sauce",
+   "label": [
+    "Peanut",
+    "Sauce"
+   ],
+   "family": "sweet",
+   "from": "takeout-at-home-10",
+   "serves": 4,
+   "used": [
+    "takeout-at-home-10"
+   ],
+   "goes": [],
+   "colour": [
+    "#B07A3A",
+    "#2B2433",
+    "#6E7440"
+   ],
+   "makes": "About 1½ cups, for 4",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "smooth peanut butter",
+     "metric": {
+      "qty": 125,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 0.5,
+     "unit": null,
+     "name": "can (400 ml) coconut milk",
+     "note": "about 200 ml, shaken"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "soy sauce",
+     "note": "low-sodium if you have it"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "packed brown sugar"
+    },
+    {
+     "qty": 1,
+     "unit": null,
+     "name": "lime",
+     "note": "juiced"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "garlic powder"
+    }
+   ],
+   "steps": [
+    "Whisk the peanut butter, coconut milk, soy sauce, brown sugar, 1 tbsp lime juice and garlic powder in a small pot.",
+    "Warm over medium-low 2–3 minutes until smooth. Thin with water if needed."
+   ],
+   "keeps": {
+    "fridge": "5 days",
+    "freezer": "3 months",
+    "tip": "It firms up cold; warm it and whisk in a little water."
+   },
+   "basic": "Peanut butter, soy sauce, honey and water.",
+   "fancy": "Chopped peanuts and a squeeze of lime on top."
+  },
+  {
+   "id": "toffee",
+   "at": {
+    "christmas-20": "Toffee sauce"
+   },
+   "name": "Toffee Sauce",
+   "label": [
+    "Toffee",
+    "Sauce"
+   ],
+   "family": "sweet",
+   "from": "christmas-20",
+   "serves": 9,
+   "used": [
+    "christmas-20"
+   ],
+   "goes": [],
+   "colour": [
+    "#6E3A16",
+    "#222A5C",
+    "#C9A24A"
+   ],
+   "makes": "About 2 cups",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "butter",
+     "metric": {
+      "qty": 113,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "cup",
+     "name": "packed brown sugar",
+     "metric": {
+      "qty": 200,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "35% whipping cream",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.125,
+     "unit": "tsp",
+     "name": "salt"
+    }
+   ],
+   "steps": [
+    "Bring the butter, brown sugar, cream and salt to a boil in a saucepan, stirring.",
+    "Simmer 3 minutes until slightly thickened."
+   ],
+   "keeps": {
+    "fridge": "5 days",
+    "freezer": "3 months",
+    "tip": "Thaw overnight in the fridge, then rewarm. Great over ice cream."
+   },
+   "basic": "Butter and brown sugar with milk.",
+   "fancy": "A pinch more flaky salt on top."
+  },
+  {
+   "id": "applesauce",
+   "at": {
+    "steak-pork-13": "Applesauce"
+   },
+   "name": "Applesauce",
+   "label": [
+    "Apple",
+    "Sauce"
+   ],
+   "family": "sweet",
+   "from": "steak-pork-13",
+   "serves": 4,
+   "used": [
+    "steak-pork-13"
+   ],
+   "goes": [],
+   "colour": [
+    "#D8B068",
+    "#6E7440",
+    "#9A3322"
+   ],
+   "makes": "About 2 cups, for 4",
+   "items": [
+    {
+     "qty": 4,
+     "unit": null,
+     "name": "Gala apples",
+     "note": "peeled, cored and chopped"
+    },
+    {
+     "qty": 0.33,
+     "unit": "cup",
+     "name": "water",
+     "metric": {
+      "qty": 80,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "packed brown sugar"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "ground cinnamon"
+    },
+    {
+     "qty": 0.125,
+     "unit": "tsp",
+     "name": "salt"
+    }
+   ],
+   "steps": [
+    "Simmer the apples, water, brown sugar, cinnamon and salt in a covered pot over medium-low 12–15 minutes, until soft.",
+    "Mash with a fork to the texture you like."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": "3 months",
+    "tip": "Freeze in small jars."
+   },
+   "basic": "Apples and water only.",
+   "fancy": "A knob of butter and a little maple syrup."
+  },
+  {
+   "id": "ranch",
+   "at": {},
+   "name": "Ranch",
+   "label": [
+    "Ranch"
+   ],
+   "family": "dips",
+   "from": null,
+   "serves": null,
+   "used": [],
+   "goes": [
+    "chicken-14",
+    "chicken-24",
+    "chicken-20"
+   ],
+   "colour": [
+    "#EFE9D8",
+    "#E7E2D2",
+    "#5E6B3A"
+   ],
+   "makes": "About 1¼ cups",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "mayonnaise",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "sour cream",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.25,
+     "unit": "cup",
+     "name": "milk",
+     "metric": {
+      "qty": 60,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "dried parsley"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "dried dill"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "garlic powder"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "onion powder"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "lemon juice"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "salt"
+    },
+    {
+     "qty": 0.125,
+     "unit": "tsp",
+     "name": "black pepper"
+    }
+   ],
+   "steps": [
+    "Stir the mayonnaise, sour cream and milk together until smooth.",
+    "Stir in the parsley, dill, garlic powder, onion powder, lemon juice, salt and pepper.",
+    "Chill 30 minutes so the dried herbs soften."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": null,
+    "tip": "Shake or stir before using. It doesn't freeze."
+   },
+   "basic": "Mayonnaise, milk and garlic powder only.",
+   "fancy": "Use buttermilk instead of milk and add a little grated Parmesan."
+  },
+  {
+   "id": "tartar",
+   "at": {
+    "seafood-10": "Tartar sauce",
+    "seafood-05": "Lemon tartar sauce"
+   },
+   "name": "Tartar Sauce",
+   "label": [
+    "Tartar"
+   ],
+   "family": "dips",
+   "from": "seafood-10",
+   "serves": 4,
+   "used": [
+    "seafood-10",
+    "seafood-05"
+   ],
+   "goes": [],
+   "colour": [
+    "#EDE6CC",
+    "#3E5A9E",
+    "#6E7440"
+   ],
+   "makes": "About ½ cup, for 4",
+   "items": [
+    {
+     "qty": 0.33,
+     "unit": "cup",
+     "name": "mayonnaise",
+     "metric": {
+      "qty": 80,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "bread and butter pickles",
+     "note": "finely chopped"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "lemon juice"
+    }
+   ],
+   "steps": [
+    "Stir the mayonnaise and chopped pickles together.",
+    "Stir in the lemon juice and chill until serving."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": null,
+    "tip": "Mayonnaise sauces don't freeze."
+   },
+   "basic": "Mayonnaise with a little pickle juice.",
+   "fancy": "A pinch of dried dill and extra lemon zest."
+  },
+  {
+   "id": "lemon-mayo",
+   "at": {
+    "seafood-09": "Lemon mayo"
+   },
+   "name": "Lemon Mayo",
+   "label": [
+    "Lemon",
+    "Mayo"
+   ],
+   "family": "dips",
+   "from": "seafood-09",
+   "serves": 4,
+   "used": [
+    "seafood-09"
+   ],
+   "goes": [],
+   "colour": [
+    "#F0E2A0",
+    "#222A5C",
+    "#C9A24A"
+   ],
+   "makes": "About ⅓ cup, for 4",
+   "items": [
+    {
+     "qty": 0.33,
+     "unit": "cup",
+     "name": "mayonnaise",
+     "metric": {
+      "qty": 80,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "lemon juice",
+     "note": "from the lemon above"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "garlic powder"
+    }
+   ],
+   "steps": [
+    "Stir the mayonnaise, lemon juice and garlic powder together. Chill until serving."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": null,
+    "tip": ""
+   },
+   "basic": "Mayonnaise and lemon only.",
+   "fancy": "Finely grated lemon zest and a pinch of sweet paprika on top."
+  },
+  {
+   "id": "garlic-lime-crema",
+   "at": {
+    "seafood-12": "Garlic-lime crema"
+   },
+   "name": "Garlic-Lime Crema",
+   "label": [
+    "Lime",
+    "Crema"
+   ],
+   "family": "dips",
+   "from": "seafood-12",
+   "serves": 4,
+   "used": [
+    "seafood-12"
+   ],
+   "goes": [],
+   "colour": [
+    "#E5E3C2",
+    "#3F5636",
+    "#3E5A9E"
+   ],
+   "makes": "About ¾ cup, for 4",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "sour cream",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "mayonnaise"
+    },
+    {
+     "qty": 1,
+     "unit": null,
+     "name": "lime",
+     "note": "juiced (2 tbsp)"
+    },
+    {
+     "qty": 1,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "small, finely grated"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "salt"
+    }
+   ],
+   "steps": [
+    "Stir the sour cream, mayonnaise, lime juice, grated garlic and salt until smooth.",
+    "Chill until serving."
+   ],
+   "keeps": {
+    "fridge": "3 days",
+    "freezer": null,
+    "tip": ""
+   },
+   "basic": "Sour cream and lime only.",
+   "fancy": "A pinch of sweet smoked paprika stirred in."
+  },
+  {
+   "id": "garlic-sauce",
+   "at": {
+    "chicken-16": "Garlic sauce"
+   },
+   "name": "Garlic Sauce",
+   "label": [
+    "Garlic",
+    "Sauce"
+   ],
+   "family": "dips",
+   "from": "chicken-16",
+   "serves": 4,
+   "used": [
+    "chicken-16"
+   ],
+   "goes": [],
+   "colour": [
+    "#F2EEE0",
+    "#7A4A96",
+    "#222A5C"
+   ],
+   "makes": "About ¾ cup, for 4",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "sour cream",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.25,
+     "unit": "cup",
+     "name": "mayonnaise",
+     "metric": {
+      "qty": 60,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "finely grated"
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "lemon juice",
+     "note": "from the lemon below"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "salt"
+    }
+   ],
+   "steps": [
+    "Stir the sour cream, mayonnaise, grated garlic, lemon juice and salt together.",
+    "Chill until serving."
+   ],
+   "keeps": {
+    "fridge": "4 days",
+    "freezer": null,
+    "tip": "The garlic gets stronger overnight."
+   },
+   "basic": "Use ¼ tsp garlic powder instead of fresh.",
+   "fancy": "A drizzle of olive oil and a pinch of sweet paprika on top."
+  },
+  {
+   "id": "tzatziki",
+   "at": {
+    "chicken-19": "Garlic-cucumber sauce"
+   },
+   "name": "Garlic-Cucumber Sauce",
+   "label": [
+    "Cucumber",
+    "Garlic"
+   ],
+   "family": "dips",
+   "from": "chicken-19",
+   "serves": 4,
+   "used": [
+    "chicken-19"
+   ],
+   "goes": [],
+   "colour": [
+    "#E8EDDC",
+    "#3E5A9E",
+    "#6E7440"
+   ],
+   "makes": "About 1½ cups, for 4",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": null,
+     "name": "English cucumber",
+     "note": "grated"
+    },
+    {
+     "qty": 1,
+     "unit": "cup",
+     "name": "sour cream",
+     "metric": {
+      "qty": 250,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "finely grated"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "lemon juice",
+     "note": "from the lemons below"
+    },
+    {
+     "qty": 0.25,
+     "unit": "tsp",
+     "name": "salt"
+    }
+   ],
+   "steps": [
+    "Grate the cucumber and squeeze it dry in a clean towel.",
+    "Stir it with the sour cream, grated garlic, 1 tsp lemon juice and salt.",
+    "Chill until serving."
+   ],
+   "keeps": {
+    "fridge": "3 days",
+    "freezer": null,
+    "tip": "Squeeze the cucumber well or it gets watery."
+   },
+   "basic": "Skip the cucumber: sour cream, garlic and lemon.",
+   "fancy": "Use thick Greek yogurt and a pinch of dried dill."
+  },
+  {
+   "id": "caesar",
+   "at": {
+    "chicken-25": "Caesar dressing"
+   },
+   "name": "Caesar Dressing",
+   "label": [
+    "Caesar"
+   ],
+   "family": "dips",
+   "from": "chicken-25",
+   "serves": 4,
+   "used": [
+    "chicken-25"
+   ],
+   "goes": [],
+   "colour": [
+    "#EADFC0",
+    "#222A5C",
+    "#9A4A2A"
+   ],
+   "makes": "About ¾ cup, for 4",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "mayonnaise",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 0.33,
+     "unit": "cup",
+     "name": "grated Parmesan"
+    },
+    {
+     "qty": 1,
+     "unit": null,
+     "name": "lemons",
+     "note": "juiced"
+    },
+    {
+     "qty": 1,
+     "unit": "clove",
+     "name": "garlic",
+     "note": "finely grated"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "Worcestershire sauce"
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "black pepper"
+    }
+   ],
+   "steps": [
+    "Juice the lemon.",
+    "Whisk the mayonnaise, Parmesan, 2 tbsp lemon juice, garlic, Worcestershire and pepper.",
+    "Thin with a splash of water if thick."
+   ],
+   "keeps": {
+    "fridge": "5 days",
+    "freezer": null,
+    "tip": ""
+   },
+   "basic": "Mayonnaise, Parmesan and lemon.",
+   "fancy": "Extra Parmesan and a few crunchy croutons."
+  },
+  {
+   "id": "honey-lemon",
+   "at": {
+    "chicken-14": "Honey-lemon dip"
+   },
+   "name": "Honey-Lemon Dip",
+   "label": [
+    "Honey",
+    "Lemon"
+   ],
+   "family": "dips",
+   "from": "chicken-14",
+   "serves": 4,
+   "used": [
+    "chicken-14"
+   ],
+   "goes": [],
+   "colour": [
+    "#E8C25A",
+    "#2B2433",
+    "#3E5A9E"
+   ],
+   "makes": "About ½ cup, for 4",
+   "items": [
+    {
+     "qty": 0.33,
+     "unit": "cup",
+     "name": "mayonnaise",
+     "metric": {
+      "qty": 80,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 2,
+     "unit": "tbsp",
+     "name": "honey"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "lemon juice"
+    }
+   ],
+   "steps": [
+    "Stir the mayonnaise, honey and lemon juice together."
+   ],
+   "keeps": {
+    "fridge": "1 week",
+    "freezer": null,
+    "tip": ""
+   },
+   "basic": "Honey and mayonnaise only.",
+   "fancy": "A pinch of sweet paprika on top."
+  },
+  {
+   "id": "orange-dip",
+   "at": {
+    "seafood-07": "Orange dip"
+   },
+   "name": "Orange Dip",
+   "label": [
+    "Orange",
+    "Dip"
+   ],
+   "family": "dips",
+   "from": "seafood-07",
+   "serves": 4,
+   "used": [
+    "seafood-07"
+   ],
+   "goes": [],
+   "colour": [
+    "#E8902A",
+    "#4A3A8C",
+    "#C9A24A"
+   ],
+   "makes": "About ½ cup, for 4",
+   "items": [
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "orange marmalade",
+     "metric": {
+      "qty": 125,
+      "unit": "ml"
+     }
+    },
+    {
+     "qty": 1,
+     "unit": "tbsp",
+     "name": "lemon juice"
+    },
+    {
+     "qty": 1,
+     "unit": "tsp",
+     "name": "soy sauce",
+     "note": "low-sodium if you have it"
+    }
+   ],
+   "steps": [
+    "Warm the marmalade with the lemon juice and soy sauce in the microwave 30 seconds.",
+    "Stir until smooth."
+   ],
+   "keeps": {
+    "fridge": "2 weeks",
+    "freezer": null,
+    "tip": ""
+   },
+   "basic": "Warm marmalade only.",
+   "fancy": "A squeeze of lime and a little honey."
+  },
+  {
+   "id": "donair",
+   "at": {
+    "takeout-at-home-11": "Sweet sauce"
+   },
+   "name": "Donair Sweet Sauce",
+   "label": [
+    "Donair",
+    "Sauce"
+   ],
+   "family": "dips",
+   "from": "takeout-at-home-11",
+   "serves": 4,
+   "used": [
+    "takeout-at-home-11"
+   ],
+   "goes": [],
+   "colour": [
+    "#F4EFE2",
+    "#9A3322",
+    "#222A5C"
+   ],
+   "makes": "About 2 cups, for 4",
+   "items": [
+    {
+     "qty": 1,
+     "unit": null,
+     "name": "can (370 ml) evaporated milk",
+     "note": "cold"
+    },
+    {
+     "qty": 0.5,
+     "unit": "cup",
+     "name": "granulated sugar",
+     "metric": {
+      "qty": 100,
+      "unit": "g"
+     }
+    },
+    {
+     "qty": 0.5,
+     "unit": "tsp",
+     "name": "garlic powder"
+    },
+    {
+     "qty": 0.25,
+     "unit": "cup",
+     "name": "white vinegar",
+     "metric": {
+      "qty": 60,
+      "unit": "ml"
+     }
+    }
+   ],
+   "steps": [
+    "Whisk the evaporated milk, sugar and garlic powder until the sugar dissolves.",
+    "Slowly drizzle in the vinegar while whisking; it thickens as you go.",
+    "Chill."
+   ],
+   "keeps": {
+    "fridge": "4 days",
+    "freezer": null,
+    "tip": "It doesn't freeze."
+   },
+   "basic": "Skip the garlic powder.",
+   "fancy": "A little more garlic powder and a dusting of sweet paprika."
+  }
+ ],
+ "blendIn": {
+  "beef-turkey-01": [
+   "spice-blends-01",
+   "the taco night it was made for"
+  ],
+  "beef-turkey-14": [
+   "spice-blends-01",
+   "in the beef and bean filling"
+  ],
+  "seafood-12": [
+   "spice-blends-01",
+   "in the crispy fish taco coating"
+  ],
+  "pasta-italian-06": [
+   "spice-blends-02",
+   "in the meatballs and sauce"
+  ],
+  "pasta-italian-12": [
+   "spice-blends-02",
+   "sprinkled on the pizza sauce"
+  ],
+  "chicken-22": [
+   "spice-blends-03",
+   "rubbed under and over the skin"
+  ],
+  "chicken-18": [
+   "spice-blends-03",
+   "before the BBQ sauce goes on"
+  ],
+  "steak-pork-06": [
+   "spice-blends-04",
+   "pressed on the sirloin"
+  ],
+  "steak-pork-11": [
+   "spice-blends-04",
+   "on the striploin"
+  ],
+  "steak-pork-08": [
+   "spice-blends-05",
+   "rubbed on the ribs"
+  ],
+  "steak-pork-05": [
+   "spice-blends-05",
+   "on the pork shoulder"
+  ],
+  "chicken-16": [
+   "spice-blends-06",
+   "in the chicken marinade"
+  ],
+  "chicken-19": [
+   "spice-blends-07",
+   "in the souvlaki marinade"
+  ]
+ }
+}

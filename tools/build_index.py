@@ -131,6 +131,12 @@ def main():
     if dates != sorted(dates, reverse=True):
         problems.append("js/app.js UPDATES: entries must be newest first (add the new update at the top)")
 
+    # the Sauce Shelf (2.0 update): rebuilt from the recipes every time, so its amounts always match
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sauces as _sauces
+    sdata, sprob = _sauces.build(APP); problems += sprob
+    open(os.path.join(RECIPES, "sauces.json"), "w", encoding="utf-8").write(json.dumps(sdata, indent=1, ensure_ascii=False) + "\n")
+
     index = {"generated": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
              "count": len(out), "categories": cats, "recipes": out}
     json.dump(index, open(os.path.join(RECIPES, "index.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
