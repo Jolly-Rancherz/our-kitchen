@@ -2690,3 +2690,22 @@ html[data-theme="dark"] .inkg polyline{stroke:#C9B8E8}
 .jarfill span{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--kicker);margin-right:2px}
 .jarfill button{min-height:34px;padding:5px 10px;border:1px solid var(--line-gold);border-radius:17px;background:transparent;color:var(--ink);font:600 .8rem var(--f-body);cursor:pointer}
 .jarfill button.on{background:var(--gold);border-color:var(--gold);color:#222A5C}
+.wheellink{display:block;margin-top:8px;text-align:center;font-size:.84rem}
+/* #58 the spice wheel */
+.swheel{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:14px auto 4px}
+.swheel svg{position:absolute;inset:0;width:100%;height:100%}
+.swheel .ring{fill:none;stroke:var(--line-gold);stroke-width:.4;stroke-dasharray:1 1.2}
+#swLines path{fill:none;stroke:var(--gold);stroke-width:.7;stroke-linecap:round}
+.swn{position:absolute;transform:translate(-50%,-50%);width:21%;min-height:44px;padding:4px 3px;border-radius:22px;border:1.5px solid var(--line-gold);background:var(--card);color:var(--ink);font:600 .74rem/1.15 var(--f-body);text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:opacity .2s,border-color .2s}
+.swn.k-h{border-color:#3E5A9E}.swn.k-s{border-color:#7A4A96}.swn.k-a{border-color:#4A3A8C}.swn.k-w{border-color:#C9A24A}
+html[data-theme="dark"] .swn.k-h{border-color:#8FA6DC}html[data-theme="dark"] .swn.k-s{border-color:#C9B8E8}html[data-theme="dark"] .swn.k-a{border-color:#A99BE0}
+.swheel:has(.swn.on) .swn:not(.on):not(.pal){opacity:.45}
+.swn.on{background:var(--gold);border-color:var(--gold);color:#222A5C}
+.swn.pal{background:rgba(201,162,74,.16)}
+html.calm .swn{transition:none}
+.swinfo h3{font-family:var(--f-title);font-size:1.1rem}
+.swinfo p{margin-top:6px;font-size:.9rem;line-height:1.4}
+.swk{color:var(--ink2)}
+.swdots{display:inline-flex;gap:3px;vertical-align:middle;margin:0 4px}
+.swdots i{width:8px;height:8px;border-radius:50%;border:1px solid var(--gold)}
+.swdots i.on{background:var(--gold)}

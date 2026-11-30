@@ -400,7 +400,7 @@ function routeName(h) {
   if ((m = /^#\/c\/([\w-]+)/.exec(h))) { const n = catOf(m[1]).name; return n.length > 9 ? n.split(/[\s&,]+/)[0] : n; }
   if (/^#\/r\//.test(h)) return 'Recipe';
   if ((m = /^#\/acura\/t\//.exec(h))) return 'Treat';
-  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
+  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', wheel: 'Wheel', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
   m = /^#\/([a-z]+)/.exec(h); return (m && names[m[1]]) || 'Back';
 }
 function setTop({ title = 'OUR KITCHEN', back = null, right = '', left = '' } = {}) {
@@ -504,6 +504,7 @@ const routes = [
   [/^#\/library$/, viewLibrary],
   [/^#\/set\/(\w+)$/, viewSet],
   [/^#\/found$/, viewFound],
+  [/^#\/wheel$/, viewWheel],
   [/^#\/us$/, viewUs],
   [/^#\/story$/, viewStory],
   [/^#\/freezer$/, viewFreezer],
@@ -7224,7 +7225,7 @@ function jarBtn(r, i) {
 function spiceRackHTML() {
   const jars = blendJars(); if (!jars.length) return '';
   return `<div class="sec shelfsec"><div class="sec-title">Spice Rack<a class="act" href="#/c/spice-blends">${jars.length} blends ›</a></div>
-    <div class="rack"><img class="rk" src="${SHELF}rack-back.webp" alt="" decoding="async">${jars.map(jarBtn).join('')}<img class="rk front" src="${SHELF}rack-front.webp" alt="" decoding="async"></div></div>`;
+    <div class="rack"><img class="rk" src="${SHELF}rack-back.webp" alt="" decoding="async">${jars.map(jarBtn).join('')}<img class="rk front" src="${SHELF}rack-front.webp" alt="" decoding="async"></div><a class="linkbtn wheellink" href="#/wheel">The spice wheel: what goes with what ›</a></div>`;
 }
 function bottleBtn(s, i) {
   return `<button class="bottle" data-sauce="${s.id}" aria-label="${esc(s.name)}" style="left:${pct(BIN_X[i], 362)}">
@@ -7234,7 +7235,8 @@ function binHTML(list) { return `<div class="bin"><img class="bk" src="${SHELF}b
 function sauceShelfHTML() {
   if (!SAUCES) return '';
   const list = HOME_SAUCES.map(sauceById).filter(Boolean);
-  return `<div class="sec shelfsec"><div class="sec-title">Sauce Shelf<a class="act" href="#/sauces">${SAUCES.sauces.length} sauces ›</a></div>${binHTML(list)}</div>`;
+  const som = sauceOfMonth();
+  return `<div class="sec shelfsec"><div class="sec-title">Sauce Shelf<a class="act" href="#/sauces">${SAUCES.sauces.length} sauces ›</a></div>${binHTML(list)}${som ? `<a class="linkbtn wheellink" href="#/sauce/${som.id}">Sauce of the month: ${esc(som.name)} ›</a>` : ''}</div>`;
 }
 // #45: tip the jar or bottle and pop its lid, then open the card (straight away in Calm mode / Reduce Motion)
 function popThen(btn, fn) {
@@ -7485,7 +7487,7 @@ function crumbTrail(h) {
   if (/^#\/guide$/.test(h)) return [R, ['#/library', 'Library'], [null, 'Guide']];
   if (/^#\/acura\/safety$/.test(h)) return [TAB_HOME.acura, [null, 'Food safety']];
   if (TAB_ROOTS[h] !== undefined || /^#\/(book|add|settings|scan|ideas|christmas|holiday)/.test(h)) return null;
-  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
+  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', wheel: 'Spice wheel', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
   m = /^#\/([a-z]+)/.exec(h); return m && names[m[1]] ? [tab, [null, names[m[1]]]] : null;
 }
 function addCrumbs(h) {
@@ -7710,6 +7712,43 @@ function jarChips(s) {
   return `<div class="jarfill" role="group" aria-label="Make enough for"><span>Fill a jar</span>${[0, ...JARS_ML].map((v) => `<button data-sj="${v}" class="${j === v ? 'on' : ''}" aria-pressed="${j === v}">${v ? v + ' ml' : 'As written'}</button>`).join('')}</div>`;
 }
 function bindJarChips(root, s, redraw) { $$('[data-sj]', root).forEach((b) => (b.onclick = () => { const m = ui.sjar || (ui.sjar = {}); const v = +b.dataset.sj; if (v) m[s.id] = v; else delete m[s.id]; redraw(); })); }
+// #58: the spice wheel — our dried herbs and mild spices round a circle; tap one for what it goes with and how strong it is
+const SPICE_WHEEL = [
+  ['oregano', 'Oregano', 'h', 2, ['basil', 'thyme', 'garlic', 'onion', 'paprika', 'chili'], 'Pizza and pasta sauce, Greek chicken, tacos'],
+  ['basil', 'Basil', 'h', 1, ['oregano', 'thyme', 'garlic', 'parsley'], 'Tomato sauces, soups, garlic bread'],
+  ['thyme', 'Thyme', 'h', 2, ['rosemary', 'oregano', 'parsley', 'garlic', 'onion'], 'Roast chicken, gravy, stews and potatoes'],
+  ['rosemary', 'Rosemary', 'h', 3, ['thyme', 'garlic', 'paprika', 'parsley'], 'Roast potatoes, pork and lamb — crush it, a little goes far'],
+  ['parsley', 'Parsley', 'h', 1, ['basil', 'thyme', 'dill', 'garlic', 'rosemary'], 'Finishing pasta, potatoes and fish; it brightens anything'],
+  ['dill', 'Dill', 'h', 2, ['parsley', 'garlic', 'onion'], 'Salmon, tzatziki, ranch and potato salad'],
+  ['paprika', 'Paprika', 's', 1, ['cumin', 'garlic', 'onion', 'oregano', 'chili', 'rosemary'], 'Colour and gentle sweetness: chicken rubs, goulash, devilled eggs'],
+  ['cumin', 'Cumin', 's', 3, ['paprika', 'chili', 'oregano', 'garlic', 'cinnamon'], 'Tacos, chili and shawarma — warm and earthy, start small'],
+  ['chili', 'Chili powder', 's', 2, ['cumin', 'paprika', 'oregano', 'garlic', 'onion'], 'Our mild blend, not hot: tacos and chili'],
+  ['garlic', 'Garlic', 'a', 2, ['oregano', 'basil', 'thyme', 'rosemary', 'parsley', 'dill', 'paprika', 'cumin', 'chili', 'onion'], 'Nearly everything savoury'],
+  ['onion', 'Onion', 'a', 1, ['garlic', 'paprika', 'thyme', 'oregano', 'dill', 'chili'], 'Rubs, burgers, dips and gravies'],
+  ['cinnamon', 'Cinnamon', 'w', 3, ['cumin'], 'Baking, oatmeal, and a pinch in chili or shawarma'],
+];
+const SW_KIND = { h: 'Herb', s: 'Warm spice', a: 'Allium', w: 'Sweet spice' };
+function viewWheel() {
+  setTop({ title: 'SPICE WHEEL', back: '#/' });
+  const N = SPICE_WHEEL.length; const pos = (i) => { const a = (i / N) * Math.PI * 2 - Math.PI / 2; return [50 + Math.cos(a) * 39, 50 + Math.sin(a) * 39]; };
+  const idx = Object.fromEntries(SPICE_WHEEL.map((x, i) => [x[0], i]));
+  let cur = ui.wheel || 'oregano';
+  const draw = () => {
+    const c = SPICE_WHEEL[idx[cur]]; const [cx, cy] = pos(idx[cur]);
+    $('#swLines').innerHTML = c[4].map((k) => { const [x, y] = pos(idx[k]); return `<path d="M${cx} ${cy}Q50 50 ${x} ${y}"/>`; }).join('');
+    $$('.swn').forEach((b) => { const k = b.dataset.sw; b.classList.toggle('on', k === cur); b.classList.toggle('pal', c[4].includes(k)); b.setAttribute('aria-pressed', String(k === cur)); });
+    $('#swInfo').innerHTML = `<h3>${esc(c[1])}</h3><p class="swk">${SW_KIND[c[2]]} · <span class="swdots" aria-label="Strength ${c[3]} of 3">${[1, 2, 3].map((n) => `<i class="${n <= c[3] ? 'on' : ''}"></i>`).join('')}</span>${c[3] === 3 ? ' strong — use a light hand' : c[3] === 2 ? ' medium' : ' gentle'}</p>
+      <p><b>Goes with</b> ${c[4].map((k) => esc(SPICE_WHEEL[idx[k]][1].toLowerCase())).join(', ')}</p><p><b>Great in</b> ${esc(c[5])}</p>`;
+  };
+  render(`<div class="wrap wheelpg"><div class="kicker">Season with confidence<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The spice wheel</h1>
+    <p class="lead" style="margin-top:6px">Our dried herbs and mild spices. Tap one to see what it goes with. None of these bring heat.</p>
+    <div class="swheel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" class="ring"/><g id="swLines"></g></svg>
+      ${SPICE_WHEEL.map((x, i) => { const [l, t] = pos(i); return `<button class="swn k-${x[2]}" data-sw="${x[0]}" style="left:${l}%;top:${t}%">${esc(x[1])}</button>`; }).join('')}</div>
+    <div class="card swinfo" id="swInfo" aria-live="polite"></div>
+    <p class="small muted" style="margin-top:10px">Dried herbs are stronger than fresh, so the recipes use less. Crumble them between your fingers to wake them up.</p></div>`, 'wheel');
+  $$('.swn').forEach((b) => (b.onclick = () => { cur = ui.wheel = b.dataset.sw; draw(); }));
+  draw();
+}
 function openJarLabel(name, keeps, cat) {
   const opts = [['fridge', 'Fridge', keepDays(keeps.fridge)], ['freezer', 'Freezer', keepDays(keeps.freezer)], ['cupboard', 'Cupboard', keepDays(keeps.room)]].filter((o) => o[2]);
   if (!opts.length) return;
