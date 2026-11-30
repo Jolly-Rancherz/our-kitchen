@@ -7470,7 +7470,7 @@ function needNow(v, rh) {
   const upd = () => { raf = 0; const top = v.getBoundingClientRect().top; const line = top + v.clientHeight * 0.4;
     const li = steps.find((x) => { const b = x.getBoundingClientRect(); return b.top <= line && b.bottom > top + 60; });
     const need = li ? $$('.use', li).filter((u) => !u.classList.contains('on')).map((u) => u.textContent) : [];
-    const t = need.length ? `Step ${+li.dataset.s + 1} · ${need.join(', ')}` : ''; if (nb.textContent !== t) { nb.textContent = t; nb.hidden = !t; } };
+    const t = need.length ? `Step ${+li.dataset.s + 1} · ${need.slice(0, 4).join(', ')}${need.length > 4 ? ` + ${need.length - 4} more` : ''}` : ''; if (nb.textContent !== t) { nb.textContent = t; nb.hidden = !t; } };
   v._need = () => { if (!raf) raf = requestAnimationFrame(upd); }; v.addEventListener('scroll', v._need, { passive: true });
 }
 // 2.0 #17: hold a tab for its shortcuts (power moves without clutter); a normal tap still just opens the tab
