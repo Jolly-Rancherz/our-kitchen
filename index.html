@@ -46,6 +46,9 @@
     var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     if (s.bigText) document.documentElement.classList.add('big');
+    // round 2: the chosen font style, set (and its files preloaded) before first paint so text never swaps
+    var FF = { supper: ['PlayfairDisplay', 'CormorantGaramond-Italic', 'Jost'], diner: ['BebasNeue', 'Pacifico', 'WorkSans'], farm: ['Fraunces', 'KaushanScript', 'Nunito'], gallery: ['Syne', 'DMSerifDisplay-Italic', 'Manrope'], recipebox: ['AbrilFatface', 'SpecialElite', 'Karla'], deco: ['BigShouldersDisplay', 'LibreBaskerville-Italic', 'JosefinSans'] };
+    if (FF[s.font]) { document.documentElement.dataset.font = s.font; FF[s.font].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = ''; l.href = 'fonts/' + f + '.woff2'; document.head.appendChild(l); }); }
     // the strip only exists with black-translucent (old installs), recognisable by a top safe area equal to the gap;
     // with the solid status bar the top safe area is 0 and the splash simply fills the view
     var gap = screen.height - innerHeight, pr = document.createElement('div');

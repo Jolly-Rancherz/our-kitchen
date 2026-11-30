@@ -1,6 +1,6 @@
 /* Our Kitchen service worker — offline support.
    VERSION and the PRECACHE list are rewritten by tools/build_index.py. */
-const VERSION = 'f0ab7c657f';
+const VERSION = 'd653cc6168';
 const CACHE = 'our-kitchen-' + VERSION;
 const VENDOR = 'ok-vendor-tesseract-5.1.1';
 const PRECACHE = /*PRECACHE*/[
@@ -13,8 +13,13 @@ const PRECACHE = /*PRECACHE*/[
   "./assets/bg-light.webp",
   "./assets/grain.png",
   "./assets/ring.svg",
+  "./assets/surf-dark.webp",
+  "./assets/surf-light.webp",
   "./assets/tex-dark.webp",
   "./assets/tex-light.webp",
+  "./assets/tile-edge.png",
+  "./assets/tile-frame.webp",
+  "./assets/tile-scratch.webp",
   "./assets/acura/apple-carrot-bites-sm.webp",
   "./assets/acura/apple-carrot-bites.webp",
   "./assets/acura/banana-oat-bites-sm.webp",
@@ -477,13 +482,31 @@ const PRECACHE = /*PRECACHE*/[
   "./assets/tiles/steak-pork.webp",
   "./assets/tiles/takeout-at-home.webp",
   "./css/app.css",
+  "./fonts/AbrilFatface.woff2",
+  "./fonts/BebasNeue.woff2",
+  "./fonts/BigShouldersDisplay.woff2",
   "./fonts/Caveat.woff2",
   "./fonts/Cinzel.woff2",
+  "./fonts/CormorantGaramond-Italic.woff2",
+  "./fonts/DMSerifDisplay-Italic.woff2",
+  "./fonts/Fraunces.woff2",
   "./fonts/InstrumentSerif-Italic.woff2",
   "./fonts/InstrumentSerif-Regular.woff2",
+  "./fonts/JosefinSans.woff2",
+  "./fonts/Jost.woff2",
   "./fonts/Kalam.woff2",
+  "./fonts/Karla.woff2",
+  "./fonts/KaushanScript.woff2",
+  "./fonts/LibreBaskerville-Italic.woff2",
+  "./fonts/Manrope.woff2",
+  "./fonts/Nunito.woff2",
   "./fonts/Outfit.woff2",
+  "./fonts/Pacifico.woff2",
   "./fonts/PatrickHand.woff2",
+  "./fonts/PlayfairDisplay.woff2",
+  "./fonts/SpecialElite.woff2",
+  "./fonts/Syne.woff2",
+  "./fonts/WorkSans.woff2",
   "./icons/alt-plum-apple-touch-icon.png",
   "./icons/alt-plum-icon-512.png",
   "./icons/apple-touch-icon.png",
