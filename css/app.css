@@ -2851,3 +2851,8 @@ html.big .qp-l button{font-size:1.42rem}
 .rmx-have{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:.8rem;font-weight:600;color:var(--group)}
 .rmx-have svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
 .rmx .linkbtn{margin-top:2px}
+/* #98 the comfort scale */
+.comfort .cf-row{display:grid;gap:6px;margin-bottom:12px}
+.comfort .cf-row>b{font-weight:700;font-size:.92rem}
+.seg.cf{grid-template-columns:repeat(3,1fr);width:100%}
+.seg.cf button{height:auto;min-height:40px;padding:6px 4px;line-height:1.2;overflow-wrap:anywhere}

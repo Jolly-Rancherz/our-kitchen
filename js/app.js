@@ -618,8 +618,34 @@ function ntWhy(sec, id) {
   const t = summary(id); w.innerHTML = `<span>Why not ${t ? esc(t.title) : 'that one'}?</span>${NT_REASONS.map(([k, l]) => `<button class="chip" data-nt="${k}">${l}</button>`).join('')}`;
   $$('[data-nt]', w).forEach((b) => (b.onclick = () => { const m = state.notTonight || (state.notTonight = {}); m[id] = { why: b.dataset.nt, at: now() }; save(); w.innerHTML = `<span>Noted ♥ ${b.dataset.nt === 'long' ? 'We’ll lean quicker on weeknights.' : 'We’ll leave it a while.'}</span>`; }));
 }
+// 2.0 #98: the comfort scale — each of us says how adventurous we feel this week (1 old favourites · 2 a bit of both ·
+// 3 something new); state.comfort[name] = { v, wk } (added key; wk = the Monday it was set, so it fades next week).
+const COMFORT = [[1, 'Old favourites'], [2, 'A bit of both'], [3, 'Something new']];
+const comfortWeek = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoOf(d); };
+function comfortMood() {
+  const wk = comfortWeek(); const vs = Object.values(state.comfort || {}).filter((x) => x && x.wk === wk).map((x) => x.v); if (!vs.length) return null;
+  const a = vs.reduce((x, y) => x + y, 0) / vs.length; return a <= 1.5 ? 'fav' : a >= 2.5 ? 'new' : null;
+}
+function comfortNudge(list) {
+  const m = comfortMood(); if (!m) return list;
+  const made = new Set(Object.values(state.cooked).map((c) => c.recipeId));
+  const sub = list.filter((r) => (m === 'fav' ? made.has(r.id) || state.favourites[r.id] : !made.has(r.id)));
+  return sub.length >= 3 ? sub : list;
+}
+function comfortHTML() {
+  const wk = comfortWeek(); const c = state.comfort || {};
+  return `<div class="sec"><div class="sec-title">This week we're feeling</div><div class="card comfort">${['Corey', 'Faith'].map((n) => { const v = c[n] && c[n].wk === wk ? c[n].v : 0;
+    return `<div class="cf-row"><b>${n}</b><div class="seg cf" role="group" aria-label="${n}: how adventurous this week">${COMFORT.map(([k, l]) => `<button data-cf="${n}" data-cv="${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`; }).join('')}
+    <p class="small muted">${{ fav: 'Tonight’s pick leans toward dinners we already love.', new: 'Tonight’s pick leans toward recipes we haven’t made yet.' }[comfortMood()] || 'Tonight’s pick follows the season. Pick a mood to nudge it.'}</p></div></div>`;
+}
+function bindComfort() {
+  $$('[data-cf]').forEach((b) => (b.onclick = () => { const n = b.dataset.cf, v = +b.dataset.cv; state.comfort = state.comfort || {}; const cur = state.comfort[n];
+    if (cur && cur.wk === comfortWeek() && cur.v === v) delete state.comfort[n]; else state.comfort[n] = { v, wk: comfortWeek() }; ui.pick = null; save();
+    const card = b.closest('.sec'); if (card) { const t = document.createElement('div'); t.innerHTML = comfortHTML(); card.replaceWith(t.firstElementChild); bindComfort(); } }));
+}
 function seasonalPick(recipes) {
   if (!recipes.length) return null;
+  recipes = comfortNudge(recipes);
   const mo = new Date().getMonth();
   const cold = mo >= 9 || mo <= 2;
   const pool = recipes.filter((r) => cold ? (r.category === 'comfort-soups' || (r.tags.occasion || []).includes('comfort-night')) : (r.tags.time || []).includes('under-30'));
@@ -630,6 +656,7 @@ function seasonalPick(recipes) {
 function pickKicker(r) {
   const mo = new Date().getMonth();
   if ((mo >= 9 || mo <= 2) && r.category === 'comfort-soups') return "Tonight's pick · soup season";
+  const cm = comfortMood(); if (cm === 'new') return "Tonight's pick · something new"; // 2.0 #98
   if (state.favourites[r.id]) return "Tonight's pick · a favourite";
   return "Tonight's pick";
 }
@@ -3708,7 +3735,7 @@ function viewHome(partial) {
   // once horizontal it owns the gesture (preventDefault), so the page can't scroll during a sideways swipe.
   const pc = $('.sec.pick:not(.tonight) .pick-card');
   if (pc && $('#pickNo')) {
-    const others = () => ntFilter(dinners).filter((r) => r.id !== ui.pick);
+    const others = () => comfortNudge(ntFilter(dinners)).filter((r) => r.id !== ui.pick);
     const choose = () => { const o = others(); return o.length ? o[Math.floor(Math.random() * o.length)] : null; };
     let pre = null; // the next photo as a ready <img> element, swapped in whole (the visible one never shows blank)
     const preload = (r) => { pre = null; if (!r || !r.image) return Promise.resolve(); const im = new Image(); im.alt = r.title; im.className = 'ld'; im.src = r.image; pre = im;
@@ -4671,11 +4698,11 @@ function viewUs() {
     </div>${pend.length ? `<div class="pendtt">${pend.map((t) => `<button data-tt="${t.recipeId}">${svg('thumbUp')}<span>Taste test waiting: <b>${esc(summary(t.recipeId).title)}</b> — reveal</span></button>`).join('')}</div>` : ''}</div>
     ${challengeCard()}
     ${badgeGrid()}
-    ${tasteMapHTML()}${(() => { const l = passport(); const n = l.filter((x) => x.got).length; return l.length ? `<div class="sec"><a class="passlink" href="#/passport"><span class="pp">${svg('book')}</span><span><b>Our dinner passport</b><small>${n} of ${l.length} stamps</small></span>${svg('chevR')}</a></div>` : ''; })()}
+    ${comfortHTML()}${tasteMapHTML()}${(() => { const l = passport(); const n = l.filter((x) => x.got).length; return l.length ? `<div class="sec"><a class="passlink" href="#/passport"><span class="pp">${svg('book')}</span><span><b>Our dinner passport</b><small>${n} of ${l.length} stamps</small></span>${svg('chevR')}</a></div>` : ''; })()}
     <div class="sec"><div class="sec-title">Our favourites</div>${favs.length ? `<div class="hrow">${favs.map((r) => `<a class="mini-card" href="#/r/${r.id}"><div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}${isCoupleFav(r.id) ? `<i class="gh">${svg('heart')}</i>` : ''}</div><div class="t">${esc(r.title)}</div><div class="m">${isCoupleFav(r.id) ? 'Both of you ♥' : (() => { const w = Object.keys(favWho(r.id)); return w.length ? esc(w[0]) + '’s favourite' : r.price + ' · ' + r.total + ' min'; })()}</div></a>`).join('')}</div><p class="small muted" style="margin-top:6px">Gold heart = you both love it. Tap the hats under “Who loves it” on a recipe.</p>` : '<div class="empty" data-art="heart">Heart a recipe and it shows up here.</div>'}</div>
     <div class="sec"><div class="sec-title">Photo memories</div>${photos.length ? `<div class="photos">${photos.map((p) => `<a class="ph" href="#/r/${p.rid}"><img src="${p.data}" alt="">${stampHTML(p, true)}<span>${esc(shortDate(p.date))}</span></a>`).join('')}</div>` : '<div class="empty">Add a photo from any recipe page after you cook it.</div>'}</div>
   </div>`);
-  $('#tFlip').onclick = openCoinFlip;
+  $('#tFlip').onclick = openCoinFlip; bindComfort();
   $('#tTaste').onclick = () => { const p = Object.values(state.tasteTests).find((t) => !t.result && summary(t.recipeId)); if (p) openTasteTest(p.recipeId); else openTastePick(); };
   $('#tJar').onclick = openDessertJar;
   $('#tMusic').onclick = openPlaylist;
