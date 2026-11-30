@@ -1,10 +1,11 @@
 /* Our Kitchen service worker — offline support.
    VERSION and the PRECACHE list are rewritten by tools/build_index.py. */
-const VERSION = '9dc3fd3c8f';
+const VERSION = '3b00302c21';
 const CACHE = 'our-kitchen-' + VERSION;
 const VENDOR = 'ok-vendor-tesseract-5.1.1';
 const PRECACHE = /*PRECACHE*/[
   "./",
+  "./.git",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/bg-dark.webp",
