@@ -770,7 +770,7 @@ async function viewRecipe(id) {
 
   render(`
   <div class="r-top">
-  <div class="hero"><div class="tile">${r.image ? img(r.image, r.imageAlt || r.title) : placeholderArt(s)}</div><i class="acc a1"></i><i class="acc a2"></i><i class="acc a3"></i>${cookedStamp(cooked.length)}</div>
+  <div class="hero"><div class="tile">${r.image ? img(r.image, r.imageAlt || r.title) : placeholderArt(s)}${cmpHTML(r, id)}</div><i class="acc a1"></i><i class="acc a2"></i><i class="acc a3"></i>${cookedStamp(cooked.length)}</div>
   <div class="r-head rc23${lovedLevel(cooked.length) ? ' loved l' + lovedLevel(cooked.length) : ''}"><i class="clip" aria-hidden="true"></i>
     <div class="kicker"><span class="sw" style="background:${c.colour}"></span>${esc(c.name)} ${pad2(s.num)}${pageNo(id) ? `<span class="pg">${pageNo(id)}</span>` : ''}<span class="rule"></span>${turnIndicator()}</div>
     <h1 class="h1">${esc(r.title)}</h1>
@@ -895,6 +895,7 @@ async function viewRecipe(id) {
     save(); $('#noteMeta').innerHTML = noteMetaLine(id);
   }, 400); };
   $('#phIn').onchange = (e) => addPhoto(id, e.target.files[0]);
+  cmpWire(id); heroParallax();
   $$('[data-gk]').forEach((b) => (b.onclick = () => { const m = ui.gear || (ui.gear = {}); const t = m[id] || (m[id] = {}); const i = b.dataset.gk; t[i] = !t[i]; b.classList.toggle('on', t[i]); b.setAttribute('aria-pressed', String(t[i])); if (t[i]) kSound('spoon'); }));
   $$('[data-pinfix]').forEach((b) => (b.onclick = () => { const x = r.fixIt[+b.dataset.pinfix]; pinTip(id, x.problem + ' — ' + x.fix); }));
   $('#notePin') && ($('#notePin').onclick = () => state.notes[id] && pinTip(id, state.notes[id]));
@@ -911,6 +912,47 @@ function toggleCheck(id, kind, key, li) {
   if (ck[kind][key]) delete ck[kind][key]; else ck[kind][key] = 1;
   ck.at = now(); save();
   li.classList.toggle('done', !!ck[kind][key]);
+}
+// 2.0 #102: our latest photo against the book's — book, then a split we can drag, then ours
+const CMP_X = ['100%', '50%', '0%'];
+function cmpHTML(r, id) {
+  const l = state.photos[id] || []; if (!r.image || !l.length) return '';
+  const m = (ui.cmp || {})[id] || 0; const last = l[l.length - 1];
+  return `<img class="ourph ld" src="${last.data}" alt="Ours, ${esc(shortDate(last.date))}" style="--x:${CMP_X[m]}"><i class="cmpline${m === 1 ? ' on' : ''}" style="--x:${CMP_X[m]}" aria-hidden="true"></i><button class="cmpbtn" id="cmpBtn" aria-label="Compare our photo with the book's">${['Book', 'Book | Ours', 'Ours'][m]}</button>`;
+}
+function cmpWire(id) {
+  const b = $('#cmpBtn'); if (!b) return; const tile = b.parentElement; const op = $('.ourph', tile); const ln = $('.cmpline', tile);
+  const set = (x) => { op.style.setProperty('--x', x); ln.style.setProperty('--x', x); };
+  b.onclick = () => { const m = ui.cmp || (ui.cmp = {}); m[id] = ((m[id] || 0) + 1) % 3; set(CMP_X[m[id]]); ln.classList.toggle('on', m[id] === 1); b.textContent = ['Book', 'Book | Ours', 'Ours'][m[id]]; };
+  tile.onpointerdown = (e) => { if (!ln.classList.contains('on') || e.target === b) return; const r = tile.getBoundingClientRect();
+    const mv = (ev) => set(Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100)).toFixed(1) + '%'); mv(e);
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); };
+}
+// 2.0 #47: the hero photo drifts a touch slower than the page (transform only; off in Calm mode)
+function heroParallax() {
+  const v = $('#view'); if (v._px) { v.removeEventListener('scroll', v._px); v._px = null; } if (reducedMotion()) return;
+  const im = $('.hero .tile img:not(.ourph)', v); if (!im) return; im.classList.add('px'); let raf = 0;
+  v._px = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!im.isConnected) { v.removeEventListener('scroll', v._px); v._px = null; return; } const y = Math.min(260, v.scrollTop); im.style.transform = `translate3d(0,${(y * 0.12).toFixed(1)}px,0) scale(1.08)`; }); };
+  v.addEventListener('scroll', v._px, { passive: true }); v._px();
+}
+// 2.0 #104: snap a step in cook mode; next time it shows what it should look like (state.stepPhotos[id][step]; one per step, a retake replaces it)
+function stepPhotoHTML(id, i) {
+  const ph = ((state.stepPhotos || {})[id] || {})[i];
+  const pick = (t) => `<label class="linkbtn stphbtn" id="cStPh">${svg('camera')}<span>${t}</span><input type="file" accept="image/*" capture="environment" hidden></label>`;
+  return ph ? `<figure class="stph"><img src="${ph.data}" alt="How this step looked last time"><figcaption><span>How ours looked · ${esc(shortDate(ph.date))}</span>${pick('Retake')}</figcaption></figure>` : pick('Snap this step for next time');
+}
+// 2.0: shrink (and optionally centre-crop to an aspect) a picked photo; resolves a JPEG data URL
+function shrinkPhoto(file, max, aspect, q = 0.72) {
+  return new Promise((res, rej) => {
+    if (!file) { rej(); return; }
+    const rd = new FileReader(); rd.onerror = rej;
+    rd.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+      let sw = im.width, sh = im.height, sx = 0, sy = 0;
+      if (aspect) { if (sw / sh > aspect) { sw = sh * aspect; sx = (im.width - sw) / 2; } else { sh = sw / aspect; sy = (im.height - sh) / 2; } }
+      const k = Math.min(1, max / Math.max(sw, sh)); const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+      c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.src = rd.result; };
+    rd.readAsDataURL(file);
+  });
 }
 function addPhoto(id, file) {
   if (!file) return;
@@ -1009,6 +1051,7 @@ function openCooked(r, s, est) {
     <div id="costBox"><div class="chips" style="margin-top:14px"><button class="chip on" data-m="est">Use estimate · ${money(e)}</button><button class="chip" data-m="real">Enter receipt amount</button></div>
     <div class="field" id="realF" hidden><label>Actual amount (CAD)</label><input id="realAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="${e}"></div></div>
     <div class="field"><label>Date</label><input id="cDate" type="date" value="${todayISO()}"></div>
+    <label class="plateph" id="plateL"><span class="pf" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="pt"><b>Snap the finished plate</b><small>Centre it in the frame — it goes in Photo memories</small></span><input type="file" id="cPlate" accept="image/*" capture="environment" hidden></label>
     <div class="field"><label>Who cooked?</label><div class="segtext" id="cWho" style="grid-template-columns:repeat(3,1fr)">${['Corey', 'Faith', 'Both'].map((n) => `<button type="button" data-who="${n}" class="${(state.profile.me || 'Both') === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
     <div class="field"><label>Rate it together <span class="muted small">(optional)</span></label>${heartsPicker({})}</div>
     ${pendingTaste(s.id) ? `<div class="field"><label>Taste test — was it a hit?</label><div class="segtext" id="cTT" style="grid-template-columns:1fr 1fr"><button type="button" data-tt="hit">Hit</button><button type="button" data-tt="miss">Miss</button></div></div>` : ''}
@@ -1025,6 +1068,8 @@ function openCooked(r, s, est) {
     $('#cDate', b).onchange = syncRc; $('#cAdd', b).onchange = syncRc; syncRc();
     $$('#cWho button', b).forEach((x) => (x.onclick = () => { who = x.dataset.who; $$('#cWho button', b).forEach((y) => y.classList.toggle('on', y === x)); }));
     $$('.chip', b).forEach((c) => (c.onclick = () => { mode = c.dataset.m; $$('.chip', b).forEach((x) => x.classList.toggle('on', x === c)); $('#realF', b).hidden = mode !== 'real'; if (mode === 'real') $('#realAmt', b).focus(); }));
+    let plate = null; // 2.0 #64: the finished-plate photo, cropped to the frame
+    $('#cPlate', b).onchange = (ev) => shrinkPhoto(ev.target.files[0], 900, 4 / 3).then((d) => { plate = d; const pf = $('#plateL .pf', b); pf.style.backgroundImage = `url(${d})`; pf.classList.add('has'); $('#plateL b', b).textContent = 'Plate photo ready ♥'; }).catch(() => toast("Couldn't read that photo"));
     $('#cSave', b).onclick = () => {
       let amount = e; const real = parseFloat($('#realAmt', b).value);
       if (mode === 'real') { if (!(real >= 0)) { toast('Enter the receipt amount'); return; } amount = Math.round(real * 100) / 100; }
@@ -1040,6 +1085,7 @@ function openCooked(r, s, est) {
       if (pt && ttRes) { pt.result = ttRes; pt.resolvedAt = now(); const right = ['Corey', 'Faith'].filter((n) => pt.guesses[n] === ttRes); note = right.length === 2 ? 'Taste test: you both called it ♥' : right.length ? `Taste test: ${right[0]} called it! +1` : 'Taste test: nobody saw that coming 😄'; }
       if ($('#cReset', b).checked) delete state.checks[s.id];
       const lp = parseInt($('#cLeft', b).value, 10); if (lp > 0) { const lid = uid(); state.leftovers[lid] = { id: lid, recipeId: s.id, title: r.title, date, portions: lp }; }
+      if (plate) { const list = state.photos[s.id] || (state.photos[s.id] = []); if (list.length < 12) list.push({ id: uid(), data: plate, date, plate: true }); }
       save(); closeSheet();
       if (location.hash === '#/r/' + s.id) viewRecipe(s.id).then(() => { const btn = $('#cookedBtn'); if (btn) heartBurst(btn); });
       const total = monthTotal(date.slice(0, 7));
@@ -2641,7 +2687,7 @@ function openCook(r, s, f) {
       <div class="cbody" id="cBody">${sess.showIngs ? `<div class="k">INGREDIENTS · ${esc(rr.title.toUpperCase())}</div><div class="ings">${rr.groups.map((g) => (g.name ? `<div class="k" style="margin-top:12px">${esc(g.name.toUpperCase())}</div>` : '') + g.items.map((it) => `<div>• ${ingLine(it, d.f, false)}</div>`).join('')).join('')}</div>${state.notes[d.s.id] ? `<div class="k" style="margin-top:16px">OUR NOTES</div><p class="cnotes">${esc(state.notes[d.s.id])}</p>` : ''}`
         : `<div class="k">${esc(rr.title.toUpperCase())}</div>${tg ? `<div class="tgwho ${laneOwner(rr, d.i) === 'both' ? 'both' : ''}">${laneOwner(rr, d.i) === 'both' ? 'Both of you' : esc(laneOwner(rr, d.i)) + '’s step'}</div>` : ''}<h2>${esc(st.title)}</h2>${tg ? (() => { const o = otherOf(sess.who); let j = -1; for (let k = d.i + 1; k < rr.steps.length && j < 0; k++) if (laneOwner(rr, k) === o) j = k; if (j < 0) for (let k = d.i - 1; k >= 0 && j < 0; k--) if (laneOwner(rr, k) === o) j = k; return j >= 0 && laneOwner(rr, d.i) !== 'both' ? `<p class="tgmean">Meanwhile, ${o}: <b>${esc(rr.steps[j].title)}</b></p>` : ''; })() : ''}${d.i === 0 && state.notes[d.s.id] ? `<p class="cnotes">${svg('edit')}${esc(state.notes[d.s.id])}</p>` : ''}${uses.length ? `<div class="cuses">${(st.uses || []).map((ref) => { const t = stepUses(rr, { uses: [ref] }, d.f)[0]; return t ? `<button class="use ${ui.used && ui.used[d.s.id] && ui.used[d.s.id][ref] ? 'on' : ''}" data-use="${esc(ref)}">${esc(t)}</button>` : ''; }).join('')}</div>` : ''}<p>${tx(st.text)}</p>${st.lvNote ? `<p class="lvstep">${esc(st.lvNote)}</p>` : ''}
         ${st.timer ? `<button class="timer ${myT ? 'run' : ''}" id="cTimer">${svg('timer')}<span id="cTimerTxt" ${myT ? `data-tleft="${myT.id}"` : ''}>${myT ? fmtSec(myT.left) : 'Start ' + st.timer + ' min timer'}</span></button><button class="linkbtn csound" id="cSound">${svg('speaker')}Alarm: ${esc((CHIMES[state.settings.chime] || CHIMES.bell)[0])}</button>${myT && myT.left > 180 ? waitTip(rr, d.i) : ''}` : ''}`}
-        ${sess.showIngs ? '' : `${stepArt(st, true)}<button class="rescue" id="cRescue">${svg('heart')}<span>Something going wrong? We can fix it</span></button>`}
+        ${sess.showIngs ? '' : `${stepArt(st, true)}${stepPhotoHTML(d.s.id, d.i)}<button class="rescue" id="cRescue">${svg('heart')}<span>Something going wrong? We can fix it</span></button>`}
         ${sess.hands ? `<p class="handshint">${sess.rec ? 'Listening — say “next”, “back” or “repeat”. ' : ''}Tap anywhere on the right for next, the left for back.</p>` : ''}</div>
       ${!sess.showIngs && !last ? `<div class="cnext"><span>NEXT</span><b>${esc(rr.steps[nm].title)}</b> — ${esc(rr.steps[nm].text.split(/(?<=\.)\s/)[0])}</div>` : ''}
       ${others.length ? `<div class="ttray">${others.map((t) => `<button data-tgo="${t.id}"><b data-tleft="${t.id}">${fmtSec(t.left)}</b><span>${t.label ? esc(short(t.label)) : esc(short(t.dish)) + ' · step ' + (t.step + 1)}</span></button>`).join('')}</div>` : ''}
@@ -2672,6 +2718,7 @@ function openCook(r, s, f) {
     $('#cMusic', el).onclick = openPlaylist;
     $('#cNight', el).onclick = () => { sess.night = !nightOn(sess); draw(); };
     if ($('#cRescue', el)) $('#cRescue', el).onclick = () => openRescue(rr);
+    if ($('#cStPh', el)) { $('#cStPh', el).onclick = (e) => e.stopPropagation(); $('#cStPh input', el).onchange = (e) => shrinkPhoto(e.target.files[0], 520, 0, 0.66).then((data) => { const m = state.stepPhotos || (state.stepPhotos = {}); (m[d.s.id] || (m[d.s.id] = {}))[d.i] = { data, date: todayISO() }; save(); draw(); toast('Saved for next time ♥'); }).catch(() => toast("Couldn't read that photo")); }
     if ($('#cAlign', el)) $('#cAlign', el).onclick = () => { startAlign(sess); draw(); };
     $$('.use', el).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); useIngredient(d.r, d.s.id, b.dataset.use, b); }));
     if ($('#cSound', el)) $('#cSound', el).onclick = () => { nextChime(); draw(); };

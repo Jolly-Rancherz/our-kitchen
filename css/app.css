@@ -2569,7 +2569,7 @@ html[data-theme="dark"] .ribs i,html[data-theme="dark"] .riblegend i{filter:brig
 /* #43 old-style figures in the meta line and the stat tiles */
 .stat b,.stamp b,.cstamp b,.h1{font-variant-numeric:oldstyle-nums proportional-nums}
 /* #100 a gentle warm grade on our own photos only */
-.ph img,.ourph,.cover-ours img{filter:sepia(.14) saturate(1.06) contrast(1.03) brightness(1.01)}
+.ph img,.hero .tile img.ourph{filter:sepia(.14) saturate(1.06) contrast(1.03) brightness(1.01)}
 /* #29 gear sketches */
 .gearsk{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:8px}
 .gk{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink2);font:inherit;font-size:.74rem;line-height:1.2;text-align:center;cursor:pointer;min-height:44px}
@@ -2596,3 +2596,27 @@ html.notex .r-head.rc23.loved::after{display:none}
 /* #25 the step on screen's ingredients ride along in the running head */
 .runhead .need{display:block;margin-top:3px;font-family:var(--f-body);font-weight:600;font-size:.72rem;letter-spacing:0;text-transform:none;color:var(--ink);text-wrap:pretty}
 .runhead .need[hidden]{display:none}
+/* #102 ours vs the book */
+.hero .tile img.ourph{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x,100%));transition:clip-path .35s ease}
+.cmpline{position:absolute;top:0;bottom:0;left:var(--x,100%);width:2px;margin-left:-1px;background:var(--gold);opacity:0;pointer-events:none;transition:left .35s ease,opacity .2s}
+.cmpline.on{opacity:1}
+.cmpline.on::after{content:"";position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.cmpbtn{position:absolute;top:10px;left:10px;z-index:2;min-height:32px;padding:5px 11px;border:1px solid rgba(246,240,228,.5);border-radius:16px;background:rgba(34,42,92,.78);color:#F6F0E4;font:600 .74rem var(--f-body);cursor:pointer;max-width:calc(100% - 20px)}
+html.calm .hero .tile img.ourph,html.calm .cmpline{transition:none}
+/* #47 parallax room */
+.hero .tile img.px{transform:scale(1.08);will-change:transform}
+/* #64 the finished-plate frame */
+.plateph{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px;border:1px dashed var(--line-gold);border-radius:6px;cursor:pointer}
+.plateph .pf{position:relative;flex:none;width:72px;height:54px;border-radius:3px;background:var(--tile1) center/cover no-repeat}
+.plateph .pf i{position:absolute;width:12px;height:12px;border:2px solid var(--gold)}
+.plateph .pf i:nth-child(1){left:4px;top:4px;border-right:0;border-bottom:0}.plateph .pf i:nth-child(2){right:4px;top:4px;border-left:0;border-bottom:0}
+.plateph .pf i:nth-child(3){left:4px;bottom:4px;border-right:0;border-top:0}.plateph .pf i:nth-child(4){right:4px;bottom:4px;border-left:0;border-top:0}
+.plateph .pt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.plateph b{font-size:.9rem}.plateph small{font-size:.76rem;color:var(--ink2);line-height:1.3}
+/* #104 step photos in cook mode */
+.stphbtn{display:inline-flex;align-items:center;gap:6px;margin:10px 0 2px;cursor:pointer}
+.stphbtn svg{width:16px;height:16px}
+.stph{margin:12px 0 4px}
+.stph img{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:4px;filter:sepia(.14) saturate(1.06) contrast(1.03)}
+.stph figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin-top:5px;font-size:.78rem;opacity:.85}
+.stph .stphbtn{margin:0}
