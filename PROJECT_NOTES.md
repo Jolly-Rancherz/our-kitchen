@@ -415,6 +415,42 @@ exactly 812pt although the image continues.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
 
+## 2.0 update · part 7 — breadcrumbs, running headers, chapter openers + ink, tab shortcuts, paper settle (2026-11-30)
+IDEAS_redesign #13, 37, 40, 42, 17, 48.
+- #13 `crumbTrail(h)` / `addCrumbs(h)`: called at the end of `render()` (so in-place re-renders keep it); inserts `nav.crumbs` at the top of `.r-head` or the first `.wrap`. None on tab roots, the book, add/settings. Wraps instead of truncating.
+- #37 `runningHead(cat, title)`: sticky zero-height `.runhead` at the top of #view, shown by an IntersectionObserver once the recipe h1 scrolls above the top; `runObs` is disconnected in the router on every route.
+- #40 `OPENER` line drawings (11 chapters; preview art20/openers/prev.png) via `openerArt(slug)` at the top of the chapter divider.
+- #42 `setInk(slug)`: sets `--ch` + `.inked` on #view for chapter and recipe pages (router clears it first). CSS derives `--chi` (readable line/text ink, lighter in dark) and `--chb` (background ink, mixed toward midnight so cream text reads) with color-mix.
+- #17 `TAB_SHORTCUTS` + `openTabMenu` + `tabHold()` IIFE: 480 ms hold opens `#tabMenu .tmenu` above the tab; the click after a hold is swallowed (capture on #tabbar); moving >10px cancels. Tab sizes untouched.
+- #48 `SHEET_IN` now has a tiny overshoot (cubic-bezier(.25,1.1,.4,1), .44s); `.sheet` box-shadow fills below so no gap shows. Calm/reduced motion: no animation (unchanged path).
+- Test: pwtest/t20g.mjs.
+
+## 2.0 update · part 6 — more on Home: cover, fridge door, film strip, moods, in season, Acura corner, countdown, lost & found (2026-11-30)
+Batch 2 begins (IDEAS_redesign #116, 11, 78, 8, 19, 76, 90, 84, 87, 91, 22, 2). All new Home blocks are HOME_SECS entries (cover, door, strip, moods, season, acura), so Arrange Home can move/hide them; homeLayout() slots new keys after their neighbour for anyone with a saved order.
+- #116 `coverPick()` hashes monthKey() over dinners with photos (stable all month); `coverHTML()` swaps to our latest photo + "We made it" stamp once cooked that month.
+- #11/#78 `doorHTML()`: pinned note (new key state.pinNote {text,by,at}, sheet `openPinNote`) and flip sign (new key state.cookSign {date,who,by}; only shows on its date; cycles Corey → Faith → Together → blank; small swing, none in Calm/reduced motion).
+- #8 `filmStripHTML()` from state.cooked over the last 7 days.
+- #19/#76 `MOODS` + `moodList()` + `moodsHTML()`; page `viewSet` at `#/set/:key` (weeknight, date, crowd, freezer, rainy, cheap). Ranked by our ratings/favourites/cooks.
+- #90 `IN_SEASON` (Ontario, by month; Nov–Apr labelled storage crops) — `seasonHTML()` only lists produce one of our dinners uses (no repeats).
+- #84/#87 `acuraCornerHTML()` + `pawMeter()`; + Treat writes acura.given[today] (same field the Acura page uses).
+- #91 `holidaySticker()` / `holidayDay()` — inside quietNotes, only in the 30 days before a holiday's window opens.
+- #22 `trailAdd()` keeps the last 40 visited recipe/sauce/treat/chapter/mood/guide routes in its own localStorage key `ourkitchen.trail` (this phone only, not in backups); `viewFound` at `#/found`; drawer item + "See all" on Recently viewed.
+- #2 `saveBookmark` also stores p (0–1 read fraction); Kitchen Table shows "N% read".
+- Test: pwtest/t20f.mjs. CSS block "2.0 update · part 6" at the end of css/app.css (classes .cover20/.cv*, .door/.pin-note/.flipsign, .film/.frame, .moodgrid/.mtile — `.mood` was taken, .inseason/.isn, .acorner/.paws, .hsticker, .lfrow).
+
+## 2.0 update · part 5 — cook prep, while you wait, pantry shelves, eat me first, notepad, tabs, back, speed (2026-11-30)
+- Ideas #59, #61, #66, #70, #67, #16, #21, #35, #109, #110, #111. This finishes batch 1.
+- #59 `miseDraw()`: cook mode starts on GET READY when the session starts at step 1, `settings.mise !== false` (Settings → Cooking → Prep screen first). Bowls tick the recipe page's own `state.checks[id].i`. Classes `.mbowls/.mbowl/.mbw` (not `.bowl`, which is Acura's bowl SVG).
+- #61 `waitTip()`: shown under a running timer with > 3 min left: a later no-heat prep step (`PREPPY`, not `HEATY`), or one of `WAIT_JOBS`.
+- #66 `pantryShelvesHTML()`: zones `PZONES` (fridge / freezer / cupboard / spice rack), token shape by category `PSHAPE`, fill by level (lots/have/low/out). Only items with a level are on shelves (a note links to the list). `settings.pantryView` 'shelves' (default) | 'list'. The item sheet now has the four levels; both paths use `pantrySetLevel()` (auto-restock on Out lives there only).
+- #70 `eatFirstHTML()`: use-by from 2 days past to 4 days ahead, max 4, each with the first dinner whose pantry list has it.
+- #67 the aisle groups sit in `.notepad` (torn top via mask, ruled rows, margin line); the name is `.gn` in Caveat and a tick draws a 2px pen line (background-size).
+- #16 tab icons redrawn in index.html (ink lines + a gold wash path `.w`); the active label is Caveat. Tab heights unchanged.
+- #21 `routeName()` + setTop: the back button shows where it goes (the page you came from, or the parent when this page was opened first), e.g. "‹ Seafood".
+- #35 CSS vars `--f-title/--f-lead/--f-note/--f-body`; every `.hand/.margin/.hw` uses the note face.
+- #109 build_index writes `tone` (average colour of the -sm photo) into index.json; `img()` paints it as the img background (and, for big photos, the -sm thumb blurred, sharpening when `.ld` lands). #110 `warmNext()` (idle, from Home): fetches + decodes up to 3 likely recipes. #111 `thumbCook()`: a fixed Cook pill above the tabs whenever `#cookBtn` is off screen.
+- Tests: `pwtest/t20e.mjs`; t125/t126 now tap Skip on the prep screen.
+
 ## 2.0 update · part 4 — Home: headline, arrange, favourites shelf, drawer, library, empty art (2026-11-30)
 - Ideas #9, #95, #3, #14, #15, #103. viewHome (not searching) = system cards → the headline (tonightCard or the pick + quick buttons) → `secs[k]` for each key of `homeLayout().order` not hidden → "Arrange Home". Section keys/labels: `HOME_SECS`. The anniversary, our dish, recap, year, prep/weather/Friday/use-it-up nudges, fridge leftovers, flashback and cook-again sit in one `quietNotes()` block.
 - #95: `homeLayout()` / `saveHomeLayout()` use the separate localStorage key `ourkitchen.home` ({order, hide}) so it's per phone and not in backups; unknown keys are dropped and new sections slot in after their default neighbour. `openArrange()` sheet: drag ≡ (handle) + a switch per section; Reset removes the key.

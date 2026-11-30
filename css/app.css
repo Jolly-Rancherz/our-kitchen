@@ -2247,3 +2247,228 @@ html.calm #drawer .dr-panel,html.calm #drawer .dr-scrim{transition:none}
 .empty[data-art="note"]{--ea:url(../assets/empty/note.svg)}
 .empty[data-art="heart"]{--ea:url(../assets/empty/heart.svg)}
 .empty[data-art="acura"]{--ea:url(../assets/empty/acura.svg)}
+
+/* ---------- 2.0: cook mode prep screen (#59) and while-you-wait (#61) */
+.cbody.mise h2{margin-top:4px}
+.mise-sub{margin:6px 0 4px;font-size:.92rem;line-height:1.35;opacity:.85}
+.mise-g{margin-top:16px}
+.mbowls{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:10px}
+.mbowl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px 6px;border:0;background:transparent;color:inherit;font:inherit;text-align:center;min-width:0}
+.mbowl .mbw{position:relative;display:block;width:62px;height:34px;border-radius:0 0 31px 31px/0 0 30px 30px;background:linear-gradient(180deg,#F6F0E4,#DCD2BE);border:2px solid #2B2433;border-top-width:0;box-shadow:inset 0 -6px 8px -6px rgba(43,36,51,.35)}
+.mbowl .mbw::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;height:10px;border-radius:50%;background:#EDE5D4;border:2px solid #2B2433}
+.mbowl .mbw::after{content:"";position:absolute;left:12px;right:12px;top:-2px;height:5px;border-radius:50%;background:#C9A24A;opacity:0;transition:opacity .2s ease}
+.mbowl.done .mbw::after{opacity:1}
+.mbowl.done .mbw{background:linear-gradient(180deg,#F6F0E4,#E6D3A2)}
+.mbowl span{font-size:.78rem;line-height:1.2;overflow-wrap:anywhere}
+.mbowl.done span{text-decoration:line-through;text-decoration-color:var(--gold);opacity:.7}
+html.calm .mbowl .mbw::after{transition:none}
+.waitjob{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border:1px dashed rgba(201,162,74,.6);border-radius:6px}
+.waitjob svg{width:18px;height:18px;fill:none;stroke:#C9A24A;stroke-width:1.8;margin-top:2px}
+.waitjob p{font-size:.9rem;line-height:1.3}.waitjob b{display:block;font-family:"Cinzel";font-size:.68rem;letter-spacing:.14em;color:#C9A24A;margin-bottom:2px}
+
+/* ---------- 2.0: drawn tab icons (#16) — same tab sizes; ink lines with a soft gold wash; the active label is hand-lettered */
+#tabbar svg .w{fill:var(--gold);stroke:none;opacity:.22}
+#tabbar a.on svg .w{opacity:.5}
+#tabbar a[data-tab="acura"].on svg,#tabbar a[data-tab="us"].on svg{fill:none;stroke:currentColor}
+#tabbar a[data-tab="us"].on svg .w,#tabbar a[data-tab="acura"].on svg .w{opacity:.6}
+#tabbar a.on span{font-family:"Caveat";font-weight:700;font-size:1.08em;letter-spacing:0;text-transform:none;line-height:1;margin-top:-1px;height:1em}
+#tabbar a span{line-height:1;height:1em}
+/* 2.0 #21 the back button names where it goes; sits inside the same 72px corner */
+.iconbtn.backlbl{width:auto;max-width:72px;justify-content:flex-start;gap:0;padding-right:2px}
+.iconbtn.backlbl svg{flex:none}
+.iconbtn.backlbl span{font-size:10.5px;font-weight:600;letter-spacing:0;white-space:nowrap;overflow:hidden;margin-left:-4px;color:var(--bar-ink);opacity:.9}
+/* 2.0 #35 one type system: Cinzel titles, Instrument Serif leads, Caveat notes, Outfit text */
+:root{--f-title:"Cinzel",serif;--f-lead:"Instrument Serif",serif;--f-note:"Caveat","Instrument Serif",cursive;--f-body:"Outfit",system-ui,sans-serif}
+.hand,.margin,.hw{font-family:var(--f-note)}
+
+/* ---------- 2.0: Pantry shelves (#66) and eat me first (#70) */
+.pvseg{margin-top:14px;display:grid;grid-template-columns:1fr 1fr}
+.pseg{display:grid;grid-template-columns:repeat(4,1fr)}
+.pseg button{font-size:.78rem}
+.eatfirst{margin-top:14px;padding:12px 12px 6px;background:var(--card);border:1px solid var(--line-gold);border-radius:6px}
+.ef-k{display:flex;align-items:center;gap:8px;font-family:"Cinzel";font-weight:600;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.ef-basket{width:30px;height:20px;flex:none;border-radius:2px 2px 9px 9px;background:repeating-linear-gradient(90deg,#B07A48 0 3px,#8A5A34 3px 6px);border:1.5px solid #2B2433;position:relative}
+.ef-basket::before{content:"";position:absolute;left:4px;right:4px;top:-9px;height:12px;border:1.5px solid #2B2433;border-bottom:0;border-radius:10px 10px 0 0}
+.eatfirst ul{list-style:none;margin:8px 0 0;padding:0}
+.eatfirst li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.eatfirst li:first-child{border-top:0}
+.ef-n{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;color:var(--ink);font:inherit}
+.ef-n b{display:block;font-weight:600}.ef-n small{display:block;font-size:.78rem;color:var(--muted)}
+.eatfirst li.due .ef-n small{color:#9A4A2A;font-weight:600}
+html[data-theme="dark"] .eatfirst li.due .ef-n small{color:#E0A070}
+.eatfirst a{display:flex;align-items:center;gap:4px;max-width:52%;font-size:.8rem;font-weight:600;color:var(--ink2);text-align:right;line-height:1.2}
+.eatfirst a svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.pzone{margin-top:18px;border-radius:8px;padding:10px 10px 0;border:1.5px solid #2B2433;box-shadow:0 10px 16px -12px rgba(20,14,30,.55)}
+.pz-k{display:flex;align-items:center;gap:8px;font-family:"Cinzel";font-weight:700;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.pz-k span{font-family:"Outfit";font-weight:600;letter-spacing:0;font-size:.72rem;opacity:.7}
+.pz-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:4px 6px;grid-auto-rows:90px;padding-bottom:6px;background:repeating-linear-gradient(180deg,transparent 0 89px,var(--plank,#8A5A34) 89px 94px)}
+.z-fridge{background:linear-gradient(180deg,#EEF3F7,#DCE5EC);color:#2B2433;--plank:rgba(150,180,205,.75)}
+.z-freezer{background:linear-gradient(180deg,#E3ECF4,#CBD9E6);color:#2B2433;--plank:rgba(140,170,200,.8)}
+.z-cupboard{background:linear-gradient(180deg,#C79A6A,#A9784A);color:#2B1D12;--plank:#6E4428}
+.z-rack{background:linear-gradient(180deg,#B88A5A,#97683C);color:#2B1D12;--plank:#5E3A22}
+html[data-theme="dark"] .z-fridge{background:linear-gradient(180deg,#C9D3DC,#B4C1CC)}
+html[data-theme="dark"] .z-freezer{background:linear-gradient(180deg,#BCCBD8,#A6B8C8)}
+.ptok{height:90px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:0 0 6px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;min-width:0}
+.ptok span{font-size:.64rem;font-weight:600;line-height:1.1;text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.2em}
+.pc{position:relative;display:block;width:26px;height:34px;border:1.6px solid #2B2433;background:rgba(255,255,255,.65);overflow:hidden;border-radius:3px}
+.fl{position:absolute;left:0;right:0;bottom:0;height:var(--f,0%);background:var(--c,#C9A24A)}
+.lv-lots .pc{--f:92%}.lv-have .pc{--f:62%}.lv-low .pc{--f:22%}.lv-out .pc{--f:0%;border-style:dashed;opacity:.7}
+.s-jar .pc{width:22px;height:28px;border-radius:4px;border-top-width:6px;--c:#9A4A2A}
+.s-bottle .pc{width:18px;height:36px;border-radius:7px 7px 3px 3px;--c:#B5482F}
+.s-bottle .pc::before{content:"";position:absolute;left:4px;right:4px;top:-1px;height:6px;background:#2B2433;border-radius:2px;z-index:1}
+.s-carton .pc{width:24px;height:34px;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%);border-radius:0;--c:#3E5A9E}
+.s-box .pc{width:28px;height:32px;border-radius:2px;--c:#C9A24A}
+.s-bag .pc{width:28px;height:28px;border-radius:4px 4px 12px 12px;--c:#5E7A3A}
+.s-tray .pc{width:34px;height:20px;border-radius:3px 3px 6px 6px;--c:#B85C5C}
+.s-can .pc{width:24px;height:30px;border-radius:5px/3px;--c:#7A4A96}
+.s-fbag .pc{width:30px;height:26px;border-radius:3px 3px 8px 8px;--c:#8FB3D2}
+.lv-low .pc::after,.lv-out .pc::after{content:"";position:absolute;right:-1px;top:-1px;width:7px;height:7px;border-radius:50%;background:#B5482F}
+.pz-note{margin-top:10px}
+
+/* ---------- 2.0: the grocery list on a torn notepad page (#67) — handwriting, ticks cross out with a pen stroke */
+.notepad{position:relative;margin-top:16px;padding:18px 12px 10px 14px;background:#FBF7EC;color:#2B2433;border-radius:2px;box-shadow:0 1px 1px rgba(30,20,10,.12),0 14px 22px -16px rgba(20,14,30,.55);
+  -webkit-mask:linear-gradient(#000,#000) 0 9px/100% calc(100% - 9px) no-repeat,radial-gradient(circle at 6px 9px,#000 6px,transparent 6.5px) 0 0/12px 10px repeat-x;
+  mask:linear-gradient(#000,#000) 0 9px/100% calc(100% - 9px) no-repeat,radial-gradient(circle at 6px 9px,#000 6px,transparent 6.5px) 0 0/12px 10px repeat-x}
+html[data-theme="dark"] .notepad{background:#ECE5D4}
+.notepad .pgroup{margin-top:6px}
+.notepad .pgroup:first-child{margin-top:4px}
+.notepad .gh{color:#4A3A8C;border-color:rgba(62,90,158,.35)}
+.notepad .gh span{color:#6B6475}
+.notepad .swf{background:#FBF7EC;background-image:linear-gradient(90deg,transparent 30px,rgba(181,72,47,.35) 30px 31px,transparent 31px);border-bottom:1px solid rgba(62,90,158,.28)}
+html[data-theme="dark"] .notepad .swf{background-color:#ECE5D4}
+.notepad .box{border-color:#4A4656}
+.notepad .gn{font-family:var(--f-note);font-size:1.36rem;font-weight:500;line-height:1.05;color:#2B2433;padding:0 2px;
+  background:linear-gradient(#2B2433,#2B2433) 0 58%/0% 2px no-repeat;transition:background-size .28s ease}
+.notepad li.done .txt{text-decoration:none;color:#6B6475}
+.notepad li.done .gn{background-size:100% 2px;color:#6B6475}
+.notepad .gamt{color:#4A4656}.notepad .from{color:#6B6475}
+.notepad .del{color:#6B6475}
+.instore .notepad .gn{font-size:1.55rem}
+html.calm .notepad .gn{transition:none}
+
+/* ---------- 2.0: instant photos (#109) — colour or a blurred thumb first, then the photo sharpens in */
+#view img.lq:not(.ld){opacity:1}
+#view img.lqb{transition:filter .35s ease}
+#view img.lqb:not(.ld){filter:blur(6px)}
+.im:has(img.lq:not(.ld)),.hero .tile:has(img.lq:not(.ld)),.favtile:has(img.lq:not(.ld)){animation:none}
+html.calm #view img.lqb{transition:none}
+
+/* ---------- 2.0: one-thumb Cook button (#111) */
+.thumbcook{position:fixed;right:14px;bottom:calc(var(--tabh) + var(--sab) + 14px);z-index:70;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px 0 12px;border:1.25px solid var(--gold);border-radius:22px;background:var(--tile1);color:#F6F0E4;font-weight:600;font-size:.9rem;box-shadow:0 10px 18px -10px rgba(10,10,30,.6)}
+.thumbcook svg{width:18px;height:18px;fill:#F6F0E4;stroke:none}
+.thumbcook[hidden]{display:none}
+body.cooking .thumbcook,body.book .thumbcook{display:none}
+#cook .cbody p.mise-sub{font-size:1rem;line-height:1.35;margin-top:8px;opacity:.85}
+#cook .mbowl span{font-size:.8rem;line-height:1.2}
+#cook .cnav #cGo{font-size:.86rem;line-height:1.1;white-space:normal}
+/* ---- 2.0 update · part 6: more on Home ---- */
+/* #116 Cook the cover: a magazine front, masthead on top, title along the bottom */
+.cover20 .cv{position:relative;display:block;border-radius:4px;overflow:hidden;aspect-ratio:5/4;max-height:360px;width:100%;background:var(--tile1);box-shadow:0 10px 26px -14px rgba(18,16,46,.55);color:#F6F0E4}
+.cv-im,.cv-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,16,46,.62) 0,rgba(18,16,46,0) 30%,rgba(18,16,46,0) 40%,rgba(18,16,46,.9) 82%);pointer-events:none}
+.cv-mast{position:absolute;z-index:1;top:12px;left:14px;right:14px;font-family:var(--f-title);font-weight:700;font-size:1.3rem;letter-spacing:.08em;line-height:1;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:0 1px 6px rgba(18,16,46,.5)}
+.cv-mast i{display:block;margin-top:5px;font-family:var(--f-note);font-style:normal;font-weight:600;font-size:1.05rem;letter-spacing:0;text-transform:none;color:var(--gold-soft)}
+.cv-body{position:absolute;z-index:1;left:14px;right:14px;bottom:14px;display:grid;gap:3px;min-width:0}
+.cv-body small{font-family:var(--f-title);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft)}
+.cv-body b{font-family:var(--f-lead);font-weight:400;font-size:1.65rem;line-height:1.05;overflow-wrap:anywhere}
+.cv-body em{font-size:.86rem;opacity:.9;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cv-stamp{justify-self:start;transform:rotate(-2deg);margin-bottom:3px;border:2px solid var(--gold);color:var(--gold-soft);border-radius:4px;padding:3px 8px;font-family:var(--f-title);font-style:normal;font-weight:700;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;background:rgba(18,16,46,.55)}
+/* #11 + #78 the fridge door: a pinned note and a hanging sign */
+.door{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}
+.pin-note{position:relative;text-align:left;min-height:86px;padding:16px 12px 10px;background:#F3E7B8;color:#2B2433;border-radius:2px;transform:rotate(-1.2deg);box-shadow:0 6px 14px -8px rgba(18,16,46,.5);display:grid;align-content:start;gap:4px;min-width:0}
+.tack{position:absolute;top:-5px;left:50%;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9C7FD0,#4A3A8C 70%);box-shadow:0 2px 3px rgba(18,16,46,.4)}
+.pn-t{font-family:var(--f-note);font-size:1.2rem;line-height:1.15;overflow-wrap:anywhere}
+.pn-empty{color:#7A6E86}
+.pin-note small{font-family:var(--f-note);font-size:.95rem;color:#5E5470;justify-self:end}
+.flipsign{position:relative;padding-top:16px;display:grid;justify-items:center;min-width:0}
+.fs-cord{position:absolute;top:0;left:50%;width:46%;height:20px;transform:translateX(-50%);border:1.5px solid var(--gold-deep);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0}
+.fs-board{width:100%;min-height:70px;padding:9px 8px;border-radius:5px;background:var(--tile1);color:#F6F0E4;border:2px solid var(--gold);display:grid;align-content:center;gap:2px;text-align:center;transform-origin:50% -16px}
+.fs-board small{font-family:var(--f-title);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-soft)}
+.fs-board b{font-family:var(--f-note);font-weight:600;font-size:1.12rem;line-height:1.1;overflow-wrap:anywhere}
+.flipsign.set .fs-board{background:var(--tile2)}
+.flipsign.fsflip .fs-board{animation:fsSwing .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes fsSwing{0%{transform:rotateX(70deg)}100%{transform:none}}
+/* #8 film strip */
+.film{background:#1A1730;border-radius:3px;padding:12px 0;margin:0 calc(-1 * var(--gutter));background-image:radial-gradient(circle,rgba(246,240,228,.85) 2px,transparent 2.6px),radial-gradient(circle,rgba(246,240,228,.85) 2px,transparent 2.6px);background-size:14px 8px;background-repeat:repeat-x;background-position:0 2px,0 calc(100% - 2px)}
+.film-row{display:flex;gap:6px;overflow-x:auto;padding:0 var(--gutter);scrollbar-width:none}
+.film-row::-webkit-scrollbar{display:none}
+.frame{position:relative;flex:0 0 96px;height:78px;border-radius:2px;overflow:hidden;background:var(--tile1)}
+.frame img,.frame svg{width:100%;height:100%;object-fit:cover}
+.frame small{position:absolute;left:4px;bottom:3px;font-family:var(--f-note);font-size:.95rem;color:#F6F0E4;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+/* #19 + #76 by the mood */
+.moodgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mtile{position:relative;display:block;height:96px;border-radius:4px;overflow:hidden;background:var(--tile2);color:#F6F0E4}
+.mtile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mtile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(34,42,92,.2),rgba(34,42,92,.88))}
+.mtile span{position:absolute;z-index:1;left:10px;right:10px;bottom:8px;display:grid;gap:1px;min-width:0}
+.mtile b{font-family:var(--f-title);font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;overflow-wrap:anywhere;line-height:1.15}
+.mtile small{font-size:.74rem;line-height:1.2;opacity:.9;overflow-wrap:anywhere}
+/* #90 in season */
+.inseason .isn{flex:0 0 auto;width:168px;scroll-snap-align:start;padding:9px 12px;border-radius:14px;align-content:start;border:1.5px solid var(--line-gold);background:var(--card);display:grid;gap:1px;min-width:0}
+.isn b{font-family:var(--f-note);font-size:1.15rem;line-height:1;color:var(--group)}
+.isn small{font-size:.72rem;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+/* #84 + #87 Acura's corner */
+.acorner{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.ac-c{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.ac-bowl{flex:0 0 62px;width:62px;height:37px}
+.ac-bowl svg{width:100%;height:100%}
+.ac-ct{display:grid;gap:2px;min-width:0}
+.ac-ct small{font-family:var(--f-title);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.ac-ct b{font-weight:500;font-size:.88rem;overflow-wrap:anywhere}
+.acorner .btn{flex:0 0 auto}
+.paws{display:flex;gap:4px}
+.paws i{width:18px;height:18px;opacity:.35;color:var(--muted)}
+.paws .paw{width:18px;height:18px}
+.paws i.on{opacity:1;color:var(--gold)}
+.paws svg{width:100%;height:100%;fill:currentColor}
+/* #91 holiday countdown sticker */
+.hsticker{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--tile2);color:#F6F0E4;transform:rotate(-1.5deg);max-width:100%}
+.hsticker b{display:grid;place-items:center;min-width:32px;height:32px;padding:0 4px;border-radius:50%;background:var(--gold);color:#222A5C;font-family:var(--f-title);font-size:.95rem}
+.hsticker span{font-family:var(--f-note);font-size:1.1rem;overflow-wrap:anywhere}
+/* #22 lost & found */
+.lfrow{display:grid;grid-template-columns:44px minmax(0,1fr) 18px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lf-im{width:44px;height:44px;border-radius:4px;overflow:hidden;background:var(--bg2);display:grid;place-items:center}
+.lf-im img{width:100%;height:100%;object-fit:cover}
+.lf-im svg{width:22px;height:22px;stroke:var(--group);fill:none;stroke-width:1.6}
+.lfrow b{display:block;font-weight:500;overflow-wrap:anywhere;line-height:1.25}
+.lfrow small{color:var(--muted);font-size:.78rem}
+.lfrow>svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+@media (prefers-reduced-motion:reduce){.flipsign.fsflip .fs-board{animation:none}}
+.ac-bowl .bowl{width:100%;height:100%;margin:0}.ac-bowl .bowl .bt{display:none}
+/* ---- 2.0 update · part 7: wayfinding and chapter ink ---- */
+/* #42 chapter ink: --ch is the chapter colour; --chi is a readable version of it for lines and text */
+#view.inked{--chi:color-mix(in srgb,var(--ch) 78%,#2B2433);--chb:color-mix(in srgb,var(--ch) 62%,#222A5C)}
+html[data-theme="dark"] #view.inked{--chi:color-mix(in srgb,var(--ch) 45%,#F6F0E4)}
+#view.inked .kicker .rule{background:var(--chi);opacity:.7}
+#view.inked .steps li:not(.done) .stepnum:not(.paw-n){background:var(--chb)}
+#view.inked .chip.on{background:var(--chb);border-color:var(--chb)}
+#view.inked .stat:first-child{background:var(--chb)}
+#view.inked .chapter .ch-k{color:var(--chi)}
+/* #40 the chapter opener drawing */
+.chapter .opener{display:block;width:min(52vw,190px);height:auto;margin:0 auto 14px;color:var(--chi,var(--group))}
+.chapter .opener path,.chapter .opener circle{vector-effect:non-scaling-stroke;stroke-width:2.4}
+/* #13 breadcrumbs: hand-lettered, wraps rather than running off */
+.crumbs{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:0 0 8px;font-family:var(--f-note);font-size:1.02rem;line-height:1.2;color:var(--muted);min-width:0}
+.crumbs a{color:var(--group);text-decoration:none;border-bottom:1px dotted currentColor}
+.crumbs i{font-style:normal;opacity:.6}
+.crumbs span{overflow-wrap:anywhere;min-width:0}
+.wrap>.crumbs{margin-top:12px}
+.chapter .crumbs{justify-content:center}
+/* #37 running header */
+.runhead{position:sticky;top:0;height:0;z-index:20;pointer-events:none}
+.runhead span{position:absolute;left:0;right:0;top:0;display:block;padding:6px var(--gutter) 5px;background:var(--bg);border-bottom:1px solid var(--line-gold);font-family:var(--f-title);font-weight:600;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;text-align:center;color:var(--kicker);line-height:1.35;overflow-wrap:anywhere;text-wrap:balance;opacity:0;transition:opacity .2s ease}
+.runhead span i{font-style:normal;margin:0 .5em;opacity:.7}
+.runhead.on span{opacity:1}
+#view.inked .runhead span{color:var(--chi)}
+/* #17 tab shortcuts */
+#tabMenu{position:fixed;inset:0;z-index:450}
+.tm-scrim{position:absolute;inset:0;background:rgba(8,12,32,.28)}
+.tmenu{position:absolute;display:grid;background:var(--card);border:1.5px solid var(--gold);border-radius:8px;box-shadow:0 14px 30px -12px rgba(8,12,32,.6);padding:4px;transform-origin:50% 100%;animation:tmIn .2s cubic-bezier(.3,1.2,.5,1)}
+.tmenu button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:5px;text-align:left;color:var(--ink);font:inherit;font-size:.95rem;min-width:0}
+.tmenu button+button{border-top:1px solid var(--line)}
+.tmenu button svg{flex:0 0 20px;width:20px;height:20px;stroke:var(--group);fill:none;stroke-width:1.7}
+.tmenu button span{overflow-wrap:anywhere}
+@keyframes tmIn{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tmenu{animation:none}}
+/* #48 paper settle: a solid edge under the sheet so its tiny settle never shows a gap */
+.sheet{box-shadow:0 60px 0 0 var(--bg)}

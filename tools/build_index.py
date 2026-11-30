@@ -23,6 +23,22 @@ SKIP_DIRS = {"tools", ".git", "node_modules", "vendor", "launch"}  # vendor/ (re
 SKIP_FILES = {"sw.js", ".DS_Store", "README.md", "PROJECT_NOTES.md", "CNAME", ".nojekyll"}
 
 
+
+def image_tone(src):
+    """2.0 #109: the photo's average colour, painted while the photo loads (no grey boxes)."""
+    if not src:
+        return None
+    try:
+        from PIL import Image
+        p = os.path.join(APP, src.replace(".webp", "-sm.webp"))
+        if not os.path.exists(p):
+            p = os.path.join(APP, src)
+        with Image.open(p) as im:
+            r, g, b = im.convert("RGB").resize((1, 1), Image.BOX).getpixel((0, 0))
+        return f"#{r:02x}{g:02x}{b:02x}"
+    except Exception:
+        return None
+
 def price_tier(total):
     return "$" if total < 20 else ("$$" if total <= 30 else "$$$")
 
@@ -86,6 +102,7 @@ def main():
                 "title": r.get("title"),
                 "subtitle": r.get("subtitle", ""),
                 "image": r.get("image"),
+                "tone": image_tone(r.get("image")),
                 "prep": r.get("prep"), "cook": r.get("cook"), "total": total,
                 "servings": r.get("servings", 4),
                 "cost": cost, "price": price_tier(cost),

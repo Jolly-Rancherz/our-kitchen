@@ -153,7 +153,7 @@ const DEFAULT_STATE = () => ({
     // update 12.2 (added field only): the store we shop at, drives the list title, prices and the Flipp flyer link
     store: 'nofrills',
     // the 2.0 update (added fields only): paper, kitchen textures, calm mode, alarm volume, default recipe level, keep awake
-    paper: 'seasonal', textures: true, calm: false, volume: 1, defLevel: 'classic', awake: true,
+    paper: 'seasonal', textures: true, calm: false, volume: 1, defLevel: 'classic', awake: true, mise: true,
     // update 12.4 (added fields only): page-turn sounds and the night-reading lamp in the book
     bookSound: false, bookLamp: false,
     // update 12.6 (added field only): who takes the mains when we cook together
@@ -212,6 +212,8 @@ const DEFAULT_STATE = () => ({
   dateMenus: {},       // monthKey -> { starter, main, dessert, at } date-in menu we chose
   // update 9 (added collections only — nothing above changes shape; acura gains paws: treatId -> ts, cooked entries gain level)
   levels: {},          // recipeId -> 'basic' | 'fancy' (last level used; missing = Classic, the recipe as written)
+  pinNote: null,       // 2.0 #11: { text, by, at } the note pinned on Home
+  cookSign: null,      // 2.0 #78: { date, who, by } tonight's who's-cooking sign (only counts on its date)
   favOrder: [],        // 2.0 #3: favourite recipe ids in our own shelf order (new favourites go to the front)
   sauceLv: {},         // 2.0: sauceId -> 'basic' | 'fancy' on the Sauce Shelf (missing = the Start recipes on level)
   levelNotes: {},      // recipeId -> { basic|classic|fancy: { text, by, at } } quick 'how was it' per level
@@ -389,9 +391,21 @@ function heartBurst(el) {
   }
   document.body.appendChild(b); setTimeout(() => b.remove(), 800);
 }
+// 2.0 #21: a short name for where a route goes, for the back label ("‹ Seafood")
+function routeName(h) {
+  h = h || '#/'; let m;
+  if (/^#?\/?$/.test(h)) return 'Recipes';
+  if ((m = /^#\/c\/([\w-]+)/.exec(h))) { const n = catOf(m[1]).name; return n.length > 9 ? n.split(/[\s&,]+/)[0] : n; }
+  if (/^#\/r\//.test(h)) return 'Recipe';
+  if ((m = /^#\/acura\/t\//.exec(h))) return 'Treat';
+  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
+  m = /^#\/([a-z]+)/.exec(h); return (m && names[m[1]]) || 'Back';
+}
 function setTop({ title = 'OUR KITCHEN', back = null, right = '', left = '' } = {}) {
   $('#tbTitle').innerHTML = title;
-  $('#tbLeft').innerHTML = back ? `<button class="iconbtn" id="backBtn" aria-label="Back">${svg('back')}</button>` : left;
+  // 2.0 #21: one back rule everywhere: the page you came from (or the parent when you opened this page first), named
+  const dest = history.length > 1 && lastRoute ? lastRoute : back; const bl = back ? routeName(dest) : '';
+  $('#tbLeft').innerHTML = back ? `<button class="iconbtn backlbl" id="backBtn" aria-label="Back to ${esc(bl)}">${svg('back')}<span>${esc(bl)}</span></button>` : left;
   if (back) $('#backBtn').onclick = () => (history.length > 1 && lastRoute ? history.back() : go(back));
   $('#tbRight').innerHTML = right + `<a class="iconbtn" href="#/settings" aria-label="Settings">${svg('gear')}</a>`;
 }
@@ -418,7 +432,19 @@ function fuzzyHas(hay, w) {
   const k = w.length >= 8 ? 2 : 1;
   return hay.split(/[^a-z0-9&']+/).some((t) => t.length >= w.length - k && (editWithin(w, t, k) || (t.length > w.length && editWithin(w, t.slice(0, w.length), k))));
 }
-function img(src, alt = '') { return src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : ''; }
+// 2.0 #109: while a photo loads, its own colour shows (thumbs), or its small thumb blurred, sharpening in (big photos)
+let TONES = null, TONES_OF = null;
+function toneOf(src) {
+  if (typeof INDEX === 'undefined' || !INDEX || !INDEX.recipes) return null;
+  if (TONES_OF !== INDEX) { TONES_OF = INDEX; TONES = new Map(); INDEX.recipes.forEach((r) => { if (r.tone && r.image) { TONES.set(r.image, r.tone); TONES.set(thumb(r.image), r.tone); } }); }
+  return TONES.get(src) || null;
+}
+function img(src, alt = '') {
+  if (!src) return '';
+  const c = toneOf(src); const big = !/-sm\.webp$/.test(src) && thumb(src) !== src; const sm = big ? thumb(src) : src;
+  const st = c ? ` style="background:${c}${big ? ` url(${esc(sm)}) center/cover` : ''}"` : '';
+  return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async"${st}${c ? ` class="lq${big ? ' lqb' : ''}"` : ''}>`;
+}
 function placeholderArt(r) {
   const c = catOf(r.category);
   return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${c.colour}"><svg viewBox="0 0 24 24" style="width:40%;height:40%;fill:none;stroke:#F6F0E4;stroke-width:1.2">${ICON.pot}</svg></div>`;
@@ -474,6 +500,8 @@ const routes = [
   [/^#\/add(?:\/([\w-]+))?$/, viewAdd],
   [/^#\/guide(?:\/(\w+))?$/, viewGuide],
   [/^#\/library$/, viewLibrary],
+  [/^#\/set\/(\w+)$/, viewSet],
+  [/^#\/found$/, viewFound],
   [/^#\/us$/, viewUs],
   [/^#\/story$/, viewStory],
   [/^#\/freezer$/, viewFreezer],
@@ -789,6 +817,7 @@ async function viewRecipe(id) {
       ${lastReact ? `<p class="small muted" style="text-align:center;margin-top:-4px">Last time: ${esc(reactLine(lastReact))}</p>` : ''}
     </div>
   </div>`, 'r/' + id);
+  setInk(s.category); runningHead(c.name, r.title); // 2.0 #42, #37
 
   $('#favBtn').onclick = (e) => { toggleFav(id, e.currentTarget); e.currentTarget.classList.toggle('on', !!state.favourites[id]); };
   $$('.checklist li[data-i]').forEach((li) => (li.onclick = (e) => {
@@ -811,6 +840,7 @@ async function viewRecipe(id) {
   range.onchange = () => { const n = +range.value; delete state.guests[id]; if (n === base) delete state.servings[id]; else state.servings[id] = n; save(); viewRecipe(id); };
   $('#missingBtn').onclick = () => openMissing(r, s, f);
   $('#cookBtn').onclick = () => openCook(r, s, f);
+  thumbCook();
   $('#cookedBtn').onclick = () => openCooked(r, s, cost);
   $('#shareBtn').onclick = () => openShare(r, s, f, sv);
   $$('#rate button').forEach((b) => (b.onclick = () => { const n = +b.dataset.r; state.ratings[id] = state.ratings[id] === n ? 0 : n; save(); $$('#rate button').forEach((x) => x.classList.toggle('on', +x.dataset.r <= state.ratings[id])); if (state.ratings[id]) heartBurst(b); }));
@@ -987,7 +1017,7 @@ function viewPantry() {
   const items = Object.values(cat);
   const counts = { lots: 0, have: 0, low: 0, out: 0, none: 0 };
   items.forEach((x) => { counts[levelOf(x.key) || 'none']++; });
-  const pf = ui.pantryFilter;
+  const pf = ui.pantryFilter; const pview = state.settings.pantryView === 'list' ? 'list' : 'shelves';
   const shown = items.filter((x) => pf === 'all' || (pf === 'need' ? ['low', 'out'].includes(levelOf(x.key)) : pf === 'unset' ? !levelOf(x.key) : true));
   const needs = items.filter((x) => ['low', 'out'].includes(levelOf(x.key)) && !onList(x.key));
   render(`<div class="wrap">
@@ -995,13 +1025,15 @@ function viewPantry() {
     <h1 class="h1" style="margin-top:6px">Pantry</h1>
     <p class="lead hand">Every ingredient in our recipes — no cupboard digging.</p>
     <div class="pantrylinks"><a class="chip" href="#/freezer">${svg('snow')}Freezer${Object.keys(state.freezer).length ? ' · ' + Object.values(state.freezer).reduce((a, x) => a + x.portions, 0) : ''}</a><button class="chip" id="scanP">${svg('camera')}Scan receipt</button>${(() => { const n = Object.values(state.pantry).filter((p) => { const d = useByDays(p); return d != null && d <= 2; }).length; return n ? `<span class="ub warn">${n} to use soon</span>` : ''; })()}</div>
+    ${eatFirstHTML(cat)}
+    <div class="seg pvseg" role="group" aria-label="Pantry view"><button data-pv="shelves" class="${pview === 'shelves' ? 'on' : ''}">Shelves</button><button data-pv="list" class="${pview === 'list' ? 'on' : ''}">List</button></div>
     <div class="legend4"><div><b>${counts.lots}</b>Have lots</div><div><b>${counts.have}</b>Have it</div><div><b>${counts.low}</b>Running low</div><div><b>${counts.out}</b>Out</div></div>
     <div class="chips" style="margin-top:12px">
       <button class="chip ${pf === 'all' ? 'on' : ''}" data-pf="all">All ${items.length}</button>
       <button class="chip ${pf === 'need' ? 'on' : ''}" data-pf="need">Low & out ${counts.low + counts.out}</button>
       <button class="chip ${pf === 'unset' ? 'on' : ''}" data-pf="unset">Not set ${counts.none}</button></div>
     ${needs.length ? `<button class="btn plum block" id="addNeeds" style="margin-top:12px">${svg('cart')}Add ${needs.length} low & out to grocery list</button>` : ''}
-    ${PANTRY_CATS.map(([ck, cn]) => {
+    ${pview === 'shelves' ? pantryShelvesHTML(shown) : PANTRY_CATS.map(([ck, cn]) => {
       const rows = shown.filter((x) => x.cat === ck).sort((a, b) => a.name.localeCompare(b.name));
       if (!rows.length) return '';
       return `<div class="pgroup"><div class="gh">${esc(cn)}<span>${rows.length}</span></div>${rows.map((x) => {
@@ -1015,15 +1047,11 @@ function viewPantry() {
       <div class="addrow"><input id="pNew" placeholder="e.g. Paper towel, ketchup…" enterkeyhint="done"><button class="btn primary" id="pAdd" aria-label="Add">${svg('plus')}</button></div></div>
   </div>`);
   $$('.chip[data-pf]').forEach((b) => (b.onclick = () => { ui.pantryFilter = b.dataset.pf; viewPantry(); }));
+  $$('[data-pv]').forEach((b) => (b.onclick = () => { state.settings.pantryView = b.dataset.pv; save(); viewPantry(); }));
+  $$('.ptok[data-pk], .eatfirst [data-pk]').forEach((b) => (b.onclick = () => openPantryItem(cat[b.dataset.pk])));
   $$('.prow').forEach((row) => {
     const x = cat[row.dataset.k];
-    $$('.seg button', row).forEach((b) => (b.onclick = () => {
-      setLevel(x.key, x.name, x.cat, b.dataset.l);
-      let added = false;
-      if (levelOf(x.key) === 'out' && state.settings.autoRestock !== false && !onList(x.key)) { addGrocery(x.name, x.cat, x.key, 'Restock'); save(); added = true; }
-      viewPantry();
-      if (added) toast(`${x.name} is out — added to the grocery list`, 'Undo', () => { Object.values(state.grocery).forEach((g) => { if (g.key === x.key && !g.checked && g.from === 'Restock') delete state.grocery[g.id]; }); save(); viewPantry(); });
-    }));
+    $$('.seg button', row).forEach((b) => (b.onclick = () => pantrySetLevel(x, b.dataset.l)));
     $('.nmbtn', row).onclick = () => openPantryItem(x);
   });
   $$('[data-add]').forEach((b) => (b.onclick = () => { const x = cat[b.dataset.add]; addGrocery(x.name, x.cat, x.key, 'Pantry'); save(); viewPantry(); toast(`${x.name} added to the list`); }));
@@ -2128,13 +2156,15 @@ function viewFreezer() {
 // ---------------------------------------------------------------- pantry item sheet (#36)
 function openPantryItem(x) {
   const p = state.pantry[x.key] || {};
-  openSheet(`<h2>${esc(x.name)}</h2><p class="sub">${esc(PCAT[x.cat] || 'Other')}${p.level ? ' · ' + esc((LEVELS.find((l) => l[0] === p.level) || [])[2] || '') : ''}</p>
+  openSheet(`<h2>${esc(x.name)}</h2><p class="sub">${esc(PCAT[x.cat] || 'Other')}${x.recipes.length ? ' · in ' + x.recipes.length + ' recipe' + (x.recipes.length === 1 ? '' : 's') : ''}</p>
+    <div class="seg pseg" style="margin-top:12px">${LEVELS.map(([lk, , long]) => `<button data-sl="${lk}" class="${p.level === lk ? 'on' : ''}">${long}</button>`).join('')}</div>
     <div class="field"><label>Use by</label><input id="ubD" type="date" value="${esc(p.useBy || '')}"></div>
     <div class="chips" style="margin-top:8px">${[[2, 'In 2 days'], [4, '4 days'], [7, '1 week'], [14, '2 weeks']].map(([n, l]) => `<button class="chip" data-ub="${n}">${l}</button>`).join('')}</div>
     ${SUBS[x.key] ? `<div class="card subcard" style="margin-top:14px"><h3>SWAP IDEA</h3><p>${tx(SUBS[x.key])}</p></div>` : ''}
     <div class="foot" style="grid-template-columns:auto auto 1fr"><button class="btn" id="ubClear">Clear</button><button class="btn" id="ubFreeze">${svg('snow')}Freezer</button><button class="btn primary" id="ubSave">Save</button></div>
     ${!x.recipes.length ? '<button class="btn danger block" id="pDel" style="margin-top:10px">Remove from pantry</button>' : ''}`, (b) => {
     $$('[data-ub]', b).forEach((c) => (c.onclick = () => { $('#ubD', b).value = isoPlus(+c.dataset.ub); }));
+    $$('[data-sl]', b).forEach((c) => (c.onclick = () => { $$('[data-sl]', b).forEach((d) => d.classList.toggle('on', d === c)); pantrySetLevel(x, c.dataset.sl); }));
     const set = (v) => { const cur = state.pantry[x.key] || { name: x.name, cat: x.cat, level: null }; if (v) state.pantry[x.key] = { ...cur, useBy: v, at: now() }; else { const c2 = { ...cur }; delete c2.useBy; state.pantry[x.key] = c2; } save(); closeSheet(); viewPantry(); };
     $('#ubSave', b).onclick = () => set($('#ubD', b).value);
     $('#ubClear', b).onclick = () => set('');
@@ -2488,7 +2518,7 @@ function openCook(r, s, f) {
   // update 12.6: candlelight also on Fancy (the Fancy level, or a recipe marked for Fancy night), not only date-night dishes
   const isDate = (rr) => ((rr.tags || {}).occasion || []).includes('date-night') || rr.lvl === 'fancy' || (!!rr.id && isFancyNight(rr.id));
   const at0 = cookResumeAt(s.id, r);
-  const sess = cookSession = { s0: s, t0: now(), from0: !at0, dishes: [{ r, s, f, i: at0 }], cur: 0, showIngs: false, read: false, hands: false, rec: null, candle: isDate(r) && prefs.candle !== false, together: false, who: me2() };
+  const sess = cookSession = { s0: s, t0: now(), from0: !at0, dishes: [{ r, s, f, i: at0 }], cur: 0, showIngs: false, read: false, hands: false, rec: null, candle: isDate(r) && prefs.candle !== false, together: false, who: me2(), prep: !at0 && state.settings.mise !== false && !!(r.groups || []).length };
   document.body.classList.add('cooking');
   if (state.settings.awake !== false) lockScreen().then((ok) => { const a = $('.awake', el); if (a) a.textContent = ok ? 'Screen will stay awake while cooking' : 'Tip: turn off auto-lock while cooking'; });
   const D = () => sess.dishes[sess.cur];
@@ -2544,6 +2574,7 @@ function openCook(r, s, f) {
     const more = last && pending() >= 0;
     el.classList.toggle('candle', !!sess.candle && isDate(rr)); el.classList.toggle('hands', !!sess.hands);
     // same step redrawn (read aloud, timer, ingredients, candle...): keep the step text where it was scrolled to
+    if (sess.prep) { miseDraw(el, sess, d, close, draw); return; }
     const pos = `${d.s.id}:${d.i}`, cb0 = $('.cbody', el), keepY = cb0 && el.dataset.pos === pos ? cb0.scrollTop : 0; el.dataset.pos = pos;
     el.innerHTML = `<div class="ctop"><button class="iconbtn" id="cClose" aria-label="Close">${svg('close')}</button><div class="cstep">STEP ${d.i + 1} OF ${rr.steps.length}</div>
         <div class="ctools">${'speechSynthesis' in window ? `<button class="iconbtn ${sess.read ? 'on' : ''}" id="cRead" aria-label="Read aloud" aria-pressed="${sess.read}">${svg('speaker')}</button>` : ''}<button class="iconbtn ${sess.hands ? 'on' : ''}" id="cHands" aria-label="Hands-free" aria-pressed="${sess.hands}">${svg('mic')}</button>${isDate(rr) ? `<button class="iconbtn ${sess.candle ? 'on' : ''}" id="cCandle" aria-label="Candle light" aria-pressed="${sess.candle}">${svg('candle')}</button>` : ''}<button class="iconbtn" id="cMusic" aria-label="Kitchen playlist">${svg('music')}</button><button class="iconbtn ${sess.showIngs ? 'on' : ''}" id="cIngs" aria-label="Ingredients">${svg('cart')}</button></div></div>
@@ -2553,7 +2584,7 @@ function openCook(r, s, f) {
       <div class="prog" id="cProg" role="group" aria-label="Jump to a step">${rr.steps.map((_, k) => `<i class="${k <= d.i ? 'on' : ''}${tg && !mine(d, k) ? ' oth' : ''}"></i>`).join('')}</div>
       <div class="cbody" id="cBody">${sess.showIngs ? `<div class="k">INGREDIENTS · ${esc(rr.title.toUpperCase())}</div><div class="ings">${rr.groups.map((g) => (g.name ? `<div class="k" style="margin-top:12px">${esc(g.name.toUpperCase())}</div>` : '') + g.items.map((it) => `<div>• ${ingLine(it, d.f, false)}</div>`).join('')).join('')}</div>${state.notes[d.s.id] ? `<div class="k" style="margin-top:16px">OUR NOTES</div><p class="cnotes">${esc(state.notes[d.s.id])}</p>` : ''}`
         : `<div class="k">${esc(rr.title.toUpperCase())}</div>${tg ? `<div class="tgwho ${laneOwner(rr, d.i) === 'both' ? 'both' : ''}">${laneOwner(rr, d.i) === 'both' ? 'Both of you' : esc(laneOwner(rr, d.i)) + '’s step'}</div>` : ''}<h2>${esc(st.title)}</h2>${tg ? (() => { const o = otherOf(sess.who); let j = -1; for (let k = d.i + 1; k < rr.steps.length && j < 0; k++) if (laneOwner(rr, k) === o) j = k; if (j < 0) for (let k = d.i - 1; k >= 0 && j < 0; k--) if (laneOwner(rr, k) === o) j = k; return j >= 0 && laneOwner(rr, d.i) !== 'both' ? `<p class="tgmean">Meanwhile, ${o}: <b>${esc(rr.steps[j].title)}</b></p>` : ''; })() : ''}${d.i === 0 && state.notes[d.s.id] ? `<p class="cnotes">${svg('edit')}${esc(state.notes[d.s.id])}</p>` : ''}${uses.length ? `<div class="cuses">${(st.uses || []).map((ref) => { const t = stepUses(rr, { uses: [ref] }, d.f)[0]; return t ? `<button class="use ${ui.used && ui.used[d.s.id] && ui.used[d.s.id][ref] ? 'on' : ''}" data-use="${esc(ref)}">${esc(t)}</button>` : ''; }).join('')}</div>` : ''}<p>${tx(st.text)}</p>${st.lvNote ? `<p class="lvstep">${esc(st.lvNote)}</p>` : ''}
-        ${st.timer ? `<button class="timer ${myT ? 'run' : ''}" id="cTimer">${svg('timer')}<span id="cTimerTxt" ${myT ? `data-tleft="${myT.id}"` : ''}>${myT ? fmtSec(myT.left) : 'Start ' + st.timer + ' min timer'}</span></button><button class="linkbtn csound" id="cSound">${svg('speaker')}Alarm: ${esc((CHIMES[state.settings.chime] || CHIMES.bell)[0])}</button>` : ''}`}
+        ${st.timer ? `<button class="timer ${myT ? 'run' : ''}" id="cTimer">${svg('timer')}<span id="cTimerTxt" ${myT ? `data-tleft="${myT.id}"` : ''}>${myT ? fmtSec(myT.left) : 'Start ' + st.timer + ' min timer'}</span></button><button class="linkbtn csound" id="cSound">${svg('speaker')}Alarm: ${esc((CHIMES[state.settings.chime] || CHIMES.bell)[0])}</button>${myT && myT.left > 180 ? waitTip(rr, d.i) : ''}` : ''}`}
         ${sess.hands ? `<p class="handshint">${sess.rec ? 'Listening — say “next”, “back” or “repeat”. ' : ''}Tap anywhere on the right for next, the left for back.</p>` : ''}</div>
       ${!sess.showIngs && !last ? `<div class="cnext"><span>NEXT</span><b>${esc(rr.steps[nm].title)}</b> — ${esc(rr.steps[nm].text.split(/(?<=\.)\s/)[0])}</div>` : ''}
       ${others.length ? `<div class="ttray">${others.map((t) => `<button data-tgo="${t.id}"><b data-tleft="${t.id}">${fmtSec(t.left)}</b><span>${t.label ? esc(short(t.label)) : esc(short(t.dish)) + ' · step ' + (t.step + 1)}</span></button>`).join('')}</div>` : ''}
@@ -2644,7 +2675,7 @@ function vTo(y) { const v = $('#view'); if (v) v.scrollTop = y || 0; }
 
 // ---------------------------------------------------------------- sheets (#1): locked background, inner scroll, drag to dismiss
 let sheetCloseT = null, sheetOpenT = null;
-const SHEET_IN = 'transform .36s cubic-bezier(.32,.72,0,1)', SHEET_OUT = 'transform .24s cubic-bezier(.4,0,.9,.6)';
+const SHEET_IN = 'transform .44s cubic-bezier(.25,1.1,.4,1)' /* 2.0 #48: lands like paper, with the smallest settle */, SHEET_OUT = 'transform .24s cubic-bezier(.4,0,.9,.6)';
 function openSheet(html, mount) {
   const w = $('#sheetWrap'); const sh = $('.sheet', w); const scrim = $('.sheet-scrim', w);
   const fresh = w.hidden; clearTimeout(sheetCloseT); sheetCloseT = null; w.classList.remove('closing');
@@ -3048,12 +3079,12 @@ function viewCategory(slugName) {
   const items = sortRecipes(visibleRecipes().filter((r) => r.category === slugName).sort((a, b) => a.num - b.num));
   // update 10: each category opens on a chapter divider (the first page of its flip order, see turnList)
   const ci = bookCats().findIndex((x) => x.slug === slugName) + 1;
-  render(`<div class="wrap"><div class="chapter"><div class="ch-k">Chapter ${roman(ci || 1)}</div>${ORN}
+  render(`<div class="wrap"><div class="chapter">${openerArt(slugName)}<div class="ch-k">Chapter ${roman(ci || 1)}</div>${ORN}
     <h1 class="ch-t">${esc(c.name)}</h1>
     <p class="ch-s">${catNoun(c, items.length)}</p>${ORN}</div>
     ${items.length > 1 ? sortChips() : ''}
     <div class="rlist" style="margin-top:14px">${items.map(rcard).join('') || '<div class="empty">No recipes here yet.</div>'}</div></div>`);
-  bindSort(() => viewCategory(slugName));
+  bindSort(() => viewCategory(slugName)); setInk(slugName);
 }
 
 // update 14.0: the holiday recipes page lists every holiday, the one in season (or coming next) first
@@ -3253,8 +3284,9 @@ function viewHome(partial) {
     const tmr = plannedFor(isoPlus(1)); const thaw = tmr ? thawLine(summary(tmr)) : '';
     // 2.0 #9: one headline (tonight's plan or the pick), then every other section in the order set in Arrange Home (#95)
     const secs = {
+      cover: coverHTML(dinners), door: doorHTML(), strip: filmStripHTML(), moods: moodsHTML(), season: seasonHTML(), acura: acuraCornerHTML(),
       table: kitchenTable(recipes, favs),
-      notes: quietNotes(`
+      notes: quietNotes(`${holidaySticker()}
       ${showAn ? `<div class="annv"><div class="fk">${an.days === 1 ? 'TOMORROW' : `IN ${an.days} DAYS`} · ${an.yrs}-YEAR ANNIVERSARY<button class="x" id="anX" aria-label="Dismiss">×</button></div><p>${an.sug ? `How about <b>${esc(an.sug.title)}</b> — ${esc(an.sigWhy)}?` : 'Plan something special to cook together.'}</p>${an.sug ? `<div class="btnrow" style="margin-top:10px"><a class="btn sm ghost" href="#/r/${an.sug.id}">Open recipe</a><button class="btn sm gold" id="anPlan">Plan date night</button></div>` : ''}</div>` : ''}
       ${ourDishCard()}
       ${rc ? recapCard(rc, true) : ''}
@@ -3277,7 +3309,7 @@ function viewHome(partial) {
       week: `
       ${row ? `<div class="sec"><div class="sec-title">Recipe of the week</div><a class="wkcard" href="#/r/${row.id}"><div class="im">${row.image ? img(thumb(row.image), '') : placeholderArt(row)}</div><div><small>Something new to try</small><b>${esc(row.title)}</b><span>${row.price} · ${row.total} min · ~${money(row.cost)}</span></div></a></div>` : ''}`,
       viewed: `
-      ${recent.length ? `<div class="sec"><div class="sec-title">Recently viewed</div><div class="hrow">${recent.map(miniCard).join('')}</div></div>` : ''}`,
+      ${recent.length ? `<div class="sec"><div class="sec-title">Recently viewed<a class="act" href="#/found">See all</a></div><div class="hrow">${recent.map(miniCard).join('')}</div></div>` : ''}`,
       contents: `
       <details class="sec toc-fold"><summary class="sec-title">Contents<span class="act">${recipes.length} recipes</span></summary>
         ${withRecipes.map((c) => `<div class="toc-sec"><div class="sh"><span class="sq" style="background:${c.colour}"></span>${esc(c.name)}</div>
@@ -3387,7 +3419,7 @@ function viewHome(partial) {
   $('#bkLater') && ($('#bkLater').onclick = () => { state.settings.backupSnooze = now() + DAYS(7); save(); redraw(); toast("I'll remind you next week"); });
   $('#recapX') && ($('#recapX').onclick = () => { state.recapSeen[lastMonthKey()] = now(); save(); redraw(); });
   $('#flashX') && ($('#flashX').onclick = (e) => { e.preventDefault(); state.flashSeen[todayISO()] = now(); save(); redraw(); });
-  bindRibbon(); bindKitchenTable(); bindShelves($('#homeBody')); bindHome20(); bindOurDishCard(redraw);
+  bindRibbon(); bindKitchenTable(); bindShelves($('#homeBody')); bindHome20(); bindHome2(); bindOurDishCard(redraw);
   $('#anX') && ($('#anX').onclick = () => { const a = annivSoon(); if (a) state.annivSeen[a.key] = now(); save(); redraw(); });
   $('#anPlan') && ($('#anPlan').onclick = () => { const a = annivSoon(); if (!a) return; const [, m, d] = state.settings.anniversary.split('-').map(Number); openDateNight({ date: isoOf(new Date(+a.key, m - 1, d)), recipeId: a.sug && a.sug.id }); });
   $('#tnCook') && ($('#tnCook').onclick = () => { ui.autoCook = tonightPlan().recipeId; go('#/r/' + ui.autoCook); });
@@ -3661,7 +3693,7 @@ function aisleOf(g) {
 function grocRow(g, gd) {
   const who = gd && gd.split && gd.split[g.id];
   return `<li data-g="${g.id}" class="swr ${g.checked ? 'done' : ''}"><div class="swb"><span>${svg('check')}${g.checked ? 'Untick' : 'Got it'}</span><span>Delete${svg('close')}</span></div>
-    <div class="swf"><span class="box">${CHECK}</span><span class="txt">${esc(g.name)}${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
+    <div class="swf"><span class="box">${CHECK}</span><span class="txt"><span class="gn">${esc(g.name)}</span>${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
     ${gd ? `<button class="whobtn ${who ? 'on' : ''}" data-who="${g.id}" aria-label="Who grabs ${esc(g.name)}">${who ? hat(who, 18) : '<span class="nobody">who?</span>'}</button>` : `<button class="del" data-del="${g.id}" aria-label="Remove ${esc(g.name)}">×</button>`}</div></li>`;
 }
 function dateModeCard(items) {
@@ -3696,11 +3728,11 @@ function viewGrocery() {
     <div class="addrow"><input id="gNew" placeholder="Add an item…" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="gAdd" aria-label="Add">${svg('plus')}</button>
       <select id="gCat" aria-label="Aisle"><option value="">Aisle: auto</option>${AISLES.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></div>
     ${items.length ? `<p class="small muted swhint">${ui.instore ? 'Tap to tick · hold for recipes and price' : `Swipe → to tick · ← to delete · hold for recipes and price${gd ? ' · tap the hat to say who grabs it' : ''}`}</p>` : ''}
-    ${items.length ? AISLES.map(([ak, an]) => {
+    ${items.length ? `<div class="notepad">${AISLES.map(([ak, an]) => {
       const rows = shown.filter((g) => aisleOf(g) === ak).sort((a, b) => a.checked - b.checked || a.name.localeCompare(b.name));
       if (!rows.length) return '';
       return `<div class="pgroup"><div class="gh">${esc(an)}<span>${rows.filter((g) => !g.checked).length} left</span></div><ul class="checklist glist">${rows.map((g) => grocRow(g, gd)).join('')}</ul></div>`;
-    }).join('') || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>' : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
+    }).join('') || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>'}</div>` : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
     ${items.length ? `<div class="gsummary"><span>${done} checked</span><span style="display:flex;gap:8px"><button class="btn sm ghost" id="gClear" ${done ? '' : 'disabled style="opacity:.4"'}>Clear checked</button><button class="btn sm ghost" id="gAll">Clear all</button></span></div>
     <p class="small muted" style="margin-top:10px">Checking something off marks it “Have it” in the Pantry. Sorted by aisle.</p>` : ''}
     ${ui.instore ? forgotCard() : ''}
@@ -5444,7 +5476,7 @@ window.addEventListener('resize', () => { if (document.body.classList.contains('
 // ---------------------------------------------------------------- #97 gold bookmark ribbon
 // The last recipe or treat page and how far down it was scrolled; the ribbon on Home reopens it right there.
 const BOOKMARKABLE = /^#\/(r|acura\/t)\/[^/]+$/;
-function saveBookmark(h, y) { if (BOOKMARKABLE.test(h || '')) { state.bookmark = { h, y: Math.round(y || 0), at: now() }; save(); } }
+function saveBookmark(h, y) { if (BOOKMARKABLE.test(h || '')) { const v = $('#view'); const max = v ? v.scrollHeight - v.clientHeight : 0; state.bookmark = { h, y: Math.round(y || 0), at: now(), ...(max > 0 ? { p: Math.min(1, Math.round((y / max) * 100) / 100) } : {}) }; save(); } }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveBookmark(location.hash, vY()); });
 function bookmarkTitle(h) {
   const r = h.match(/^#\/r\/(.+)$/); if (r) return (summary(r[1]) || {}).title || null;
@@ -5458,7 +5490,7 @@ function kitchenTable(recipes, favs) {
   const fan = favs.slice(0, 3);
   if (!last && !fan.length) return '';
   const lvl = last ? ((ui.lv && ui.lv[last.id]) || state.levels[last.id] || 'classic') : null;
-  const where = last && bm === last.id && b.y > 40 ? 'Right where you left off' : 'Pick up where you left off';
+  const where = last && bm === last.id && b.y > 40 ? (b.p ? `${Math.max(5, Math.round(b.p * 100))}% read · right where you left off` : 'Right where you left off') : 'Pick up where you left off'; // 2.0 #2: how far down we'd read
   const open = last ? `<a class="kt-open" id="ktOpen" href="#/r/${last.id}" data-id="${last.id}"><div class="kt-im">${last.image ? img(thumb(last.image), '') : placeholderArt(last)}</div>
       <div class="kt-card"><small>Open on the table</small><b>${esc(last.title)}</b><span>${(RLEVELS.find((x) => x[0] === lvl) || RLEVELS[1])[1]} · ${esc(where)}</span></div></a>`
     : `<div class="kt-open kt-empty"><div class="kt-card"><small>Open on the table</small><span>Open any recipe and it'll wait here for you.</span></div></div>`;
@@ -5591,6 +5623,7 @@ async function router() {
     if (document.body.classList.contains('acura') !== acuraLook) { document.body.classList.toggle('acura', acuraLook); applyTheme(); }
     const xmasLook = tabNew === 'christmas' && !ui.book; // update 12.7: the Christmas tab's own palette
     if (document.body.classList.contains('xmas') !== xmasLook) { document.body.classList.toggle('xmas', xmasLook); applyTheme(); }
+    setInk(null); if (runObs) { runObs.disconnect(); runObs = null; } // 2.0: ink and running header belong to their own pages
     await fn(...m.slice(1));
     if (turn !== routing) return;
     let y = dir === 'back' || dir === 'tab' || dir === 'none' ? scrollMem[h] || 0 : 0;
@@ -5599,7 +5632,7 @@ async function router() {
     vTo(y);
     markLoaded($('#view'));
     if (dir === 'turn') turnIn(); else if (dir !== 'none') animateView(dir);
-    lastRoute = h;
+    lastRoute = h; trailAdd(h);
     setTimeout(maybeApplyUpdate, 700);
     return;
   }
@@ -5633,7 +5666,7 @@ function render(html, page) {
   const v = $('#view'); const y = v.scrollTop; v.classList.remove('vin-fwd', 'vin-back', 'vin-tab', 'vin-turn');
   const same = !!page && v.dataset.page === page; v.dataset.page = page || '';
   if (same) { const t = document.createElement('template'); t.innerHTML = html; patchChildren(v, t.content); } else v.innerHTML = html;
-  if (y && v.scrollTop !== y) v.scrollTop = y; markLoaded(v);
+  if (y && v.scrollTop !== y) v.scrollTop = y; markLoaded(v); addCrumbs(location.hash || '#/'); // 2.0 #13
   const a = tapAnchor; tapAnchor = null;
   if (a && performance.now() - a.at < 1500) { const all = v.querySelectorAll(a.key); if (all.length === 1) { const d = all[0].getBoundingClientRect().top - a.top; if (Math.abs(d) > 1) v.scrollTop += d; } }
 }
@@ -5701,6 +5734,69 @@ function recapCard(rc, dismiss) {
 // tools/build_index.py reads and checks it). The top entry is the version shown at the foot of Settings, its id drives
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
+{
+ "name": "2.0 update · part 7",
+ "id": "u200g-2026-11",
+ "date": "2026-11-30",
+ "intro": "It's easier to tell where you are, and each chapter has its own colour.",
+ "notes": [
+  ["You are here", "Pages show a small handwritten trail at the top, like Recipes › Seafood › Fish Tacos. Tap any part to go there"],
+  ["Running headers", "Scroll down a recipe and a tiny printed header keeps its chapter and name at the top, like a real cookbook"],
+  ["Chapter openers", "Each chapter opens with a big line drawing in its own colour"],
+  ["Chapter colours", "That colour follows you into the chapter's recipes, on the step numbers, chips and lines"],
+  ["Tab shortcuts", "Hold a tab at the bottom for shortcuts. Hold Recipes to spin for dinner or search, or hold Us for our story and calendar. A normal tap still opens the tab"],
+  ["Paper sheets", "Pop-up sheets land softly, like a sheet of paper"]
+ ]
+},
+{
+ "name": "2.0 update · part 6",
+ "id": "u200f-2026-11",
+ "date": "2026-11-30",
+ "intro": "Home has a few new things to find. Move or hide any of them with Arrange Home.",
+ "notes": [
+  ["Cook the cover", "Each month one dinner is the cover of our cookbook. Once we make it, the cover shows our photo and the date"],
+  ["The fridge door", "Pin a note on Home for each other, and flip the sign to show who's cooking tonight"],
+  ["Cooked this week", "The dinners we made this week, as a little film strip"],
+  ["By the mood", "Weeknight, date night, feed a crowd, freezer-ahead, rainy day and cheap & cheerful. Each one opens a page of our best picks"],
+  ["In season now", "What's in season in Ontario this month, each with one of our dinners that uses it"],
+  ["Acura's corner", "Her treats today as paw prints, with a quick + Treat button"],
+  ["Holiday countdown", "A little sticker counts down the sleeps before a holiday's recipes show up"],
+  ["Lost & found", "Everything we looked at lately, from recipes to sauces, guides and Acura's treats. Tap See all on Recently viewed, or find it in the drawer"],
+  ["How far we read", "The Kitchen Table shows how far down a recipe we'd read"]
+ ]
+},
+{
+ "name": "2.0 update · part 5",
+ "id": "u200e-2026-11",
+ "date": "2026-11-30",
+ "intro": "Cooking, the Pantry and the grocery list got their new look.",
+ "notes": [
+  [
+   "Get ready first",
+   "Cook mode opens on a prep screen with every ingredient as a little bowl. Tap each one as it's measured out, then start step 1. You can turn it off in Settings → Cooking"
+  ],
+  [
+   "While you wait",
+   "During a long timer, cook mode suggests something useful to do, like a later step you can get ahead on, or tidying up"
+  ],
+  [
+   "Pantry shelves",
+   "The Pantry is a fridge, freezer, cupboard and spice rack. Each item shows how full it is, and you can tap it to change it. The list is still one tap away"
+  ],
+  [
+   "Eat me first",
+   "What's closest to its use-by date sits in a little basket at the top of the Pantry, each with a dinner that uses it"
+  ],
+  [
+   "A notepad grocery list",
+   "The list is written on a torn notepad page, and ticking something crosses it out with a pen"
+  ],
+  [
+   "Small touches",
+   "Hand-drawn tab icons, a back button that says where it goes, photos that show their colour while they load, recipes you're likely to open loaded ahead of time, and a Cook button within thumb reach"
+  ]
+ ]
+},
 {
  "name": "2.0 update · part 4",
  "id": "u200d-2026-11",
@@ -6820,6 +6916,7 @@ function settingsExtrasHTML() {
     <div class="setgroup"><div class="sec-title">Cooking</div>
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Start recipes on</b><span>Until we pick a level on a recipe; it remembers after that</span></span></div>
       <div class="segtext" id="defLvSeg">${RLEVELS.map(([k, l]) => `<button data-dl="${k}" class="${(st.defLevel || 'classic') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <label class="setrow"><span class="l"><b>Prep screen first</b><span>Every ingredient as a bowl to get ready before step 1</span></span><span class="switch"><input type="checkbox" id="miseT" ${st.mise !== false ? 'checked' : ''}><i></i></span></label>
       <label class="setrow"><span class="l"><b>Keep screen awake</b><span>While Cook mode is open</span></span><span class="switch"><input type="checkbox" id="awkT" ${st.awake !== false ? 'checked' : ''}><i></i></span></label>
       <div class="setrow"><span class="l"><b>Usual dinner time</b><span>For “Start cooking by” on tonight’s plan</span></span><input class="numin" id="dinT" type="time" style="width:auto" value="${esc(st.dinnerAt || '18:30')}"></div>
       <div class="setrow"><span class="l"><b>Kitchen playlist</b><span>${st.playlist ? 'Our own link is saved' : 'Spotify or Apple Music'}</span></span><button class="btn sm ghost" id="plBtn">${st.playlist ? 'Change' : 'Set up'}</button></div>
@@ -6839,6 +6936,7 @@ function bindSettingsExtras() {
   $('#volR').onchange = (e) => { st.volume = Math.max(0.2, Math.min(1, e.target.value / 100)); save(); actx(); playChime(st.chime || 'bell'); };
   $$('#defLvSeg button').forEach((b) => (b.onclick = () => { st.defLevel = b.dataset.dl; save(); $$('#defLvSeg button').forEach((x) => x.classList.toggle('on', x === b)); }));
   $('#awkT').onchange = (e) => { st.awake = e.target.checked; save(); };
+  $('#miseT').onchange = (e) => { st.mise = e.target.checked; save(); };
   $('#dinT').onchange = (e) => { if (e.target.value) { st.dinnerAt = e.target.value; save(); toast('Saved'); } };
   $('#plBtn').onclick = openPlaylist;
 }
@@ -6963,12 +7061,298 @@ function bindQuick(root) {
   $$('[data-qb]', root).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); openBlendCard(b.dataset.qb); }));
 }
 
+// ---------------------------------------------------------------- the 2.0 update: more on Home (#116, #11, #78, #8, #19, #76, #90, #84, #87, #91, #22, #2)
+// #116: one dinner a month is the cover, the same all month; once we cook it, it wears our photo and the date
+function coverPick(dinners, mk = monthKey()) {
+  const pool = dinners.filter((r) => r.image && !r.custom).sort((a, b) => (a.id < b.id ? -1 : 1)); if (!pool.length) return null;
+  let h = 0; for (const ch of mk + 'our-kitchen') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return pool[h % pool.length];
+}
+function coverHTML(dinners) {
+  const r = coverPick(dinners); if (!r) return '';
+  const mk = monthKey(); const month = new Date().toLocaleDateString('en-CA', { month: 'long' });
+  const c = cookedEntries(r.id).find((x) => (x.date || '').slice(0, 7) === mk);
+  const ph = c && (state.photos[r.id] || []).slice(-1)[0];
+  return `<div class="sec cover20"><a class="cv" href="#/r/${r.id}"><span class="cv-im">${ph ? `<img src="${ph.data}" alt="">` : img(r.image, r.title)}</span>
+    <span class="cv-mast">Our Kitchen<i>The ${esc(month)} issue</i></span>
+    <span class="cv-body">${c ? `<i class="cv-stamp">We made it · ${esc(new Date(c.date + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }))}</i>` : '<small>This month’s cover</small>'}<b>${esc(r.title)}</b>${r.subtitle ? `<em>${esc(r.subtitle)}</em>` : ''}</span>
+</a></div>`;
+}
+// #11 + #78: the fridge door: one pinned note either of us can write, and tonight's who's-cooking sign
+function doorHTML() {
+  const n = state.pinNote; const sg = state.cookSign && state.cookSign.date === todayISO() ? state.cookSign.who : null;
+  return `<div class="sec"><div class="door"><button class="pin-note" id="pinNote"><i class="tack"></i>${n && n.text ? `<span class="pn-t">${esc(n.text)}</span><small>— ${esc(n.by || 'us')}</small>` : '<span class="pn-t pn-empty">Leave a note…</span>'}</button>
+    <button class="flipsign ${sg ? 'set' : ''}" id="flipSign" aria-label="Who's cooking tonight"><i class="fs-cord"></i><span class="fs-board"><small>Tonight</small><b>${sg === 'Together' ? 'We’re cooking together' : sg ? `${esc(sg)}’s cooking` : 'Who’s cooking?'}</b></span></button></div></div>`;
+}
+function openPinNote() {
+  const n = state.pinNote || {};
+  openSheet(`<h2>Pinned note</h2><p class="sub">It stays on Home until one of you changes it.</p><div class="field"><textarea id="pnT" rows="3" maxlength="120" placeholder="We need eggs! · Love you">${esc(n.text || '')}</textarea></div>
+    <div class="foot" style="grid-template-columns:auto 1fr"><button class="btn" id="pnClear">Take it down</button><button class="btn gold" id="pnSave">Pin it</button></div>`, (b) => {
+    $('#pnSave', b).onclick = () => { const v = $('#pnT', b).value.trim(); state.pinNote = v ? { text: v, by: state.profile.me || null, at: now() } : null; save(); closeSheet(); viewHome(); };
+    $('#pnClear', b).onclick = () => { state.pinNote = null; save(); closeSheet(); viewHome(); };
+  });
+}
+const SIGNS = [null, 'Corey', 'Faith', 'Together'];
+// #8: the dinners we made this week, as a film strip
+function filmStripHTML() {
+  const wk = isoPlus(-6); const days = Object.values(state.cooked).filter((c) => c.date >= wk && c.date <= todayISO() && summary(c.recipeId)).sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (!days.length) return '';
+  return `<div class="sec"><div class="sec-title">Cooked this week<span class="act">${days.length}</span></div><div class="film"><div class="film-row">${days.map((c) => { const s = summary(c.recipeId); return `<a class="frame" href="#/r/${s.id}">${s.image ? img(thumb(s.image), '') : placeholderArt(s)}<small>${esc(new Date(c.date + 'T12:00').toLocaleDateString('en-CA', { weekday: 'short' }))}</small></a>`; }).join('')}</div></div></div>`;
+}
+// #19 + #76: another way in: by the mood. Each is a page of its own (#/set/:key)
+const MOODS = [
+  ['weeknight', 'Weeknight', 'Quick and easy', (r) => ((r.tags.occasion || []).includes('weeknight') || r.total <= 35)],
+  ['date', 'Date night', 'Something special', (r) => (r.tags.occasion || []).includes('date-night')],
+  ['crowd', 'Feed a crowd', '6 or more', (r) => (r.servings || 4) >= 6],
+  ['freezer', 'Freezer-ahead', 'Make once, eat twice', (r) => (r.tags.leftovers || []).includes('freezer')],
+  ['rainy', 'Rainy day', 'Soups, stews and comfort', (r) => r.category === 'comfort-soups' || (r.tags.occasion || []).includes('comfort-night')],
+  ['cheap', 'Cheap & cheerful', 'Our best under $15', (r) => r.cost > 0 && r.cost < 15],
+];
+function moodList(key) {
+  const m = MOODS.find((x) => x[0] === key); if (!m) return [];
+  const list = dinnerPool(visibleRecipes()).filter((r) => m[3](r));
+  const score = (r) => (state.ratings[r.id] || 0) * 2 + (state.favourites[r.id] ? 3 : 0) + cookedEntries(r.id).length;
+  return key === 'cheap' ? list.sort((a, b) => score(b) - score(a) || a.cost - b.cost) : list.sort((a, b) => score(b) - score(a) || a.title.localeCompare(b.title));
+}
+function moodsHTML() {
+  const tiles = MOODS.map(([k, n, sub]) => { const l = moodList(k); return l.length ? [k, n, sub, l] : null; }).filter(Boolean);
+  if (!tiles.length) return '';
+  return `<div class="sec"><div class="sec-title">By the mood</div><div class="moodgrid">${tiles.map(([k, n, sub, l]) => { const p = l.find((r) => r.image); return `<a class="mtile" href="#/set/${k}">${p ? img(thumb(p.image), '') : ''}<span><b>${esc(n)}</b><small>${esc(sub)} · ${l.length}</small></span></a>`; }).join('')}</div></div>`;
+}
+function viewSet(key) {
+  const m = MOODS.find((x) => x[0] === key); if (!m) { go('#/'); return; }
+  setTop({ title: m[1].toUpperCase(), back: '#/' });
+  const l = moodList(key);
+  render(`<div class="wrap"><div class="kicker">By the mood<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">${esc(m[1])}</h1><p class="lead hand">${esc(m[2])}.</p>
+    ${l.length ? `<div class="rlist" style="margin-top:14px">${l.map(rcard).join('')}</div>` : '<div class="empty">Nothing here yet.</div>'}</div>`);
+}
+// #90: what's in season in Ontario this month (winter months: from Ontario storage), each with a dinner that uses it
+const IN_SEASON = [['apples', 'carrots', 'potatoes', 'onions', 'cabbage', 'squash'], ['apples', 'carrots', 'potatoes', 'onions', 'parsnips', 'squash'], ['apples', 'carrots', 'potatoes', 'onions', 'cabbage'], ['potatoes', 'carrots', 'onions', 'green onions'],
+  ['asparagus', 'spinach', 'green onions', 'lettuce'], ['strawberries', 'asparagus', 'peas', 'lettuce', 'green onions'], ['zucchini', 'peas', 'green beans', 'cucumber', 'blueberries', 'corn'], ['corn', 'tomatoes', 'peaches', 'zucchini', 'peppers', 'blueberries'],
+  ['apples', 'corn', 'tomatoes', 'peppers', 'squash', 'broccoli'], ['apples', 'squash', 'potatoes', 'carrots', 'broccoli', 'cauliflower'], ['apples', 'squash', 'potatoes', 'carrots', 'cabbage', 'onions'], ['apples', 'potatoes', 'carrots', 'onions', 'squash', 'cabbage']];
+function seasonHTML() {
+  const mo = new Date().getMonth(); const dinners = dinnerPool(visibleRecipes()); const used = new Set();
+  const items = IN_SEASON[mo].map((p) => { const w = p.replace(/s$/, ''); const r = dinners.find((x) => !used.has(x.id) && (x.ingredients || []).some((n) => new RegExp('\\b' + w, 'i').test(n))); if (r) used.add(r.id); return r ? [p, r] : null; }).filter(Boolean);
+  if (items.length < 2) return '';
+  return `<div class="sec"><div class="sec-title">In season now<span class="act">${[0, 1, 2, 3, 10, 11].includes(mo) ? 'Ontario storage crops' : 'Ontario'}</span></div><div class="hrow inseason">${items.map(([p, r]) => `<a class="isn" href="#/r/${r.id}"><b>${esc(p[0].toUpperCase() + p.slice(1))}</b><small>${esc(r.title)}</small></a>`).join('')}</div></div>`;
+}
+// #84 + #87: Acura's corner: today's treats as paw prints, with one tap to log another
+function pawMeter(given, max = 3) { return `<span class="paws" aria-label="${given} treat${given === 1 ? '' : 's'} today">${Array.from({ length: Math.max(max, given) }, (_, i) => `<i class="${i < given ? 'on' : ''}">${PAW('sm')}</i>`).join('')}</span>`; }
+function acuraCornerHTML() {
+  const given = ((state.acura || {}).given || {})[todayISO()] || 0;
+  return `<div class="sec"><div class="acorner"><a class="ac-c" href="#/acura"><span class="ac-bowl">${bowlArt()}</span><span class="ac-ct"><small>Acura today</small>${pawMeter(given)}<b>${given === 0 ? 'No treats yet' : given < 2 ? 'Room for one more' : given === 2 ? 'Maybe one small one' : 'That’s plenty for today'}</b></span></a><button class="btn sm gold" id="acPlus1" aria-label="Log a treat">+ Treat</button></div></div>`;
+}
+// #91: a countdown sticker before a holiday's tab shows up
+function holidayDay(k, y) { if (k === 'valentines') return new Date(y, 1, 14); if (k === 'easter') return easterSunday(y); if (k === 'thanksgiving') { const d = new Date(y, 9, 1); const off = (8 - d.getDay()) % 7; return new Date(y, 9, 1 + off + 7); } return null; }
+function holidaySticker() {
+  const t = dayOnly(new Date());
+  for (const [k, name] of HOLIDAYS) {
+    if (!holidayRecipes(k).length || !HOLIDAY_WINDOWS[k]) continue;
+    for (const y of [t.getFullYear(), t.getFullYear() + 1]) {
+      const day = holidayDay(k, y); const st = HOLIDAY_WINDOWS[k](y)[0]; if (!day) continue;
+      const n = Math.round((day - t) / 864e5);
+      if (t < st && n > 0 && n <= 30) return `<a class="hsticker" href="#/holidays"><b>${n}</b><span>sleep${n === 1 ? '' : 's'} to ${esc(name)}</span></a>`;
+    }
+  }
+  return '';
+}
+// #22: lost and found: everything we looked at lately, of every kind (kept on this phone)
+const TRAIL_KEY = 'ourkitchen.trail';
+function trailAdd(h) {
+  if (!/^#\/(r|sauce|acura\/t|c|set)\/|^#\/(guide|library|sauces|freezer)/.test(h || '')) return;
+  let t = []; try { t = JSON.parse(localStorage.getItem(TRAIL_KEY)) || []; } catch { t = []; }
+  t = [{ h, at: now() }, ...t.filter((x) => x.h !== h)].slice(0, 40); try { localStorage.setItem(TRAIL_KEY, JSON.stringify(t)); } catch { /* full */ }
+}
+function trailName(h) {
+  let m;
+  if ((m = /^#\/r\/(.+)$/.exec(h))) { const s = summary(m[1]); return s ? [s.title, 'Recipe', s.image ? thumb(s.image) : null] : null; }
+  if ((m = /^#\/sauce\/(.+)$/.exec(h))) { const s = sauceById(m[1]); return s ? [s.name || s.label, 'Sauce', null] : null; }
+  if ((m = /^#\/acura\/t\/(.+)$/.exec(h))) { const s = ACURA && ACURA.treats.find((x) => x.id === m[1]); return s ? [s.title, 'Acura’s treat', null] : [bookmarkTitle(h) || 'A treat', 'Acura’s treat', null]; }
+  if ((m = /^#\/c\/(.+)$/.exec(h))) return [catOf(m[1]).name, 'Chapter', null];
+  if ((m = /^#\/set\/(.+)$/.exec(h))) { const s = MOODS.find((x) => x[0] === m[1]); return s ? [s[1], 'By the mood', null] : null; }
+  return [routeName(h), 'Kitchen Library', null];
+}
+function viewFound() {
+  setTop({ title: 'LOST & FOUND', back: '#/' });
+  let t = []; try { t = JSON.parse(localStorage.getItem(TRAIL_KEY)) || []; } catch { t = []; }
+  const rows = t.map((x) => [x, trailName(x.h)]).filter(([, n]) => n);
+  const day = (at) => { const d = Math.floor((dayOnly(new Date()) - dayOnly(new Date(at))) / 864e5); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : 'Earlier'; };
+  let last = '';
+  render(`<div class="wrap"><div class="kicker">Everything we looked at<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Lost &amp; found</h1><p class="lead hand">Recipes, sauces, guides and Acura’s treats, newest first.</p>
+    ${rows.length ? rows.map(([x, [title, kind, im]]) => { const g = day(x.at); const head = g !== last ? `<div class="sec-title" style="margin-top:18px">${g}</div>` : ''; last = g; return `${head}<a class="lfrow" href="${x.h}"><span class="lf-im">${im ? img(im, '') : svg(kind === 'Sauce' ? 'jar' : kind === 'Acura’s treat' ? 'paw' : 'book')}</span><span><b>${esc(title)}</b><small>${esc(kind)}</small></span>${svg('chevR')}</a>`; }).join('') : '<div class="empty" data-art="note">Open a few recipes, sauces or guides and they’ll be waiting here.</div>'}</div>`);
+}
+function bindHome2() {
+  $('#pinNote') && ($('#pinNote').onclick = openPinNote);
+  $('#flipSign') && ($('#flipSign').onclick = (e) => { const cur = state.cookSign && state.cookSign.date === todayISO() ? state.cookSign.who : null; const nx = SIGNS[(SIGNS.indexOf(cur) + 1) % SIGNS.length]; state.cookSign = nx ? { date: todayISO(), who: nx, by: state.profile.me || null } : null; save(); const b = e.currentTarget; b.classList.toggle('set', !!nx); $('b', b).textContent = nx === 'Together' ? 'We’re cooking together' : nx ? `${nx}’s cooking` : 'Who’s cooking?'; if (!reducedMotion()) { b.classList.remove("fsflip"); void b.offsetWidth; b.classList.add("fsflip"); } });
+  $('#acPlus1') && ($('#acPlus1').onclick = () => { const a = state.acura || (state.acura = {}); const g = a.given || (a.given = {}); g[todayISO()] = (g[todayISO()] || 0) + 1; save(); const c = $('.acorner'); if (c) c.parentElement.outerHTML = acuraCornerHTML(); bindHome2(); toast('Treat logged for Acura ♥'); });
+}
+// 2.0 #40: each chapter opens with a big line drawing in the chapter's ink
+const OPENER = {
+  chicken: '<path d="M8 70c3 9 20 13 52 13s49-4 52-13z"/><path d="M24 68c-8-12-4-30 14-38 14-6 34-6 47 2 13 8 17 23 10 36"/><path d="M38 40c5-5 12-7 19-7M66 34c6 0 11 2 15 5"/><path d="M93 50c5-6 13-8 17-4 3 3 1 8-3 9l-6 1"/><path d="M27 50c-6-5-14-6-17-2-2 3 0 7 4 8l6 1"/><path d="M106 44c2-3 6-3 7 0s-1 5-4 5M14 42c-2-3-6-3-7 0s1 5 4 5"/><path d="M30 60c8 4 18 6 30 6s22-2 30-6"/>',
+  'pasta-italian': '<path d="M14 50h92c0 18-18 32-46 32S14 68 14 50z"/><path d="M22 50c4-10 14-14 22-10 6-8 18-10 26-2 8-6 20-4 26 4 4 2 6 5 6 8"/><path d="M34 50c2-5 8-7 12-4M58 48c3-5 10-6 14-2M80 50c2-4 7-5 10-2"/><path d="M78 6v26M84 6v26M90 6v26M76 32c0 6 4 9 8 9s8-3 8-9"/><path d="M84 41v14"/><circle cx="46" cy="44" r="3"/><circle cx="66" cy="42" r="3"/>',
+  'beef-turkey': '<path d="M20 44c0-16 18-26 40-26s40 10 40 26z"/><path d="M38 28l2 2M56 24l1 2M74 27l1 2M48 34l1 2M66 33l1 2"/><path d="M16 50c6 4 12-4 18 0s12-4 18 0 12-4 18 0 12-4 18 0 12-4 18 0"/><path d="M18 58h84c4 0 4 8 0 8H18c-4 0-4-8 0-8z"/><path d="M22 66c0 10 16 14 38 14s38-4 38-14"/>',
+  'steak-pork': '<path d="M20 44c0-18 22-30 46-28 24 2 38 16 36 32-2 18-22 30-46 28C30 74 20 62 20 44z"/><path d="M64 18c-4 14-4 28 2 42 3 8 2 14-2 18"/><path d="M64 38c8-2 18 0 24 6"/><circle cx="44" cy="40" r="10"/><path d="M80 56c4 2 7 5 8 9M34 58c3 4 8 7 14 8"/>',
+  seafood: '<path d="M16 46c14-18 40-24 62-14 8 4 14 9 18 14-4 5-10 10-18 14-22 10-48 4-62-14z"/><path d="M96 46l16-14v28z"/><circle cx="32" cy="42" r="3"/><path d="M42 34c4 8 4 16 0 24M56 30c5 10 5 22 0 32M70 32c4 9 4 19 0 28"/><path d="M50 26c6-6 14-8 20-6M52 66c6 4 12 5 18 4"/><path d="M22 52c4 2 8 2 12 0"/>',
+  'takeout-at-home': '<path d="M28 34h64l-8 46H36z"/><path d="M28 34l8-14h48l8 14"/><path d="M36 20l24 14 24-14"/><path d="M48 50h24c0 8-5 14-12 14s-12-6-12-14z"/><path d="M90 8L70 40M100 12L76 42"/>',
+  'comfort-soups': '<path d="M16 44h88v24c0 8-6 14-14 14H30c-8 0-14-6-14-14z"/><path d="M10 44h100M8 52h8M104 52h8"/><path d="M50 38c0-4 4-6 10-6s10 2 10 6"/><path d="M40 26c-4-5 4-9 0-14M60 24c-4-5 4-9 0-14M80 26c-4-5 4-9 0-14"/><path d="M28 60h20"/>',
+  christmas: '<path d="M60 44C46 26 22 22 12 30c10 2 14 8 12 16 8-4 16 0 18 8 6-6 14-6 18-10z"/><path d="M60 44c14-18 38-22 48-14-10 2-14 8-12 16-8-4-16 0-18 8-6-6-14-6-18-10z"/><path d="M60 44L30 34M60 44l30-10"/><circle cx="54" cy="54" r="7"/><circle cx="68" cy="56" r="7"/><circle cx="60" cy="66" r="7"/>',
+  breakfast: '<circle cx="50" cy="48" r="32"/><path d="M82 48h30c3 0 3 6 0 6H82"/><path d="M30 46c-2-10 8-18 18-16 6-6 18-4 22 4 8 2 10 12 4 18-2 8-12 12-20 8-8 4-20 0-22-8-2 0-2-4-2-6z"/><circle cx="52" cy="48" r="9"/><path d="M48 44c2-2 4-2 6-1"/>',
+  'spice-blends': '<path d="M38 30h44v46c0 4-3 6-6 6H44c-3 0-6-2-6-6z"/><path d="M36 20h48v10H36z"/><path d="M42 20v10M50 20v10M58 20v10M66 20v10M74 20v10"/><path d="M44 46h32v18H44z"/><path d="M50 52h20M50 58h14"/>',
+  holidays: '<path d="M60 26c-24-2-40 10-40 28s16 28 40 28 40-10 40-28-16-30-40-28z"/><path d="M60 26c-10 0-16 12-16 28s6 28 16 28 16-12 16-28-6-28-16-28z"/><path d="M60 26v56"/><path d="M58 26c0-8 2-14 8-18"/><path d="M66 14c8-4 16 0 18 6-8 2-14 0-18-6z"/>',
+};
+const openerArt = (slug) => (OPENER[slug] ? `<svg class="opener" viewBox="0 0 120 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${OPENER[slug]}</svg>` : '');
+// 2.0 #42: each chapter's ink colour follows you into its recipes (kicker rule, step numbers, chips, opener art)
+function setInk(slug) { const v = $('#view'); if (slug && slug !== 'holidays') v.style.setProperty('--ch', catOf(slug).colour); else v.style.removeProperty('--ch'); v.classList.toggle('inked', !!slug && slug !== 'holidays'); }
+// 2.0 #13: every page knows its home: a small hand-lettered trail at the top; each part is a link
+const TAB_HOME = { recipes: ['#/', 'Recipes'], pantry: ['#/pantry', 'Pantry'], grocery: ['#/grocery', 'Grocery'], budget: ['#/budget', 'Budget'], us: ['#/us', 'Us'], acura: ['#/acura', 'Acura'] };
+function crumbTrail(h) {
+  let m; const R = TAB_HOME.recipes;
+  if ((m = /^#\/c\/([\w-]+)$/.exec(h))) return [R, [null, catOf(m[1]).name]];
+  if ((m = /^#\/r\/([\w-]+)$/.exec(h))) { const s = summary(m[1]); if (!s) return null; const c = catOf(s.category); return [R, [s.category === 'holidays' ? '#/holidays' : `#/c/${c.slug}`, c.name], [null, s.title]]; }
+  if ((m = /^#\/sauce\/([\w-]+)$/.exec(h))) { const s = sauceById(m[1]); return [R, ['#/sauces', 'Sauce Shelf'], [null, s ? s.name || s.label : 'Sauce']]; }
+  if ((m = /^#\/set\/(\w+)$/.exec(h))) { const s = MOODS.find((x) => x[0] === m[1]); return s ? [R, [null, s[1]]] : null; }
+  if ((m = /^#\/acura\/t\/([\w-]+)$/.exec(h))) { const t = ACURA && ACURA.treats.find((x) => x.id === m[1]); return [TAB_HOME.acura, [null, t ? t.title : 'Treat']]; }
+  if ((m = /^#\/guide\/(\w+)$/.exec(h))) { const g = $(`#g-${m[1]} h2, #g-${m[1]} .sec-title`); return [R, ['#/library', 'Library'], ['#/guide', 'Guide'], [null, g ? g.textContent.trim() : 'Guide']]; }
+  if (/^#\/guide$/.test(h)) return [R, ['#/library', 'Library'], [null, 'Guide']];
+  if (/^#\/acura\/safety$/.test(h)) return [TAB_HOME.acura, [null, 'Food safety']];
+  if (TAB_ROOTS[h] !== undefined || /^#\/(book|add|settings|scan|ideas|christmas|holiday)/.test(h)) return null;
+  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
+  m = /^#\/([a-z]+)/.exec(h); return m && names[m[1]] ? [tab, [null, names[m[1]]]] : null;
+}
+function addCrumbs(h) {
+  if (ui.book) return; const t = crumbTrail(h); if (!t) return;
+  const host = $('#view .r-head') || $('#view .wrap'); if (!host || $('.crumbs', host)) return;
+  host.insertAdjacentHTML('afterbegin', `<nav class="crumbs" aria-label="You are here">${t.map(([href, name], i) => (href && i < t.length - 1 ? `<a href="${href}">${esc(name)}</a>` : `<span${i === t.length - 1 ? ' aria-current="page"' : ''}>${esc(name)}</span>`)).join('<i aria-hidden="true">›</i>')}</nav>`);
+}
+// 2.0 #37: running header: once the recipe's title scrolls away, a tiny printed header carries it ("SEAFOOD · FISH TACOS")
+let runObs = null;
+function runningHead(cat, title) {
+  if (runObs) { runObs.disconnect(); runObs = null; }
+  const h1 = $('#view .r-head .h1'); const v = $('#view'); $$('.runhead', v).forEach((x) => x.remove()); if (!h1 || !('IntersectionObserver' in window)) return;
+  v.insertAdjacentHTML('afterbegin', `<div class="runhead" aria-hidden="true"><span>${esc(cat)}<i>·</i>${esc(title)}</span></div>`);
+  const rh = $('.runhead', v);
+  runObs = new IntersectionObserver(([e]) => { rh.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < e.rootBounds.top + 40); }, { root: v, threshold: 0 });
+  runObs.observe(h1);
+}
+// 2.0 #17: hold a tab for its shortcuts (power moves without clutter); a normal tap still just opens the tab
+const TAB_SHORTCUTS = {
+  recipes: [['Spin for dinner', 'dice', '#/', () => openRandom()], ['Search', 'search', '#/', () => { const q = $('#q'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }], ['Kitchen Library', 'book', '#/library'], ['Lost & found', 'clock', '#/found']],
+  pantry: [['What can we make?', 'pot', '#/pantry', () => openCanMake()], ['Our staples', 'jar', '#/pantry', () => openStaples()], ['Freezer', 'snow', '#/freezer']],
+  grocery: [['Scan a receipt', 'camera', '#/grocery', () => openScan()], ['Plan the week', 'calendar', '#/grocery', () => openWeekPlan()], ['Price list', 'tag', '#/grocery', () => openPriceList()]],
+  budget: [['Price list', 'tag', '#/budget', () => openPriceList()], ['Scan a receipt', 'camera', '#/grocery', () => openScan()]],
+  us: [['Our story', 'heart', '#/story'], ['Calendar', 'calendar', '#/calendar'], ['Our year', 'star', '#/year'], ['Places we love', 'pin', '#/places']],
+  acura: [['Her profile', 'paw', '#/acura', () => openAcuraProfile()], ['Food safety', 'check', '#/acura/safety']],
+};
+function closeTabMenu() { const m = $('#tabMenu'); if (m) m.remove(); }
+function openTabMenu(a) {
+  closeTabMenu(); const list = TAB_SHORTCUTS[a.dataset.tab]; if (!list) return;
+  const r = a.getBoundingClientRect(); const W = Math.min(230, innerWidth - 16); const left = Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2));
+  document.body.insertAdjacentHTML('beforeend', `<div id="tabMenu"><div class="tm-scrim"></div><div class="tmenu" role="menu" style="left:${left}px;width:${W}px;bottom:${innerHeight - r.top + 8}px">${list.map(([n, ic], i) => `<button role="menuitem" data-i="${i}">${svg(ic)}<span>${esc(n)}</span></button>`).join('')}</div></div>`);
+  const m = $('#tabMenu'); $('.tm-scrim', m).onclick = closeTabMenu;
+  $$(".tmenu button", m).forEach((b) => { b.onclick = () => { const [, , route, fn] = list[+b.dataset.i]; closeTabMenu(); if ((location.hash || '#/') !== route) go(route); if (fn) setTimeout(fn, (location.hash || '#/') === route ? 0 : 380); }; });
+  if (navigator.vibrate && state.settings.haptics !== false) try { navigator.vibrate(8); } catch { /* not allowed */ }
+}
+(function tabHold() {
+  const bar = $('#tabbar'); if (!bar) return; let t = null; let x0 = 0, y0 = 0; let held = false;
+  bar.addEventListener('pointerdown', (e) => { const a = e.target.closest('a[data-tab]'); if (!a || !TAB_SHORTCUTS[a.dataset.tab]) return; held = false; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(() => { held = true; openTabMenu(a); }, 480); });
+  const cancel = () => { clearTimeout(t); t = null; };
+  bar.addEventListener('pointermove', (e) => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); });
+  bar.addEventListener('pointerup', cancel); bar.addEventListener('pointercancel', cancel);
+  bar.addEventListener('click', (e) => { if (held) { e.preventDefault(); e.stopPropagation(); held = false; } }, true);
+  bar.addEventListener('contextmenu', (e) => e.preventDefault());
+  addEventListener('hashchange', closeTabMenu);
+})();
+// ---------------------------------------------------------------- the 2.0 update: speed and reach (#110, #111)
+// #110: after Home settles, quietly fetch the recipes we're most likely to open next (tonight, the pick, the open
+// bookmark, the last one viewed) and decode their photos, so they open instantly
+function warmNext() {
+  const b = state.bookmark; const t = tonightPlan();
+  const ids = [t && t.recipeId, ui.pick, b && /^#\/r\//.test(b.h) ? b.h.slice(4) : null, state.recent[0]].filter((id, i, a) => id && a.indexOf(id) === i && summary(id)).slice(0, 3);
+  const run = () => ids.forEach((id) => { getBaseRecipe(id).catch(() => {}); const s = summary(id); if (s && s.image) { const im = new Image(); im.decoding = 'async'; im.src = s.image; } });
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 1200);
+}
+// #111: whenever the cook-mode button is off screen, a small Cook button waits at thumb height
+function thumbCook() {
+  const old = $('#thumbCook'); if (old) old.remove();
+  const src = $('#cookBtn'); const v = $('#view'); if (!src || !('IntersectionObserver' in window)) return;
+  const b = document.createElement('button'); b.id = 'thumbCook'; b.className = 'thumbcook'; b.hidden = true; b.innerHTML = `${svg('play')}<span>Cook</span>`; b.setAttribute('aria-label', 'Step-by-step cook mode');
+  b.onclick = () => src.click(); document.body.appendChild(b);
+  const io = new IntersectionObserver(([e]) => { b.hidden = e.isIntersecting; }, { root: v });
+  io.observe(src);
+  const off = () => { io.disconnect(); b.remove(); window.removeEventListener('hashchange', off); };
+  window.addEventListener('hashchange', off);
+}
+// ---------------------------------------------------------------- the 2.0 update: Pantry shelves (#66) and eat me first (#70)
+// one way to set a stock level (list row or item sheet): Out adds it to the grocery list when auto-restock is on
+function pantrySetLevel(x, l) {
+  setLevel(x.key, x.name, x.cat, l);
+  let added = false;
+  if (levelOf(x.key) === 'out' && state.settings.autoRestock !== false && !onList(x.key)) { addGrocery(x.name, x.cat, x.key, 'Restock'); save(); added = true; }
+  if (/^#\/pantry/.test(location.hash)) viewPantry();
+  if (added) toast(`${x.name} is out — added to the grocery list`, 'Undo', () => { Object.values(state.grocery).forEach((g) => { if (g.key === x.key && !g.checked && g.from === 'Restock') delete state.grocery[g.id]; }); save(); if (/^#\/pantry/.test(location.hash)) viewPantry(); });
+}
+// #70: what's closest to its date, in a little basket, each with a dinner that uses it
+function eatFirstHTML(cat) {
+  const dinners = dinnerPool(visibleRecipes());
+  const list = Object.entries(state.pantry).map(([k, p]) => ({ k, p, d: useByDays(p) })).filter((x) => x.d != null && x.d >= -2 && x.d <= 4 && cat[x.k] && x.p.level !== 'out').sort((a, b) => a.d - b.d).slice(0, 4);
+  if (!list.length) return '';
+  const when = (d) => (d < 0 ? 'past its date' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`);
+  return `<div class="eatfirst"><div class="ef-k"><i class="ef-basket"></i>Eat me first</div><ul>${list.map(({ k, p, d }) => {
+    const r = dinners.find((rr) => (rr.pantry || []).some((q) => pantryKey(q.name) === k));
+    return `<li class="${d <= 0 ? 'due' : ''}"><button class="ef-n" data-pk="${k}"><b>${esc(p.name || cat[k].name)}</b><small>${when(d)}</small></button>${r ? `<a href="#/r/${r.id}">${esc(r.title)}${svg('chevR')}</a>` : ''}</li>`; }).join('')}</ul></div>`;
+}
+// #66: the pantry as drawn shelves: fridge, freezer, cupboard and spice rack, each item a little container showing how full it is
+const PSHAPE = { meat: 'tray', produce: 'bag', dairy: 'carton', grains: 'box', sauces: 'bottle', spices: 'jar', baking: 'can', frozen: 'fbag', other: 'can' };
+const PZONES = [['fridge', 'Fridge', ['meat', 'produce', 'dairy']], ['freezer', 'Freezer', ['frozen']], ['cupboard', 'Cupboard', ['grains', 'sauces', 'baking', 'other']], ['rack', 'Spice rack', ['spices']]];
+function pantryShelvesHTML(shown) {
+  const set = shown.filter((x) => levelOf(x.key)); const unset = shown.length - set.length;
+  const tok = (x) => { const l = levelOf(x.key); return `<button class="ptok s-${PSHAPE[x.cat] || 'can'} lv-${l}" data-pk="${x.key}" aria-label="${esc(x.name)}: ${esc((LEVELS.find((v) => v[0] === l) || [])[2] || '')}"><i class="pc"><i class="fl"></i></i><span>${esc(x.name)}</span></button>`; };
+  const frz = Object.values(state.freezer);
+  const zones = PZONES.map(([z, name, cats]) => {
+    const its = set.filter((x) => cats.includes(x.cat)).sort((a, b) => cats.indexOf(a.cat) - cats.indexOf(b.cat) || a.name.localeCompare(b.name));
+    const extra = z === 'freezer' && frz.length ? `<a class="ptok s-fbag lv-have fz" href="#/freezer"><i class="pc"><i class="fl"></i></i><span>${frz.reduce((a, x) => a + x.portions, 0)} frozen portion${frz.reduce((a, x) => a + x.portions, 0) === 1 ? '' : 's'}</span></a>` : '';
+    if (!its.length && !extra) return '';
+    return `<div class="pzone z-${z}"><div class="pz-k">${name}<span>${its.length || ''}</span></div><div class="pz-shelf">${its.map(tok).join('')}${extra}</div></div>`;
+  }).join('');
+  return `${zones || `<div class="empty" data-art="shelf" style="margin-top:14px">${ui.pantryFilter === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : 'Set how much we have of something (Lots, Have, Low or Out) and it shows up on the shelves.'}</div>`}
+    ${unset ? `<p class="small muted pz-note">${unset} item${unset === 1 ? '' : 's'} with no stock level aren't on the shelves. <button class="linkbtn" data-pv="list">Set them in the list</button></p>` : ''}`;
+}
+// ---------------------------------------------------------------- the 2.0 update: cook mode prep screen (#59) and while-you-wait jobs (#61)
+// #59: before step 1, every ingredient as a little bowl to get ready. Ticks are the recipe page's own ticks
+// (state.checks[id].i), so anything ticked on the page is already done here and the other way round.
+function miseDraw(el, sess, d, close, draw) {
+  const rr = d.r; const ck = state.checks[d.s.id] || { i: {}, s: {} }; const items = rr.groups.flatMap((g) => g.items.map((it) => [g, it]));
+  const n = items.filter(([, it]) => ck.i[it.ref]).length;
+  el.dataset.pos = 'prep:' + d.s.id;
+  el.innerHTML = `<div class="ctop"><button class="iconbtn" id="cClose" aria-label="Close">${svg('close')}</button><div class="cstep">GET READY</div><div class="ctools"></div></div>
+    <div class="cbody mise" id="cBody"><div class="k">${esc(rr.title.toUpperCase())}</div><h2>Mise en place</h2><p class="mise-sub">Measure everything into bowls first, then cooking is calm. Tap a bowl when it's ready.</p>
+      ${rr.groups.map((g) => `${g.name ? `<div class="k mise-g">${esc(g.name.toUpperCase())}</div>` : ''}<div class="mbowls">${g.items.map((it) => `<button class="mbowl ${ck.i[it.ref] ? 'done' : ''}" data-mi="${it.ref}" aria-pressed="${!!ck.i[it.ref]}"><i class="mbw"></i><span>${ingLine(it, d.f, false)}</span></button>`).join('')}</div>`).join('')}
+    </div>
+    <div class="cnav"><button class="btn" id="cSkip">Skip</button><button class="btn gold" id="cGo">${n === items.length ? 'All set · start step 1' : `Start step 1 · ${n} of ${items.length} ready`}</button></div>`;
+  $('#cClose', el).onclick = close;
+  const go = () => { sess.prep = false; buzz(12); draw(); };
+  $('#cSkip', el).onclick = go; $('#cGo', el).onclick = go;
+  $$('[data-mi]', el).forEach((b) => (b.onclick = () => {
+    const c = state.checks[d.s.id] || (state.checks[d.s.id] = { i: {}, s: {} }); const k = b.dataset.mi;
+    if (c.i[k]) delete c.i[k]; else c.i[k] = 1; save(); buzz(8);
+    b.classList.toggle('done', !!c.i[k]); b.setAttribute('aria-pressed', String(!!c.i[k]));
+    const m = items.filter(([, it]) => c.i[it.ref]).length; $('#cGo', el).textContent = m === items.length ? 'All set · start step 1' : `Start step 1 · ${m} of ${items.length} ready`;
+  }));
+}
+// #61: during a long timer, one useful job: get a later no-heat step done now, or tidy up
+const WAIT_JOBS = ['Wash the bowls and boards you’re finished with', 'Set the table and fill the water glasses', 'Wipe the counter and put the spices back', 'Load the dishwasher with what’s done', 'Put away anything you won’t need again'];
+const HEATY = /\b(oven|pan|skillet|heat|boil|simmer|fry|fryer|bake|roast|grill|broil|sear|brown|microwave|cook)\w*/i;
+const PREPPY = /\b(whisk|stir together|mix|chop|slice|dice|mince|toss|combine|grate|shred|make the|tear|rinse)\b/i;
+function waitTip(r, i) {
+  const ahead = r.steps.slice(i + 1).find((s) => PREPPY.test(s.title + ' ' + s.text) && !HEATY.test(s.title + ' ' + s.text));
+  return `<div class="waitjob"><span>${svg('clock')}</span><p><b>While you wait</b>${ahead ? `Get ahead: ${esc(ahead.title.replace(/\.$/, ''))} (step ${r.steps.indexOf(ahead) + 1}).` : esc(WAIT_JOBS[(i + r.steps.length) % WAIT_JOBS.length]) + '.'}</p></div>`;
+}
 // ---------------------------------------------------------------- the 2.0 update: Home (#9, #95, #3, #14, #15, #103)
 // #95: Home's sections in the order each of us likes. Saved on this phone only (ourkitchen.home), so Corey's and
 // Faith's phones can differ; a section added later slots in after its default neighbour.
 ICON.grip = '<path d="M5 8h14M5 12h14M5 16h14"/>';
 ICON.thermo = '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9v7"/><circle cx="12" cy="17.2" r="1.2"/>';
-const HOME_SECS = [['table', 'The Kitchen Table'], ['notes', 'Reminders & notes'], ['cats', 'Categories'], ['spices', 'Spice Rack'], ['sauces', 'Sauce Shelf'], ['favs', 'Favourites'], ['cooked', 'Recently cooked'], ['week', 'Recipe of the week'], ['viewed', 'Recently viewed'], ['contents', 'Contents'], ['library', 'Kitchen Library']];
+const HOME_SECS = [['cover', 'This month’s cover'], ['door', 'Pinned note & who’s cooking'], ['table', 'The Kitchen Table'], ['notes', 'Reminders & notes'], ['strip', 'Cooked this week'], ['cats', 'Categories'], ['moods', 'By the mood'], ['spices', 'Spice Rack'], ['sauces', 'Sauce Shelf'], ['favs', 'Favourites'], ['season', 'In season now'], ['acura', 'Acura’s corner'], ['cooked', 'Recently cooked'], ['week', 'Recipe of the week'], ['viewed', 'Recently viewed'], ['contents', 'Contents'], ['library', 'Kitchen Library']];
 const HOME_KEY = 'ourkitchen.home';
 function homeLayout() {
   let o = {}; try { o = JSON.parse(localStorage.getItem(HOME_KEY)) || {}; } catch { o = {}; }
@@ -7039,6 +7423,7 @@ function bindHome20() {
   const row = $('#favRow');
   if (row) homeDragOff = dragSort(row, '.fs-card', { axis: 'x', hold: 420, onDrop: (ids) => { state.favOrder = ids; save(); } });
   $('#arrangeBtn') && ($('#arrangeBtn').onclick = openArrange);
+  warmNext();
 }
 function openArrange() {
   const lay = homeLayout(); const name = Object.fromEntries(HOME_SECS);
@@ -7055,7 +7440,7 @@ function openArrange() {
 }
 // #14: pull down on the header (or tap its little grip) for every tucked-away spot, as small drawn cards
 function drawerItems() {
-  return [['#/library', 'book', 'Kitchen Library'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
+  return [['#/library', 'book', 'Kitchen Library'], ['#/found', 'clock', 'Lost & found'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
     ['#/scan', 'camera', 'Scan a receipt'], ['#/add', 'plus', 'Add a recipe'], ...(holidayRecipes().length ? [['#/holidays', 'calendar', 'Holiday recipes']] : []), ['#/settings', 'gear', 'Settings']];
 }
 function openDrawer() {
