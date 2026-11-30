@@ -1676,7 +1676,9 @@ body.book{--ink:#16204A;--ink2:#4A3526;--muted:#7A6450;--kicker:#6A2440;--group:
 .pick-card{touch-action:pan-y;will-change:transform}
 .pick .btnrow .btn,.quick .btn{white-space:nowrap;min-width:0}
 .pick .btnrow .btn,.quick .btn:not(.wide){height:44px;font-size:.86rem;padding:0 8px}
-#homeBody>.sec+.sec::before,#homeBody>.sec+.nudge+.sec::before{content:"";display:block;height:1px;margin:0 8% 16px;background:linear-gradient(90deg,transparent,var(--line-gold),transparent)}
+#homeBody>.sec+.sec::before,#homeBody>.sec+.nudge+.sec::before{content:"";display:block;height:16px;margin:0 8% 12px;background:url(../assets/div/whisk.svg) center/auto 16px no-repeat,linear-gradient(90deg,transparent,var(--line-gold) 25%,transparent 40%,transparent 60%,var(--line-gold) 75%,transparent) center/100% 1px no-repeat}
+#homeBody>.sec:nth-child(3n+1)::before{background-image:url(../assets/div/sprig.svg),linear-gradient(90deg,transparent,var(--line-gold) 25%,transparent 40%,transparent 60%,var(--line-gold) 75%,transparent)}
+#homeBody>.sec:nth-child(3n+2)::before{background-image:url(../assets/div/spoon.svg),linear-gradient(90deg,transparent,var(--line-gold) 25%,transparent 40%,transparent 60%,var(--line-gold) 75%,transparent)}
 /* update 10.6: prices and totals use even-width digits so columns line up (Budget, Grocery, Pantry) */
 #view .amt,#view .pill,#view button{font-variant-numeric:tabular-nums}
 /* update 11: Pantry stock buttons get a taller tap target; Grocery trip card shows how much is in the cart */
@@ -2562,3 +2564,35 @@ html[data-theme="dark"] .ribs i,html[data-theme="dark"] .riblegend i{filter:brig
 .gift-box::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;height:8px;border-radius:2px;background:var(--tile1)}
 .gift-box::after{content:"";position:absolute;left:12px;top:-5px;bottom:0;width:6px;background:var(--gold)}
 .gift-box i{position:absolute;left:7px;top:-12px;width:16px;height:9px;border:3px solid var(--gold);border-bottom:0;border-radius:8px 8px 0 0}
+
+/* ---- the 2.0 update: the recipe page, part two ---- */
+/* #43 old-style figures in the meta line and the stat tiles */
+.stat b,.stamp b,.cstamp b,.h1{font-variant-numeric:oldstyle-nums proportional-nums}
+/* #100 a gentle warm grade on our own photos only */
+.ph img,.ourph,.cover-ours img{filter:sepia(.14) saturate(1.06) contrast(1.03) brightness(1.01)}
+/* #29 gear sketches */
+.gearsk{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:8px}
+.gk{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink2);font:inherit;font-size:.74rem;line-height:1.2;text-align:center;cursor:pointer;min-height:44px}
+.gk svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:#3E5A9E}
+html[data-theme="dark"] .gk svg{color:#C9B8E8}
+.gk span{overflow-wrap:anywhere}
+.gk.on{border-color:var(--gold);background:rgba(201,162,74,.12)}
+.gk.on svg{color:var(--gold)}
+.gk.on span{text-decoration:line-through;text-decoration-color:var(--gold)}
+/* #99 pinned tips */
+.tack{display:inline-block;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E8C46A,#9E7A2A);box-shadow:0 1px 1px rgba(0,0,0,.3);flex:none;margin-right:6px;vertical-align:-1px}
+.pinned{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.pin1{display:flex;align-items:flex-start;gap:2px;padding:7px 4px 7px 9px;background:rgba(201,162,74,.12);border-left:2px solid var(--gold);font-size:.84rem;line-height:1.35;color:var(--ink)}
+.pin1 .tack{margin-top:4px}
+.pin1 span{flex:1;overflow-wrap:anywhere}
+.pin1 .x{flex:none;width:28px;height:28px;border:0;background:none;color:var(--ink2);font-size:1.1rem;cursor:pointer;margin:-4px 0}
+.pinbtn{display:inline-flex;align-items:center;margin:2px 0 8px;font-size:.8rem}
+/* #38 a well-used page: coffee ring and flour (fades in with use) */
+.r-head.rc23.loved::after{content:"";position:absolute;right:-14px;bottom:-18px;width:96px;height:96px;background:url(../assets/ring.svg) center/contain no-repeat;pointer-events:none;opacity:.35;transform:rotate(-18deg)}
+.r-head.rc23.loved.l2::after{opacity:.55}
+.r-head.rc23.loved.l3::after{opacity:.75;width:110px;height:110px}
+html[data-theme="dark"] .r-head.rc23.loved::after{filter:invert(.85)}
+html.notex .r-head.rc23.loved::after{display:none}
+/* #25 the step on screen's ingredients ride along in the running head */
+.runhead .need{display:block;margin-top:3px;font-family:var(--f-body);font-weight:600;font-size:.72rem;letter-spacing:0;text-transform:none;color:var(--ink);text-wrap:pretty}
+.runhead .need[hidden]{display:none}

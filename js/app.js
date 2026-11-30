@@ -686,6 +686,47 @@ function leftoverPlan(r, id) {
 }
 function cookedEntries(id) { return Object.values(state.cooked).filter((c) => c.recipeId === id).sort((a, b) => (a.date < b.date ? 1 : -1)); }
 
+// ---------------------------------------------------------------- the 2.0 update: the recipe page, part two (#29, #99, #38, #10)
+// #29: the gear list as little sketches we tick off as we pull them out (ticks last for this visit)
+const GEAR_ART = [
+  [/thermometer/i, '<circle cx="20" cy="10" r="6"/><path d="M20 16v20M20 10l3-2"/>'],
+  [/air fryer/i, '<rect x="8" y="6" width="24" height="28" rx="6"/><path d="M8 22h24M18 27h4"/><circle cx="20" cy="13" r="3"/>'],
+  [/mixer/i, '<path d="M8 10h18c4 0 6 3 6 6H8z"/><path d="M14 16v10M22 16v10M12 26c0 4 4 6 4 6M20 26c0 4 4 6 4 6"/>'],
+  [/whisk/i, '<path d="M20 36V24M20 24c-8-4-8-18 0-20 8 2 8 16 0 20M20 24c-3-6-3-16 0-20M20 24c3-6 3-16 0-20"/>'],
+  [/colander|strainer|sieve/i, '<path d="M6 16h28c0 9-6 15-14 15S6 25 6 16z"/><path d="M14 22h.01M20 24h.01M26 22h.01M17 27h.01M23 27h.01"/>'],
+  [/skillet|frying pan|wok/i, '<ellipse cx="16" cy="22" rx="12" ry="7"/><path d="M28 21h10"/>'],
+  [/pot|saucepan|dutch oven/i, '<path d="M8 16h24v14a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/><path d="M4 18h4M32 18h4M14 12h12"/>'],
+  [/baking sheet|sheet pan/i, '<rect x="5" y="14" width="30" height="14" rx="2"/><path d="M8 17h24"/>'],
+  [/dish|pan\b|tin\b|casserole/i, '<rect x="5" y="15" width="30" height="15" rx="3"/><path d="M2 17h3M35 17h3"/>'],
+  [/rack/i, '<rect x="5" y="12" width="30" height="16"/><path d="M5 17h30M5 23h30M12 12v16M20 12v16M28 12v16"/>'],
+  [/bowl|dishes/i, '<path d="M5 18h30c0 9-7 15-15 15S5 27 5 18z"/>'],
+  [/foil|parchment|plastic wrap/i, '<rect x="6" y="12" width="28" height="10" rx="5"/><path d="M34 17v8c0 5-4 8-8 8H10"/>'],
+  [/grater|zester/i, '<path d="M12 8h16l3 26H9z"/><path d="M15 15h2M21 15h2M15 21h2M21 21h2M15 27h2M21 27h2M17 4h6"/>'],
+  [/rolling pin|mallet/i, '<rect x="8" y="16" width="24" height="8" rx="4"/><path d="M2 20h6M32 20h6"/>'],
+  [/knife|board/i, '<path d="M6 30L28 8c3 3 3 7 0 10L14 32z"/><path d="M14 32l-4 4"/>'],
+  [/jar|label/i, '<rect x="11" y="12" width="18" height="22" rx="3"/><path d="M10 7h20v5H10z"/>'],
+  [/tongs/i, '<path d="M8 6l24 28M14 4l18 30M8 6c2-2 4-2 6-2"/>'],
+  [/masher|fork/i, '<path d="M20 36V18M12 6v8a8 8 0 0 0 16 0V6M16 6v8M20 6v8M24 6v8"/>'],
+  [/spoon|spatula|ladle|brush/i, '<ellipse cx="13" cy="13" rx="6" ry="8" transform="rotate(-45 13 13)"/><path d="M17 17l16 16"/>'],
+];
+const gearArt = (g) => `<svg viewBox="0 0 40 40" aria-hidden="true">${(GEAR_ART.find(([rx]) => rx.test(g)) || [, '<rect x="6" y="10" width="28" height="20" rx="3"/><circle cx="30" cy="14" r="1.5"/>'])[1]}</svg>`;
+function gearHTML(r, id) {
+  const tk = (ui.gear || {})[id] || {};
+  return `<details class="gear"><summary>Gear you'll need (${r.gear.length})</summary><div class="gearsk">${r.gear.map((g, i) => `<button class="gk ${tk[i] ? 'on' : ''}" data-gk="${i}" aria-pressed="${!!tk[i]}">${gearArt(g)}<span>${esc(g)}</span></button>`).join('')}</div></details>`;
+}
+// #99: pin any tip, swap or our note to the top of a recipe for next time (state.pins[id] = [{ t, at }])
+function pinsHTML(id) {
+  const l = (state.pins || {})[id] || []; if (!l.length) return '';
+  return `<div class="pinned">${l.map((p, i) => `<div class="pin1"><i class="tack" aria-hidden="true"></i><span>${tx(p.t)}</span><button class="x" data-unpin="${i}" aria-label="Unpin">×</button></div>`).join('')}</div>`;
+}
+function pinTip(id, text) {
+  const m = state.pins || (state.pins = {}); const l = m[id] || (m[id] = []);
+  if (l.some((p) => p.t === text)) { toast('Already pinned'); return; }
+  l.push({ t: text, at: now(), by: state.profile.me || null }); if (l.length > 5) l.shift(); save(); viewRecipe(id); toast('Pinned to the top ♥');
+}
+// #38: a page we've cooked a lot gets a faint coffee ring and a dusting of flour (grows with use; off with Kitchen textures)
+function lovedLevel(n) { return state.settings.textures === false ? 0 : n >= 10 ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0; }
+
 async function viewRecipe(id) {
   const s = summary(id);
   if (s && !RECIPE_CACHE[id] && !state.custom[id]) render(skeletonRecipe(s));
@@ -730,12 +771,12 @@ async function viewRecipe(id) {
   render(`
   <div class="r-top">
   <div class="hero"><div class="tile">${r.image ? img(r.image, r.imageAlt || r.title) : placeholderArt(s)}</div><i class="acc a1"></i><i class="acc a2"></i><i class="acc a3"></i>${cookedStamp(cooked.length)}</div>
-  <div class="r-head rc23"><i class="clip" aria-hidden="true"></i>
+  <div class="r-head rc23${lovedLevel(cooked.length) ? ' loved l' + lovedLevel(cooked.length) : ''}"><i class="clip" aria-hidden="true"></i>
     <div class="kicker"><span class="sw" style="background:${c.colour}"></span>${esc(c.name)} ${pad2(s.num)}${pageNo(id) ? `<span class="pg">${pageNo(id)}</span>` : ''}<span class="rule"></span>${turnIndicator()}</div>
     <h1 class="h1">${esc(r.title)}</h1>
     ${r.subtitle ? `<p class="lead hand">${esc(r.subtitle)}</p>` : ''}${nickLine(id)}
     <div class="rc-meta"><span>${isBlend ? 'Makes' : 'Serves'} ${esc(String(base))}${isBlend ? ' batch' + (base === 1 ? '' : 'es') : ''}</span><span>${r.prep + r.cook} min</span><span>${priceTier(lc.total)} · ~${money(lc.total)}</span></div>
-    ${pills.length ? `<div class="pills">${pills.join('')}</div>` : ''}
+    ${pills.length ? `<div class="pills">${pills.join('')}</div>` : ''}${pinsHTML(id)}
   </div></div>
   ${glanceStrip(r, tags, frz)}
   <div class="stats"><div class="stat"><b>${r.prep} min</b><span>Prep</span></div><div class="stat plum"><b>${r.cook} min</b><span>Cook</span></div><div class="stat peri"><b>${r.prep + r.cook} min</b><span>Total</span></div></div>${ORN}
@@ -749,7 +790,7 @@ async function viewRecipe(id) {
     ${love ? `<button class="lovenote" id="loveShow"><span class="lk">${svg('heart')}A NOTE${love.by ? ' FROM ' + esc(love.by.toUpperCase()) : ''}</span><span class="lt${handCls(love.by)}">${esc(love.text)}</span></button>` : ''}
     ${r.family ? `<div class="card famcard"><h3>THE STORY</h3><p>${esc(story || 'Tap to add the story behind this one.')}</p><button class="linkbtn" id="storyEdit">Edit the story</button></div>` : ''}
     ${(r.beforeYouStart || []).length || (r.gear || []).length ? `<div class="card before"><h3>BEFORE YOU START</h3><ul>${(r.beforeYouStart || []).map((b) => `<li><span class="ic">${svg(b.icon)}</span><span>${tx(b.text)}</span></li>`).join('')}</ul>
-      ${(r.gear || []).length ? `<details class="gear"><summary>Gear you'll need (${r.gear.length})</summary><ul>${r.gear.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
+      ${(r.gear || []).length ? gearHTML(r, id) : ''}</div>` : ''}
 
     <div class="sec"><div class="sec-title">Ingredients<button class="act" id="resetBtn">Reset ticks</button><button class="act unitbtn" id="unitBtn" aria-label="Units">${units === 'metric' ? 'grams' : units === 'us' ? 'cups' : 'cups + g'}</button></div>
       <div class="portion"><div class="val" id="svVal">${sv}</div><input type="range" id="sv" min="1" max="10" step="1" value="${sv}" style="--p:${((sv - 1) / 9) * 100}%" aria-label="${isBlend ? 'Batches' : 'Servings'}"><div class="lbl">${isBlend ? 'batches' : 'servings'}<br>${sv === base ? 'as written' : '× ' + (Math.round(f * 100) / 100)}</div></div>
@@ -767,7 +808,7 @@ async function viewRecipe(id) {
 
     ${r.doneness ? `<div class="sec card"><h3>${isBlend ? 'FOOD SAFETY' : 'DONENESS'}</h3><p style="font-size:.95rem">${tx(r.doneness)}${isBlend ? '' : ' Check with an instant-read thermometer in the thickest part.'}</p>${isBlend ? '' : donenessArt(r)}</div>` : ''}
 
-    ${(r.fixIt || []).length ? `<div class="sec"><div class="sec-title">Fix it</div><div class="card fix" style="padding-top:2px;padding-bottom:2px">${r.fixIt.map((x) => `<details><summary>${esc(x.problem)}</summary><p>${tx(x.fix)}</p></details>`).join('')}</div></div>` : ''}
+    ${(r.fixIt || []).length ? `<div class="sec"><div class="sec-title">Fix it</div><div class="card fix" style="padding-top:2px;padding-bottom:2px">${r.fixIt.map((x, i) => `<details><summary>${esc(x.problem)}</summary><p>${tx(x.fix)}</p><button class="linkbtn pinbtn" data-pinfix="${i}"><i class="tack" aria-hidden="true"></i>Pin to the top</button></details>`).join('')}</div></div>` : ''}
 
     ${(r.prepAhead || []).length || r.reheat || r.keeps || r.airFryer || r.oven ? `<div class="sec"><div class="sec-title">Good to know</div><div class="card fix" style="padding-top:2px;padding-bottom:2px">
       ${(r.prepAhead || []).length ? `<details><summary>Make ahead</summary><ul class="tips">${r.prepAhead.map((t) => `<li>${tx(t)}</li>`).join('')}</ul></details>` : ''}
@@ -802,7 +843,7 @@ async function viewRecipe(id) {
         ${cooked.length ? `<div class="rate-row"><span class="small muted">Rate together</span><button class="linkbtn" id="srBtn">${svg('eyeoff')}In secret, then reveal</button></div>` : ''}
         ${hs ? `<div class="rate-row together"><span class="small muted">Rated together</span><span class="tscore"><b>${r1(hs.score)}</b>${svg('heart')}<small>${hs.corey != null ? 'Corey ' + r1(hs.corey) : ''}${hs.corey != null && hs.faith != null ? ' · ' : ''}${hs.faith != null ? 'Faith ' + r1(hs.faith) : ''}</small></span></div>` : ''}
         <textarea id="noteTx" class="notes" placeholder="Our tweaks — e.g. extra cheddar next time, Faith likes it thicker, 2 min less in the air fryer.">${esc(state.notes[id] || '')}</textarea>
-        <div class="notemeta small muted" id="noteMeta">${noteMetaLine(id)}</div>
+        <div class="notemeta small muted" id="noteMeta">${noteMetaLine(id)}</div>${state.notes[id] ? `<button class="linkbtn pinbtn" id="notePin"><i class="tack" aria-hidden="true"></i>Pin our note to the top</button>` : ''}
         <button class="linkbtn lovebtn" id="loveBtn">${svg('heart')}${love ? 'Edit the love note' : 'Leave a love note'}</button>
         <div class="small muted" style="margin:12px 0 6px">Photo memories</div>
         <div class="photos">${(state.photos[id] || []).map((ph) => `<button class="ph" data-ph="${ph.id}"><img src="${ph.data}" alt="Our photo from ${esc(ph.date)}">${stampHTML(ph, true)}<span>${esc(shortDate(ph.date))}</span></button>`).join('')}
@@ -854,6 +895,10 @@ async function viewRecipe(id) {
     save(); $('#noteMeta').innerHTML = noteMetaLine(id);
   }, 400); };
   $('#phIn').onchange = (e) => addPhoto(id, e.target.files[0]);
+  $$('[data-gk]').forEach((b) => (b.onclick = () => { const m = ui.gear || (ui.gear = {}); const t = m[id] || (m[id] = {}); const i = b.dataset.gk; t[i] = !t[i]; b.classList.toggle('on', t[i]); b.setAttribute('aria-pressed', String(t[i])); if (t[i]) kSound('spoon'); }));
+  $$('[data-pinfix]').forEach((b) => (b.onclick = () => { const x = r.fixIt[+b.dataset.pinfix]; pinTip(id, x.problem + ' — ' + x.fix); }));
+  $('#notePin') && ($('#notePin').onclick = () => state.notes[id] && pinTip(id, state.notes[id]));
+  $$('[data-unpin]').forEach((b) => (b.onclick = () => { const l = state.pins[id]; l.splice(+b.dataset.unpin, 1); if (!l.length) delete state.pins[id]; save(); viewRecipe(id); }));
   $('#srBtn') && ($('#srBtn').onclick = () => openSecretRate(id));
   loadAcura().then((D) => { const box = $('#pupBox'); if (D && box && location.hash === '#/r/' + id) box.innerHTML = pupShareHTML(r, D); });
   $$('[data-ph]').forEach((b) => (b.onclick = () => viewPhoto(id, b.dataset.ph)));
@@ -7331,11 +7376,23 @@ function addCrumbs(h) {
 let runObs = null;
 function runningHead(cat, title) {
   if (runObs) { runObs.disconnect(); runObs = null; }
+  { const vv = $('#view'); if (vv && vv._need) { vv.removeEventListener('scroll', vv._need); vv._need = null; } }
   const h1 = $('#view .r-head .h1'); const v = $('#view'); $$('.runhead', v).forEach((x) => x.remove()); if (!h1 || !('IntersectionObserver' in window)) return;
   v.insertAdjacentHTML('afterbegin', `<div class="runhead" aria-hidden="true"><span>${esc(cat)}<i>·</i>${esc(title)}</span></div>`);
   const rh = $('.runhead', v);
   runObs = new IntersectionObserver(([e]) => { rh.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < e.rootBounds.top + 40); }, { root: v, threshold: 0 });
   runObs.observe(h1);
+  needNow(v, rh);
+}
+// 2.0 #25: while reading the method, the running head also shows what the step on screen needs (from its ingredient chips)
+function needNow(v, rh) {
+  const steps = $$('.checklist.steps > li', v); if (!steps.length) return;
+  $('span', rh).insertAdjacentHTML('beforeend', '<b class="need" hidden></b>'); const nb = $('.need', rh); let raf = 0;
+  const upd = () => { raf = 0; const top = v.getBoundingClientRect().top; const line = top + v.clientHeight * 0.4;
+    const li = steps.find((x) => { const b = x.getBoundingClientRect(); return b.top <= line && b.bottom > top + 60; });
+    const need = li ? $$('.use', li).filter((u) => !u.classList.contains('on')).map((u) => u.textContent) : [];
+    const t = need.length ? `Step ${+li.dataset.s + 1} · ${need.join(', ')}` : ''; if (nb.textContent !== t) { nb.textContent = t; nb.hidden = !t; } };
+  v._need = () => { if (!raf) raf = requestAnimationFrame(upd); }; v.addEventListener('scroll', v._need, { passive: true });
 }
 // 2.0 #17: hold a tab for its shortcuts (power moves without clutter); a normal tap still just opens the tab
 const TAB_SHORTCUTS = {
