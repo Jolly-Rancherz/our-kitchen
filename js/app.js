@@ -870,6 +870,7 @@ async function viewRecipe(id) {
     ${pairsHTML(r, isBlend ? null : (leftoverPair(r) || [])[0])}
     ${familyTreeHTML(id)}
 
+    ${isBlend || (s.tags.course || []).includes('dessert') ? '' : `<button class="btn ghost block remixbtn" id="remixBtn">${svg('dice')}Remix it — three twists</button>`}
     <div class="sec row2">
       ${r.swap ? `<div class="mini"><h3>SWAP</h3><p>${tx(r.swap)}</p></div>` : ''}
       ${r.leftovers ? `<div class="mini navy"><h3>LEFTOVERS</h3><p>${tx(r.leftovers)}</p></div>` : ''}
@@ -915,6 +916,7 @@ async function viewRecipe(id) {
   setInk(s.category); runningHead(c.name, r.title); // 2.0 #42, #37
 
   $$('[data-ssw]').forEach((b) => (b.onclick = () => openSauceSwap(id, b.dataset.ssw)));
+  $('#remixBtn') && ($('#remixBtn').onclick = () => openRemix(r));
   if ($('#jarBtn')) $('#jarBtn').onclick = () => openJarLabel(r.title, r.keeps, 'spices');
   $('#favBtn').onclick = (e) => { toggleFav(id, e.currentTarget); e.currentTarget.classList.toggle('on', !!state.favourites[id]); };
   $$('.checklist li[data-i]').forEach((li) => (li.onclick = (e) => {
@@ -2412,6 +2414,40 @@ function viewStory() {
   </div>`);
   $$('[data-react]').forEach((b) => (b.onclick = () => openReact(state.cooked[b.dataset.react], viewStory)));
   $$('[data-pc]').forEach((b) => (b.onclick = () => openPostcard(state.cooked[b.dataset.pc])));
+}
+// 2.0 #114: Remix — three twists on a dinner using what we have (rice for pasta, chicken for shrimp...), all within our
+// food rules (mild, dried herbs, no mushrooms, mustard or olives). Twists we have the makings of come first.
+const REMIX = [
+  [/\b(pasta|penne|spaghetti|linguine|fettuccine|rotini|macaroni|rigatoni|tortellini)\b/, 'rice', 'Rice instead of pasta', 'Cook about ½ cup of dry rice per serving while the sauce simmers, then spoon the sauce over. Same sauce, cosier bowl.'],
+  [/\b(pasta|penne|spaghetti|linguine|fettuccine|rotini|macaroni|rigatoni)\b/, 'potato', 'Over mashed potatoes', 'Skip the pasta and serve the sauce over buttery mashed potatoes, about 1 medium potato each.'],
+  [/\brice\b(?! vinegar)/, 'noodle', 'Noodles instead of rice', 'Toss everything with cooked egg noodles or spaghetti instead of rice. Add a splash of the cooking water to loosen the sauce.'],
+  [/\brice\b(?! vinegar)/, 'potato', 'Crispy potatoes instead of rice', 'Air-fry 1 cm potato cubes at 200°C for 18–20 minutes, shaking halfway, and serve everything over them.'],
+  [/potato/, 'rice', 'Rice instead of potatoes', 'Serve it over fluffy rice instead. Start the rice first; it takes about 18 minutes.'],
+  [/chicken/, 'shrimp', 'Shrimp instead of chicken', 'Use the same weight of peeled shrimp. Add them near the end and cook just 2–3 minutes, until pink and curled.'],
+  [/shrimp/, 'chicken', 'Chicken instead of shrimp', 'Cut chicken into bite-size pieces and cook them through first (74°C inside) before adding the sauce.'],
+  [/ground beef|beef mince|lean beef/, 'turkey', 'Ground turkey instead of beef', 'Use the same amount, with a little extra oil since turkey is leaner. Cook until no pink remains (74°C).'],
+  [/ground turkey/, 'beef', 'Ground beef instead of turkey', 'Use the same amount and drain the extra fat after browning (71°C inside).'],
+  [/pork/, 'chicken', 'Chicken thighs instead of pork', 'Boneless chicken thighs work the same way. Cook to 74°C inside.'],
+  [/tortilla|wrap|bun|bread/, 'rice', 'Make it a bowl', 'Skip the bread and pile everything over rice with the same toppings.'],
+  [/./, 'peas', 'Add a veg', 'Stir a big handful of frozen peas into the pan for the last 3 minutes.'],
+  [/./, 'spinach', 'A handful of greens', 'Wilt a couple of handfuls of baby spinach in at the end, just until it softens.'],
+  [/pasta|potato|rice|tortilla/, 'mozzarella', 'A cheesy finish', 'Top with shredded mozzarella and melt it under the broiler for 2 minutes. Watch it closely.'],
+];
+function remixFor(r) {
+  const txt = r.groups.flatMap((g) => g.items.map((it) => (it.name || '').toLowerCase())).join(' | ') + ' | ' + r.title.toLowerCase();
+  const have = (w) => Object.entries(state.pantry).some(([k, p]) => k.includes(w) && p.level !== 'out');
+  const seen = new Set();
+  return REMIX.filter(([re, w]) => re.test(txt) && !new RegExp('\\b' + w).test(txt)).filter(([, , t]) => (seen.has(t) ? false : seen.add(t)))
+    .map(([, w, t, how]) => ({ t, how, w, have: have(w) })).sort((a, b) => b.have - a.have).slice(0, 3);
+}
+function openRemix(r) {
+  const tw = remixFor(r);
+  openSheet(`<h2>Remix ${esc(r.title)}</h2><p class="sub">Three twists on the same dinner. The ones we have the makings of come first.</p>
+    ${tw.length ? `<div class="remix">${tw.map((x, i) => `<div class="rmx"><div class="rmx-n">${i + 1}</div><div><b>${esc(x.t)}</b><p>${esc(x.how)}</p>${x.have ? `<span class="rmx-have">${CHECK}We have ${esc(x.w)}</span>` : `<button class="linkbtn" data-rmx="${esc(x.w)}">Add ${esc(x.w)} to the list</button>`}</div></div>`).join('')}</div>` : '<p class="small muted">No twists for this one. It is already just right.</p>'}
+    <p class="small muted" style="margin-top:10px">Twists keep to our rules: mild, dried herbs, no mushrooms, mustard or olives.</p>
+    <div class="foot"><button class="btn primary" data-close>Done</button></div>`, (b) => {
+    $$('[data-rmx]', b).forEach((x) => (x.onclick = () => { const n = x.dataset.rmx; addGrocery(n, guessCat(n), pantryKey(n), r.title); save(); x.outerHTML = `<span class="rmx-have">${CHECK}On the list</span>`; toast(`${n} added to the list`); }));
+  });
 }
 // 2.0 #83: turn a cooked dinner into a postcard (our photo from that day or the book's, the date, a note) to send to family.
 // Drawn on a canvas; every line wraps and the type shrinks until it fits, so nothing is ever cut off.
