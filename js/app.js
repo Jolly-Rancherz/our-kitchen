@@ -5902,6 +5902,22 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
+ "name": "2.0 update · part 11",
+ "id": "u200k-2026-11",
+ "date": "2026-11-30",
+ "intro": "The recipe page gets more of us in it.",
+ "notes": [
+  ["Gear, drawn", "“Gear you'll need” shows a little sketch of each thing. Tap them off as you pull them out"],
+  ["Pin it to the top", "Pin a Fix-it tip or our own note, and it sits under the title next time. Tap × to unpin"],
+  ["What this step needs", "Scroll down to the method and the bar at the top shows the ingredients for the step you're on"],
+  ["The family tree", "Recipes that share one of our spice blends or sauces show how they're related, with a tap to each"],
+  ["Ours or the book's", "Once we've added a photo, tap the button on the big photo: the book's, a split you can drag, then ours"],
+  ["Snap the plate, snap a step", "Marking a dinner cooked offers a framed plate photo. In cook mode, snap any step to see how it should look next time"],
+  ["A well-loved page", "After a few cooks, a page picks up a faint coffee ring and a dust of flour (off with Kitchen textures)"],
+  ["Small touches", "Hand-drawn dividers on Home, old-style numbers on the time tiles, a warm tint on our own photos, and the top photo drifts gently as you scroll (off in Calm mode)"]
+ ]
+},
+{
  "name": "2.0 update · part 10",
  "id": "u200j-2026-11",
  "date": "2026-11-30",
