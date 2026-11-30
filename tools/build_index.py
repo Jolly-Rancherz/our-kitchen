@@ -126,8 +126,9 @@ def main():
     for u in updates:
         if not (u.get("name") and u.get("id") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", u.get("date", "")) and u.get("intro") and u.get("notes")):
             problems.append(f"js/app.js UPDATES: entry {u.get('name')!r} needs name, id, date (YYYY-MM-DD), intro and notes")
-    nums = [tuple(int(x) for x in re.findall(r"\d+", u.get("name", ""))) for u in updates]
-    if nums != sorted(nums, reverse=True):
+    # the 2.0 update restarted the names ("2.0 update · part 1"), so order is checked by date, not by the number in the name
+    dates = [u.get("date", "") for u in updates]
+    if dates != sorted(dates, reverse=True):
         problems.append("js/app.js UPDATES: entries must be newest first (add the new update at the top)")
 
     index = {"generated": __import__("datetime").datetime.now().isoformat(timespec="seconds"),

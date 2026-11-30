@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Kitchen">
 <!-- status bar colour = the header (navy); applyTheme() in app.js keeps both in step with the app's own theme -->
-<meta name="theme-color" content="#082048" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#060F26" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#222A5C" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161B44" media="(prefers-color-scheme: dark)">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -58,9 +58,9 @@
   /* critical first-paint styles: page colour + splash, before app.css. The wordmark is sized in px, not rem, so
      Bigger text (html.big = 18px root) doesn't enlarge it: it must match the launch image iOS shows first, which
      is always regular size, or the wordmark jolts from small to big on every launch. */
-  html{background:#F5E6CE} html[data-theme="dark"]{background:#0B1734}
-  #splash{position:fixed;left:0;right:0;top:0;height:calc(100% + var(--splash-strip,0px));z-index:500;background:#F5E6CE;display:flex;align-items:center;justify-content:center;transition:opacity .55s ease}
-  html[data-theme="dark"] #splash{background:#0B1734}
+  html{background:#F6F0E4} html[data-theme="dark"]{background:#1E2556}
+  #splash{position:fixed;left:0;right:0;top:0;height:calc(100% + var(--splash-strip,0px));z-index:500;background:#F6F0E4;display:flex;align-items:center;justify-content:center;transition:opacity .55s ease}
+  html[data-theme="dark"] #splash{background:#1E2556}
   #splash.out{opacity:0;pointer-events:none}
   .splash-inner{text-align:center;animation:splashIn .7s ease both}
   .splash-our{font-family:"Cinzel";font-weight:600;font-size:17.6px;letter-spacing:.42em;color:var(--gold);padding-left:.42em}
@@ -75,7 +75,7 @@
      to switch to the cream light splash on the first frame — a full-screen navy-to-cream flash on every launch
      (update 9.3). It then fades into the app as before. */
   @media (display-mode: standalone){
-    html #splash{background:#0B1734;--ink:#F3E6CF;--ink2:#E6D6BD}
+    html #splash{background:#1E2556;--ink:#F6F0E4;--ink2:#E8DFCF}
   }
 </style>
 <link rel="stylesheet" href="css/app.css">

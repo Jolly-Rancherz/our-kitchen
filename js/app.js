@@ -144,6 +144,8 @@ const DEFAULT_STATE = () => ({
     sounds: false, chime: 'bell', shake: false, playlist: '', dinnerAt: '18:30', seasonal: true,
     // update 12.2 (added field only): the store we shop at, drives the list title, prices and the Flipp flyer link
     store: 'nofrills',
+    // the 2.0 update (added fields only): paper, kitchen textures, calm mode, alarm volume, default recipe level, keep awake
+    paper: 'seasonal', textures: true, calm: false, volume: 1, defLevel: 'classic', awake: true,
     // update 12.4 (added fields only): page-turn sounds and the night-reading lamp in the book
     bookSound: false, bookLamp: false,
     // update 12.6 (added field only): who takes the mains when we cook together
@@ -268,7 +270,7 @@ function bookSummary(r) {
     tags: { ...(e.tags || r.tags), price: [priceTier(cost)], time: [timeBucket(e.prep + e.cook)] } };
 }
 function visibleRecipes() { return allRecipes().filter((r) => !state.hidden[r.id]); }
-function catOf(slugName) { return INDEX.categories.find((c) => c.slug === slugName) || { slug: slugName, name: slugName, colour: '#806098' }; }
+function catOf(slugName) { return INDEX.categories.find((c) => c.slug === slugName) || { slug: slugName, name: slugName, colour: '#7A4A96' }; }
 function summary(id) { return allRecipes().find((r) => r.id === id); }
 function customSummary(r) {
   const names = []; const pantry = [];
@@ -409,7 +411,7 @@ function fuzzyHas(hay, w) {
 function img(src, alt = '') { return src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : ''; }
 function placeholderArt(r) {
   const c = catOf(r.category);
-  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${c.colour}"><svg viewBox="0 0 24 24" style="width:40%;height:40%;fill:none;stroke:#F5E6CE;stroke-width:1.2">${ICON.pot}</svg></div>`;
+  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${c.colour}"><svg viewBox="0 0 24 24" style="width:40%;height:40%;fill:none;stroke:#F6F0E4;stroke-width:1.2">${ICON.pot}</svg></div>`;
 }
 
 // ---------------------------------------------------------------- theme
@@ -419,14 +421,32 @@ function applyTheme() {
   const dark = t === 'dark' || (t === 'auto' && mq.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.classList.toggle('big', !!state.settings.bigText);
+  applyPaper();
   // status bar colour follows the header (both scheme-specific tags, since the app theme can differ from the phone's)
   const xm = document.body && document.body.classList.contains('xmas');
-  const bar = document.body && document.body.classList.contains('acura') ? (dark ? '#170D08' : '#4A2A1A') : xm ? (dark ? '#0C1A13' : '#1F3B2D') : dark ? '#060F26' : '#082048';
+  const bar = document.body && document.body.classList.contains('acura') ? (dark ? '#170D08' : '#4A2A1A') : xm ? (dark ? '#0C1A13' : '#1F3B2D') : dark ? '#161B44' : '#222A5C';
   $$('meta[name="theme-color"]').forEach((m) => (m.content = bar));
   // iOS 26 home-screen apps ignore live theme-color and tint the solid status bar from the <html> background, and
   // Acura's colours were only set on body.acura — so <html> stays brown on her tab too (update 9.2)
   document.documentElement.classList.toggle('acura', !!(document.body && document.body.classList.contains('acura')));
   document.documentElement.classList.toggle('xmas', !!xm);
+}
+// the 2.0 update: the page art. Paper is the season (with holiday weeks) unless a fixed paper is picked; textures are
+// the flour dust, seasoning flecks and scorch marks; Calm mode stills every animation (like Reduce Motion).
+function paperSeason(d = new Date()) {
+  const m = d.getMonth(), day = d.getDate();
+  if (m === 11 && day <= 26) return 'christmas';
+  if (m === 9 && day >= 15) return 'halloween';
+  if (m === 1 && day <= 14) return 'valentine';
+  return m === 11 || m <= 1 ? 'winter' : m <= 4 ? 'spring' : m <= 7 ? 'summer' : 'fall';
+}
+function applyPaper() {
+  const st = state.settings, h = document.documentElement;
+  const paper = ['classic', 'linen', 'parchment'].includes(st.paper) ? st.paper : 'seasonal';
+  h.dataset.paper = paper;
+  if (paper === 'seasonal') h.dataset.sea = paperSeason(); else delete h.dataset.sea;
+  h.classList.toggle('notex', st.textures === false);
+  h.classList.toggle('calm', !!st.calm);
 }
 mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme);
 
@@ -788,7 +808,7 @@ async function shareImage(r, s, f, sv) {
   toast('Making the card…');
   try { await Promise.all([document.fonts.load('700 40px Cinzel'), document.fonts.load('italic 40px "Instrument Serif"'), document.fonts.load('400 30px Outfit')]); } catch (e) {}
   const W = 1080, H = 1920; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const navy = '#082048', cream = '#F5E6CE', gold = '#C4963E', plum = '#381848', ink = '#12102E';
+  const navy = '#222A5C', cream = '#F6F0E4', gold = '#C9A24A', plum = '#4A3A8C', ink = '#2B2433';
   g.fillStyle = cream; g.fillRect(0, 0, W, H);
   g.fillStyle = navy; g.fillRect(0, 0, W, 150);
   g.fillStyle = cream; g.font = '700 54px Cinzel'; g.textAlign = 'center'; g.fillText('OUR KITCHEN', W / 2, 92);
@@ -796,7 +816,7 @@ async function shareImage(r, s, f, sv) {
   const photo = r.image ? await loadImg(r.image) : null;
   let y = 190;
   if (photo) { const ph = 560, pw = W - 160; const sc = Math.max(pw / photo.width, ph / photo.height); const sw = pw / sc, sh = ph / sc;
-    g.fillStyle = '#5070A8'; g.save(); g.translate(W - 110, y + ph - 30); g.rotate(0.15); g.fillRect(0, 0, 50, 50); g.restore();
+    g.fillStyle = '#3E5A9E'; g.save(); g.translate(W - 110, y + ph - 30); g.rotate(0.15); g.fillRect(0, 0, 50, 50); g.restore();
     g.drawImage(photo, (photo.width - sw) / 2, (photo.height - sh) / 2, sw, sh, 80, y, pw, ph); y += ph + 70; }
   g.textAlign = 'left'; g.fillStyle = ink; g.font = '700 58px Cinzel';
   const wrap = (txt, x, yy, maxW, lh, max = 99) => { const words = txt.split(' '); let line = ''; let n = 0; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, yy); yy += lh; line = w; if (++n >= max) return yy; } else line = t; } if (line) { g.fillText(line, x, yy); yy += lh; } return yy; };
@@ -904,7 +924,7 @@ async function lockScreen() {
   try { if ('wakeLock' in navigator) { wakeLock = await navigator.wakeLock.request('screen'); return true; } } catch (e) {}
   return false;
 }
-document.addEventListener('visibilitychange', () => { if (!$('#cook').hidden && document.visibilityState === 'visible') lockScreen(); });
+document.addEventListener('visibilitychange', () => { if (!$('#cook').hidden && document.visibilityState === 'visible' && state.settings.awake !== false) lockScreen(); });
 // ---------------------------------------------------------------- views: pantry
 function viewPantry() {
   setTop({ title: 'PANTRY' });
@@ -1080,7 +1100,7 @@ function syncXmasTab(fade) {
     bar.classList.toggle('n7', !!want);
     const t = tabOf(location.hash || '#/'); $$('#tabbar a').forEach((x) => x.classList.toggle('on', x.dataset.tab === t));
   };
-  if (fade && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (fade && !document.hidden && !reducedMotion()) {
     bar.classList.add('swap'); setTimeout(() => { apply(); requestAnimationFrame(() => bar.classList.remove('swap')); }, 160);
   } else apply();
   if (!want && /^#\/(christmas|holiday)$/.test(location.hash)) go('#/');
@@ -1221,12 +1241,18 @@ function viewSettings() {
   render(`<div class="wrap">
     <div class="kicker">Make it ours<span class="rule"></span></div>
     <h1 class="h1" style="margin-top:6px">Settings</h1>
-    <div class="setgroup"><div class="sec-title">Appearance</div>
-      <div class="segtext" id="themeSeg">${[['light', 'Light', 'cream paper'], ['dark', 'Dark', 'navy & plum'], ['auto', 'Auto', 'match iPhone']].map(([k, l, s]) => `<button data-t="${k}" class="${st.theme === k ? 'on' : ''}">${l}<small>${s}</small></button>`).join('')}</div>
+    <div class="setgroup"><div class="sec-title">Look &amp; feel</div>
+      <div class="segtext" id="themeSeg">${[['light', 'Light', 'cream paper'], ['dark', 'Dark', 'midnight ink'], ['auto', 'Auto', 'match iPhone']].map(([k, l, s]) => `<button data-t="${k}" class="${st.theme === k ? 'on' : ''}">${l}<small>${s}</small></button>`).join('')}</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Paper</b><span>Seasonal changes with the time of year and the holidays</span></span></div>
+      <div class="segtext seg4" id="paperSeg">${[['seasonal', 'Seasonal'], ['classic', 'Classic'], ['linen', 'Linen'], ['parchment', 'Parchment']].map(([k, l]) => `<button data-pp="${k}" class="${(st.paper || 'seasonal') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <label class="setrow"><span class="l"><b>Kitchen textures</b><span>Flour dust, seasoning flecks and a few scorch marks</span></span><span class="switch"><input type="checkbox" id="texT" ${st.textures !== false ? 'checked' : ''}><i></i></span></label>
       <label class="setrow"><span class="l"><b>Bigger text</b><span>Easier to read from across the counter</span></span><span class="switch"><input type="checkbox" id="bigT" ${st.bigText ? 'checked' : ''}><i></i></span></label>
+      <label class="setrow"><span class="l"><b>Calm mode</b><span>No page turns, pops or falling snow</span></span><span class="switch"><input type="checkbox" id="calmT" ${st.calm ? 'checked' : ''}><i></i></span></label>
+    </div>
+    <div class="setgroup"><div class="sec-title">Seasonal touches</div>
       <label class="setrow"><span class="l"><b>Winter snowflakes</b><span>Gentle snow from November to February</span></span><span class="switch"><input type="checkbox" id="snowT" ${st.snow !== false ? 'checked' : ''}><i></i></span></label>
       <label class="setrow"><span class="l"><b>Anniversary hearts</b><span>A few hearts around your anniversary</span></span><span class="switch"><input type="checkbox" id="heartT" ${st.hearts !== false ? 'checked' : ''}><i></i></span></label>
-      
+      <label class="setrow"><span class="l"><b>Holiday touches</b><span>A pumpkin in October, hearts for Valentine’s week</span></span><span class="switch"><input type="checkbox" id="seaT" ${st.seasonal !== false ? 'checked' : ''}><i></i></span></label>
     </div>
     ${settingsExtrasHTML()}
     <div class="setgroup"><div class="sec-title">Measurements</div>
@@ -1271,6 +1297,9 @@ function viewSettings() {
     </div></div>`);
   $$('#themeSeg button').forEach((b) => (b.onclick = () => { st.theme = b.dataset.t; save(); applyTheme(); viewSettings(); }));
   $('#bigT').onchange = (e) => { st.bigText = e.target.checked; save(); applyTheme(); };
+  $$('#paperSeg button').forEach((b) => (b.onclick = () => { st.paper = b.dataset.pp; save(); applyPaper(); $$('#paperSeg button').forEach((x) => x.classList.toggle('on', x === b)); }));
+  $('#texT').onchange = (e) => { st.textures = e.target.checked; save(); applyPaper(); };
+  $('#calmT').onchange = (e) => { st.calm = e.target.checked; save(); applyPaper(); applySeason(); };
   $('#snowT').onchange = (e) => { st.snow = e.target.checked; save(); applySeason(); };
   $('#heartT').onchange = (e) => { st.hearts = e.target.checked; save(); applySeason(); };
   $('#rsT').onchange = (e) => { st.autoRestock = e.target.checked; save(); };
@@ -1686,7 +1715,7 @@ function withUndo(msg, fn, after) {
   fn(); save(); if (after) after();
   toast(msg, 'Undo', () => { state = JSON.parse(snap); save(); applyTheme(); router(); toast('Undone'); });
 }
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = () => !!(state && state.settings && state.settings.calm) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const other = (n) => (n === 'Corey' ? 'Faith' : 'Corey');
 const thumb = (src) => (src && /^assets\/(img|acura)\/(?!cover).+\.webp$/.test(src) ? src.replace(/\.webp$/, '-sm.webp') : src);
 
@@ -2405,7 +2434,7 @@ function openCook(r, s, f) {
   const at0 = cookResumeAt(s.id, r);
   const sess = cookSession = { s0: s, t0: now(), from0: !at0, dishes: [{ r, s, f, i: at0 }], cur: 0, showIngs: false, read: false, hands: false, rec: null, candle: isDate(r) && prefs.candle !== false, together: false, who: me2() };
   document.body.classList.add('cooking');
-  lockScreen().then((ok) => { const a = $('.awake', el); if (a) a.textContent = ok ? 'Screen will stay awake while cooking' : 'Tip: turn off auto-lock while cooking'; });
+  if (state.settings.awake !== false) lockScreen().then((ok) => { const a = $('.awake', el); if (a) a.textContent = ok ? 'Screen will stay awake while cooking' : 'Tip: turn off auto-lock while cooking'; });
   const D = () => sess.dishes[sess.cur];
   const short = (t) => (t.length > 20 ? t.split(' ').slice(0, 3).join(' ') : t);
   const stepSpeech = () => { const d = D(); const st = d.r.steps[d.i]; const u = stepUses(d.r, st, d.f); return `Step ${d.i + 1}. ${st.title}. ${tempText(st.text).replace(/°C/g, ' degrees Celsius').replace(/°F/g, ' degrees Fahrenheit')}${u.length ? ' You need: ' + u.join(', ') + '.' : ''}`; };
@@ -2835,7 +2864,7 @@ function actx() {
 }
 function tone(freq, start, dur, vol = 0.16, type = 'sine') {
   const c = actx(); if (!c) return;
-  vol = Math.min(0.95, vol * toneBoost);
+  vol = Math.min(0.95, vol * toneBoost * (state.settings.volume > 0 ? state.settings.volume : 1));
   const o = c.createOscillator(); const g = c.createGain(); o.type = type; o.frequency.value = freq; o.connect(g); g.connect(AUD_OUT || c.destination);
   const t = c.currentTime + start; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.start(t); o.stop(t + dur + 0.05);
@@ -2850,6 +2879,16 @@ const CHIMES = {
   classic: ['Classic beep', () => [0, 0.35, 0.7].forEach((t) => tone(880, t, 0.3, 0.2))],
   marimba: ['Marimba', () => [[523.25, 0], [659.25, 0.14], [783.99, 0.28], [1046.5, 0.42]].forEach(([f, t]) => tone(f, t, 0.55, 0.2, 'triangle'))],
   harp: ['Gentle harp', () => [392, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => tone(f, i * 0.11, 1.3, 0.11, 'triangle'))],
+  // the 2.0 update: five more, built like the real thing (a wind-up timer's bell, a wooden spoon, two glasses, a kettle, a music box)
+  eggtimer: ['Egg timer', () => { for (let i = 0; i < 14; i++) { tone(2637, i * 0.06, 0.09, 0.12); tone(2637 * 2.4, i * 0.06, 0.04, 0.03); } }],
+  spoon: ['Wooden spoon', () => [0, 0.2, 0.4].forEach((t) => { tone(420, t, 0.11, 0.3, 'triangle'); tone(980, t, 0.05, 0.08); })],
+  clink: ['Glass clink', () => [[2093, 0], [2489, 0.16]].forEach(([f, t]) => { tone(f, t, 1.4, 0.12); tone(f * 2.32, t, 0.6, 0.04); tone(f * 3.9, t, 0.25, 0.015); })],
+  kettle: ['Kettle whistle', () => { const c = actx(); if (!c) return; const o = c.createOscillator(); const g = c.createGain(); o.type = 'sine'; const t = c.currentTime;
+    o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(2300, t + 1.1); o.frequency.setValueAtTime(2300, t + 1.8);
+    const v = Math.min(0.95, 0.12 * toneBoost * (state.settings.volume > 0 ? state.settings.volume : 1));
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.4); g.gain.setValueAtTime(v, t + 1.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 2);
+    o.connect(g); g.connect(AUD_OUT || c.destination); o.start(t); o.stop(t + 2.05); }],
+  musicbox: ['Music box', () => [[1318.5, 0], [1568, 0.22], [1760, 0.44], [1568, 0.66], [2093, 0.88]].forEach(([f, t]) => { tone(f, t, 1.1, 0.1); tone(f * 3, t, 0.3, 0.02); })],
 };
 function playChime(k) { try { (CHIMES[k] || CHIMES.classic)[1](); } catch (e) {} }
 // ---------------------------------------------------------------- update 9 #99: louder timer alarm with a gentle on-screen pulse
@@ -2905,7 +2944,7 @@ function enableShake(fromTap) {
 function confetti() {
   if (reducedMotion()) return;
   const w = document.createElement('div'); w.className = 'confetti'; w.setAttribute('aria-hidden', 'true');
-  const cols = ['#C4963E', '#5070A8', '#806098', '#381848', '#D4B56A', '#F5E6CE', '#082048'];
+  const cols = ['#C9A24A', '#3E5A9E', '#7A4A96', '#4A3A8C', '#D9BC72', '#F6F0E4', '#222A5C'];
   for (let i = 0; i < 40; i++) {
     const p = document.createElement('i');
     p.style.cssText = `left:${46 + Math.random() * 8}%;background:${cols[i % cols.length]};--dx:${((Math.random() * 2 - 1) * 170).toFixed(0)}px;--dy:${(-(180 + Math.random() * 260)).toFixed(0)}px;--r:${(Math.random() * 900 - 450).toFixed(0)}deg;animation-delay:${(Math.random() * 0.15).toFixed(2)}s;width:${(5 + Math.random() * 5).toFixed(1)}px;height:${(7 + Math.random() * 7).toFixed(1)}px`;
@@ -4926,7 +4965,7 @@ function isFancyNight(id) { const t = tonightPlan(); return !!state.fancyNight[i
 function levelFor(id, r) {
   if (!hasLevels(r)) return 'classic';
   if (ui.lv && ui.lv[id]) return ui.lv[id];
-  return isFancyNight(id) ? 'fancy' : state.levels[id] || 'classic';
+  return isFancyNight(id) ? 'fancy' : state.levels[id] || (r.levels && r.levels[state.settings.defLevel] ? state.settings.defLevel : 'classic');
 }
 // named apart from the pantry's setLevel(key, name, cat, level): one function name per job (update 9.2 — the
 // update 9 recipe version had the same name, and being declared later it replaced the pantry one, so the pantry's
@@ -5359,7 +5398,7 @@ function kitchenTable(recipes, favs) {
 }
 function bindKitchenTable() {
   const a = $('#ktOpen'); if (a) a.onclick = () => { const b = state.bookmark; if (b && b.h === '#/r/' + a.dataset.id) { try { sessionStorage.setItem('ok-scroll', JSON.stringify({ h: b.h, y: b.y })); } catch (e) {} } };
-  const l = $('.kt-lbl[href="#favSec"]'); if (l) l.onclick = (e) => { e.preventDefault(); const f = $('#favSec'); if (f) f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+  const l = $('.kt-lbl[href="#favSec"]'); if (l) l.onclick = (e) => { e.preventDefault(); const f = $('#favSec'); if (f) f.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); };
 }
 function ribbonHTML() {
   const b = state.bookmark; const title = b && bookmarkTitle(b.h);
@@ -5420,10 +5459,10 @@ function bindScratch() {
   let last = null; let touched = false;
   // flat gold with a fine hatch and a quiet label: matte foil, no gloss
   const paint = () => {
-    x.globalCompositeOperation = 'source-over'; x.fillStyle = '#C4963E'; x.fillRect(0, 0, w, h);
-    x.strokeStyle = 'rgba(245,230,206,.16)'; x.lineWidth = 1;
+    x.globalCompositeOperation = 'source-over'; x.fillStyle = '#C9A24A'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = 'rgba(246,240,228,.16)'; x.lineWidth = 1;
     for (let i = -h; i < w; i += 7) { x.beginPath(); x.moveTo(i, h); x.lineTo(i + h, 0); x.stroke(); }
-    x.fillStyle = '#082048'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#222A5C'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = '700 12px Cinzel, serif'; x.fillText('SCRATCH WITH YOUR FINGER', w / 2, h / 2 - 9);
     x.font = 'italic 15px "Instrument Serif", serif'; x.fillText('for a little fun fact', w / 2, h / 2 + 10);
     x.globalCompositeOperation = 'destination-out'; x.strokeStyle = '#000'; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 30; // opaque ink clears fully
@@ -5591,6 +5630,38 @@ function recapCard(rc, dismiss) {
 // tools/build_index.py reads and checks it). The top entry is the version shown at the foot of Settings, its id drives
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
+{
+ "name": "2.0 update · part 1",
+ "id": "u200a-2026-11",
+ "date": "2026-11-29",
+ "intro": "The 2.0 update starts here: a new look for the whole kitchen, built in parts.",
+ "notes": [
+  [
+   "New colours and paper",
+   "Midnight blue and indigo with antique gold and cream. Dark mode is a blue-violet ink wash; light mode is cream paper with soft blue washes at the edges"
+  ],
+  [
+   "Seasonal paper",
+   "The page changes with the season and the holidays (Christmas, Halloween, Valentine's). Settings → Look & feel → Paper picks a fixed Classic, Linen or Parchment paper instead"
+  ],
+  [
+   "Kitchen textures",
+   "A little flour dust, seasoning flecks and a few scorch marks. Turn them off in Settings if you like it cleaner"
+  ],
+  [
+   "Calm mode",
+   "One switch stills every animation: no page turns, pops or falling snow"
+  ],
+  [
+   "Settings, sorted",
+   "Look & feel, Seasonal touches, Sounds, Cooking and the rest, each in its own section. New: alarm volume, the level recipes start on (Basic, Classic or Fancy), and Keep screen awake"
+  ],
+  [
+   "Five new timer alarms",
+   "Egg timer, Wooden spoon, Glass clink, Kettle whistle and Music box"
+  ]
+ ]
+},
 {
  "name": "Update 14.3",
  "id": "u143-2026-11",
@@ -6580,14 +6651,20 @@ function openPastUpdates() {
 // ---------------------------------------------------------------- settings: sounds & extras
 function settingsExtrasHTML() {
   const st = state.settings;
-  return `<div class="setgroup"><div class="sec-title">Sounds &amp; extras</div>
+  const vol = Math.round((st.volume > 0 ? st.volume : 1) * 100);
+  return `<div class="setgroup"><div class="sec-title">Sounds</div>
       <label class="setrow"><span class="l"><b>Gentle sounds</b><span>Soft clicks on taps and a tick when the wheel spins</span></span><span class="switch"><input type="checkbox" id="sndT" ${st.sounds ? 'checked' : ''}><i></i></span></label>
+      <div class="setrow"><span class="l"><b>Volume</b><span>For the alarm and the gentle sounds</span></span><span class="volwrap"><input type="range" id="volR" min="20" max="100" step="10" value="${vol}" aria-label="Volume"><output id="volO">${vol}%</output></span></div>
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Timer alarm</b><span>Tap one to hear it. It rings loud until you tap Stop. On iPhone it only sounds while Our Kitchen is open on screen.</span></span></div>
       <div class="chimes" id="chimeSeg">${Object.entries(CHIMES).map(([k, [n]]) => `<button data-ch="${k}" class="${(st.chime || 'bell') === k ? 'on' : ''}">${svg('speaker')}${esc(n)}</button>`).join('')}</div>
-      <label class="setrow"><span class="l"><b>Shake to undo</b><span>Shake the phone to undo the last change${typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function' ? ' (iPhone asks for motion access)' : ''}</span></span><span class="switch"><input type="checkbox" id="shkT" ${st.shake ? 'checked' : ''}><i></i></span></label>
-      <label class="setrow"><span class="l"><b>Seasonal touches</b><span>A pumpkin in October, hearts for Valentine’s week</span></span><span class="switch"><input type="checkbox" id="seaT" ${st.seasonal !== false ? 'checked' : ''}><i></i></span></label>
+    </div>
+    <div class="setgroup"><div class="sec-title">Cooking</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Start recipes on</b><span>Until we pick a level on a recipe; it remembers after that</span></span></div>
+      <div class="segtext" id="defLvSeg">${RLEVELS.map(([k, l]) => `<button data-dl="${k}" class="${(st.defLevel || 'classic') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <label class="setrow"><span class="l"><b>Keep screen awake</b><span>While Cook mode is open</span></span><span class="switch"><input type="checkbox" id="awkT" ${st.awake !== false ? 'checked' : ''}><i></i></span></label>
       <div class="setrow"><span class="l"><b>Usual dinner time</b><span>For “Start cooking by” on tonight’s plan</span></span><input class="numin" id="dinT" type="time" style="width:auto" value="${esc(st.dinnerAt || '18:30')}"></div>
       <div class="setrow"><span class="l"><b>Kitchen playlist</b><span>${st.playlist ? 'Our own link is saved' : 'Spotify or Apple Music'}</span></span><button class="btn sm ghost" id="plBtn">${st.playlist ? 'Change' : 'Set up'}</button></div>
+      <label class="setrow"><span class="l"><b>Shake to undo</b><span>Shake the phone to undo the last change${typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function' ? ' (iPhone asks for motion access)' : ''}</span></span><span class="switch"><input type="checkbox" id="shkT" ${st.shake ? 'checked' : ''}><i></i></span></label>
     </div>`;
 }
 function bindSettingsExtras() {
@@ -6599,6 +6676,10 @@ function bindSettingsExtras() {
     enableShake(true).then((ok) => { if (ok) { st.shake = true; save(); toast('Shake to undo is on'); } else { e.target.checked = false; st.shake = false; save(); toast('Motion access was not allowed — the Undo button still works'); } });
   };
   $('#seaT').onchange = (e) => { st.seasonal = e.target.checked; save(); applySeason(); };
+  $('#volR').oninput = (e) => { $('#volO').textContent = e.target.value + '%'; };
+  $('#volR').onchange = (e) => { st.volume = Math.max(0.2, Math.min(1, e.target.value / 100)); save(); actx(); playChime(st.chime || 'bell'); };
+  $$('#defLvSeg button').forEach((b) => (b.onclick = () => { st.defLevel = b.dataset.dl; save(); $$('#defLvSeg button').forEach((x) => x.classList.toggle('on', x === b)); }));
+  $('#awkT').onchange = (e) => { st.awake = e.target.checked; save(); };
   $('#dinT').onchange = (e) => { if (e.target.value) { st.dinnerAt = e.target.value; save(); toast('Saved'); } };
   $('#plBtn').onclick = openPlaylist;
 }
@@ -6643,10 +6724,10 @@ function showWelcome() {
     w.innerHTML = `<img class="cover" src="assets/img/cover.webp" alt="Our Kitchen — Corey and Faith — recipes we love">
       <div class="panel"><h2>WELCOME HOME</h2>
         <p>Our recipes, pantry, grocery list and dinner budget — all in one place, and it works offline.</p>
-        <p style="margin-top:10px;font-weight:600;color:#12102E">Whose phone is this?</p>
+        <p style="margin-top:10px;font-weight:600;color:#2B2433">Whose phone is this?</p>
         <div class="who">${['Corey', 'Faith'].map((n) => `<button class="btn ${me === n ? 'on' : ''}" data-me="${n}">${n}</button>`).join('')}</div>
         <button class="btn block go" id="wGo">Let's cook ♥</button>
-        ${standalone ? '' : '<p style="font-size:.78rem;margin-top:10px;color:#5A4C6C">Tip: in Safari tap Share → “Add to Home Screen” to install it like an app.</p>'}
+        ${standalone ? '' : '<p style="font-size:.78rem;margin-top:10px;color:#5E5470">Tip: in Safari tap Share → “Add to Home Screen” to install it like an app.</p>'}
         <label class="wrestore">Have a backup? <u>Restore from backup</u>${RESTORE_INPUT}</label></div>`;
     $$('[data-me]', w).forEach((b) => (b.onclick = () => { me = b.dataset.me; draw(); }));
     bindRestore(w);
