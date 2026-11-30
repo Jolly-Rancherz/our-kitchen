@@ -3826,7 +3826,7 @@ function buyRhythm(key) {
 }
 const rhythmWord = (n) => (n <= 8 ? 'weekly' : n <= 16 ? 'every 2 weeks' : n <= 40 ? 'monthly' : `every ${Math.round(n / 7)} weeks`);
 function forgotList() {
-  const seen = new Set(Object.values(state.grocery).filter((g) => !g.checked || (g.checkedAt && todayISO() === new Date(g.checkedAt).toISOString().slice(0, 10)) || !buyRhythm(g.key)).map((g) => g.key)); const out = []; // anything on the list (a ticked staple that's due again counts as off it)
+  const seen = new Set(Object.values(state.grocery).filter((g) => !g.checked || (g.checkedAt && new Date(g.checkedAt).toDateString() === new Date().toDateString()) || !buyRhythm(g.key)).map((g) => g.key)); const out = []; // anything on the list (a ticked staple that's due again counts as off it)
   Object.keys(state.buyLog || {}).forEach((key) => { const b = buyRhythm(key); const p = state.pantry[key]; if (b && b.due && !seen.has(key) && p && p.name && p.level !== 'lots') { seen.add(key); out.push({ key, name: p.name, cat: p.cat, why: 'due', every: b.every }); } });
   Object.entries(state.pantry).forEach(([key, p]) => { if ((p.level === 'low' || p.level === 'out') && !seen.has(key)) { seen.add(key); out.push({ key, name: p.name, cat: p.cat, why: p.level === 'out' ? 'out' : 'low' }); } });
   staplesList().forEach((x) => { const key = pantryKey(x.name); if (!seen.has(key) && levelOf(key) !== 'lots') { seen.add(key); out.push({ key, name: x.name, cat: x.cat, why: 'staple' }); } });
