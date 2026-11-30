@@ -400,7 +400,7 @@ function routeName(h) {
   if ((m = /^#\/c\/([\w-]+)/.exec(h))) { const n = catOf(m[1]).name; return n.length > 9 ? n.split(/[\s&,]+/)[0] : n; }
   if (/^#\/r\//.test(h)) return 'Recipe';
   if ((m = /^#\/acura\/t\//.exec(h))) return 'Treat';
-  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', wheel: 'Wheel', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
+  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', wheel: 'Wheel', passport: 'Passport', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
   m = /^#\/([a-z]+)/.exec(h); return (m && names[m[1]]) || 'Back';
 }
 function setTop({ title = 'OUR KITCHEN', back = null, right = '', left = '' } = {}) {
@@ -505,6 +505,7 @@ const routes = [
   [/^#\/set\/(\w+)$/, viewSet],
   [/^#\/found$/, viewFound],
   [/^#\/wheel$/, viewWheel],
+  [/^#\/passport$/, viewPassport],
   [/^#\/us$/, viewUs],
   [/^#\/story$/, viewStory],
   [/^#\/freezer$/, viewFreezer],
@@ -3402,6 +3403,25 @@ function flashback() {
   const withPh = hits.map((c) => ({ c, ph: (state.photos[c.recipeId] || []).find((p) => p.date === c.date) })).sort((a, b) => !!b.ph - !!a.ph);
   return withPh[0];
 }
+// 2.0 #80: on our special days, what we cooked on the same day in past years (with the photo when there is one)
+function specialToday(t = new Date()) {
+  const md = (d) => `${d.getMonth()}-${d.getDate()}`; const out = [];
+  const a = state.settings.anniversary; if (a) { const [, m, d] = a.split('-').map(Number); out.push(['our anniversary', (y) => new Date(y, m - 1, d)]); }
+  [['valentines', 'Valentine’s Day'], ['easter', 'Easter'], ['thanksgiving', 'Thanksgiving']].forEach(([k, n]) => HOLIDAY_DAY[k] && out.push([n, HOLIDAY_DAY[k]]));
+  out.push(['Christmas Eve', (y) => new Date(y, 11, 24)], ['Christmas Day', (y) => new Date(y, 11, 25)]);
+  return out.find(([, f]) => md(f(t.getFullYear())) === md(t)) || null;
+}
+function specialMemory() {
+  const sp = specialToday(); if (!sp) return null; const y0 = new Date().getFullYear(); const hits = [];
+  for (let y = y0 - 1; y >= y0 - 10; y--) { const iso = isoOf(sp[1](y)); realDinners().filter((c) => c.date === iso).forEach((c) => hits.push({ c, ph: (state.photos[c.recipeId] || []).find((p) => p.date === c.date) })); }
+  return hits.length ? { name: sp[0], hits: hits.slice(0, 3) } : null;
+}
+function specialCard(sm, dismiss) {
+  return `<div class="flash special"><div class="fk">ON ${esc(sm.name.toUpperCase())}${dismiss ? '<button class="x" id="flashX" aria-label="Dismiss">×</button>' : ''}</div>
+    ${sm.hits.map(({ c, ph }) => { const s = summary(c.recipeId); return `<a class="fbody" href="${s ? '#/r/' + s.id : '#/story'}">${ph ? `<img src="${ph.data}" alt="">` : s && s.image ? img(thumb(s.image), '') : '<i class="fph"></i>'}
+      <div><b>${esc(c.title)}</b><span>${esc(String(dateOf(c.date).getFullYear()))}${c.by ? ' · ' + (c.by === 'Both' ? 'made together' : 'made by ' + esc(c.by)) : ''}</span></div></a>`; }).join('')}
+    <em>The same again, or something new to remember this year by?</em></div>`;
+}
 function flashCard(fb, dismiss) {
   const c = fb.c; const s = summary(c.recipeId);
   return `<div class="flash"><div class="fk">ONE YEAR AGO${dismiss ? '<button class="x" id="flashX" aria-label="Dismiss">×</button>' : ''}</div>
@@ -3463,7 +3483,7 @@ function viewHome(partial) {
     const turn = whoseTurn();
     const rcook = recentlyCooked(recipes);
     const row = recipeOfWeek(dinners);
-    const fb = !state.flashSeen[todayISO()] ? flashback() : null;
+    const sm = !state.flashSeen[todayISO()] ? specialMemory() : null; const fb = !sm && !state.flashSeen[todayISO()] ? flashback() : null;
     const an = annivSoon(); const showAn = an && !state.annivSeen[an.key];
     const ny = yearInReviewDue();
     const wn = !plan ? weatherNudge(dinners) : null;
@@ -3483,7 +3503,7 @@ function viewHome(partial) {
       ${fcl && fcl.any ? `<button class="nudge use" id="fridayNudge"><span>${svg('pantry')}</span><span><b>Fridge-clear Friday:</b> ${esc([...fcl.lefts.map((l) => 'leftover ' + l.title), ...fcl.u.items.map((x) => x.p.name)].slice(0, 3).join(', '))}${fcl.u.picks.length ? ` — try ${esc(fcl.u.picks[0].r.title)}` : ''}.</span><span>${svg('chevR')}</span></button>` : ''}
       ${uu.soon.length && uu.picks.length ? `<a class="nudge use" href="#/r/${uu.picks[0].r.id}"><span>${svg('clock')}</span><span><b>Use it up:</b> ${esc(uu.soon[0].p.name)} ${uu.soon[0].d === 0 ? 'is due today' : uu.soon[0].d === 1 ? 'is due tomorrow' : `is due in ${uu.soon[0].d} days`} — try ${esc(uu.picks[0].r.title)}.</span></a>` : ''}
       ${lefts.length ? `<div class="sec"><div class="sec-title">In the fridge</div><ul class="cooked fridge">${lefts.map((l) => `<li><div><div class="t">${leftoverLine(l)}</div><div class="d">${l.portions} portion${l.portions === 1 ? '' : 's'} left</div></div><button class="btn sm ghost" data-ate="${l.id}">Ate one</button></li>`).join('')}</ul></div>` : ''}
-      ${fb ? flashCard(fb, true) : ''}
+      ${sm ? specialCard(sm, true) : fb ? flashCard(fb, true) : ''}
       ${nudge ? `<a class="nudge" href="#/r/${nudge.r.id}"><span>${svg('reset')}</span><span>It's been <b>${nudge.days} days</b> since ${esc(nudge.r.title)}. Cook it again?</span></a>` : ''}`),
       cats: `
       <div class="sec"><div class="sec-title">Categories</div>
@@ -4481,7 +4501,7 @@ function viewUs() {
       <div class="s"><b>${photos.length}</b><span>Photo memories</span></div><div class="s hatstat"><b>${hat('Corey', 16)}${hatsCount.Corey}<i></i>${hat('Faith', 16)}${hatsCount.Faith}</b><span>Who's cooked</span></div></div></div>
     <div class="sec">${dateNightCard()}</div>
     ${sig ? `<div class="sec"><div class="sec-title">Our signature dish</div><a class="sigcard" href="#/r/${sig.id}">${sig.image ? img(sig.image, sig.title) : placeholderArt(sig)}<div class="sg-b"><span class="sg-badge">★ SIGNATURE</span><b>${esc(sig.title)}</b><small>${sigN ? `Made ${sigN} time${sigN === 1 ? '' : 's'}` : 'Not made yet'}${state.nicknames[sig.id] ? ' · aka “' + esc(state.nicknames[sig.id]) + '”' : ''}</small></div></a><button class="linkbtn" id="sigPick">Change</button></div>` : ''}
-    ${fb ? `<div class="sec">${flashCard(fb, false)}</div>` : ''}
+    ${specialMemory() ? `<div class="sec">${specialCard(specialMemory(), false)}</div>` : fb ? `<div class="sec">${flashCard(fb, false)}</div>` : ''}
     ${ny ? `<a class="nudge yr" href="#/year/${ny}"><span>${svg('star')}</span><span style="flex:1"><b>Our ${ny} in review</b> — dinners, favourites and firsts.</span><span>${svg('chevR')}</span></a>` : ''}
     ${rc ? `<div class="sec">${recapCard(rc, false)}</div>` : ''}
     <div class="sec"><div class="sec-title">Just for us</div><div class="tools">
@@ -4499,6 +4519,7 @@ function viewUs() {
     </div>${pend.length ? `<div class="pendtt">${pend.map((t) => `<button data-tt="${t.recipeId}">${svg('thumbUp')}<span>Taste test waiting: <b>${esc(summary(t.recipeId).title)}</b> — reveal</span></button>`).join('')}</div>` : ''}</div>
     ${challengeCard()}
     ${badgeGrid()}
+    ${tasteMapHTML()}${(() => { const l = passport(); const n = l.filter((x) => x.got).length; return l.length ? `<div class="sec"><a class="passlink" href="#/passport"><span class="pp">${svg('book')}</span><span><b>Our dinner passport</b><small>${n} of ${l.length} stamps</small></span>${svg('chevR')}</a></div>` : ''; })()}
     <div class="sec"><div class="sec-title">Our favourites</div>${favs.length ? `<div class="hrow">${favs.map((r) => `<a class="mini-card" href="#/r/${r.id}"><div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}${isCoupleFav(r.id) ? `<i class="gh">${svg('heart')}</i>` : ''}</div><div class="t">${esc(r.title)}</div><div class="m">${isCoupleFav(r.id) ? 'Both of you ♥' : (() => { const w = Object.keys(favWho(r.id)); return w.length ? esc(w[0]) + '’s favourite' : r.price + ' · ' + r.total + ' min'; })()}</div></a>`).join('')}</div><p class="small muted" style="margin-top:6px">Gold heart = you both love it. Tap the hats under “Who loves it” on a recipe.</p>` : '<div class="empty" data-art="heart">Heart a recipe and it shows up here.</div>'}</div>
     <div class="sec"><div class="sec-title">Photo memories</div>${photos.length ? `<div class="photos">${photos.map((p) => `<a class="ph" href="#/r/${p.rid}"><img src="${p.data}" alt="">${stampHTML(p, true)}<span>${esc(shortDate(p.date))}</span></a>`).join('')}</div>` : '<div class="empty">Add a photo from any recipe page after you cook it.</div>'}</div>
   </div>`);
@@ -5221,7 +5242,7 @@ function tabOf(h) {
   if (/^#\/(pantry|freezer)/.test(h)) return 'pantry';
   if (h.startsWith('#/grocery')) return 'grocery';
   if (h.startsWith('#/budget')) return 'budget';
-  if (/^#\/(us|story|year|places|menu|keepsake|calendar)/.test(h)) return 'us';
+  if (/^#\/(us|story|year|places|menu|keepsake|calendar|passport)/.test(h)) return 'us';
   if (h.startsWith('#/acura') || h === '#/book/c/acura' || h.startsWith('#/book/t/')) return 'acura';
   if (h === '#/christmas' || h === '#/c/christmas' || h.startsWith('#/r/christmas-')) return xmasOn() ? 'christmas' : 'recipes'; // update 12.7
   if (h === '#/holiday') return holidayTabKey() ? 'holiday' : 'recipes'; // update 14.0
@@ -7514,7 +7535,7 @@ function crumbTrail(h) {
   if (/^#\/guide$/.test(h)) return [R, ['#/library', 'Library'], [null, 'Guide']];
   if (/^#\/acura\/safety$/.test(h)) return [TAB_HOME.acura, [null, 'Food safety']];
   if (TAB_ROOTS[h] !== undefined || /^#\/(book|add|settings|scan|ideas|christmas|holiday)/.test(h)) return null;
-  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', wheel: 'Spice wheel', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
+  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', wheel: 'Spice wheel', passport: 'Dinner passport', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
   m = /^#\/([a-z]+)/.exec(h); return m && names[m[1]] ? [tab, [null, names[m[1]]]] : null;
 }
 function addCrumbs(h) {
@@ -7795,6 +7816,54 @@ function openJarLabel(name, keeps, cat) {
     };
   };
   openSheet('<div></div>', (b) => draw(b));
+}
+// ---------------------------------------------------------------- the 2.0 update: us, the planner and the box (#82, #118, #117, #120, #92)
+// #82: a taste map from our hearts and loves — six flavours, one shape each
+const FLAVOURS = [['creamy', 'Creamy', /cream|alfredo|chees|mac\b|macaroni|chowder|stroganoff|carbonara|rosé|butter chicken|scalloped|mash/i], ['crispy', 'Crispy', /crisp|crunch|fried|fries|air fryer|panko|schnitzel|tender|katsu|wings|breaded|fish & chips/i],
+  ['sweet', 'Sweet', /honey|maple|sweet|teriyaki|bbq|orange|glaze|cranberry|apple|cake|cookie|tart|bars|toffee|fudge|muffin|roll/i], ['savoury', 'Savoury', /gravy|roast|garlic|beef|stew|meatball|bolognese|shepherd|meatloaf|sausage|bacon|ham|steak/i],
+  ['fresh', 'Fresh', /lemon|lime|greek|herb|salad|tzatziki|cucumber|souvlaki|shawarma|bowl|dill|wrap/i], ['cosy', 'Cosy', /soup|pie\b|casserole|chili|stew|dumpling|bake|lasagna|ziti|chowder|pot roast/i]];
+function tasteMap() {
+  const sc = { Corey: {}, Faith: {} }; let pts = 0;
+  const add = (id, n, w) => { const r = summary(id); if (!r) return; const t = r.title + ' ' + (r.subtitle || ''); FLAVOURS.forEach(([k, , rx]) => { if (rx.test(t)) { sc[n][k] = (sc[n][k] || 0) + w; pts++; } }); };
+  realDinners().forEach((c) => Object.entries(c.hearts || {}).forEach(([n, h]) => sc[n] && h && add(c.recipeId, n, h - 2)));
+  Object.entries(state.favBy || {}).forEach(([id, w]) => ['Corey', 'Faith'].forEach((n) => w[n] && add(id, n, 4)));
+  if (pts < 4) return null;
+  const norm = (o) => { const m = Math.max(1, ...FLAVOURS.map(([k]) => o[k] || 0)); return FLAVOURS.map(([k]) => Math.max(0.08, (o[k] || 0) / m)); };
+  return { Corey: norm(sc.Corey), Faith: norm(sc.Faith) };
+}
+function tasteMapHTML() {
+  const tm = tasteMap();
+  if (!tm) return `<div class="sec"><div class="sec-title">Our taste map</div><div class="card"><p class="small">Rate a few dinners with hearts (or tap who loves it on a recipe) and a little map of what each of us loves appears here.</p></div></div>`;
+  const N = FLAVOURS.length; const P = (i, v) => { const a = (i / N) * Math.PI * 2 - Math.PI / 2; return [120 + Math.cos(a) * 78 * v, 105 + Math.sin(a) * 78 * v]; };
+  const poly = (vals) => vals.map((v, i) => P(i, v).map((x) => x.toFixed(1)).join(',')).join(' ');
+  const both = FLAVOURS.filter((_, i) => tm.Corey[i] >= 0.6 && tm.Faith[i] >= 0.6).map(([, n]) => n.toLowerCase());
+  return `<div class="sec"><div class="sec-title">Our taste map</div><div class="card tmap"><svg viewBox="0 0 240 212" role="img" aria-label="Taste map${both.length ? ': we both love ' + both.join(' and ') : ''}">
+    ${[0.33, 0.66, 1].map((v) => `<polygon class="grid" points="${poly(Array(N).fill(v))}"/>`).join('')}${FLAVOURS.map((_, i) => `<path class="grid" d="M120 105L${P(i, 1).map((x) => x.toFixed(1)).join(' ')}"/>`).join('')}
+    <polygon class="tc" points="${poly(tm.Corey)}"/><polygon class="tf" points="${poly(tm.Faith)}"/>
+    ${FLAVOURS.map(([, n], i) => { const [x, y] = P(i, 1.2); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle">${n}</text>`; }).join('')}</svg>
+    <div class="tlegend"><span><i class="tc"></i>Corey</span><span><i class="tf"></i>Faith</span></div>
+    <p class="small">${both.length ? `We both love <b>${both.join(' and ')}</b> — easy wins for a night we can't decide.` : 'Different tastes — good thing we take turns picking.'}</p></div></div>`;
+}
+// #118: the dinner passport — a stamp for each cuisine we've cooked
+const CUISINES = [['italian', 'Italian', /lasagna|ziti|parm|alfredo|bolognese|pizza|risotto|carbonara|tortellini|marsala|piccata|spaghetti|rigatoni|penne|garlic bread|minestrone/i, 'pasta-italian'],
+  ['chinese', 'Chinese takeout', /fried rice|lo mein|chow mein|sweet and sour|cashew|ginger beef|egg roll|orange chicken|mongolian|broccoli beef|beef (and|&) broccoli|sesame/i, 'takeout-at-home'],
+  ['mexican', 'Mexican', /taco|burrito|quesadilla|enchilada|fajita|nacho|tortilla/i], ['greek', 'Greek', /greek|souvlaki|tzatziki|gyro/i],
+  ['canadian', 'Canadian', /poutine|maple|nanaimo|butter tart|tourti|donair|peameal|split pea/i], ['american', 'American diner', /burger|mac and cheese|macaroni|pulled pork|sloppy|meatloaf|wings|bbq|cornbread|chili\b|grilled cheese|drumstick|philly|diner|casserole/i],
+  ['british', 'British', /fish & chips|fish and chips|shepherd|cottage pie|scone|pot pie|shortbread|sticky toffee|trifle|sausages & mash/i], ['indian', 'Indian', /butter chicken|tikka|curry|korma|naan/i],
+  ['japanese', 'Japanese', /teriyaki|katsu|ramen|tempura/i], ['middleeast', 'Middle Eastern', /shawarma|falafel|hummus|kebab/i], ['swedish', 'Swedish', /swedish/i], ['german', 'German', /schnitzel|spaetzle|strudel/i],
+  ['french', 'French', /french|gratin|crêpe|crepe|bourguignon|quiche|scalloped/i], ['thai', 'Thai', /thai|peanut|satay/i], ['eastern', 'Eastern European', /cabbage roll|perog|pierog|stroganoff|goulash/i]];
+const cuisinesOf = (r) => (r ? CUISINES.filter(([, , rx, cat]) => rx.test(r.title + ' ' + (r.subtitle || '')) || (cat && r.category === cat)).map(([k]) => k) : []);
+function passport() {
+  const book = {}, got = {}; visibleRecipes().forEach((r) => cuisinesOf(r).forEach((k) => { book[k] = (book[k] || 0) + 1; }));
+  realDinners().forEach((c) => cuisinesOf(summary(c.recipeId)).forEach((k) => { const g = got[k] || (got[k] = { n: 0, first: c.date }); g.n++; if (c.date < g.first) g.first = c.date; }));
+  return CUISINES.filter(([k]) => book[k]).map(([k, n]) => ({ k, n, book: book[k], got: got[k] || null }));
+}
+function viewPassport() {
+  setTop({ title: 'DINNER PASSPORT', back: '#/us' });
+  const l = passport(); const n = l.filter((x) => x.got).length;
+  render(`<div class="wrap passpg"><div class="kicker">Corey ♥ Faith<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Our dinner passport</h1>
+    <p class="lead" style="margin-top:6px">${n} of ${l.length} stamps. Cook a dinner from a new place and it gets stamped.</p>
+    <div class="stamps">${l.map((x, i) => `<div class="stamp2 ${x.got ? 'got' : ''}" style="--r:${((i * 37) % 13) - 6}deg"><b>${esc(x.n)}</b>${x.got ? `<span>${x.got.n}× · since ${esc(dateOf(x.got.first).toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }))}</span>` : `<span>not yet · ${x.book} in the book</span>`}</div>`).join('')}</div></div>`, 'passport');
 }
 // ---------------------------------------------------------------- the 2.0 update: holiday menus and surprises (#93, #81)
 // #93: pick a main, sides and a dessert from a holiday's recipes, then get one merged grocery list and one timeline
