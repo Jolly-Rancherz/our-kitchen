@@ -6212,6 +6212,21 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
+ "name": "2.0 update · part 15",
+ "id": "u200o-2026-11",
+ "date": "2026-11-30",
+ "intro": "A kitchen radio, postcards from dinners, and three ways to remix any recipe.",
+ "notes": [
+  ["Kitchen radio", "Turn the knob on Home and it tunes into a station (Weeknight, Rainy day, Date night and more) and lands on a dinner, with a little soft static"],
+  ["Remix it", "On any dinner, tap Remix for three twists using what we have, like rice instead of pasta or shrimp instead of chicken"],
+  ["Postcards from dinners", "In Our story, tap Postcard on any dinner to send family a card with the photo, the date and a note"],
+  ["This week we're feeling", "On the Us tab, each of us picks old favourites, a bit of both or something new, and Tonight's pick leans that way"],
+  ["Search as a notepad", "Tap search and it opens like a notepad page with our recent searches and a few ideas"],
+  ["NEW stamps", "Recipes that arrive in an update get a little NEW postage stamp for two weeks"],
+  ["Close-ups for each chapter", "Every chapter now opens with a drawing of its hero ingredient"]
+ ]
+},
+{
  "name": "2.0 update · part 14",
  "id": "u200n-2026-11",
  "date": "2026-11-30",
