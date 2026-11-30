@@ -212,6 +212,7 @@ const DEFAULT_STATE = () => ({
   dateMenus: {},       // monthKey -> { starter, main, dessert, at } date-in menu we chose
   // update 9 (added collections only — nothing above changes shape; acura gains paws: treatId -> ts, cooked entries gain level)
   levels: {},          // recipeId -> 'basic' | 'fancy' (last level used; missing = Classic, the recipe as written)
+  favOrder: [],        // 2.0 #3: favourite recipe ids in our own shelf order (new favourites go to the front)
   sauceLv: {},         // 2.0: sauceId -> 'basic' | 'fancy' on the Sauce Shelf (missing = the Start recipes on level)
   levelNotes: {},      // recipeId -> { basic|classic|fancy: { text, by, at } } quick 'how was it' per level
   fancyNight: {},      // recipeId -> ts (marked Fancy night: opens on Fancy with plating tips)
@@ -471,7 +472,8 @@ const routes = [
   [/^#\/budget$/, viewBudget],
   [/^#\/settings$/, viewSettings],
   [/^#\/add(?:\/([\w-]+))?$/, viewAdd],
-  [/^#\/guide$/, viewGuide],
+  [/^#\/guide(?:\/(\w+))?$/, viewGuide],
+  [/^#\/library$/, viewLibrary],
   [/^#\/us$/, viewUs],
   [/^#\/story$/, viewStory],
   [/^#\/freezer$/, viewFreezer],
@@ -1008,7 +1010,7 @@ function viewPantry() {
         return `<div class="prow" data-k="${x.key}"><div class="nm"><button class="nmbtn" data-pk="${x.key}">${esc(x.name)}</button><small>${used}</small>${useByTag(state.pantry[x.key])}${['low', 'out'].includes(l) ? (onList(x.key) ? '<span class="addl onlist">✓ On list</span>' : `<button class="addl" data-add="${x.key}">+ Grocery list</button>`) : ''}</div>
           <div class="seg">${LEVELS.map(([lk, short, long]) => `<button data-l="${lk}" class="${l === lk ? 'on' : ''}" aria-label="${long}">${short}</button>`).join('')}</div></div>`;
       }).join('')}</div>`;
-    }).join('') || `<div class="empty" style="margin-top:14px">${pf === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : pf === 'unset' ? 'Every item has a stock level.' : 'Nothing here yet.'}</div>`}
+    }).join('') || `<div class="empty" data-art="shelf" style="margin-top:14px">${pf === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : pf === 'unset' ? 'Every item has a stock level.' : 'Nothing here yet.'}</div>`}
     <div class="sec"><div class="sec-title">Add a pantry item</div>
       <div class="addrow"><input id="pNew" placeholder="e.g. Paper towel, ketchup…" enterkeyhint="done"><button class="btn primary" id="pAdd" aria-label="Add">${svg('plus')}</button></div></div>
   </div>`);
@@ -1728,20 +1730,21 @@ function exportRecipeFile(r) {
 }
 
 // ---------------------------------------------------------------- views: guide
-function viewGuide() {
-  setTop({ title: 'KITCHEN GUIDE', back: '#/' });
+function viewGuide(sec) {
+  setTop({ title: 'KITCHEN GUIDE', back: /^#\/library/.test(lastRoute || '') ? '#/library' : '#/' });
   const temps = [['Chicken & turkey (any cut)', '74°C', '165°F'], ['Ground beef, pork, sausage', '71°C', '160°F'], ['Ground chicken / turkey', '74°C', '165°F'], ['Pork chops & roasts', '71°C', '160°F'], ['Steak — medium-rare', '63°C', '145°F'], ['Steak — medium', '71°C', '160°F'], ['Fish & seafood', '70°C', '158°F'], ['Reheated leftovers', '74°C', '165°F']];
   render(`<div class="wrap"><div class="kicker">Kitchen basics<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Guide</h1>
-    <div class="sec"><div class="sec-title">Safe internal temps</div><div class="card" style="padding:4px 14px">${temps.map(([a, c, f]) => `<div class="setrow"><span class="l"><b style="font-weight:500">${a}</b></span><span><b class="amt">${c}</b> <span class="muted small">${f}</span></span></div>`).join('')}</div>
+    <div class="sec" id="g-temps"><div class="sec-title">Safe internal temps</div><div class="card" style="padding:4px 14px">${temps.map(([a, c, f]) => `<div class="setrow"><span class="l"><b style="font-weight:500">${a}</b></span><span><b class="amt">${c}</b> <span class="muted small">${f}</span></span></div>`).join('')}</div>
       <p class="small muted" style="margin-top:6px">Health Canada guidelines. Measure in the thickest part, away from bone.</p></div>
-    <div class="sec"><div class="sec-title">Thawing</div><div class="card"><ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:.95rem;line-height:1.35">
+    <div class="sec" id="g-thaw"><div class="sec-title">Thawing</div><div class="card"><ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:.95rem;line-height:1.35">
       <li><b>Fridge (best):</b> about 24 h per 1–2 kg. Chicken pieces usually thaw overnight.</li>
       <li><b>Cold water (faster):</b> sealed bag in cold water, change it every 30 min — about 1 h per 500 g.</li>
       <li><b>Microwave:</b> defrost setting, then cook right away.</li>
       <li><b>Never</b> on the counter.</li></ul></div></div>
-    <div class="sec"><div class="sec-title">Leftovers</div><div class="card"><p style="font-size:.95rem;line-height:1.35">Fridge within 2 hours, eat within 3–4 days. Freeze in flat bags for up to 2–3 months. Reheat until steaming hot (74°C).</p></div></div>
-    <div class="sec money"><div class="top"><span>THE $350 MONTH</span><span>~13 dinners</span></div><p>About 3 dinners a week at ~$27–30 average. Mix <strong>$</strong> (under $20), <strong>$$</strong> ($20–30) and the odd <strong>$$$</strong> (over $30) date night.</p></div>
+    <div class="sec" id="g-leftovers"><div class="sec-title">Leftovers</div><div class="card"><p style="font-size:.95rem;line-height:1.35">Fridge within 2 hours, eat within 3–4 days. Freeze in flat bags for up to 2–3 months. Reheat until steaming hot (74°C).</p></div></div>
+    <div class="sec money" id="g-money"><div class="top"><span>THE $350 MONTH</span><span>~13 dinners</span></div><p>About 3 dinners a week at ~$27–30 average. Mix <strong>$</strong> (under $20), <strong>$$</strong> ($20–30) and the odd <strong>$$$</strong> (over $30) date night.</p></div>
   </div>`);
+  ui.anchor = sec ? '#g-' + sec : null;
 }
 
 // ---------------------------------------------------------------- views: us (anniversary)
@@ -2057,8 +2060,8 @@ function openIdeas(tab) {
     else if (cur === 'season') { const sp = seasonPicks(recipes); body = `<p class="sub">Local in Ontario this ${esc(new Date().toLocaleDateString('en-CA', { month: 'long' }))} — usually fresher and cheaper at No Frills:</p><div class="clues season">${sp.items.map((x) => `<span>${esc(x)}</span>`).join('')}</div>${sp.picks.length ? `<div class="rlist" style="margin-top:12px">${sp.picks.map((x) => withTag(rcard(x.r), 'uses ' + x.uses.slice(0, 2).join(', '))).join('')}</div>` : ''}`; }
     else if (cur === 'mood') body = `<div class="mood">${[['cozy', 'Cozy'], ['quick', 'Quick'], ['fancy', 'Fancy'], ['cheap', 'Cheap']].map(([k, l]) => `<button data-mood="${k}" class="${mood === k ? 'on' : ''}">${l}</button>`).join('')}</div>${pickCards(moodPicks(recipes, mood))}`;
     else if (cur === 'use') body = (isFriday() ? '<p class="fridayk">Fridge-clear Friday ♥</p>' : '') + (fc.lefts.length ? `<p class="sub"><b>Eat first:</b> ${esc(fc.lefts.map((l) => `${l.title} (${l.portions} left)`).join(' · '))}</p>` : '') + (u.items.length ? `<p class="sub">${esc(u.items.slice(0, 5).map((x) => x.p.name + (x.d != null ? (x.d === 0 ? ' (today)' : ` (${x.d} day${x.d === 1 ? '' : 's'})`) : ' (low)')).join(' · '))}</p>${u.picks.length ? `<div class="rlist">${u.picks.map((x) => withTag(rcard(x.r), 'uses ' + x.uses.slice(0, 2).join(', '))).join('')}</div>` : '<div class="empty">None of our recipes use those — maybe a wish-list idea?</div>'}`
-      : fc.lefts.length ? '' : '<div class="empty">Add use-by dates in the Pantry (tap an item\'s name) or mark things “Low”, and this suggests meals that use them up.</div>');
-    else if (cur === 'while') body = lt.length ? `<div class="rlist">${lt.slice(0, 5).map((x) => withTag(rcard(x.r), x.days == null ? 'not cooked yet' : x.days + ' days ago')).join('')}</div>` : '<div class="empty">Favourites you haven\'t made in two weeks or more show up here.</div>';
+      : fc.lefts.length ? '' : '<div class="empty" data-art="shelf">Add use-by dates in the Pantry (tap an item\'s name) or mark things “Low”, and this suggests meals that use them up.</div>');
+    else if (cur === 'while') body = lt.length ? `<div class="rlist">${lt.slice(0, 5).map((x) => withTag(rcard(x.r), x.days == null ? 'not cooked yet' : x.days + ' days ago')).join('')}</div>` : '<div class="empty" data-art="heart">Favourites you haven\'t made in two weeks or more show up here.</div>';
     else if (cur === 'wx' && w) body = `<p class="sub">London, ON · ${wxTemp(w.t)} · ${esc(wxWords(w.code))} — ${esc(wxMood(w).line)}.</p>${pickCards(weatherPicks(recipes))}`;
     else if (cur === 'wish') body = wishHTML();
     return { tabs, body };
@@ -2089,7 +2092,7 @@ function openIdeas(tab) {
 function wishHTML() {
   const list = Object.values(state.wish).sort((a, b) => b.at - a.at);
   return `<div class="addrow" style="margin-top:4px"><input id="wNew" placeholder="e.g. Butter chicken, lasagna…" enterkeyhint="done"><button class="btn primary" id="wAdd" aria-label="Add">${svg('plus')}</button></div>
-    ${list.length ? `<ul class="cooked">${list.map((w) => `<li><div><div class="t">${esc(w.text)}</div><div class="d">${w.by ? esc(w.by) + ' · ' : ''}${esc(shortDate(w.date))}</div></div><button class="del" data-wdel="${w.id}" aria-label="Remove">×</button></li>`).join('')}</ul>` : '<div class="empty">Meals we want in the book later — they can become real recipes in the next batch.</div>'}`;
+    ${list.length ? `<ul class="cooked">${list.map((w) => `<li><div><div class="t">${esc(w.text)}</div><div class="d">${w.by ? esc(w.by) + ' · ' : ''}${esc(shortDate(w.date))}</div></div><button class="del" data-wdel="${w.id}" aria-label="Remove">×</button></li>`).join('')}</ul>` : '<div class="empty" data-art="note">Meals we want in the book later — they can become real recipes in the next batch.</div>'}`;
 }
 function bindWish(root, redraw) {
   const add = () => { const v = $('#wNew', root).value.trim(); if (!v) return; const id = uid(); state.wish[id] = { id, text: v, by: state.profile.me, date: todayISO(), at: now() }; save(); redraw(); toast('Added to the wish list ♥'); };
@@ -2112,7 +2115,7 @@ function viewFreezer() {
     <p class="lead hand">What's frozen and how long it's been in there.</p>
     <div class="sec"><div class="addrow fz"><input id="fzNew" placeholder="e.g. Taco beef, chicken breasts…" enterkeyhint="done"><input id="fzN" class="numin" type="number" inputmode="numeric" min="1" value="2" aria-label="Portions"><button class="btn primary" id="fzAdd" aria-label="Add">${svg('plus')}</button></div>
       <p class="small muted" style="margin-top:6px">Name · portions</p></div>
-    ${list.length ? `<ul class="cooked" style="margin-top:12px">${list.map((x) => { const d = daysSince(x.date); const warn = d > 90; return `<li><div><div class="t">${esc(x.name)}</div><div class="d">${x.portions} portion${x.portions === 1 ? '' : 's'} · frozen ${esc(shortDate(x.date))}${warn ? ' · <b style="color:var(--gold-deep)">over 3 months — use soon</b>' : ''}</div></div><span style="display:flex;gap:6px;align-items:center"><button class="btn sm ghost" data-fzuse="${x.id}">Used one</button><button class="del" data-fzdel="${x.id}" aria-label="Remove">×</button></span></li>`; }).join('')}</ul>` : '<div class="empty" style="margin-top:12px">Nothing in the freezer list yet. Soups, taco beef and breaded cutlets freeze well for 2–3 months.</div>'}
+    ${list.length ? `<ul class="cooked" style="margin-top:12px">${list.map((x) => { const d = daysSince(x.date); const warn = d > 90; return `<li><div><div class="t">${esc(x.name)}</div><div class="d">${x.portions} portion${x.portions === 1 ? '' : 's'} · frozen ${esc(shortDate(x.date))}${warn ? ' · <b style="color:var(--gold-deep)">over 3 months — use soon</b>' : ''}</div></div><span style="display:flex;gap:6px;align-items:center"><button class="btn sm ghost" data-fzuse="${x.id}">Used one</button><button class="del" data-fzdel="${x.id}" aria-label="Remove">×</button></span></li>`; }).join('')}</ul>` : '<div class="empty" data-art="shelf" style="margin-top:12px">Nothing in the freezer list yet. Soups, taco beef and breaded cutlets freeze well for 2–3 months.</div>'}
     ${lefts.length ? `<div class="sec"><div class="sec-title">Move from the fridge</div><ul class="cooked">${lefts.map((l) => `<li><div><div class="t">${esc(l.title)}</div><div class="d">${l.portions} portion${l.portions === 1 ? '' : 's'} in the fridge</div></div><button class="btn sm ghost" data-fzmove="${l.id}">${svg('snow')}Freeze</button></li>`).join('')}</ul></div>` : ''}
   </div>`);
   const add = () => { const v = $('#fzNew').value.trim(); if (!v) return; const id = uid(); state.freezer[id] = { id, name: v, portions: Math.max(1, parseInt($('#fzN').value, 10) || 1), date: todayISO(), at: now() }; save(); viewFreezer(); toast('Added to the freezer'); };
@@ -3228,7 +3231,7 @@ function viewHome(partial) {
       ${res.length ? `<div class="rlist" style="margin-top:12px">${res.map(rcard).join('')}</div>` : `<div class="empty">Nothing matches yet — try fewer filters. More recipes are on the way.</div>`}
       ${res.length > 1 ? '<button class="btn ghost block" id="spinRes" style="margin-top:14px">' + svg('dice') + 'Spin the wheel on these</button>' : ''}</div>`;
   } else {
-    const favs = Object.entries(state.favourites).sort((a, b) => b[1] - a[1]).map(([id]) => recipes.find((r) => r.id === id)).filter(Boolean);
+    const favs = favOrder(recipes);
     const recent = state.recent.map((id) => recipes.find((r) => r.id === id)).filter(Boolean).slice(0, 8);
     const cats = INDEX.categories.filter((c) => c.slug !== XMAS).map((c) => ({ ...c, items: recipes.filter((r) => r.category === c.slug).sort((a, b) => a.num - b.num) })).filter((c) => c.slug !== HOLIDAY_CAT);
     const withRecipes = cats.filter((c) => c.items.length);
@@ -3248,46 +3251,53 @@ function viewHome(partial) {
     const wn = !plan ? weatherNudge(dinners) : null;
     const fcl = isFriday() ? fridgeClear(dinners) : null;
     const tmr = plannedFor(isoPlus(1)); const thaw = tmr ? thawLine(summary(tmr)) : '';
-    body = `
-      ${thanksCard()}${whatsNewCard()}${stripMoveCard()}${backupCard()}
-      ${kitchenTable(recipes, favs)}
+    // 2.0 #9: one headline (tonight's plan or the pick), then every other section in the order set in Arrange Home (#95)
+    const secs = {
+      table: kitchenTable(recipes, favs),
+      notes: quietNotes(`
       ${showAn ? `<div class="annv"><div class="fk">${an.days === 1 ? 'TOMORROW' : `IN ${an.days} DAYS`} · ${an.yrs}-YEAR ANNIVERSARY<button class="x" id="anX" aria-label="Dismiss">×</button></div><p>${an.sug ? `How about <b>${esc(an.sug.title)}</b> — ${esc(an.sigWhy)}?` : 'Plan something special to cook together.'}</p>${an.sug ? `<div class="btnrow" style="margin-top:10px"><a class="btn sm ghost" href="#/r/${an.sug.id}">Open recipe</a><button class="btn sm gold" id="anPlan">Plan date night</button></div>` : ''}</div>` : ''}
       ${ourDishCard()}
       ${rc ? recapCard(rc, true) : ''}
       ${ny ? `<a class="nudge yr" href="#/year/${ny}"><span>${svg('star')}</span><span style="flex:1"><b>Our ${ny} in review</b> — every dinner, favourite and first, in one place.</span><span>${svg('chevR')}</span></a>` : ''}
-      ${plan ? tonightCard(plan) : pk ? `<div class="sec pick"><div class="pick-k">${esc(pickKicker(pk))}</div>
-        <a class="pick-card" href="#/r/${pk.id}"><div class="im">${pk.image ? img(pk.image, pk.title) : placeholderArt(pk)}</div>
-          <div class="pc-body"><div class="t">${esc(pk.title)}</div><div class="m">${pk.price} · ${pk.total} min · ~${money(pk.cost)} · start by ${fmtTime(startTime(pk, null))}</div></div></a>
-        <div class="pick-q"><span>${esc(turn)}'s pick tonight — sound good?</span><button class="turnbtn" id="turnBtn" aria-label="Switch whose turn">${svg('swap')}</button></div>
-        <div class="btnrow"><button class="btn ghost" id="pickNo">${svg('thumbDown')}Not tonight</button><button class="btn gold" id="pickYes">${svg('thumbUp')}Let's make it</button></div></div>` : ''}
-      <div class="quick"><button class="qt" id="randBtn">${svg('dice')}<span>Spin the wheel</span></button><button class="qt" id="canMake">${svg('pantry')}<span>What can we make?</span></button><button class="qt" id="ideasBtn">${svg('star')}<span>More ideas</span></button></div>
       ${tmr && thaw ? `<button class="nudge prep" id="prepNudge"><span>${svg('thaw')}</span><span><b>Tomorrow: ${esc(summary(tmr).title)}</b> — ${esc(thaw)}.</span><span>${svg('chevR')}</span></button>` : ''}
       ${wn ? `<a class="nudge wxn" href="#/r/${wn.r.id}"><span>${svg('snow')}</span><span>${esc(wn.line)} <b>${esc(wn.r.title)}</b></span><span>${svg('chevR')}</span></a>` : ''}
       ${fcl && fcl.any ? `<button class="nudge use" id="fridayNudge"><span>${svg('pantry')}</span><span><b>Fridge-clear Friday:</b> ${esc([...fcl.lefts.map((l) => 'leftover ' + l.title), ...fcl.u.items.map((x) => x.p.name)].slice(0, 3).join(', '))}${fcl.u.picks.length ? ` — try ${esc(fcl.u.picks[0].r.title)}` : ''}.</span><span>${svg('chevR')}</span></button>` : ''}
       ${uu.soon.length && uu.picks.length ? `<a class="nudge use" href="#/r/${uu.picks[0].r.id}"><span>${svg('clock')}</span><span><b>Use it up:</b> ${esc(uu.soon[0].p.name)} ${uu.soon[0].d === 0 ? 'is due today' : uu.soon[0].d === 1 ? 'is due tomorrow' : `is due in ${uu.soon[0].d} days`} — try ${esc(uu.picks[0].r.title)}.</span></a>` : ''}
       ${lefts.length ? `<div class="sec"><div class="sec-title">In the fridge</div><ul class="cooked fridge">${lefts.map((l) => `<li><div><div class="t">${leftoverLine(l)}</div><div class="d">${l.portions} portion${l.portions === 1 ? '' : 's'} left</div></div><button class="btn sm ghost" data-ate="${l.id}">Ate one</button></li>`).join('')}</ul></div>` : ''}
       ${fb ? flashCard(fb, true) : ''}
-      ${nudge ? `<a class="nudge" href="#/r/${nudge.r.id}"><span>${svg('reset')}</span><span>It's been <b>${nudge.days} days</b> since ${esc(nudge.r.title)}. Cook it again?</span></a>` : ''}
+      ${nudge ? `<a class="nudge" href="#/r/${nudge.r.id}"><span>${svg('reset')}</span><span>It's been <b>${nudge.days} days</b> since ${esc(nudge.r.title)}. Cook it again?</span></a>` : ''}`),
+      cats: `
       <div class="sec"><div class="sec-title">Categories</div>
         <div class="cats">${withRecipes.map((c, i) => `<a class="cat-tile r${(i % 4) + 1}" href="#/c/${c.slug}" style="background:${c.colour}">${img(c.tile, '')}
-          <div class="lbl"><b>${esc(c.name)}</b><span>${catNoun(c, c.items.length)}</span></div></a>`).join('')}</div></div>
-      ${spiceRackHTML()}${sauceShelfHTML()}
-      <div class="sec" id="favSec"><div class="sec-title">Favourites${favs.length > 4 ? `<span class="act">${favs.length}</span>` : ''}</div>
-        ${favs.length ? `<div class="favtiles">${favs.slice(0, 4).map((r) => `<a class="favtile" href="#/r/${r.id}">${r.image ? img(r.image, r.title) : placeholderArt(r)}<span class="ft">${esc(r.title)}</span>${isCoupleFav(r.id) ? `<i class="gh" title="Both of you love this">${svg('heart')}</i>` : ''}${state.signature === r.id ? '<i class="sg">★</i>' : ''}</a>`).join('')}</div>
-          ${favs.length > 4 ? `<div class="hrow" style="margin-top:10px">${favs.slice(4).map(miniCard).join('')}</div>` : ''}` : `<div class="empty">Tap the ♡ on a recipe and it'll live here.</div>`}</div>
-      ${rcook.length ? `<div class="sec"><div class="sec-title">Recently cooked</div><div class="rcook">${rcook.map(({ r, c }) => `<div class="rc"><a href="#/r/${r.id}" class="rc-a"><div class="im">${r.image ? img(thumb(r.image), '') : placeholderArt(r)}</div><div class="rc-t"><b>${esc(r.title)}</b><small>${hat(c.by, 14)}${esc(dayWord(c.date))}</small></div></a><button class="btn sm ghost" data-again="${r.id}" aria-label="Cook ${esc(r.title)} again">${svg('play')}Again</button></div>`).join('')}</div></div>` : ''}
-      ${row ? `<div class="sec"><div class="sec-title">Recipe of the week</div><a class="wkcard" href="#/r/${row.id}"><div class="im">${row.image ? img(thumb(row.image), '') : placeholderArt(row)}</div><div><small>Something new to try</small><b>${esc(row.title)}</b><span>${row.price} · ${row.total} min · ~${money(row.cost)}</span></div></a></div>` : ''}
-      ${recent.length ? `<div class="sec"><div class="sec-title">Recently viewed</div><div class="hrow">${recent.map(miniCard).join('')}</div></div>` : ''}
+          <div class="lbl"><b>${esc(c.name)}</b><span>${catNoun(c, c.items.length)}</span></div></a>`).join('')}</div></div>`,
+      spices: spiceRackHTML(), sauces: sauceShelfHTML(),
+      favs: favShelfHTML(favs),
+      cooked: `
+      ${rcook.length ? `<div class="sec"><div class="sec-title">Recently cooked</div><div class="rcook">${rcook.map(({ r, c }) => `<div class="rc"><a href="#/r/${r.id}" class="rc-a"><div class="im">${r.image ? img(thumb(r.image), '') : placeholderArt(r)}</div><div class="rc-t"><b>${esc(r.title)}</b><small>${hat(c.by, 14)}${esc(dayWord(c.date))}</small></div></a><button class="btn sm ghost" data-again="${r.id}" aria-label="Cook ${esc(r.title)} again">${svg('play')}Again</button></div>`).join('')}</div></div>` : ''}`,
+      week: `
+      ${row ? `<div class="sec"><div class="sec-title">Recipe of the week</div><a class="wkcard" href="#/r/${row.id}"><div class="im">${row.image ? img(thumb(row.image), '') : placeholderArt(row)}</div><div><small>Something new to try</small><b>${esc(row.title)}</b><span>${row.price} · ${row.total} min · ~${money(row.cost)}</span></div></a></div>` : ''}`,
+      viewed: `
+      ${recent.length ? `<div class="sec"><div class="sec-title">Recently viewed</div><div class="hrow">${recent.map(miniCard).join('')}</div></div>` : ''}`,
+      contents: `
       <details class="sec toc-fold"><summary class="sec-title">Contents<span class="act">${recipes.length} recipes</span></summary>
         ${withRecipes.map((c) => `<div class="toc-sec"><div class="sh"><span class="sq" style="background:${c.colour}"></span>${esc(c.name)}</div>
           ${c.items.map((r) => `<a href="#/r/${r.id}"><em>${pad2(r.num)}</em><span>${esc(r.title)}</span><i>${r.price}</i></a>`).join('')}</div>`).join('')}
         <p class="small muted" style="margin-top:10px">Christmas has its own tab from November 1 to December 31, and each holiday gets the same spot in its season; Acura’s treats live in her tab.</p>
-      </details>
-      <div class="sec guides"><h3>GUIDES</h3><div class="gl">
-        <a href="#/guide"><span>°</span>Safe temps</a><a href="#/guide"><span>❄</span>Thawing</a>
-        <a href="#/budget"><span>$</span>$350 month</a><a href="#/add"><span>+</span>Add a recipe</a><a href="#/story"><span>❦</span>Our story</a>
-        <a href="#/freezer"><span>❄</span>Freezer</a><a href="#/places"><span>✦</span>Places we love</a><a href="#/wish"><span>✧</span>Wish list</a><a href="#/scan"><span>▤</span>Scan receipt</a><a href="#/settings"><span>⚙</span>Settings</a></div></div>
-      ${holidayRecipes().length ? `<a class="holrow" href="#/holidays"><span>Holiday recipes</span><small>${HOLIDAYS.filter(([k]) => holidayRecipes(k).length).map((h) => h[1]).join(' · ')}</small>${svg('chevR')}</a>` : ''}`;
+      </details>`,
+      library: `<a class="librow" href="#/library"><span class="lb-ic">${svg('book')}</span><span><b>Kitchen Library</b><small>Spices, sauces, safe temps, thawing and more</small></span>${svg('chevR')}</a>
+      ${holidayRecipes().length ? `<a class="holrow" href="#/holidays"><span>Holiday recipes</span><small>${HOLIDAYS.filter(([k]) => holidayRecipes(k).length).map((h) => h[1]).join(' · ')}</small>${svg('chevR')}</a>` : ''}`,
+    };
+    const lay = homeLayout();
+    body = `
+      ${thanksCard()}${whatsNewCard()}${stripMoveCard()}${backupCard()}
+      ${plan ? tonightCard(plan) : pk ? `<div class="sec pick"><div class="pick-k">${esc(pickKicker(pk))}</div>
+        <a class="pick-card" href="#/r/${pk.id}"><div class="im">${pk.image ? img(pk.image, pk.title) : placeholderArt(pk)}</div>
+          <div class="pc-body"><div class="t">${esc(pk.title)}</div><div class="m">${pk.price} · ${pk.total} min · ~${money(pk.cost)} · start by ${fmtTime(startTime(pk, null))}</div></div></a>
+        <div class="pick-q"><span>${esc(turn)}'s pick tonight — sound good?</span><button class="turnbtn" id="turnBtn" aria-label="Switch whose turn">${svg('swap')}</button></div>
+        <div class="btnrow"><button class="btn ghost" id="pickNo">${svg('thumbDown')}Not tonight</button><button class="btn gold" id="pickYes">${svg('thumbUp')}Let's make it</button></div></div>` : ''}
+      <div class="quick"><button class="qt" id="randBtn">${svg('dice')}<span>Spin the wheel</span></button><button class="qt" id="canMake">${svg('pantry')}<span>What can we make?</span></button><button class="qt" id="ideasBtn">${svg('star')}<span>More ideas</span></button></div>
+      ${lay.order.filter((k) => !lay.hide.has(k)).map((k) => secs[k]).join('')}
+      <div class="arrange"><button class="linkbtn" id="arrangeBtn">${svg('grip')}Arrange Home</button></div>`;
   }
   const fc = filterCount();
   const dn = dateNightInfo();
@@ -3377,7 +3387,7 @@ function viewHome(partial) {
   $('#bkLater') && ($('#bkLater').onclick = () => { state.settings.backupSnooze = now() + DAYS(7); save(); redraw(); toast("I'll remind you next week"); });
   $('#recapX') && ($('#recapX').onclick = () => { state.recapSeen[lastMonthKey()] = now(); save(); redraw(); });
   $('#flashX') && ($('#flashX').onclick = (e) => { e.preventDefault(); state.flashSeen[todayISO()] = now(); save(); redraw(); });
-  bindRibbon(); bindKitchenTable(); bindShelves($('#homeBody')); bindOurDishCard(redraw);
+  bindRibbon(); bindKitchenTable(); bindShelves($('#homeBody')); bindHome20(); bindOurDishCard(redraw);
   $('#anX') && ($('#anX').onclick = () => { const a = annivSoon(); if (a) state.annivSeen[a.key] = now(); save(); redraw(); });
   $('#anPlan') && ($('#anPlan').onclick = () => { const a = annivSoon(); if (!a) return; const [, m, d] = state.settings.anniversary.split('-').map(Number); openDateNight({ date: isoOf(new Date(+a.key, m - 1, d)), recipeId: a.sug && a.sug.id }); });
   $('#tnCook') && ($('#tnCook').onclick = () => { ui.autoCook = tonightPlan().recipeId; go('#/r/' + ui.autoCook); });
@@ -3690,7 +3700,7 @@ function viewGrocery() {
       const rows = shown.filter((g) => aisleOf(g) === ak).sort((a, b) => a.checked - b.checked || a.name.localeCompare(b.name));
       if (!rows.length) return '';
       return `<div class="pgroup"><div class="gh">${esc(an)}<span>${rows.filter((g) => !g.checked).length} left</span></div><ul class="checklist glist">${rows.map((g) => grocRow(g, gd)).join('')}</ul></div>`;
-    }).join('') || '<div class="empty" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>' : `<div class="empty" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
+    }).join('') || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>' : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
     ${items.length ? `<div class="gsummary"><span>${done} checked</span><span style="display:flex;gap:8px"><button class="btn sm ghost" id="gClear" ${done ? '' : 'disabled style="opacity:.4"'}>Clear checked</button><button class="btn sm ghost" id="gAll">Clear all</button></span></div>
     <p class="small muted" style="margin-top:10px">Checking something off marks it “Have it” in the Pantry. Sorted by aisle.</p>` : ''}
     ${ui.instore ? forgotCard() : ''}
@@ -4018,7 +4028,7 @@ function openPickSignature() {
   const cookedIds = [...new Set(realDinners().map((c) => c.recipeId))].map(summary).filter(Boolean).filter((r) => !state.favourites[r.id]);
   const list = favs.concat(cookedIds);
   openSheet(`<h2>Our signature dish</h2><p class="sub">The one you'd make to impress — it gets a special spot and a gold badge.</p>
-    <div class="rlist" style="margin-top:10px">${list.map((x) => `<button class="rcard pick2" data-sig="${x.id}"><div class="im">${x.image ? img(thumb(x.image), x.title) : placeholderArt(x)}</div><div><div class="num">${esc(recipeTag(x))}${state.signature === x.id ? ' · ★ current' : ''}</div><div class="t">${esc(x.title)}</div></div></button>`).join('') || '<div class="empty">Favourite or cook a few recipes first.</div>'}</div>
+    <div class="rlist" style="margin-top:10px">${list.map((x) => `<button class="rcard pick2" data-sig="${x.id}"><div class="im">${x.image ? img(thumb(x.image), x.title) : placeholderArt(x)}</div><div><div class="num">${esc(recipeTag(x))}${state.signature === x.id ? ' · ★ current' : ''}</div><div class="t">${esc(x.title)}</div></div></button>`).join('') || '<div class="empty" data-art="heart">Favourite or cook a few recipes first.</div>'}</div>
     <div class="foot"><button class="btn" data-close>Cancel</button>${state.signature ? '<button class="btn" id="sigClear">Clear</button>' : ''}</div>`, (b) => {
     $$('[data-sig]', b).forEach((x) => (x.onclick = () => { closeSheet(); state.signature = x.dataset.sig; save(); checkMilestones(); router(); toast('Our signature dish ★'); }));
     $('#sigClear', b) && ($('#sigClear', b).onclick = () => { closeSheet(); setSignature(state.signature); router(); });
@@ -4240,7 +4250,7 @@ function viewUs() {
     </div>${pend.length ? `<div class="pendtt">${pend.map((t) => `<button data-tt="${t.recipeId}">${svg('thumbUp')}<span>Taste test waiting: <b>${esc(summary(t.recipeId).title)}</b> — reveal</span></button>`).join('')}</div>` : ''}</div>
     ${challengeCard()}
     ${badgeGrid()}
-    <div class="sec"><div class="sec-title">Our favourites</div>${favs.length ? `<div class="hrow">${favs.map((r) => `<a class="mini-card" href="#/r/${r.id}"><div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}${isCoupleFav(r.id) ? `<i class="gh">${svg('heart')}</i>` : ''}</div><div class="t">${esc(r.title)}</div><div class="m">${isCoupleFav(r.id) ? 'Both of you ♥' : (() => { const w = Object.keys(favWho(r.id)); return w.length ? esc(w[0]) + '’s favourite' : r.price + ' · ' + r.total + ' min'; })()}</div></a>`).join('')}</div><p class="small muted" style="margin-top:6px">Gold heart = you both love it. Tap the hats under “Who loves it” on a recipe.</p>` : '<div class="empty">Heart a recipe and it shows up here.</div>'}</div>
+    <div class="sec"><div class="sec-title">Our favourites</div>${favs.length ? `<div class="hrow">${favs.map((r) => `<a class="mini-card" href="#/r/${r.id}"><div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}${isCoupleFav(r.id) ? `<i class="gh">${svg('heart')}</i>` : ''}</div><div class="t">${esc(r.title)}</div><div class="m">${isCoupleFav(r.id) ? 'Both of you ♥' : (() => { const w = Object.keys(favWho(r.id)); return w.length ? esc(w[0]) + '’s favourite' : r.price + ' · ' + r.total + ' min'; })()}</div></a>`).join('')}</div><p class="small muted" style="margin-top:6px">Gold heart = you both love it. Tap the hats under “Who loves it” on a recipe.</p>` : '<div class="empty" data-art="heart">Heart a recipe and it shows up here.</div>'}</div>
     <div class="sec"><div class="sec-title">Photo memories</div>${photos.length ? `<div class="photos">${photos.map((p) => `<a class="ph" href="#/r/${p.rid}"><img src="${p.data}" alt="">${stampHTML(p, true)}<span>${esc(shortDate(p.date))}</span></a>`).join('')}</div>` : '<div class="empty">Add a photo from any recipe page after you cook it.</div>'}</div>
   </div>`);
   $('#tFlip').onclick = openCoinFlip;
@@ -4312,12 +4322,12 @@ function acListHTML(D, list, k) {
   const a = AC();
   return list.map((t) => { const n = Object.values(a.baked).filter((b) => b.treatId === t.id).length; const kc = treatKcal(t); return `<a class="ac-card" href="#/acura/t/${t.id}"><div class="im">${img(thumb(t.image), t.title)}${a.favs[t.id] ? `<i class="pf">${PAW()}</i>` : ''}${a.paws[t.id] ? '<i class="pa">Acura approves</i>' : ''}</div>
         <div class="ac-b"><b>${esc(t.title)}</b><span class="sub">${esc(t.subtitle)}</span><span class="meta">${t.prep + (t.cook || 0)} min${t.chill ? ' + freeze' : ''} · ${esc(t.makes)}${kc ? ` · ~${kc} kcal` : ''}</span>
-        <span class="tagrow">${t.tags.slice(0, 2).map((x) => `<i>${esc(x)}</i>`).join('')}${n ? `<i class="bk">${PAW('sm')}baked ×${n}</i>` : ''}</span></div></a>`; }).join('') || `<div class="empty">No treats here yet${k === 'favs' ? ' — tap the paw on a treat to save it' : ''}.</div>`;
+        <span class="tagrow">${t.tags.slice(0, 2).map((x) => `<i>${esc(x)}</i>`).join('')}${n ? `<i class="bk">${PAW('sm')}baked ×${n}</i>` : ''}</span></div></a>`; }).join('') || `<div class="empty" data-art="acura">No treats here yet${k === 'favs' ? ' — tap the paw on a treat to save it' : ''}.</div>`;
 }
 async function viewAcura() {
   setTop({ title: 'ACURA’S KITCHEN', right: `<button class="iconbtn" id="acProf" aria-label="Acura's profile">${svg('paw')}</button>` });
   const D = await loadAcura();
-  if (!D) { render('<div class="wrap"><div class="empty">Couldn’t load Acura’s treats — check your connection and try again.</div></div>'); return; }
+  if (!D) { render('<div class="wrap"><div class="empty" data-art="acura">Couldn’t load Acura’s treats — check your connection and try again.</div></div>'); return; }
   const a = AC(); const k = ui.acChip || 'all';
   const list = acOrder(D.treats.filter((t) => acMatch(t, k)));
   const fresh = freshBatches(D); const tb = treatBudget(); const today = todayISO(); const given = (a.given || {})[today] || 0;
@@ -4361,7 +4371,7 @@ async function viewAcura() {
 
 async function viewTreat(id) {
   const D = await loadAcura(); const t = D && D.treats.find((x) => x.id === id);
-  if (!t) { setTop({ title: 'ACURA’S KITCHEN', back: '#/acura' }); render('<div class="wrap"><div class="empty">That treat could not be found.</div></div>'); return; }
+  if (!t) { setTop({ title: 'ACURA’S KITCHEN', back: '#/acura' }); render('<div class="wrap"><div class="empty" data-art="acura">That treat could not be found.</div></div>'); return; }
   const a = AC(); const fav = !!a.favs[id]; const sid = 'acura-' + id; const ck = state.checks[sid] || { i: {}, s: {} };
   const lv = levelFor(sid, t); const tt = applyLevel(t, lv); const paw = !!a.paws[id]; // update 9: levels (dog-safe at every level), paw of approval
   setTop({ title: 'ACURA’S KITCHEN', back: '#/acura', right: `<button class="iconbtn fav pawfav ${fav ? 'on' : ''}" id="acFav" aria-label="Save to Acura's favourites">${svg('paw')}</button>` });
@@ -4518,7 +4528,7 @@ async function openPrepAhead() {
   openSheet(`<h2>Prep ahead</h2><p class="sub">What to thaw, marinate or get ready early for the dinners you've planned.</p>
     ${days.length ? days.map((d, i) => { const r = recipes[i]; const items = r ? prepItems(r) : []; return `<div class="card prepcard"><div class="pk">${esc(d.label.toUpperCase())}</div><a href="#/r/${d.id}" class="pt">${esc(summary(d.id).title)}</a>
       ${items.length ? `<ul class="tips">${items.map((t) => `<li>${tx(t)}</li>`).join('')}</ul>` : '<p class="small muted">Nothing to do ahead — just cook.</p>'}</div>`; }).join('')
-      : '<div class="empty">Plan tonight\'s dinner or the week (Grocery → Plan the week) and the prep list shows up here.</div>'}
+      : '<div class="empty" data-art="note">Plan tonight\'s dinner or the week (Grocery → Plan the week) and the prep list shows up here.</div>'}
     <div class="foot"><button class="btn primary" data-close>Got it</button></div>`);
 }
 
@@ -4638,7 +4648,7 @@ function openStaples() {
     b.innerHTML = `<h2>Our staples</h2><p class="sub">${edit ? 'Add or remove the things we buy every trip.' : 'The things we buy every trip — add them back in one tap.'}</p>
       ${edit ? `<ul class="cooked">${list.map((s, i) => `<li><div><div class="t">${esc(s.name)}</div></div><button class="del" data-sdel="${i}" aria-label="Remove ${esc(s.name)}">×</button></li>`).join('')}</ul>
         <div class="addrow"><input id="stNew" placeholder="Add a staple…" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="stAdd" aria-label="Add">${svg('plus')}</button></div>`
-      : list.length ? `<ul class="checklist">${list.map((s, i) => `<li data-st="${i}" class="${picks[i] ? 'done' : ''}"><span class="box">${CHECK}</span><span>${esc(s.name)}${onList(pantryKey(s.name)) ? '<span class="note small"> · already on the list</span>' : ''}</span></li>`).join('')}</ul>` : '<div class="empty">No staples yet — tap Edit to add some.</div>'}
+      : list.length ? `<ul class="checklist">${list.map((s, i) => `<li data-st="${i}" class="${picks[i] ? 'done' : ''}"><span class="box">${CHECK}</span><span>${esc(s.name)}${onList(pantryKey(s.name)) ? '<span class="note small"> · already on the list</span>' : ''}</span></li>`).join('')}</ul>` : '<div class="empty" data-art="shelf">No staples yet — tap Edit to add some.</div>'}
       <div class="foot"><button class="btn" id="stEdit">${edit ? 'Done editing' : 'Edit'}</button>${edit ? '' : `<button class="btn primary" id="stGo" ${n ? '' : 'disabled style="opacity:.4"'}>Add ${n} to the list</button>`}</div>`;
     $('#stEdit', b).onclick = () => { edit = !edit; picks = null; draw(b); };
     $$('[data-st]', b).forEach((li) => (li.onclick = () => { const i = +li.dataset.st; picks[i] = !picks[i]; li.classList.toggle('done', picks[i]); const k = picks.filter(Boolean).length; const g = $('#stGo', b); g.textContent = `Add ${k} to the list`; g.disabled = !k; g.style.opacity = k ? '' : '.4'; }));
@@ -4679,7 +4689,7 @@ function viewPlaces() {
     ${list.length ? `<div class="places">${list.map((p) => { const m = p.dish ? closestRecipe(p.dish) : null; return `<div class="card place" data-pl="${p.id}"><div class="pl-top"><b>${esc(p.name)}</b><button class="del" data-pldel="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></div>
       <div class="pl-d">${esc(longDate(p.date))}${p.by ? ' · ' + esc(p.by) : ''}</div>${p.dish ? `<p class="pl-dish">${esc(p.dish)}</p>` : ''}${p.note ? `<p class="pl-note">${esc(p.note)}</p>` : ''}
       ${p.dish ? m ? `<a class="pl-home" href="#/r/${m.id}">${svg('pot')}<span>Make it at home: <b>${esc(m.title)}</b></span>${svg('chevR')}</a>` : `<button class="linkbtn" data-plwish="${p.id}">${svg('star')}No close match yet — add “${esc(p.dish)}” to the wish list</button>` : ''}</div>`; }).join('')}</div>`
-      : '<div class="empty" style="margin-top:16px">Add the restaurant, the date and what you had. If it\'s something we can cook, the closest recipe in our book shows up.</div>'}</div>`);
+      : '<div class="empty" data-art="note" style="margin-top:16px">Add the restaurant, the date and what you had. If it\'s something we can cook, the closest recipe in our book shows up.</div>'}</div>`);
   $('#plAdd').onclick = openPlace;
   $$('[data-pldel]').forEach((b) => (b.onclick = () => withUndo('Place removed', () => { delete state.places[b.dataset.pldel]; }, viewPlaces)));
   $$('[data-plwish]').forEach((b) => (b.onclick = () => { const p = state.places[b.dataset.plwish]; const id = uid(); state.wish[id] = { id, text: p.dish, by: state.profile.me, date: todayISO(), at: now() }; save(); b.outerHTML = '<p class="small muted">On the wish list ♥</p>'; }));
@@ -5585,6 +5595,7 @@ async function router() {
     if (turn !== routing) return;
     let y = dir === 'back' || dir === 'tab' || dir === 'none' ? scrollMem[h] || 0 : 0;
     try { const sv = JSON.parse(sessionStorage.getItem('ok-scroll') || 'null'); if (sv && sv.h === h) { y = sv.y; } sessionStorage.removeItem('ok-scroll'); } catch (e) {}
+    if (ui.anchor) { const g = $(ui.anchor); const v = $('#view'); if (g && dir !== 'back') y = Math.max(0, g.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 8); ui.anchor = null; } // 2.0: a view can open at one of its sections
     vTo(y);
     markLoaded($('#view'));
     if (dir === 'turn') turnIn(); else if (dir !== 'none') animateView(dir);
@@ -5690,6 +5701,38 @@ function recapCard(rc, dismiss) {
 // tools/build_index.py reads and checks it). The top entry is the version shown at the foot of Settings, its id drives
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
+{
+ "name": "2.0 update · part 4",
+ "id": "u200d-2026-11",
+ "date": "2026-11-30",
+ "intro": "Home is calmer, and you can arrange it.",
+ "notes": [
+  [
+   "One headline",
+   "Home opens on tonight's plan or tonight's pick. Reminders and notes sit quietly together below it"
+  ],
+  [
+   "Arrange Home",
+   "At the bottom of Home, drag the sections into the order you like, or switch some off. It's saved on this phone only, so each of us can have our own"
+  ],
+  [
+   "A favourites shelf",
+   "Favourites are recipe cards on a wooden shelf you can scroll. Hold one, then slide it to a new spot"
+  ],
+  [
+   "The drawer",
+   "Pull down on the top bar, or tap the little gold line under it, for the Library, guide, freezer, wish list, places, our story and Settings"
+  ],
+  [
+   "Kitchen Library",
+   "Spices, sauces, safe temps, thawing, leftovers and the freezer, as books on one shelf"
+  ],
+  [
+   "Drawn empty pages",
+   "An empty list now shows a small drawing, like an empty shelf, a notepad or a sleeping pup"
+  ]
+ ]
+},
 {
  "name": "2.0 update · part 3",
  "id": "u200c-2026-11",
@@ -6920,6 +6963,138 @@ function bindQuick(root) {
   $$('[data-qb]', root).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); openBlendCard(b.dataset.qb); }));
 }
 
+// ---------------------------------------------------------------- the 2.0 update: Home (#9, #95, #3, #14, #15, #103)
+// #95: Home's sections in the order each of us likes. Saved on this phone only (ourkitchen.home), so Corey's and
+// Faith's phones can differ; a section added later slots in after its default neighbour.
+ICON.grip = '<path d="M5 8h14M5 12h14M5 16h14"/>';
+ICON.thermo = '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9v7"/><circle cx="12" cy="17.2" r="1.2"/>';
+const HOME_SECS = [['table', 'The Kitchen Table'], ['notes', 'Reminders & notes'], ['cats', 'Categories'], ['spices', 'Spice Rack'], ['sauces', 'Sauce Shelf'], ['favs', 'Favourites'], ['cooked', 'Recently cooked'], ['week', 'Recipe of the week'], ['viewed', 'Recently viewed'], ['contents', 'Contents'], ['library', 'Kitchen Library']];
+const HOME_KEY = 'ourkitchen.home';
+function homeLayout() {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(HOME_KEY)) || {}; } catch { o = {}; }
+  const known = HOME_SECS.map((x) => x[0]); const order = (Array.isArray(o.order) ? o.order : []).filter((k, i, a) => known.includes(k) && a.indexOf(k) === i);
+  known.forEach((k, i) => { if (!order.includes(k)) { const prev = known.slice(0, i).reverse().find((p) => order.includes(p)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, k); } });
+  return { order, hide: new Set((Array.isArray(o.hide) ? o.hide : []).filter((k) => known.includes(k))) };
+}
+function saveHomeLayout(order, hide) { try { localStorage.setItem(HOME_KEY, JSON.stringify({ order, hide: [...hide] })); } catch { /* private mode: keeps this visit only */ } }
+// #9: everything that isn't the headline sits quietly together below it
+function quietNotes(html) { return html.replace(/\s+/g, '') ? `<div class="sec quiet">${html}</div>` : ''; }
+// #3: favourites in our own order (state.favOrder); a new favourite goes to the front
+function favOrder(recipes) {
+  const o = state.favOrder || []; const rank = (id) => { const i = o.indexOf(id); return i < 0 ? -1 : i; };
+  return Object.entries(state.favourites).map(([id, t]) => [recipes.find((r) => r.id === id), t]).filter(([r]) => r)
+    .sort((a, b) => { const ra = rank(a[0].id), rb = rank(b[0].id); return ra < 0 || rb < 0 ? (ra < 0 && rb < 0 ? b[1] - a[1] : ra < 0 ? -1 : 1) : ra - rb; }).map(([r]) => r);
+}
+function favShelfHTML(favs) {
+  return `<div class="sec" id="favSec"><div class="sec-title">Favourites${favs.length > 1 ? '<span class="act fhint">Hold one to move it</span>' : ''}</div>
+    ${favs.length ? `<div class="favshelf"><div class="fs-row" id="favRow">${favs.map((r) => `<a class="fs-card" href="#/r/${r.id}" data-id="${r.id}"><span class="im">${r.image ? img(thumb(r.image), '') : placeholderArt(r)}</span><b>${esc(r.title)}</b>${isCoupleFav(r.id) ? `<i class="gh" title="Both of you love this">${svg('heart')}</i>` : ''}${state.signature === r.id ? '<i class="sg">★</i>' : ''}</a>`).join('')}</div></div>`
+      : `<div class="empty" data-art="heart">Tap the ♡ on a recipe and it'll live here, on our shelf.</div>`}</div>`;
+}
+// #3 and #95: press-and-drag to reorder a row or a list. The lifted item follows the finger; the others step aside.
+// hold > 0 = long press first (so a sideways swipe still scrolls the shelf); handle = only that part starts a drag.
+function dragSort(box, sel, { axis = 'y', hold = 0, handle = null, onDrop }) {
+  let it = null, st = null;
+  const P = (e) => { const p = e.touches ? e.touches[0] : e; return { x: p.clientX, y: p.clientY }; };
+  const off = () => { const m = /translate[XY]\((-?[\d.]+)px/.exec(it.style.transform); return m ? +m[1] : 0; };
+  const nat = (el) => { const r = el.getBoundingClientRect(); return (axis === 'x' ? r.left : r.top) - (el === it ? off() : 0); };
+  const place = (d) => { it.style.transform = `translate${axis.toUpperCase()}(${d}px) scale(1.04)`; };
+  const lift = () => { if (!it) return; st.on = true; it.classList.add('lift'); box.classList.add('sorting'); place(0); };
+  const end = () => {
+    if (!it) return; clearTimeout(st.t);
+    if (st.on) { it.classList.remove('lift'); box.classList.remove('sorting'); it.style.transform = ''; const el = it; const stop = (e) => { e.preventDefault(); e.stopPropagation(); }; el.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => el.removeEventListener('click', stop, { capture: true }), 400); onDrop([...box.querySelectorAll(sel)].map((x) => x.dataset.id)); }
+    it = null; st = null;
+  };
+  const begin = (e) => {
+    if (e.type === 'pointerdown' && (e.pointerType === 'touch' || e.button)) return;
+    const h = e.target.closest(handle || sel); const el = h && h.closest(sel); if (!el || !box.contains(el)) return;
+    const p = P(e); it = el; st = { x: p.x, y: p.y, shift: 0, on: false };
+    if (hold) st.t = setTimeout(lift, hold); else { if (e.cancelable) e.preventDefault(); lift(); }
+  };
+  const move = (e) => {
+    if (!it) return; const p = P(e);
+    if (!st.on) { if (Math.abs(p.x - st.x) + Math.abs(p.y - st.y) > 8) end(); return; }
+    if (e.cancelable) e.preventDefault();
+    place((axis === 'x' ? p.x - st.x : p.y - st.y) - st.shift);
+    const r = it.getBoundingClientRect(); const mid = axis === 'x' ? r.left + r.width / 2 : r.top + r.height / 2;
+    const sibs = [...box.querySelectorAll(sel)].filter((x) => x !== it);
+    const nx = sibs.find((x) => { const b = x.getBoundingClientRect(); return mid < (axis === 'x' ? b.left + b.width / 2 : b.top + b.height / 2); });
+    const cur = sibs.find((x) => it.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (nx !== cur) {
+      const before = nat(it); if (nx) nx.before(it); else sibs[sibs.length - 1].after(it);
+      st.shift += nat(it) - before; place((axis === 'x' ? p.x - st.x : p.y - st.y) - st.shift);
+    }
+    if (axis === 'x' && box.scrollWidth > box.clientWidth) { const b = box.getBoundingClientRect(); if (p.x < b.left + 30) box.scrollLeft -= 6; else if (p.x > b.right - 30) box.scrollLeft += 6; }
+  };
+  box.addEventListener('touchstart', begin, { passive: true }); box.addEventListener('touchmove', move, { passive: false });
+  box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+  box.addEventListener('pointerdown', begin);
+  const pm = (e) => { if (e.pointerType !== 'touch') move(e); }; const pu = (e) => { if (e.pointerType !== 'touch') end(); };
+  window.addEventListener('pointermove', pm); window.addEventListener('pointerup', pu);
+  box.addEventListener('contextmenu', (e) => { if (it) e.preventDefault(); });
+  return () => { window.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu); };
+}
+let homeDragOff = null;
+function bindHome20() {
+  if (homeDragOff) { homeDragOff(); homeDragOff = null; }
+  const row = $('#favRow');
+  if (row) homeDragOff = dragSort(row, '.fs-card', { axis: 'x', hold: 420, onDrop: (ids) => { state.favOrder = ids; save(); } });
+  $('#arrangeBtn') && ($('#arrangeBtn').onclick = openArrange);
+}
+function openArrange() {
+  const lay = homeLayout(); const name = Object.fromEntries(HOME_SECS);
+  openSheet(`<h2>Arrange Home</h2><p class="sub">Drag ≡ to move a section; switch one off to hide it. Saved on this phone only.</p><div class="arr">
+    <ul class="arr-list" id="arrList">${lay.order.map((k) => `<li data-id="${k}"><span class="dh" aria-label="Move">${svg('grip')}</span><span class="an">${esc(name[k])}</span><span class="switch"><input type="checkbox" aria-label="Show ${esc(name[k])}" data-hs="${k}" ${lay.hide.has(k) ? '' : 'checked'}><i></i></span></li>`).join('')}</ul>
+    <div class="btnrow" style="margin-top:14px"><button class="btn ghost" id="arrReset">Reset</button><button class="btn gold" id="arrDone">Done</button></div></div>`);
+  const list = $('#arrList'); const cur = () => [...list.children].map((x) => x.dataset.id);
+  const hidden = () => new Set($$('[data-hs]', list).filter((c) => !c.checked).map((c) => c.dataset.hs));
+  const off = dragSort(list, 'li', { axis: 'y', handle: '.dh', onDrop: (ids) => saveHomeLayout(ids, hidden()) });
+  $$('[data-hs]', list).forEach((c) => (c.onchange = () => saveHomeLayout(cur(), hidden())));
+  const done = () => { off(); closeSheet(); viewHome(); };
+  $('#arrDone').onclick = done;
+  $('#arrReset').onclick = () => { try { localStorage.removeItem(HOME_KEY); } catch { /* nothing saved */ } off(); closeSheet(); viewHome(); toast('Home is back to the usual order'); };
+}
+// #14: pull down on the header (or tap its little grip) for every tucked-away spot, as small drawn cards
+function drawerItems() {
+  return [['#/library', 'book', 'Kitchen Library'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
+    ['#/scan', 'camera', 'Scan a receipt'], ['#/add', 'plus', 'Add a recipe'], ...(holidayRecipes().length ? [['#/holidays', 'calendar', 'Holiday recipes']] : []), ['#/settings', 'gear', 'Settings']];
+}
+function openDrawer() {
+  if ($('#drawer') || document.body.classList.contains('book') || !$('#sheetWrap').hidden) return;
+  const d = document.createElement('div'); d.id = 'drawer';
+  d.innerHTML = `<div class="dr-scrim"></div><div class="dr-panel" role="dialog" aria-label="More places"><div class="dr-k">Around the kitchen</div><div class="dr-grid">${drawerItems().map(([h, ic, t]) => `<a class="dr-card" href="${h}"><span class="dr-ic">${svg(ic)}</span><b>${t}</b></a>`).join('')}</div><button class="dr-grip" aria-label="Close"></button></div>`;
+  document.body.appendChild(d);
+  const close = () => { if (!d.isConnected || d.classList.contains('closing')) return; d.classList.remove('open'); d.classList.add('closing'); setTimeout(() => d.remove(), reducedMotion() ? 0 : 240); window.removeEventListener('hashchange', close); };
+  d.querySelector('.dr-scrim').onclick = close; d.querySelector('.dr-grip').onclick = close;
+  d.querySelectorAll('.dr-card').forEach((a) => a.addEventListener('click', () => setTimeout(close, 0)));
+  let y0 = null; const pn = d.querySelector('.dr-panel');
+  pn.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+  pn.addEventListener('touchmove', (e) => { if (y0 != null && y0 - e.touches[0].clientY > 40) { y0 = null; close(); } }, { passive: true });
+  window.addEventListener('hashchange', close);
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('open')));
+}
+(function bindDrawerPull() {
+  const tb = document.getElementById('topbar'); if (!tb) return;
+  let s = null;
+  tb.addEventListener('touchstart', (e) => { s = e.target.closest('a,button') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  tb.addEventListener('touchmove', (e) => { if (!s) return; const dy = e.touches[0].clientY - s.y, dx = Math.abs(e.touches[0].clientX - s.x); if (dy > 28 && dy > dx * 1.5) { s = null; openDrawer(); } }, { passive: true });
+  const g = document.getElementById('drawerGrip'); if (g) g.onclick = openDrawer;
+})();
+// #15: the reference shelf: spices, sauces and the kitchen basics in one place
+function viewLibrary() {
+  setTop({ title: 'KITCHEN LIBRARY', back: '#/' });
+  const nb = visibleRecipes().filter((r) => r.category === 'spice-blends').length;
+  const books = [
+    ['#/c/spice-blends', 'Spices', `${nb} blends`, 'b1', '<img src="assets/shelf/jar-03.webp" alt="" class="lb-jar"><img src="assets/shelf/jarcap-03.webp" alt="" class="lb-jar">'],
+    ['#/sauces', 'Sauces', `${SAUCES ? SAUCES.sauces.length : 33} sauces & dips`, 'b2', '<img src="assets/shelf/bottle-ranch.webp" alt="" class="lb-btl"><img src="assets/shelf/cap-ranch.webp" alt="" class="lb-btl">'],
+    ['#/guide/temps', 'Safe temps', 'Done, every time', 'b3', svg('thermo')],
+    ['#/guide/thaw', 'Thawing', 'Fridge, water, microwave', 'b4', svg('thaw')],
+    ['#/guide/leftovers', 'Leftovers', 'Keep, freeze, reheat', 'b5', svg('bowl')],
+    ['#/freezer', 'Freezer', 'What we have frozen', 'b6', svg('snow')]];
+  render(`<div class="wrap library"><div class="kicker">The reference shelf<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Kitchen Library</h1>
+    <p class="lead" style="margin-top:6px">Spices, sauces and the kitchen basics, all on one shelf.</p>
+    <div class="lb-shelf">${books.map(([h, t, sub, c, art]) => `<a class="lb-book ${c}" href="${h}"><span class="lb-art">${art}</span><b>${t}</b><small>${sub}</small></a>`).join('')}</div>
+    <a class="librow" href="#/guide" style="margin-top:18px"><span class="lb-ic">${svg('coin')}</span><span><b>The $350 month</b><small>How the budget works, in the guide</small></span>${svg('chevR')}</a></div>`);
+}
 // ---------------------------------------------------------------- cook mode: finish two dishes together (#37)
 function remainingMin(d) { return d.r.steps.slice(d.i).reduce((a, st) => a + (st.timer ? Math.min(st.timer, 240) : 3), 0); }
 function alignHTML(sess) {

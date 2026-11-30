@@ -415,6 +415,16 @@ exactly 812pt although the image continues.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
 
+## 2.0 update · part 4 — Home: headline, arrange, favourites shelf, drawer, library, empty art (2026-11-30)
+- Ideas #9, #95, #3, #14, #15, #103. viewHome (not searching) = system cards → the headline (tonightCard or the pick + quick buttons) → `secs[k]` for each key of `homeLayout().order` not hidden → "Arrange Home". Section keys/labels: `HOME_SECS`. The anniversary, our dish, recap, year, prep/weather/Friday/use-it-up nudges, fridge leftovers, flashback and cook-again sit in one `quietNotes()` block.
+- #95: `homeLayout()` / `saveHomeLayout()` use the separate localStorage key `ourkitchen.home` ({order, hide}) so it's per phone and not in backups; unknown keys are dropped and new sections slot in after their default neighbour. `openArrange()` sheet: drag ≡ (handle) + a switch per section; Reset removes the key.
+- `dragSort(box, sel, {axis, hold, handle, onDrop})`: one shared press-and-drag reorder (touch events with preventDefault once lifted, pointer events for mouse). The lifted item follows the finger and others step aside; the click right after a drag is swallowed on that item only.
+- #3: `favShelfHTML()` + `favOrder()`; new additive key `state.favOrder` (ids in shelf order; favourites not in it go first, newest first). Long press 420 ms lifts a card.
+- #14: `openDrawer()` (top panel, 3-column cards from `drawerItems()`); opened by a downward swipe on `#topbar` (`bindDrawerPull`) or the `#drawerGrip` button added to index.html. Closes on scrim, grip, swipe up, a card or any route change. Calm = no slide.
+- #15: `#/library` → `viewLibrary()` (six cloth-bound "books": Spices, Sauces, Safe temps, Thawing, Leftovers, Freezer). The Home GUIDES box was replaced by the `.librow` (Library) row + the holiday row. Guide sections have ids (`g-temps`, `g-thaw`, `g-leftovers`, `g-money`) and `#/guide/<sec>` opens at that section through the new `ui.anchor` hook in router (computed before `vTo`).
+- #103: `assets/empty/{plate,shelf,note,heart,acura}.svg` (source `/workspace/cookbook/art20/empty/`), shown by `.empty::before`; `data-art` picks one (plate is the default).
+- Test: `pwtest/t20d.mjs` (4 widths/themes incl. Bigger text and Calm: headline first, long-press reorder saved and a tap still opens, Arrange drag + hide saved to ourkitchen.home only, drawer, library books + art, guide anchor, empty art, no overflow, ourkitchen.v1 keeps every key).
+
 ## 2.0 update · part 3 — the recipe page as a recipe card (2026-11-29)
 - Ideas #23, #27, #30, #31, #33, #36, #39, #62. viewRecipe's top is now `.r-top`: the photo, then `.r-head.rc23` (lined card, gold hairline, -0.6° tilt, drawn `.clip`) overlapping it by ~46px. The stamp moved to the photo's top-right so the card doesn't hide it.
 - `pageNo(id)` = (chapter index + 1) × 100 + recipe number ("p. 122"); `recipeTag(s)` = label + page, used on `rcard`, the pick lists and the cook-mode sheet heads. Search: "p 122" / "page 122" matches only that page.
