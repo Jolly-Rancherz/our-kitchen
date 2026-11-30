@@ -50,7 +50,7 @@ svg{display:block}
 
 /* ---------- top bar ---------- */
 #topbar{position:sticky;top:0;z-index:50;background:var(--bar);color:var(--bar-ink);padding:calc(var(--sat) + 6px) 10px 9px;display:grid;grid-template-columns:72px 1fr 72px;align-items:center;border-bottom:2px solid var(--gold)}
-.tb-title{text-align:center;font-family:"Cinzel";font-weight:600;font-size:.82rem;letter-spacing:.24em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-title{text-align:center;font-family:"Cinzel";font-weight:600;font-size:.82rem;letter-spacing:.24em;line-height:1.3;overflow-wrap:anywhere;min-width:0}
 .tb-title .h{color:var(--gold-soft);font-size:.7rem;vertical-align:1px}
 .tb-left{display:flex;justify-content:flex-start}.tb-right{display:flex;justify-content:flex-end;gap:2px}
 .iconbtn{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:2px;color:var(--bar-ink)}
@@ -765,7 +765,7 @@ body.kb #tabbar{display:none}
 .rc:last-child{border-bottom:0}
 .rc-a{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;min-width:0}
 .rc .im{aspect-ratio:4/3;overflow:hidden;background:var(--tile1)}.rc .im img{width:100%;height:100%;object-fit:cover}
-.rc-t{min-width:0}.rc-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:600;font-size:.94rem;line-height:1.2;overflow:hidden}
+.rc-t{min-width:0}.rc-t b{display:block;font-weight:600;font-size:.94rem;line-height:1.2;overflow-wrap:anywhere}
 .rc-t small{display:flex;align-items:center;gap:5px;font-size:.74rem;color:var(--muted);margin-top:3px}
 .wkcard{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;background:var(--card);border:1.25px solid var(--line-gold)}
 .wkcard .im{aspect-ratio:4/3;overflow:hidden;background:var(--tile1)}.wkcard .im img{width:100%;height:100%;object-fit:cover}
@@ -1147,7 +1147,7 @@ button.nudge{width:100%;text-align:left;border:0;font:inherit}
 .upnote{font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--kicker);border:1px solid var(--line-gold);padding:1px 5px;margin-left:4px}
 .cooked.prices b{font-family:"Cinzel";font-weight:700}
 /* #65 #70 cook mode */
-#cook .cnext{margin-top:8px;padding:8px 0 2px;border-top:1px solid rgba(246,240,228,.18);font-size:.86rem;line-height:1.3;color:rgba(246,240,228,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cook .cnext{margin-top:8px;padding:8px 0 2px;border-top:1px solid rgba(246,240,228,.18);font-size:.86rem;line-height:1.3;color:rgba(246,240,228,.72);}
 #cook .cnext span{font-family:"Cinzel";font-size:.62rem;letter-spacing:.16em;color:var(--gold-soft);margin-right:8px}
 #cook .cnext b{font-weight:600;color:#F6F0E4}
 #cook .cbody p.cnotes{font-family:"Instrument Serif";font-style:italic;font-size:1.1rem;line-height:1.3;margin-top:10px;color:var(--gold-soft)}
@@ -1393,7 +1393,7 @@ body.acura #alarm{background:#4A2A1A}
 #alarm .al-ic svg{width:26px;height:26px;fill:none;stroke:var(--gold-soft);stroke-width:1.8}
 #alarm .al-t{flex:1;min-width:0}
 #alarm .al-t b{display:block;font-family:"Cinzel";font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
-#alarm .al-t small{display:block;font-size:.85rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#alarm .al-t small{display:block;font-size:.85rem;opacity:.85;overflow-wrap:anywhere}
 #cook .csound{display:flex;align-items:center;gap:6px;margin:10px auto 0;font-size:.82rem;opacity:.85}
 #cook .csound svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
 /* #100 paw of approval */
@@ -2151,7 +2151,7 @@ html[data-theme="dark"] .r-head.rc23{background-color:#262D63;background-image:r
 .lvbar button:nth-child(2){z-index:1}
 .lvbar button:nth-child(3){transform:rotate(2.2deg) translateX(-5px)}
 .lvbar button.on{z-index:2;transform:translateY(-4px);background:var(--tile1);border-color:var(--tile1)}
-.lvbar i{font-style:normal;font-size:.68rem;line-height:1.2;color:var(--ink2);text-align:center;min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lvbar i{font-style:normal;font-size:.68rem;line-height:1.2;color:var(--ink2);text-align:center;min-height:2.4em;display:block;overflow-wrap:anywhere}
 .lvbar button.on i{color:#F6F0E4}
 html.calm .lvbar button{transform:none!important}
 /* #62 heat dial, #31 margin notes */
@@ -2187,7 +2187,7 @@ html.calm .box svg{transition:none}
 .fs-card:nth-child(3n+2){transform:rotate(1.1deg)}
 .fs-card .im{display:block;aspect-ratio:1/0.82;overflow:hidden;background:var(--tile1);border-radius:2px}
 .fs-card .im img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
-.fs-card b{display:block;margin-top:7px;font-family:"Cinzel";font-weight:700;font-size:.7rem;line-height:1.18;letter-spacing:.02em;min-height:2.36em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fs-card b{display:block;margin-top:7px;font-family:"Cinzel";font-weight:700;font-size:.7rem;line-height:1.18;letter-spacing:.02em;min-height:2.36em;overflow-wrap:anywhere}
 .fs-card .gh{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;border:1.25px solid var(--gold)}
 .fs-card .gh svg{width:13px;height:13px;fill:var(--gold);stroke:var(--gold-deep);stroke-width:1}
 .fs-card .sg{position:absolute;top:10px;left:10px;font-style:normal;background:var(--gold);color:var(--navy);font-size:.76rem;font-weight:700;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
@@ -2311,7 +2311,7 @@ html[data-theme="dark"] .eatfirst li.due .ef-n small{color:#E0A070}
 html[data-theme="dark"] .z-fridge{background:linear-gradient(180deg,#C9D3DC,#B4C1CC)}
 html[data-theme="dark"] .z-freezer{background:linear-gradient(180deg,#BCCBD8,#A6B8C8)}
 .ptok{height:90px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:0 0 6px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;min-width:0}
-.ptok span{font-size:.64rem;font-weight:600;line-height:1.1;text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.2em}
+.ptok span{font-size:.64rem;font-weight:600;line-height:1.1;text-align:center;max-width:100%;display:block;overflow-wrap:anywhere;min-height:2.2em}
 .pc{position:relative;display:block;width:26px;height:34px;border:1.6px solid #2B2433;background:rgba(255,255,255,.65);overflow:hidden;border-radius:3px}
 .fl{position:absolute;left:0;right:0;bottom:0;height:var(--f,0%);background:var(--c,#C9A24A)}
 .lv-lots .pc{--f:92%}.lv-have .pc{--f:62%}.lv-low .pc{--f:22%}.lv-out .pc{--f:0%;border-style:dashed;opacity:.7}
@@ -2373,7 +2373,7 @@ body.cooking .thumbcook,body.book .thumbcook{display:none}
 .cv-body{position:absolute;z-index:1;left:14px;right:14px;bottom:14px;display:grid;gap:3px;min-width:0}
 .cv-body small{font-family:var(--f-title);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft)}
 .cv-body b{font-family:var(--f-lead);font-weight:400;font-size:1.65rem;line-height:1.05;overflow-wrap:anywhere}
-.cv-body em{font-size:.86rem;opacity:.9;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cv-body em{display:block;font-size:.86rem;opacity:.9;overflow-wrap:anywhere}
 .cv-stamp{justify-self:start;transform:rotate(-2deg);margin-bottom:3px;border:2px solid var(--gold);color:var(--gold-soft);border-radius:4px;padding:3px 8px;font-family:var(--f-title);font-style:normal;font-weight:700;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;background:rgba(18,16,46,.55)}
 /* #11 + #78 the fridge door: a pinned note and a hanging sign */
 .door{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}

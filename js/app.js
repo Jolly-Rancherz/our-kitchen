@@ -1084,9 +1084,12 @@ async function shareImage(r, s, f, sv) {
   g.fillStyle = navy; g.fillRect(80, y, W - 160, 3); y += 54;
   g.fillStyle = ink; g.font = '400 30px Outfit';
   const items = r.groups.flatMap((gr) => gr.items).map((it) => ingLine({ ...it, note: null, optional: false }, f, false).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"') + (it.optional ? ' (optional)' : ''));
-  const lh = Math.min(46, Math.floor((H - 200 - y) / Math.max(1, items.length)));
-  items.forEach((t, i) => { const yy = y + i * lh; g.fillStyle = gold; g.fillRect(80, yy - 13, 11, 11); g.fillStyle = ink; let txt = t; while (g.measureText(txt).width > W - 200 && txt.length > 4) txt = txt.slice(0, -2); if (txt !== t) txt = txt.trim() + '…'; g.fillText(txt, 106, yy); });
-  g.fillStyle = plum; g.font = 'italic 34px "Instrument Serif"'; g.fillText(`${r.steps.length} easy steps — full method in Our Kitchen`, 80, Math.min(H - 130, y + items.length * lh + 30));
+  // the run-through: every ingredient wraps (never cut with an ellipsis); the type steps down until the list fits the card
+  let fz = 30, wrapped, lh;
+  for (; fz >= 18; fz -= 2) { g.font = `400 ${fz}px Outfit`; lh = Math.round(fz * 1.45); wrapped = items.map((t) => pcLines(g, t, W - 200)); if (wrapped.reduce((a, l) => a + l.length, 0) * lh <= H - 220 - y) break; }
+  let yy = y; wrapped.forEach((ls) => { g.fillStyle = gold; g.fillRect(80, yy - Math.round(fz * 0.45), 11, 11); g.fillStyle = ink; ls.forEach((l) => { g.fillText(l, 106, yy); yy += lh; }); });
+  const listEnd = yy;
+  g.fillStyle = plum; g.font = 'italic 34px "Instrument Serif"'; g.fillText(`${r.steps.length} easy steps — full method in Our Kitchen`, 80, Math.min(H - 130, listEnd + 10));
   g.fillStyle = navy; g.fillRect(0, H - 90, W, 90); g.fillStyle = cream; g.font = 'italic 34px "Instrument Serif"'; g.textAlign = 'center'; g.fillText('from Our Kitchen ♥  recipes we love', W / 2, H - 34);
   const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
   const file = new File([blob], slug(r.title) + '.png', { type: 'image/png' });
@@ -2916,7 +2919,7 @@ function openCook(r, s, f) {
         ${st.timer ? `<button class="timer ${myT ? 'run' : ''}" id="cTimer">${svg('timer')}<span id="cTimerTxt" ${myT ? `data-tleft="${myT.id}"` : ''}>${myT ? fmtSec(myT.left) : 'Start ' + st.timer + ' min timer'}</span></button><button class="linkbtn csound" id="cSound">${svg('speaker')}Alarm: ${esc((CHIMES[state.settings.chime] || CHIMES.bell)[0])}</button>${myT && myT.left > 180 ? waitTip(rr, d.i) : ''}` : ''}`}
         ${sess.showIngs ? '' : `${stepArt(st, true)}${stepPhotoHTML(d.s.id, d.i)}<button class="rescue" id="cRescue">${svg('heart')}<span>Something going wrong? We can fix it</span></button>`}
         ${sess.hands ? `<p class="handshint">${sess.rec ? 'Listening — say “next”, “back” or “repeat”. ' : ''}Tap anywhere on the right for next, the left for back.</p>` : ''}</div>
-      ${!sess.showIngs && !last ? `<div class="cnext"><span>NEXT</span><b>${esc(rr.steps[nm].title)}</b> — ${esc(rr.steps[nm].text.split(/(?<=\.)\s/)[0])}</div>` : ''}
+      ${!sess.showIngs && !last ? `<div class="cnext"><span>NEXT</span><b>${esc(rr.steps[nm].title)}</b></div>` : ''}
       ${others.length ? `<div class="ttray">${others.map((t) => `<button data-tgo="${t.id}"><b data-tleft="${t.id}">${fmtSec(t.left)}</b><span>${t.label ? esc(short(t.label)) : esc(short(t.dish)) + ' · step ' + (t.step + 1)}</span></button>`).join('')}</div>` : ''}
       <div class="cnav"><button class="btn" id="cPrev" ${d.i === 0 ? 'disabled style="opacity:.35"' : ''}>Back</button><button class="btn gold" id="cNext">${last ? (more ? 'Next dish' : 'Done ♥') : 'Next step'}</button></div>
       <div class="cfoot"><span class="cfl"><button class="linkbtn" id="cNight">${nightOn(sess) ? 'Night light off' : 'Night light'}</button>${sess.dishes.length < 2 ? '<button class="linkbtn" id="cAdd">+ Cook a second dish</button>' : ''}${togetherLanes(rr) && !tg ? '<button class="linkbtn" id="cTg">Cook together</button>' : ''}</span><span class="awake">${wakeLock ? 'Screen will stay awake while cooking' : ''}</span></div>`;
@@ -3501,7 +3504,10 @@ function wheelSVG(segs) {
     const a0 = (i * 360) / n, a1 = ((i + 1) * 360) / n; const [x0, y0] = pt(a0, R); const [x1, y1] = pt(a1, R);
     return `<path d="M${C} ${C}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${cols[i % 4]}" stroke="var(--gold)" stroke-width="1.2"/>`;
   }).join('');
-  const labels = segs.map((s, i) => { const c = ((i + 0.5) * 360) / n; let t = s.title; if (t.length > 17) t = t.slice(0, 16).trim() + '…'; return `<text transform="rotate(${(c - 90).toFixed(1)} ${C} ${C})" x="${C + 26}" y="${C}" class="wl">${esc(t)}</text>`; }).join('');
+  // the run-through: a long name wraps onto a second (and third) line in the slice, a little smaller, never cut with an ellipsis
+  const wlLines = (t) => { const out = []; let line = ''; t.split(' ').forEach((w) => { const x = line ? line + ' ' + w : w; if (x.length > 17 && line) { out.push(line); line = w; } else line = x; }); if (line) out.push(line); return out; };
+  const labels = segs.map((s, i) => { const c = ((i + 0.5) * 360) / n; const ls = wlLines(s.title.replace(/\s+(with|and|&)\s+.*$/i, '')); const fz = ls.length === 1 ? 11.5 : ls.length === 2 ? 10 : 8.6; const lh = fz * 1.1;
+    return `<text transform="rotate(${(c - 90).toFixed(1)} ${C} ${C})" x="${C + 26}" y="${C}" class="wl" style="font-size:${fz}px">${ls.map((l, k) => `<tspan x="${C + 26}" dy="${k ? lh : -((ls.length - 1) * lh) / 2}">${esc(l)}</tspan>`).join('')}</text>`; }).join('');
   return `<svg viewBox="0 0 300 300" class="wheel-svg"><g id="wheelG">${body}${labels}<circle cx="${C}" cy="${C}" r="20" fill="var(--bg)" stroke="var(--gold)" stroke-width="2"/></g><circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--gold)" stroke-width="3"/></svg>`;
 }
 function openRandom() {
@@ -5548,7 +5554,7 @@ function setRecipeLevel(id, k) { (ui.lv || (ui.lv = {}))[id] = k; if (k === 'cla
 function lvShort(r, k, treat) {
   if (k === 'classic') return 'As written';
   const n = ((r.levels || {})[k] || {}).note || ''; const first = n.split(/[;.]/)[0].trim();
-  return first.length > 46 ? first.slice(0, 44).replace(/\s+\S*$/, '') + '…' : first;
+  return first; // wraps in full (never cut short with an ellipsis)
 }
 function levelBar(r, id, lv, treat) {
   if (!hasLevels(r)) return '';
