@@ -3331,10 +3331,13 @@ function maybeApplyUpdate() {
 }
 function initSW() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
-  navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then((reg) => {
+  // 2.2.1: register once the page has loaded, so a first-ever install (which saves every picture for offline) never
+  // competes with the pictures on the screen you just opened
+  const reg0 = () => navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then((reg) => {
     swReg = reg; reg.update().catch(() => {});
     setInterval(() => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); }, 20 * 60e3);
   }).catch(() => {});
+  if (document.readyState === 'complete') reg0(); else addEventListener('load', reg0, { once: true });
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController) return; updatePending = true; maybeApplyUpdate(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') { if (swReg) swReg.update().catch(() => {}); } // check only
@@ -6429,6 +6432,22 @@ function recapCard(rc, dismiss) {
 // tools/build_index.py reads and checks it). The top entry is the version shown at the foot of Settings, its id drives
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
+{
+ "name": "2.2.1 update",
+ "id": "u221-2026-11",
+ "date": "2026-11-30",
+ "intro": "Faster updates and a lighter first load.",
+ "notes": [
+  [
+   "Updates download only what changed",
+   "The app keeps its pictures, fonts and icons between updates and only fetches the ones that actually changed, instead of re-downloading everything (about 23 MB) each time."
+  ],
+  [
+   "A smoother first open",
+   "Saving everything for offline now waits until the page you opened has finished loading, so its pictures come in first."
+  ]
+ ]
+},
 {
  "name": "2.2 update",
  "id": "u220-2026-11",

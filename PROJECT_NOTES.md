@@ -416,6 +416,13 @@ exactly 812pt although the image continues.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
 
+## 2.2.1 update (2026-11-30) — speed and smoothness pass (UPDATES id u221-2026-11)
+- sw.js: pictures/fonts/icons (assets/, fonts/, icons/) now live in a long-lived cache `ok-media`, keyed `url?v=<sha1[:8]>`; build_index writes the `/*MEDIA*/{url: hash}/*ENDMEDIA*/` map, and PRECACHE holds only the shell (index, css, js, manifest, recipe json). Install fetches only media whose hash isn't cached; activate prunes media keys no longer listed. Before, every release re-downloaded all ~23.5 MB (cache:'reload' on 668 files). Verified with a SW test (swtest.mjs): install 163 shell + 505 media, offline render OK, a one-picture change fetches exactly 1 media file. The first update after 2.2.1 still fetches everything once (new cache).
+- build_index: skips dotfiles (".gitignore" was precached; a worktree's ".git" file was too).
+- initSW registers after window load, so the first-ever install doesn't compete with on-screen images.
+- Measured and clean (no change needed): scroll frames (p95 17 ms, 4x CPU throttle) on Home, chapter, recipe, pantry, grocery, Us, Christmas, Settings; route/tab/sheet frames; CLS 0; heap ~10 MB stable over 7 route cycles (DOM retention is bounded: each view keeps only its last render via runObs/homeDragOff); no 4xx over all 172 routes; axe 0 issues.
+- Left as is on purpose: document-level non-passive touchmove for edge-swipe back and pull-to-refresh (needed to preventDefault; arming them lazily risks the gesture on iOS).
+
 ## 2.2 update (2026-11-30) — published-cookbook edition (UPDATES id u220-2026-11)
 - CSS only (one layer at the end of css/app.css, starting "2.2 — the published-cookbook edition"); no markup or data changes.
 - Tokens: --rule, --rule-soft, --sp-sec (30px section rhythm), --lift, --dia (gold diamond SVG).
