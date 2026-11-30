@@ -818,6 +818,7 @@ async function viewRecipe(id) {
       ${r.keeps ? keepsHTML(r.keeps) : ''}</div></div>` : ''}
     ${isBlend ? '' : leftoverPlan(r, id)}
     ${pairsHTML(r, isBlend ? null : (leftoverPair(r) || [])[0])}
+    ${familyTreeHTML(id)}
 
     <div class="sec row2">
       ${r.swap ? `<div class="mini"><h3>SWAP</h3><p>${tx(r.swap)}</p></div>` : ''}
@@ -932,7 +933,7 @@ function cmpWire(id) {
 function heroParallax() {
   const v = $('#view'); if (v._px) { v.removeEventListener('scroll', v._px); v._px = null; } if (reducedMotion()) return;
   const im = $('.hero .tile img:not(.ourph)', v); if (!im) return; im.classList.add('px'); let raf = 0;
-  v._px = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!im.isConnected) { v.removeEventListener('scroll', v._px); v._px = null; return; } const y = Math.min(260, v.scrollTop); im.style.transform = `translate3d(0,${(y * 0.12).toFixed(1)}px,0) scale(1.08)`; }); };
+  v._px = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!im.isConnected) { v.removeEventListener('scroll', v._px); v._px = null; return; } const y = Math.min(260, v.scrollTop); im.style.transform = `translate3d(0,${(y * 0.08).toFixed(1)}px,0) scale(1.18)`; }); };
   v.addEventListener('scroll', v._px, { passive: true }); v._px();
 }
 // 2.0 #104: snap a step in cook mode; next time it shows what it should look like (state.stepPhotos[id][step]; one per step, a retake replaces it)
@@ -2601,6 +2602,21 @@ function keepsHTML(k) {
     <li><b>Freezer</b><span>${k.freezer ? `${esc(k.freezer)} — ${esc(k.note)}` : `Not recommended — ${esc(k.note)}`}</span></li>
     ${k.freezer ? `<li><b>Thaw</b><span>${esc(k.thaw || 'Overnight in the fridge, then reheat until steaming hot, 74°C (165°F) in the centre')}</span></li>` : ''}</ul>
     <p class="small muted">Times from Health Canada and the USDA FoodKeeper.</p></details>`;
+}
+// 2.0 #32: the recipe's family tree — the blend or sauce it shares with our other recipes, drawn as branches
+function familyTreeHTML(id) {
+  if (!SAUCES) return ''; const ok = (x) => x && x !== id && summary(x) && !state.hidden[x];
+  const fams = [];
+  const bi = SAUCES.blendIn || {}; const mine = bi[id];
+  const kids = Object.keys(bi).filter((x) => bi[x][0] === id && ok(x));
+  if (kids.length) fams.push({ root: id, name: 'Made with this blend', kids: kids.map((x) => [x, bi[x][1]]) });
+  else if (mine && summary(mine[0])) fams.push({ root: mine[0], name: 'Our blend', kids: Object.keys(bi).filter((x) => bi[x][0] === mine[0] && (x === id || ok(x))).map((x) => [x, bi[x][1]]) });
+  SAUCES.sauces.forEach((sc) => { const ids = [...new Set([...Object.keys(sc.at || {}), ...(sc.used || [])])]; if (!ids.includes(id)) return; const k = ids.filter((x) => x === id || ok(x)); if (k.length > 1) fams.push({ sauce: sc, name: sc.name, kids: k.map((x) => [x, (sc.at || {})[x] ? 'the ' + sc.at[x] : 'with ' + sc.name]) }); });
+  if (!fams.length) return '';
+  const node = (x, why, me) => { const t = summary(x); return `<a class="fnode${me ? ' me' : ''}" href="#/r/${x}"${me ? ' aria-current="page"' : ''}><b>${esc(t.title)}</b>${why ? `<small>${esc(why)}</small>` : ''}</a>`; };
+  return `<div class="sec"><div class="sec-title">The family tree</div>${fams.slice(0, 2).map((f) => `<div class="ftree">
+    <div class="froot">${f.root ? node(f.root, f.name, f.root === id) : `<span class="fnode sauce"><b>${esc(f.name)}</b><small>shared sauce</small></span>`}</div>
+    <div class="fkids">${f.kids.slice(0, 6).map(([x, why]) => node(x, why, x === id)).join('')}</div></div>`).join('')}</div>`;
 }
 function pairsHTML(r, skip) {
   const ps = (r.pairs || []).map(([id, why]) => [summary(id), why]).filter(([x]) => x && !state.hidden[x.id] && x.id !== skip);
