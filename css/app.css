@@ -2937,3 +2937,86 @@ html[data-theme="dark"]{--stex:url("../assets/surf-dark.webp")}
 /* 2.1 #9: the search hint shows in full in every font, even at 360 px (the clear button only appears once you type) */
 .search input:placeholder-shown{padding-right:10px}
 .search input::placeholder{font-size:.94em}
+
+/* ================================================================ 2.2 — the published-cookbook edition
+   One layer over everything: confident editorial type and hierarchy, a steady vertical rhythm, crisp drawn rules
+   (hairline + gold diamond), plate-framed cards, letterpress buttons, spec-table recipe facts and margin numerals for
+   steps. Still grainy and scratchy (2.1 textures stay). Never touches: the page art, the greeting line, tile images,
+   tab sizes, Settings width. Colours stay in the palette; type goes through the 2.1 roles (--fd/--fa/--fb/--fn). */
+:root{--rule:rgba(201,162,74,.6);--rule-soft:rgba(201,162,74,.26);--sp-sec:30px;
+  --plate:0 0 0 0 transparent;--lift:0 16px 30px -22px rgba(8,6,28,.7);
+  --dia:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 .6L9.4 5 5 9.4.6 5z' fill='%23C9A24A'/%3E%3Cpath d='M5 3.2L6.8 5 5 6.8 3.2 5z' fill='%23F6F0E4' fill-opacity='.55'/%3E%3C/svg%3E")}
+html[data-theme="light"]{--lift:0 14px 26px -20px rgba(43,36,51,.42);--rule-soft:rgba(133,103,34,.24)}
+/* masthead: kicker · title · standfirst */
+.kicker{font-size:.64rem;font-weight:700;letter-spacing:.26em;gap:10px}
+.kicker .rule{height:1px;opacity:1;background:linear-gradient(90deg,var(--rule),var(--rule-soft) 70%,transparent)}
+.h1{font-size:2.1rem;line-height:1.02;letter-spacing:.015em;font-weight:700}
+.lead{font-size:1.12rem;line-height:1.34}
+.wrap > .h1 + .lead,.wrap > .h1 + p.lead{margin-top:8px}
+/* section heads: small caps, a hairline that ends in a gold diamond */
+.sec{margin-top:var(--sp-sec)}
+.sec-title{font-size:.7rem;font-weight:700;letter-spacing:.22em;gap:10px;margin-bottom:12px}
+.sec-title::after{height:10px;opacity:1;background:linear-gradient(var(--rule),var(--rule)) left center/calc(100% - 14px) 1px no-repeat,var(--dia) right center/9px 9px no-repeat}
+.sec-title .act{letter-spacing:.04em;font-weight:600}
+.sec.quiet{margin-top:20px}
+/* plates: every card gets a printed double rule (outer hairline, inner inset rule) and a soft lift */
+.card,.tooltile,.wkcard,.librow,.rmx,.fontpick button,.pick-card,.fs-card,.ac-card,.annv,.kt-card{border:1px solid var(--rule)!important;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--rule-soft),var(--lift)}
+.pick-card{box-shadow:var(--lift)}
+.card{padding:14px 16px}
+.card h3{font-family:var(--fd);font-weight:700;font-size:.74rem;letter-spacing:.2em;color:var(--kicker)}
+.tooltile{padding:13px 13px 12px}
+.tooltile b{font-family:var(--fd);font-weight:700;font-size:.95rem;letter-spacing:.01em;line-height:1.15}
+.wkcard b,.pick-card .t{letter-spacing:.01em}
+/* letterpress buttons and tags */
+.btn{letter-spacing:.04em;font-weight:650;border-width:1px}
+.btn.primary,.btn.gold,.btn.plum{box-shadow:inset 0 0 0 2px rgba(246,240,228,.14),inset 0 -2px 0 rgba(12,10,30,.22)}
+.btn.gold{box-shadow:inset 0 0 0 2px rgba(255,248,226,.32),inset 0 -2px 0 rgba(90,64,10,.28)}
+.btn.ghost{border-color:var(--rule)}
+.btn:active{transform:translateY(1px)}
+.chip{border-width:1px;letter-spacing:.03em}
+.chip:not(.on){border-color:var(--rule)}
+.segtext,.seg{border-width:1px;border-color:var(--rule)}
+.segtext button.on{box-shadow:inset 0 -2px 0 var(--gold)}
+/* sheets: a double gold rule on top, a confident title */
+.sheet{border-top:4px double var(--gold)}
+.sheet h2{font-size:1.45rem;line-height:1.1;letter-spacing:.015em}
+.sheet .sub{font-size:.92rem;line-height:1.4;margin-top:6px}
+/* top bar: a fine second rule under the gold one */
+#topbar{box-shadow:0 3px 0 -2px rgba(201,162,74,.38)}
+/* recipe: the facts as a spec table, margin numerals for the method, refined lists */
+.stats{gap:0;margin-top:14px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:2px 0}
+.stat,.stat.plum,.stat.peri{background:transparent!important;color:var(--ink);padding:10px 4px 9px}
+.stat + .stat{border-left:1px solid var(--rule-soft)}
+.stat b{font-size:1.32rem;font-weight:700;line-height:1.05}
+.stat span{color:var(--kicker);font-size:.58rem;letter-spacing:.2em;margin-top:4px}
+.serves{margin-top:10px}
+.group-name{font-family:var(--fd);font-size:.7rem;letter-spacing:.2em;color:var(--kicker);display:flex;align-items:center;gap:8px;margin:4px 0 4px}
+.group-name::after{content:"";flex:1;height:1px;background:var(--rule-soft)}
+.checklist li{padding:9px 0;border-bottom-color:var(--rule-soft)}
+.steps li{grid-template-columns:34px 1fr;padding:12px 0}
+.steps .stepnum,.steps li:nth-child(n) .stepnum{width:30px;height:30px;background:transparent;color:var(--gold-deep);font-size:1.28rem;font-weight:700;border-radius:0;border-bottom:1.5px solid var(--rule);align-items:flex-end;padding-bottom:3px;line-height:1}
+html[data-theme="dark"] .steps .stepnum,html[data-theme="dark"] .steps li:nth-child(n) .stepnum{color:#C9A24A}
+.steps li.done .stepnum,.steps li.done:nth-child(n) .stepnum{background:var(--gold);color:var(--navy);border-bottom-color:var(--gold);align-items:center;padding-bottom:0}
+.steps .txt strong{font-family:var(--fd);font-weight:700;letter-spacing:.01em}
+.glance{border-top-color:var(--rule);border-bottom-color:var(--rule)}
+/* Home: quick tiles and pick read as part of the same book */
+.quick .qt{border:1px solid var(--rule)}
+.pick-k{letter-spacing:.24em}
+/* Settings: same width and scroll; groups open like book sections */
+.setgroup{margin-top:28px}
+.setrow{border-bottom-color:var(--rule-soft)}
+.setrow .l b{font-weight:650;letter-spacing:.005em}
+/* grocery / pantry headers in the same voice */
+.gh{letter-spacing:.2em}
+/* 2.2 title pages: each tab and page opens like a chapter — centred kicker between rules, a big title, the standfirst,
+   then a small rule-and-diamond ornament. (Home keeps its own greeting header exactly; recipes keep their drop cap.) */
+.wrap > :is(.kicker:first-child,.xm-band + .kicker){justify-content:center;text-align:center}
+.wrap > :is(.kicker:first-child,.xm-band + .kicker)::before{content:"";flex:1;height:1px;background:linear-gradient(270deg,var(--rule),var(--rule-soft) 70%,transparent)}
+.wrap > :is(.kicker:first-child,.xm-band + .kicker) + .h1{text-align:center;font-size:2.4rem;margin-top:10px!important}
+.wrap > :is(.kicker:first-child,.xm-band + .kicker) + .h1 + .lead{text-align:center;margin-top:8px}
+.wrap > :is(.kicker:first-child,.xm-band + .kicker) + .h1 + .lead::after,.wrap > :is(.kicker:first-child,.xm-band + .kicker) + .h1:not(:has(+ .lead))::after{content:"";display:block;width:132px;height:10px;margin:14px auto 2px;
+  background:linear-gradient(var(--rule),var(--rule)) left center/56px 1px no-repeat,linear-gradient(var(--rule),var(--rule)) right center/56px 1px no-repeat,var(--dia) center/10px 10px no-repeat}
+.r-head.rc23 .h1{font-size:1.95rem;line-height:1.04}
+.wrap > :is(.kicker:first-child,.xm-band + .kicker) + .lead{text-align:center;margin-top:10px}
+.wrap > :is(.kicker:first-child,.xm-band + .kicker) + .lead::after{content:"";display:block;width:132px;height:10px;margin:14px auto 2px;
+  background:linear-gradient(var(--rule),var(--rule)) left center/56px 1px no-repeat,linear-gradient(var(--rule),var(--rule)) right center/56px 1px no-repeat,var(--dia) center/10px 10px no-repeat}
