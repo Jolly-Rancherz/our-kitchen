@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T07:12:08",
+ "generated": "2026-11-30T07:25:54",
  "count": 153,
  "categories": [
   {
@@ -206,7 +206,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "chicken-02",
@@ -323,7 +324,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "chicken-03",
@@ -456,7 +458,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "chicken-06",
@@ -587,7 +590,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-10",
@@ -712,7 +716,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-11",
@@ -832,7 +837,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "chicken-12",
@@ -957,7 +963,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-13",
@@ -1049,7 +1056,8 @@
      "cat": "meat"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-14",
@@ -1157,7 +1165,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-15",
@@ -1264,7 +1273,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-16",
@@ -1391,7 +1401,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-17",
@@ -1504,7 +1515,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-18",
@@ -1611,7 +1623,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-19",
@@ -1723,7 +1736,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-20",
@@ -1846,7 +1860,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-21",
@@ -1963,7 +1978,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "chicken-22",
@@ -2077,7 +2093,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "chicken-23",
@@ -2183,7 +2200,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-24",
@@ -2278,7 +2296,8 @@
      "cat": "frozen"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "chicken-25",
@@ -2385,7 +2404,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "pasta-italian-01",
@@ -2494,7 +2514,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "pasta-italian-03",
@@ -2620,7 +2641,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "pasta-italian-05",
@@ -2734,7 +2756,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "pasta-italian-06",
@@ -2850,7 +2873,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "pasta-italian-07",
@@ -2936,7 +2960,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "pasta-italian-08",
@@ -3044,7 +3069,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "pasta-italian-09",
@@ -3168,7 +3194,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "pasta-italian-10",
@@ -3266,7 +3293,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "pasta-italian-11",
@@ -3361,7 +3389,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "pasta-italian-12",
@@ -3455,7 +3484,8 @@
      "cat": "meat"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "pasta-italian-13",
@@ -3553,7 +3583,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "pasta-italian-14",
@@ -3662,7 +3693,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "pasta-italian-15",
@@ -3765,7 +3797,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "pasta-italian-16",
@@ -3865,7 +3898,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-01",
@@ -4015,7 +4049,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-03",
@@ -4150,7 +4185,8 @@
      "cat": "frozen"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-07",
@@ -4257,7 +4293,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-08",
@@ -4360,7 +4397,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-09",
@@ -4492,7 +4530,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-10",
@@ -4605,7 +4644,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-11",
@@ -4733,7 +4773,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-12",
@@ -4860,7 +4901,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-13",
@@ -4969,7 +5011,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "beef-turkey-14",
@@ -5095,7 +5138,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-15",
@@ -5189,7 +5233,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-16",
@@ -5288,7 +5333,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-17",
@@ -5410,7 +5456,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-18",
@@ -5509,7 +5556,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "beef-turkey-19",
@@ -5624,7 +5672,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "beef-turkey-20",
@@ -5755,7 +5804,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "steak-pork-01",
@@ -5868,7 +5918,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "steak-pork-02",
@@ -5970,7 +6021,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "steak-pork-03",
@@ -6078,7 +6130,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "steak-pork-04",
@@ -6181,7 +6234,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "steak-pork-05",
@@ -6298,7 +6352,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "steak-pork-06",
@@ -6389,7 +6444,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "steak-pork-07",
@@ -6500,7 +6556,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "steak-pork-08",
@@ -6605,7 +6662,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "steak-pork-09",
@@ -6720,7 +6778,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "steak-pork-10",
@@ -6823,7 +6882,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "steak-pork-11",
@@ -6918,7 +6978,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "steak-pork-12",
@@ -7022,7 +7083,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "steak-pork-13",
@@ -7142,7 +7204,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "seafood-01",
@@ -7252,7 +7315,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "seafood-02",
@@ -7369,7 +7433,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "seafood-03",
@@ -7475,7 +7540,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "seafood-04",
@@ -7590,7 +7656,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "seafood-05",
@@ -7697,7 +7764,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "seafood-06",
@@ -7790,7 +7858,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "seafood-07",
@@ -7886,7 +7955,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "seafood-08",
@@ -7987,7 +8057,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "seafood-09",
@@ -8098,7 +8169,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "seafood-10",
@@ -8203,7 +8275,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "seafood-11",
@@ -8320,7 +8393,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "seafood-12",
@@ -8454,7 +8528,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-01",
@@ -8570,7 +8645,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-02",
@@ -8680,7 +8756,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-03",
@@ -8798,7 +8875,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-04",
@@ -8907,7 +8985,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-05",
@@ -9029,7 +9108,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-06",
@@ -9128,7 +9208,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-07",
@@ -9218,7 +9299,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-08",
@@ -9316,7 +9398,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-09",
@@ -9430,7 +9513,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-10",
@@ -9542,7 +9626,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-11",
@@ -9656,7 +9741,8 @@
      "cat": "produce"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "takeout-at-home-12",
@@ -9767,7 +9853,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-01",
@@ -9891,7 +9978,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": true
   },
   {
    "id": "comfort-soups-02",
@@ -10006,7 +10094,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-03",
@@ -10130,7 +10219,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-04",
@@ -10237,7 +10327,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-05",
@@ -10343,7 +10434,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-06",
@@ -10474,7 +10566,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-07",
@@ -10579,7 +10672,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-08",
@@ -10698,7 +10792,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-09",
@@ -10822,7 +10917,8 @@
      "cat": "frozen"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-10",
@@ -10923,7 +11019,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-11",
@@ -11041,7 +11138,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-12",
@@ -11167,7 +11265,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-13",
@@ -11282,7 +11381,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "comfort-soups-14",
@@ -11389,7 +11489,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "comfort-soups-15",
@@ -11515,7 +11616,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-01",
@@ -11626,7 +11728,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "christmas-02",
@@ -11710,7 +11813,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "christmas-03",
@@ -11805,7 +11909,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-04",
@@ -11894,7 +11999,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-05",
@@ -11977,7 +12083,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-06",
@@ -12045,7 +12152,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-07",
@@ -12151,7 +12259,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-08",
@@ -12221,7 +12330,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-09",
@@ -12318,7 +12428,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-10",
@@ -12403,7 +12514,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-11",
@@ -12523,7 +12635,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-12",
@@ -12633,7 +12746,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "christmas-13",
@@ -12708,7 +12822,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-14",
@@ -12789,7 +12904,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-15",
@@ -12867,7 +12983,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-16",
@@ -12952,7 +13069,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-17",
@@ -13023,7 +13141,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-18",
@@ -13083,7 +13202,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-19",
@@ -13166,7 +13286,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "christmas-20",
@@ -13262,7 +13383,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "breakfast-01",
@@ -13358,7 +13480,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "breakfast-02",
@@ -13452,7 +13575,8 @@
      "cat": "grains"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "breakfast-03",
@@ -13540,7 +13664,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "breakfast-04",
@@ -13630,7 +13755,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "breakfast-05",
@@ -13735,7 +13861,8 @@
      "cat": "sauces"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "breakfast-06",
@@ -13821,7 +13948,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "breakfast-07",
@@ -13907,7 +14035,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "breakfast-08",
@@ -13995,7 +14124,8 @@
      "cat": "frozen"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "breakfast-09",
@@ -14097,7 +14227,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "breakfast-10",
@@ -14174,7 +14305,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "spice-blends-01",
@@ -14250,7 +14382,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "spice-blends-02",
@@ -14311,7 +14444,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "spice-blends-03",
@@ -14382,7 +14516,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "spice-blends-04",
@@ -14448,7 +14583,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "spice-blends-05",
@@ -14519,7 +14655,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "spice-blends-06",
@@ -14600,7 +14737,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "spice-blends-07",
@@ -14676,7 +14814,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "spice-blends-08",
@@ -14737,7 +14876,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "holidays-01",
@@ -14853,7 +14993,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "holidays-02",
@@ -14948,7 +15089,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "holidays-03",
@@ -15049,7 +15191,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "holidays-04",
@@ -15142,7 +15285,8 @@
      "cat": "canned"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "holidays-05",
@@ -15232,7 +15376,8 @@
      "cat": "dairy"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "holidays-06",
@@ -15337,7 +15482,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "holidays-07",
@@ -15420,7 +15566,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "holidays-08",
@@ -15534,7 +15681,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "holidays-09",
@@ -15588,7 +15736,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "holidays-10",
@@ -15691,7 +15840,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": true
+   "fancyNight": true,
+   "family": false
   },
   {
    "id": "holidays-11",
@@ -15767,7 +15917,8 @@
      "cat": "spices"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "holidays-12",
@@ -15872,7 +16023,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   },
   {
    "id": "holidays-13",
@@ -15991,7 +16143,8 @@
      "cat": "baking"
     }
    ],
-   "fancyNight": false
+   "fancyNight": false,
+   "family": false
   }
  ]
 }
