@@ -2745,3 +2745,37 @@ html[data-theme="dark"] .tlegend i.tc{border-color:#8FA6DC}html[data-theme="dark
 html[data-theme="dark"] .stamp2.got{border-color:#C9B8E8;color:#C9B8E8}
 .stamp2.got:nth-child(3n+2){border-color:#3E5A9E;color:#3E5A9E}.stamp2.got:nth-child(3n){border-color:#9E7A2A;color:#9E7A2A}
 html[data-theme="dark"] .stamp2.got:nth-child(3n+2){border-color:#8FA6DC;color:#8FA6DC}html[data-theme="dark"] .stamp2.got:nth-child(3n){border-color:var(--gold);color:var(--gold)}
+/* #117 the family recipe box */
+.rbox{position:relative;margin-top:16px;padding:22px 12px 26px;border-radius:6px;background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 8%,transparent 92%,rgba(0,0,0,.1)),repeating-linear-gradient(92deg,#8A5A34 0 7px,#7B4E2C 7px 11px,#93633B 11px 19px);box-shadow:inset 0 0 0 2px #5E3A1F,0 3px 8px rgba(0,0,0,.25)}
+.rbox-lid{position:absolute;left:0;right:0;top:0;height:12px;border-radius:6px 6px 0 0;background:#5E3A1F}
+.rbox-front{position:absolute;left:0;right:0;bottom:0;height:16px;border-radius:0 0 6px 6px;background:linear-gradient(#6B4325,#5E3A1F)}
+.rbox-in{position:relative;display:flex;flex-direction:column;gap:10px}
+.icard{position:relative;display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:12px 12px 12px 10px;background:#FBF7EE;color:#2B2433;text-decoration:none;border-radius:2px;transform:rotate(var(--r,0deg));box-shadow:0 1px 3px rgba(0,0,0,.3);background-image:repeating-linear-gradient(180deg,transparent 0 21px,rgba(62,90,158,.16) 21px 22px);background-position:0 30px}
+.icard:not(:has(img)){grid-template-columns:1fr}
+.icard img{width:64px;height:64px;object-fit:cover;border-radius:2px}
+.icard .itab{position:absolute;top:-9px;right:16px;min-width:28px;padding:1px 8px;background:#C9B8E8;color:#2B2433;font:700 .74rem var(--f-title);text-align:center;border-radius:3px 3px 0 0}
+.itx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.itx b{font-size:1.12rem;line-height:1.2;color:#222A5C}
+.itx small{font-size:.8rem;line-height:1.35;color:#3D3448}
+.itx em{font-style:normal;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7A4A96}
+.boxbtn{display:inline-flex;align-items:center;gap:6px;margin-top:6px}
+.boxbtn svg{width:16px;height:16px}
+/* #120 the chalkboard + #92 countdown */
+.chalk{margin-top:14px;padding:10px;border-radius:4px;background:linear-gradient(135deg,#8A5A34,#6B4325);box-shadow:0 3px 8px rgba(0,0,0,.28)}
+.ch-in{padding:16px 16px 12px;background:#26302C;background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.06),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(255,255,255,.04),transparent 50%);color:#EDEAE2;border-radius:2px}
+.ch-h{font-family:"Kalam","Caveat",cursive;font-size:1.5rem;text-align:center;line-height:1.2;border-bottom:1.5px dashed rgba(237,234,226,.35);padding-bottom:6px}
+.chalk ul{list-style:none;margin-top:8px}
+.chalk li{display:grid;grid-template-columns:5.2em 1fr;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(237,234,226,.1);font-family:"Kalam","Caveat",cursive;font-size:1.05rem;line-height:1.25}
+.chalk .ch-d{color:#C9B8E8}
+.chalk a{color:#EDEAE2;text-decoration:none;overflow-wrap:anywhere}
+.chalk .ch-e{opacity:.45}
+.ch-f{margin-top:8px;text-align:right;font-family:"Kalam","Caveat",cursive;color:var(--gold)}
+.hm-plan{display:inline-flex;align-items:center;gap:6px;margin:4px 0 10px}
+.hm-plan svg{width:16px;height:16px}
+.cdown{list-style:none;position:relative;padding-left:18px;border-left:2px solid var(--line-gold);margin-left:6px}
+.cdown .cd-day{position:relative;margin:14px 0 6px;font-family:var(--f-title);font-size:.8rem;letter-spacing:.08em;color:var(--kicker)}
+.cdown .cd-day:first-child{margin-top:0}
+.cdown .cd-day::before{content:"";position:absolute;left:-25px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.cdown .cd-step{display:grid;grid-template-columns:5.4em 1fr;gap:8px;padding:5px 0;font-size:.9rem;line-height:1.35}
+.cdown .cd-step b{font-family:"Cinzel";font-variant-numeric:oldstyle-nums}
+.cdown .cd-step a{color:var(--ink);overflow-wrap:anywhere}

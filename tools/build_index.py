@@ -110,6 +110,7 @@ def main():
                 "ingredients": names,
                 "pantry": pantry,
                 "fancyNight": bool(r.get("fancyNight")),
+                "family": bool(r.get("family")),
             })
     for d in os.listdir(RECIPES):
         if os.path.isdir(os.path.join(RECIPES, d)) and d not in known and d != "acura":  # Acura's dog treats live apart from the dinner book

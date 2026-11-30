@@ -400,7 +400,7 @@ function routeName(h) {
   if ((m = /^#\/c\/([\w-]+)/.exec(h))) { const n = catOf(m[1]).name; return n.length > 9 ? n.split(/[\s&,]+/)[0] : n; }
   if (/^#\/r\//.test(h)) return 'Recipe';
   if ((m = /^#\/acura\/t\//.exec(h))) return 'Treat';
-  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', wheel: 'Wheel', passport: 'Passport', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
+  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', wheel: 'Wheel', passport: 'Passport', box: 'Box', planner: 'Planner', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
   m = /^#\/([a-z]+)/.exec(h); return (m && names[m[1]]) || 'Back';
 }
 function setTop({ title = 'OUR KITCHEN', back = null, right = '', left = '' } = {}) {
@@ -506,6 +506,8 @@ const routes = [
   [/^#\/found$/, viewFound],
   [/^#\/wheel$/, viewWheel],
   [/^#\/passport$/, viewPassport],
+  [/^#\/box$/, viewBox],
+  [/^#\/planner$/, viewPlanner],
   [/^#\/us$/, viewUs],
   [/^#\/story$/, viewStory],
   [/^#\/freezer$/, viewFreezer],
@@ -857,7 +859,7 @@ async function viewRecipe(id) {
         ${hs ? `<div class="rate-row together"><span class="small muted">Rated together</span><span class="tscore"><b>${r1(hs.score)}</b>${svg('heart')}<small>${hs.corey != null ? 'Corey ' + r1(hs.corey) : ''}${hs.corey != null && hs.faith != null ? ' · ' : ''}${hs.faith != null ? 'Faith ' + r1(hs.faith) : ''}</small></span></div>` : ''}
         <textarea id="noteTx" class="notes" placeholder="Our tweaks — e.g. extra cheddar next time, Faith likes it thicker, 2 min less in the air fryer.">${esc(state.notes[id] || '')}</textarea>
         <div class="notemeta small muted" id="noteMeta">${noteMetaLine(id)}</div>${state.notes[id] ? `<button class="linkbtn pinbtn" id="notePin"><i class="tack" aria-hidden="true"></i>Pin our note to the top</button>` : ''}
-        <button class="linkbtn lovebtn" id="loveBtn">${svg('heart')}${love ? 'Edit the love note' : 'Leave a love note'}</button>
+        <button class="linkbtn lovebtn" id="loveBtn">${svg('heart')}${love ? 'Edit the love note' : 'Leave a love note'}</button>${r.family ? `<a class="linkbtn boxbtn" href="#/box">${svg('book')}In our family recipe box ›</a>` : `<button class="linkbtn boxbtn" id="boxBtn" aria-pressed="${!!(state.familyBox || {})[id]}">${svg('book')}${(state.familyBox || {})[id] ? 'In the family box · take it out' : 'Keep in the family box'}</button>`}
         <div class="small muted" style="margin:12px 0 6px">Photo memories</div>
         <div class="photos">${(state.photos[id] || []).map((ph) => `<button class="ph" data-ph="${ph.id}"><img src="${ph.data}" alt="Our photo from ${esc(ph.date)}">${stampHTML(ph, true)}<span>${esc(shortDate(ph.date))}</span></button>`).join('')}
           <label class="ph add">${svg('plus')}<span>Add photo</span><input type="file" id="phIn" accept="image/*" hidden></label></div>
@@ -911,6 +913,7 @@ async function viewRecipe(id) {
   cmpWire(id); heroParallax();
   $$('[data-gk]').forEach((b) => (b.onclick = () => { const m = ui.gear || (ui.gear = {}); const t = m[id] || (m[id] = {}); const i = b.dataset.gk; t[i] = !t[i]; b.classList.toggle('on', t[i]); b.setAttribute('aria-pressed', String(t[i])); if (t[i]) kSound('spoon'); }));
   $$('[data-pinfix]').forEach((b) => (b.onclick = () => { const x = r.fixIt[+b.dataset.pinfix]; pinTip(id, x.problem + ' — ' + x.fix); }));
+  $('#boxBtn') && ($('#boxBtn').onclick = () => { const m = state.familyBox || (state.familyBox = {}); if (m[id]) delete m[id]; else m[id] = now(); save(); viewRecipe(id); toast(m[id] ? 'In the family recipe box ♥' : 'Taken out of the family box'); });
   $('#notePin') && ($('#notePin').onclick = () => state.notes[id] && pinTip(id, state.notes[id]));
   $$('[data-unpin]').forEach((b) => (b.onclick = () => { const l = state.pins[id]; l.splice(+b.dataset.unpin, 1); if (!l.length) delete state.pins[id]; save(); viewRecipe(id); }));
   $('#srBtn') && ($('#srBtn').onclick = () => openSecretRate(id));
@@ -7535,7 +7538,7 @@ function crumbTrail(h) {
   if (/^#\/guide$/.test(h)) return [R, ['#/library', 'Library'], [null, 'Guide']];
   if (/^#\/acura\/safety$/.test(h)) return [TAB_HOME.acura, [null, 'Food safety']];
   if (TAB_ROOTS[h] !== undefined || /^#\/(book|add|settings|scan|ideas|christmas|holiday)/.test(h)) return null;
-  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', wheel: 'Spice wheel', passport: 'Dinner passport', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
+  const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', wheel: 'Spice wheel', passport: 'Dinner passport', box: 'Family recipe box', planner: 'The planner', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
   m = /^#\/([a-z]+)/.exec(h); return m && names[m[1]] ? [tab, [null, names[m[1]]]] : null;
 }
 function addCrumbs(h) {
@@ -7569,7 +7572,7 @@ function needNow(v, rh) {
 const TAB_SHORTCUTS = {
   recipes: [['Spin for dinner', 'dice', '#/', () => openRandom()], ['Search', 'search', '#/', () => { const q = $('#q'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }], ['Kitchen Library', 'book', '#/library'], ['Lost & found', 'clock', '#/found']],
   pantry: [['What can we make?', 'pot', '#/pantry', () => openCanMake()], ['Our staples', 'jar', '#/pantry', () => openStaples()], ['Freezer', 'snow', '#/freezer']],
-  grocery: [['Scan a receipt', 'camera', '#/grocery', () => openScan()], ['Plan the week', 'calendar', '#/grocery', () => openWeekPlan()], ['Price list', 'tag', '#/grocery', () => openPriceList()]],
+  grocery: [['Scan a receipt', 'camera', '#/grocery', () => openScan()], ['Plan the week', 'calendar', '#/grocery', () => openWeekPlan()], ['The planner', 'calendar', '#/planner'], ['Price list', 'tag', '#/grocery', () => openPriceList()]],
   budget: [['Price list', 'tag', '#/budget', () => openPriceList()], ['Scan a receipt', 'camera', '#/grocery', () => openScan()]],
   us: [['Our story', 'heart', '#/story'], ['Calendar', 'calendar', '#/calendar'], ['Our year', 'star', '#/year'], ['Places we love', 'pin', '#/places']],
   acura: [['Her profile', 'paw', '#/acura', () => openAcuraProfile()], ['Food safety', 'check', '#/acura/safety']],
@@ -7844,6 +7847,55 @@ function tasteMapHTML() {
     <div class="tlegend"><span><i class="tc"></i>Corey</span><span><i class="tf"></i>Faith</span></div>
     <p class="small">${both.length ? `We both love <b>${both.join(' and ')}</b> — easy wins for a night we can't decide.` : 'Different tastes — good thing we take turns picking.'}</p></div></div>`;
 }
+// #120 + #92: the planner page — the week as a café chalkboard, and the big-meal countdown working back from dinner
+function holidayDateFor(name) {
+  const t = new Date(); t.setHours(0, 0, 0, 0); const y = t.getFullYear();
+  const h = HOLIDAYS.find((x) => x[1] === name || name.startsWith(x[1].split('’')[0])); let f = /christmas/i.test(name) ? (yy) => new Date(yy, 11, 25) : h && HOLIDAY_DAY[h[0]];
+  if (!f) return isoPlus(7); let d = f(y); if (d < t) d = f(y + 1); return isoOf(d);
+}
+function chalkHTML() {
+  const days = Array.from({ length: 7 }, (_, i) => isoPlus(i));
+  return `<div class="chalk"><div class="ch-in"><div class="ch-h">This week's menu</div><ul>${days.map((iso, i) => {
+    const pid = plannedFor(iso); const r = pid && summary(pid); const d = dateOf(iso);
+    return `<li><span class="ch-d">${i === 0 ? 'Tonight' : esc(d.toLocaleDateString('en-CA', { weekday: 'short' }))}</span>${r ? `<a href="#/r/${r.id}">${esc(r.title)}</a>` : '<span class="ch-e">—</span>'}</li>`; }).join('')}</ul>
+    <div class="ch-f">♥ Corey &amp; Faith</div></div></div>`;
+}
+async function countdownSteps(hm) {
+  const [h, m] = (hm.eat || '17:30').split(':').map(Number); const eat = dateOf(hm.date); eat.setHours(h, m || 0, 0, 0); const steps = [];
+  for (const id of hm.ids) {
+    const s = summary(id); if (!s) continue; const full = await getRecipe(id); const sweet = courseOf(s).includes('dessert');
+    const start = sweet ? new Date(eat.getTime() - 864e5) : new Date(eat - (s.total || 30) * 6e4 - 5 * 6e4);
+    if (sweet) start.setHours(14, 0, 0, 0);
+    if (full && full.thaw && full.thaw.item) { const th = new Date(start.getTime() - full.thaw.hours * 36e5); th.setHours(th.getHours() < 12 ? 9 : 18, 0, 0, 0); steps.push({ at: th, t: `Move the ${full.thaw.item} to the fridge to thaw (about ${full.thaw.hours} hours)`, id }); }
+    steps.push({ at: start, t: sweet ? `Make ${s.title} — it keeps until tomorrow` : `Start ${s.title}`, id });
+  }
+  steps.push({ at: eat, t: 'Dinner ♥' }); return steps.sort((a, b) => a.at - b.at);
+}
+async function viewPlanner() {
+  setTop({ title: 'THE PLANNER', back: '#/' });
+  const hm = state.hmenu && state.hmenu.date >= todayISO() ? state.hmenu : null;
+  render(`<div class="wrap plannerpg"><div class="kicker">The week ahead<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The planner</h1>
+    ${chalkHTML()}<button class="btn ghost block" id="plWeek" style="margin-top:12px">${svg('calendar')}Plan the week</button>
+    <div class="sec" id="plCount">${hm ? '<div class="sec-title">Countdown</div>' : `<div class="sec-title">Big meal countdown</div><div class="card"><p class="small">Planning a holiday dinner? Build the menu on the ${xmasOn() ? 'Christmas tab' : 'Holidays page'}, then tap “Put the countdown on the planner”. It works back from dinner time: thawing, make-ahead desserts and when each dish goes in.</p></div>`}</div></div>`, 'planner');
+  $('#plWeek').onclick = () => openWeekPlan();
+  if (!hm) return;
+  const steps = await countdownSteps(hm); const box = $('#plCount'); if (!box || location.hash !== '#/planner') return;
+  let last = ''; box.innerHTML = `<div class="sec-title">${esc(hm.name)} countdown<button class="act" id="plClear">Clear</button></div><ol class="cdown">${steps.map((x) => { const day = x.at.toDateString(); const head = day !== last ? `<li class="cd-day">${esc(x.at.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' }))}</li>` : ''; last = day;
+    return `${head}<li class="cd-step"><b>${esc(fmtTime(x.at))}</b>${x.id ? `<a href="#/r/${x.id}">${esc(x.t)}</a>` : `<span>${esc(x.t)}</span>`}</li>`; }).join('')}</ol>`;
+  $('#plClear').onclick = () => { delete state.hmenu; save(); viewPlanner(); };
+}
+// #117: the family recipe box — heirlooms (family recipes, plus any we add) as handwritten index cards in a wooden box
+const inBox = (r) => !!r && (r.family || !!(state.familyBox || {})[r.id]);
+function viewBox() {
+  setTop({ title: 'FAMILY RECIPE BOX', back: '#/' });
+  const list = visibleRecipes().filter(inBox).sort((a, b) => (a.family === b.family ? a.title.localeCompare(b.title) : a.family ? -1 : 1));
+  render(`<div class="wrap boxpg"><div class="kicker">Handed down<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The family recipe box</h1>
+    <p class="lead" style="margin-top:6px">The recipes that came from someone we love, kept apart from the rest of the book.</p>
+    <div class="rbox"><div class="rbox-lid" aria-hidden="true"></div><div class="rbox-in">${list.length ? list.map((r, i) => { const st = state.stories[r.id] != null ? state.stories[r.id] : ''; const ph = (state.photos[r.id] || [])[0]; const n = realDinners().filter((c) => c.recipeId === r.id).length;
+      return `<a class="icard" href="#/r/${r.id}" style="--r:${(i % 2 ? 0.6 : -0.5)}deg"><span class="itab">${esc(r.title.charAt(0))}</span>${ph ? `<img src="${ph.data}" alt="">` : r.image ? img(thumb(r.image), '') : ''}<span class="itx"><b class="hw-kalam">${esc(r.title)}</b>${st ? `<small>${esc(st.length > 120 ? st.slice(0, 118).replace(/\s+\S*$/, '') + '…' : st)}</small>` : r.subtitle ? `<small>${esc(r.subtitle)}</small>` : ''}<em>${n ? `made ${n} time${n === 1 ? '' : 's'}` : 'not made yet'}</em></span></a>`; }).join('')
+      : '<div class="empty">No family recipes yet. On any recipe, tap “Keep in the family box”.</div>'}</div><div class="rbox-front" aria-hidden="true"></div></div>
+    <p class="small muted" style="margin-top:10px">Add any recipe from its page: “Keep in the family box”, under our notes.</p></div>`, 'box');
+}
 // #118: the dinner passport — a stamp for each cuisine we've cooked
 const CUISINES = [['italian', 'Italian', /lasagna|ziti|parm|alfredo|bolognese|pizza|risotto|carbonara|tortellini|marsala|piccata|spaghetti|rigatoni|penne|garlic bread|minestrone/i, 'pasta-italian'],
   ['chinese', 'Chinese takeout', /fried rice|lo mein|chow mein|sweet and sour|cashew|ginger beef|egg roll|orange chicken|mongolian|broccoli beef|beef (and|&) broccoli|sesame/i, 'takeout-at-home'],
@@ -7884,7 +7936,9 @@ function openHolidayMenu(list, name) {
       ${sweets.length ? `<div class="fgroup"><h4>Something sweet</h4>${sweets.map((r) => row(r, 'dessert', pick.dessert === r.id)).join('')}</div>` : ''}
       <div class="fgroup"><h4>Timeline</h4><div class="field"><label for="hmEat">We eat at</label><input id="hmEat" type="time" value="${eat}"></div>
       ${tl.length ? `<ol class="hm-tl">${tl.map((x) => `<li><b>${esc(fmtTime(x.start))}</b><span>Start ${esc(x.s.title)}${courseOf(x.s).includes('dessert') ? ' (it can be made ahead)' : ''}</span></li>`).join('')}<li><b>${esc(fmtTime(new Date(new Date().setHours(...eat.split(':').map(Number), 0, 0))))}</b><span>Dinner ♥</span></li></ol>` : '<p class="small muted">Pick a dish to see when to start.</p>'}</div>
+      ${tl.length ? `<button class="linkbtn hm-plan" id="hmPlan">${svg('calendar')}Put the countdown on the planner ›</button>` : ''}
       <div class="foot"><button class="btn" data-close>Close</button><button class="btn gold" id="hmList" ${tl.length ? '' : 'disabled'}>Add it all to the list</button></div>`;
+    $('#hmPlan', b) && ($('#hmPlan', b).onclick = () => { state.hmenu = { name, ids: chosen().map((x) => x.id), eat, date: holidayDateFor(name), at: now() }; save(); closeSheet(); go('#/planner'); });
     $$('[data-hm]', b).forEach((x) => (x.onclick = () => { const [k, id] = x.dataset.hm.split(':'); if (k === 'side') { if (pick.sides.has(id)) pick.sides.delete(id); else pick.sides.add(id); } else pick[k] = pick[k] === id ? null : id; const y = b.parentElement.scrollTop; draw(b); b.parentElement.scrollTop = y; }));
     $('#hmEat', b).onchange = (e) => { if (e.target.value) { eat = e.target.value; const y = b.parentElement.scrollTop; draw(b); b.parentElement.scrollTop = y; } };
     $('#hmList', b).onclick = () => {
@@ -8079,7 +8133,7 @@ function openArrange() {
 }
 // #14: pull down on the header (or tap its little grip) for every tucked-away spot, as small drawn cards
 function drawerItems() {
-  return [['#/library', 'book', 'Kitchen Library'], ['#/found', 'clock', 'Lost & found'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
+  return [['#/library', 'book', 'Kitchen Library'], ['#/found', 'clock', 'Lost & found'], ['#/box', 'book', 'Family recipe box'], ['#/planner', 'calendar', 'The planner'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
     ['#/scan', 'camera', 'Scan a receipt'], ['#/add', 'plus', 'Add a recipe'], ...(holidayRecipes().length ? [['#/holidays', 'calendar', 'Holiday recipes']] : []), ['#/settings', 'gear', 'Settings']];
 }
 function openDrawer() {
