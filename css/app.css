@@ -2472,3 +2472,93 @@ html[data-theme="dark"] #view.inked{--chi:color-mix(in srgb,var(--ch) 45%,#F6F0E
 @media (prefers-reduced-motion:reduce){.tmenu{animation:none}}
 /* #48 paper settle: a solid edge under the sheet so its tiny settle never shows a gap */
 .sheet{box-shadow:0 60px 0 0 var(--bg)}
+/* ---- 2.0 update · part 8: in the kitchen ---- */
+/* #34 doneness picture guide */
+.donechart{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.donechart figure{display:grid;justify-items:center;gap:3px;flex:1 1 80px;min-width:0;text-align:center}
+.donechart svg{width:62px;height:auto}
+.donechart b{display:block;font-size:.8rem;font-weight:600;overflow-wrap:anywhere}
+.donechart small{display:block;font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}
+.dc-src{flex-basis:100%;font-size:.7rem;color:var(--muted);text-align:center}
+/* #60 step pictures */
+.stepart{display:flex;align-items:center;gap:8px;margin:8px 0 2px;color:var(--group)}
+.stepart svg{width:84px;height:44px;flex:none}
+.stepart figcaption{font-family:var(--f-note);font-size:1.05rem;color:var(--muted)}
+#view.inked .stepart{color:var(--chi)}
+#cook .stepart.big{margin-top:20px;color:var(--gold-soft)}
+#cook .stepart.big svg{width:138px;height:72px}
+#cook .stepart.big figcaption{color:rgba(246,240,228,.75);font-size:1.25rem}
+/* #119 rescue */
+#cook .rescue{display:flex;align-items:center;gap:10px;width:100%;margin-top:22px;padding:12px 14px;border:1.5px dashed rgba(246,240,228,.35);border-radius:10px;color:#F6F0E4;font:inherit;font-size:1rem;text-align:left}
+#cook .rescue svg{flex:0 0 20px;width:20px;height:20px;fill:none;stroke:var(--gold-soft);stroke-width:1.8}
+#cook .rescue span{overflow-wrap:anywhere}
+.rmine{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:3px;background:var(--tile2);color:#F6F0E4;font-style:normal;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;vertical-align:1px}
+/* #28 ingredient card */
+.subbtn.gl{opacity:.75}
+.gli{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.4px solid var(--group);color:var(--group);font-family:var(--f-lead);font-size:.82rem;line-height:1}
+.gl-where{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:.9rem;color:var(--ink2)}
+.gl-where svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--gold-deep);stroke-width:1.7;margin-top:1px}
+/* #65 cook-mode night light: dim amber, nothing bright */
+#cook.night{background:#15110B;color:#D9B98A}
+#cook.night .ctop .iconbtn{color:#D9B98A}
+#cook.night .cstep,#cook.night .cbody .k{color:#A8844E}
+#cook.night .prog i{background:rgba(217,185,138,.14)}
+#cook.night .prog i.on{background:#9A7638}
+#cook.night .timer{color:#D9B98A;border-color:#9A7638}
+#cook.night .cnav .btn{color:#D9B98A;border-color:rgba(217,185,138,.35);background:transparent}
+#cook.night .cnav .btn.gold{background:#9A7638;border-color:#9A7638;color:#15110B}
+#cook.night .cfoot .linkbtn{color:#A8844E}
+#cook.night .rescue{color:#D9B98A;border-color:rgba(217,185,138,.3)}
+#cook.night .stepart.big{color:#A8844E}
+html.strip body:has(#cook.night:not([hidden])){background:#15110B}
+/* ---- 2.0 update · part 9: sauces and jars ---- */
+.swapsauce{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-family:var(--f-body);letter-spacing:0;text-transform:none}
+.swapsauce svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.swaplist{display:grid;gap:8px;margin-top:14px}
+.swaplist button{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);text-align:left;font:inherit;color:var(--ink);min-width:0}
+.swaplist button.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.swaplist img{flex:0 0 34px;width:34px;height:34px;object-fit:contain}
+.swaplist b{display:block;font-weight:600;overflow-wrap:anywhere}
+.swaplist small{display:block;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.jarlabel{margin:16px auto 4px;max-width:260px;padding:16px 14px;text-align:center;background:#F3EAD2;color:#2B2433;border:2px solid #C9A24A;outline:1px solid #C9A24A;outline-offset:-7px;border-radius:6px;display:grid;gap:3px;transform:rotate(-1deg)}
+.jarlabel b{font-family:var(--f-title);font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;overflow-wrap:anywhere}
+.jarlabel span{font-family:var(--f-note);font-size:1.15rem;line-height:1.1}
+.jarlabel small{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#7A6E86}
+.jarseg{margin-top:12px;width:100%;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.group-name:has(.swapsauce){display:flex;align-items:center;gap:6px}
+/* #68 meal ribbons on the grocery list */
+.ribs{display:inline-flex;gap:2px;margin-right:6px;vertical-align:1px}
+.ribs i{display:block;width:6px;height:13px;background:var(--rb);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.riblegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.8rem;color:var(--muted)}
+.riblegend span{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.riblegend i{flex:none;width:7px;height:14px;background:var(--rb);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+/* #79 our handwriting */
+@font-face{font-family:"Kalam";src:url("../fonts/Kalam.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Patrick Hand";src:url("../fonts/PatrickHand.woff2") format("woff2");font-weight:400;font-display:swap}
+.hw-caveat{font-family:"Caveat","Instrument Serif",cursive!important}
+.hw-kalam{font-family:"Kalam","Caveat",cursive!important;font-size:.88em}
+.hw-patrick{font-family:"Patrick Hand","Caveat",cursive!important;font-size:.95em}
+.handrow{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.handrow>span{font-size:.85rem;font-weight:600}
+.handrow .segtext button{font-size:1rem;line-height:1.1}
+html[data-theme="dark"] .ribs i,html[data-theme="dark"] .riblegend i{filter:brightness(1.6) saturate(.9)}
+/* ---- 2.0 update · part 10: holiday menus and surprises ---- */
+.hm-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px}
+.hm-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+.hm-pick{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border-bottom:1px solid var(--line);text-align:left;font:inherit;color:var(--ink)}
+.hm-pick .box{flex:none}
+.hm-pick b{display:block;font-weight:500;overflow-wrap:anywhere}
+.hm-pick small{display:block;font-size:.76rem;color:var(--muted)}
+.hm-pick.on .box{background:var(--gold);border-color:var(--gold)}
+.hm-pick .box svg{opacity:0}.hm-pick.on .box svg{opacity:1}
+.hm-tl{list-style:none;margin-top:10px;display:grid;gap:0;border-left:2px solid var(--line-gold);padding-left:14px}
+.hm-tl li{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;padding:6px 0;font-size:.9rem}
+.hm-tl li::before{content:"";position:absolute;left:-19px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.hm-tl b{font-weight:600;color:var(--group)}
+.hm-tl span{overflow-wrap:anywhere}
+/* #81 the wrapped surprise */
+.nudge.gift{display:flex;align-items:center;gap:12px}
+.gift-box{position:relative;flex:0 0 30px;width:30px;height:26px;margin-top:4px;border-radius:3px;background:var(--tile2)}
+.gift-box::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;height:8px;border-radius:2px;background:var(--tile1)}
+.gift-box::after{content:"";position:absolute;left:12px;top:-5px;bottom:0;width:6px;background:var(--gold)}
+.gift-box i{position:absolute;left:7px;top:-12px;width:16px;height:9px;border:3px solid var(--gold);border-bottom:0;border-radius:8px 8px 0 0}

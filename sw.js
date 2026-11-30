@@ -1,6 +1,6 @@
 /* Our Kitchen service worker — offline support.
    VERSION and the PRECACHE list are rewritten by tools/build_index.py. */
-const VERSION = '725dd7abf3';
+const VERSION = '019ceeb5b2';
 const CACHE = 'our-kitchen-' + VERSION;
 const VENDOR = 'ok-vendor-tesseract-5.1.1';
 const PRECACHE = /*PRECACHE*/[
@@ -467,7 +467,9 @@ const PRECACHE = /*PRECACHE*/[
   "./fonts/Cinzel.woff2",
   "./fonts/InstrumentSerif-Italic.woff2",
   "./fonts/InstrumentSerif-Regular.woff2",
+  "./fonts/Kalam.woff2",
   "./fonts/Outfit.woff2",
+  "./fonts/PatrickHand.woff2",
   "./icons/alt-plum-apple-touch-icon.png",
   "./icons/alt-plum-icon-512.png",
   "./icons/apple-touch-icon.png",

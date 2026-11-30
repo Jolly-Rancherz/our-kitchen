@@ -212,6 +212,8 @@ const DEFAULT_STATE = () => ({
   dateMenus: {},       // monthKey -> { starter, main, dessert, at } date-in menu we chose
   // update 9 (added collections only — nothing above changes shape; acura gains paws: treatId -> ts, cooked entries gain level)
   levels: {},          // recipeId -> 'basic' | 'fancy' (last level used; missing = Classic, the recipe as written)
+  buyLog: {},          // 2.0 #72: { pantryKey: [iso dates we ticked it on the list] } (last 12)
+  sauceSwap: {},       // 2.0 #54: { recipeId: { group, sauce, at } } a recipe's sauce swapped for another from the shelf
   pinNote: null,       // 2.0 #11: { text, by, at } the note pinned on Home
   cookSign: null,      // 2.0 #78: { date, who, by } tonight's who's-cooking sign (only counts on its date)
   favOrder: [],        // 2.0 #3: favourite recipe ids in our own shelf order (new favourites go to the front)
@@ -692,7 +694,7 @@ async function viewRecipe(id) {
   if (!r0 && state.deleted[id]) { setTop({ back: '#/' }); render('<div class="wrap"><div class="empty">This meal was deleted.<br><button class="btn sm" id="unDel" style="margin-top:12px">Bring it back</button></div></div>'); $('#unDel').onclick = () => { restoreRecipe(id); viewRecipe(id); toast('Back in the book ♥'); }; return; }
   if (!r0) { render('<div class="wrap"><div class="empty">That recipe could not be found.</div></div>'); setTop({ back: '#/' }); return; }
   // update 9: everything below reads the recipe at the chosen level (Classic = r0 as written, items keep their refs)
-  const lv = levelFor(id, r0); const r = applyLevel(r0, lv); const lc = levelCost(r0, lv);
+  const lv = levelFor(id, r0); const r = applySauceSwap(applyLevel(r0, lv)); const lc = levelCost(r0, lv); // 2.0 #54: a swapped sauce follows
   state.recent = [id, ...state.recent.filter((x) => x !== id)].slice(0, 12); save();
   const c = catOf(s.category);
   const base = r.servings || 4;
@@ -718,7 +720,7 @@ async function viewRecipe(id) {
   const guests = state.guests[id];
   const love = state.loveNotes[id];
   const story = state.stories[id] != null ? state.stories[id] : r.story;
-  const subBtn = (it) => { return subFor(it) ? `<button class="subbtn" data-sub="1" aria-label="Swap ideas for ${esc(it.name)}">${svg('swap')}</button>` : ''; };
+  const subBtn = (it) => { const g = glossFor(it); return subFor(it) || g ? `<button class="subbtn${g ? ' gl' : ''}" data-sub="1" aria-label="${g ? 'About' : 'Swap ideas for'} ${esc(it.name)}">${g ? '<b class="gli">?</b>' : svg('swap')}</button>` : ''; }; // 2.0 #28: ? = what it is + where at No Frills
   const lastReact = cooked.find((c) => c.reactions && Object.keys(c.reactions).length);
   const units = state.settings.units || 'both';
   const planned = !!(tonightPlan() && tonightPlan().recipeId === id); const first = cooked[cooked.length - 1]; const hs = heartsScore(id); const lw = favWho(id); const pend = pendingTaste(id);
@@ -744,26 +746,26 @@ async function viewRecipe(id) {
     ${cooked.length ? '' : scratchCard(id, r0.funFact)}
     ${levelBar(r0, id, lv)}
     ${haveCard(r)}
-    ${love ? `<button class="lovenote" id="loveShow"><span class="lk">${svg('heart')}A NOTE${love.by ? ' FROM ' + esc(love.by.toUpperCase()) : ''}</span><span class="lt">${esc(love.text)}</span></button>` : ''}
+    ${love ? `<button class="lovenote" id="loveShow"><span class="lk">${svg('heart')}A NOTE${love.by ? ' FROM ' + esc(love.by.toUpperCase()) : ''}</span><span class="lt${handCls(love.by)}">${esc(love.text)}</span></button>` : ''}
     ${r.family ? `<div class="card famcard"><h3>THE STORY</h3><p>${esc(story || 'Tap to add the story behind this one.')}</p><button class="linkbtn" id="storyEdit">Edit the story</button></div>` : ''}
     ${(r.beforeYouStart || []).length || (r.gear || []).length ? `<div class="card before"><h3>BEFORE YOU START</h3><ul>${(r.beforeYouStart || []).map((b) => `<li><span class="ic">${svg(b.icon)}</span><span>${tx(b.text)}</span></li>`).join('')}</ul>
       ${(r.gear || []).length ? `<details class="gear"><summary>Gear you'll need (${r.gear.length})</summary><ul>${r.gear.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
 
     <div class="sec"><div class="sec-title">Ingredients<button class="act" id="resetBtn">Reset ticks</button><button class="act unitbtn" id="unitBtn" aria-label="Units">${units === 'metric' ? 'grams' : units === 'us' ? 'cups' : 'cups + g'}</button></div>
       <div class="portion"><div class="val" id="svVal">${sv}</div><input type="range" id="sv" min="1" max="10" step="1" value="${sv}" style="--p:${((sv - 1) / 9) * 100}%" aria-label="${isBlend ? 'Batches' : 'Servings'}"><div class="lbl">${isBlend ? 'batches' : 'servings'}<br>${sv === base ? 'as written' : '× ' + (Math.round(f * 100) / 100)}</div></div>
-      ${blendLine(r, id)}${r.groups.map((g, gi) => `<div class="ing-group">${g.name || quickFor(r, id, g.name, g.items) ? `<div class="group-name">${esc(g.name || '')}${quickFor(r, id, g.name, g.items)}</div>` : ''}<ul class="checklist">
-        ${g.items.map((it) => `<li data-i="${it.ref}" class="${ck.i[it.ref] ? 'done' : ''} ${subBtn(it) || outBtn(it) ? 'hasbtn' : ''}${it.added ? ' lvadd' : ''}"><span class="box">${CHECK}</span><span class="txt">${ingLine(it, f)}${stepWhy.has(it.ref) ? '' : whyHTML(it)}${backupHTML(it)}</span>${subBtn(it) || outBtn(it) ? `<span class="ibtns">${subBtn(it)}${outBtn(it)}</span>` : ''}</li>`).join('')}</ul></div>`).join('')}
+      ${blendLine(r, id)}${r.groups.map((g, gi) => { const sg = sauceGroupOf(id, g.swapFrom || g.name); const ssw = sg && sauceSwapsFor(sg).length ? `<button class="linkbtn swapsauce" data-ssw="${esc(g.swapFrom || g.name)}">${svg('swap')}${g.swapFrom ? 'Change' : 'Swap'}</button>` : ''; return `<div class="ing-group">${g.name || quickFor(r, id, g.name, g.items) ? `<div class="group-name">${esc(g.name || '')}${quickFor(r, id, g.name, g.items)}${ssw}</div>` : ''}<ul class="checklist">
+        ${g.items.map((it) => `<li data-i="${it.ref}" class="${ck.i[it.ref] ? 'done' : ''} ${subBtn(it) || outBtn(it) ? 'hasbtn' : ''}${it.added ? ' lvadd' : ''}"><span class="box">${CHECK}</span><span class="txt">${ingLine(it, f)}${stepWhy.has(it.ref) ? '' : whyHTML(it)}${backupHTML(it)}</span>${subBtn(it) || outBtn(it) ? `<span class="ibtns">${subBtn(it)}${outBtn(it)}</span>` : ''}</li>`).join('')}</ul></div>`; }).join('')}
       <button class="btn ghost block" id="missingBtn" style="margin-top:12px">${svg('cart')}Add to grocery list</button>
     </div>
 
     <div class="sec"><div class="sec-title">Method</div>
       <button class="btn primary block" id="cookBtn">${svg('play')}${cookResumeAt(id, r) ? `Pick up at step ${cookResumeAt(id, r) + 1}` : 'Step-by-step cook mode'}</button>
-      <ul class="checklist steps" style="margin-top:8px">${r.steps.map((st, si) => `<li data-s="${si}" class="${ck.s[si] ? 'done' : ''}"><span class="stepnum"><span>${si + 1}</span>${CHECK}</span><span class="txt"><strong>${esc(st.title)}.</strong>${heatDial(st.text)} ${tx(st.text)}${st.lvNote ? `<em class="lvstep">${esc(st.lvNote)}</em>` : ''}${marginNotes(r, st, whyUsed)}${useChips(r, st, id, f)}${st.timer ? `<span class="tm">${svg('timer', 'style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2"')}${st.timer} min</span>` : ''}</span></li>`).join('')}</ul>
+      <ul class="checklist steps" style="margin-top:8px">${r.steps.map((st, si) => `<li data-s="${si}" class="${ck.s[si] ? 'done' : ''}"><span class="stepnum"><span>${si + 1}</span>${CHECK}</span><span class="txt"><strong>${esc(st.title)}.</strong>${heatDial(st.text)} ${tx(st.text)}${st.lvNote ? `<em class="lvstep">${esc(st.lvNote)}</em>` : ''}${marginNotes(r, st, whyUsed)}${stepArt(st)}${useChips(r, st, id, f)}${st.timer ? `<span class="tm">${svg('timer', 'style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2"')}${st.timer} min</span>` : ''}</span></li>`).join('')}</ul>
       ${sv !== base ? `<p class="small muted" style="margin-top:6px">Amounts in the list and in each step are scaled for ${sv} servings; pan sizes and times in the steps are written for ${base}.</p>` : ''}
     </div>
     ${platingCard(r0, lv, isFancyNight(id))}
 
-    ${r.doneness ? `<div class="sec card"><h3>${isBlend ? 'FOOD SAFETY' : 'DONENESS'}</h3><p style="font-size:.95rem">${tx(r.doneness)}${isBlend ? '' : ' Check with an instant-read thermometer in the thickest part.'}</p></div>` : ''}
+    ${r.doneness ? `<div class="sec card"><h3>${isBlend ? 'FOOD SAFETY' : 'DONENESS'}</h3><p style="font-size:.95rem">${tx(r.doneness)}${isBlend ? '' : ' Check with an instant-read thermometer in the thickest part.'}</p>${isBlend ? '' : donenessArt(r)}</div>` : ''}
 
     ${(r.fixIt || []).length ? `<div class="sec"><div class="sec-title">Fix it</div><div class="card fix" style="padding-top:2px;padding-bottom:2px">${r.fixIt.map((x) => `<details><summary>${esc(x.problem)}</summary><p>${tx(x.fix)}</p></details>`).join('')}</div></div>` : ''}
 
@@ -808,6 +810,7 @@ async function viewRecipe(id) {
       </div></div>
 
     <div class="sec r-actions">
+      ${isBlend && r.keeps ? `<button class="btn gold block" id="jarBtn">${svg('jar')}We made a batch · jar label</button>` : ''}
       <button class="btn gold block" id="cookedBtn"${isBlend ? ' hidden' : ''}>${svg('check')}Mark as cooked</button>
       <div class="btnrow"${isBlend ? ' hidden' : ''}><button class="btn ghost" id="cravBtn">${svg('heart')}Cook for me?</button><button class="btn ghost ${planned ? 'on' : ''}" id="tonightBtn">${svg('clock')}${planned ? 'Tonight ✓' : 'Plan tonight'}</button></div>
       <div class="btnrow"><button class="btn ghost" id="shareBtn">${svg('share')}Share</button><button class="btn ghost" id="moreBtn">${svg('more')}More…</button></div>
@@ -819,6 +822,8 @@ async function viewRecipe(id) {
   </div>`, 'r/' + id);
   setInk(s.category); runningHead(c.name, r.title); // 2.0 #42, #37
 
+  $$('[data-ssw]').forEach((b) => (b.onclick = () => openSauceSwap(id, b.dataset.ssw)));
+  if ($('#jarBtn')) $('#jarBtn').onclick = () => openJarLabel(r.title, r.keeps, 'spices');
   $('#favBtn').onclick = (e) => { toggleFav(id, e.currentTarget); e.currentTarget.classList.toggle('on', !!state.favourites[id]); };
   $$('.checklist li[data-i]').forEach((li) => (li.onclick = (e) => {
     if (e.target.closest('.outbtn')) { weAreOut(itemAt(r, li.dataset.i), r, f, e.target.closest('.outbtn')); return; }
@@ -1207,9 +1212,11 @@ function viewChristmas() {
     <div class="kicker">${svg('star')}Our Christmas kitchen<span class="rule"></span></div>
     <h1 class="h1" style="margin-top:6px">Christmas</h1>
     <p class="lead hand">${esc(count)}</p>
+    <button class="btn ghost block hm-btn" id="xmMenu">${svg('calendar')}Build our Christmas menu</button>
     ${sec('Foods', foods, 'Mains and sides for the holidays.')}
     ${sec('Desserts', sweets, 'Cookies, treats and something for Santa.')}
   </div>`);
+  $('#xmMenu').onclick = () => openHolidayMenu(rs, 'Christmas'); // 2.0 #93
 }
 // update 14.0: the holiday tab (only in its season), laid out like the Christmas tab: mains, then sides and sweets
 function daysTo(d) { const t = new Date(); return Math.round((d - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5); }
@@ -1240,6 +1247,7 @@ function viewHolidays() {
     <h1 class="h1" style="margin-top:6px">Holidays</h1>
     <p class="lead">Each holiday gets its own tab in its season. They're here, and in search, all year.</p>
     ${holidaySections(items)}</div>`);
+  $$('[data-hmenu]').forEach((b) => (b.onclick = () => { const k = b.dataset.hmenu; openHolidayMenu(holidayRecipes(k), HOLIDAYS.find((h) => h[0] === k)[1]); })); // 2.0 #93
 }
 function viewBudget() {
   setTop({ title: 'BUDGET' });
@@ -1347,6 +1355,8 @@ function viewSettings() {
     <div class="setgroup"><div class="sec-title">This phone</div>
       <div class="setrow"><span class="l"><b>Whose phone is this?</b><span>Used to note who cooked (and for sharing later)</span></span></div>
       <div class="segtext" style="grid-template-columns:1fr 1fr" id="meSeg">${['Corey', 'Faith'].map((n) => `<button data-me="${n}" class="${state.profile.me === n ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Our handwriting</b><span>For pinned notes and love notes, so we know who wrote what</span></span></div>
+      ${['Corey', 'Faith'].map((n) => `<div class="handrow"><span>${n}</span><div class="segtext" style="grid-template-columns:repeat(3,1fr)">${HANDS.map(([k, l]) => `<button data-hand="${n}:${k}" class="hw-${k} ${handOf(n) === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`).join('')}
       <div class="setrow"><span class="l"><b>Our anniversary</b><span>For the ♥ Us page</span></span><input class="numin" id="anniv" type="date" style="width:auto" value="${esc(st.anniversary || '')}"></div>
     </div>
     <div class="setgroup"><div class="sec-title">Budget</div>
@@ -2289,8 +2299,9 @@ function openStory(id, r) {
   });
 }
 function openSub(it) {
-  openSheet(`<h2>Swap for ${esc(it.name)}</h2><p class="sub">If you're out, or want to change it up:</p>
-    <div class="card subcard" style="margin-top:12px"><p>${tx(subFor(it) || 'No swap saved for this one.')}</p></div>
+  const g = glossFor(it); const sw = subFor(it);
+  openSheet(`<h2>${g ? esc(it.name[0].toUpperCase() + it.name.slice(1)) : `Swap for ${esc(it.name)}`}</h2>${g ? `<p class="sub">${esc(g.what)}</p>${g.where ? `<p class="gl-where">${svg('pin')}<span>At No Frills it’s usually in ${esc(g.where)}.</span></p>` : ''}` : ''}
+    ${sw || !g ? `${g ? '<div class="fgroup"><h4>If you’re out</h4></div>' : '<p class="sub">If you\'re out, or want to change it up:</p>'}<div class="card subcard" style="margin-top:${g ? 0 : 12}px"><p>${tx(sw || 'No swap saved for this one.')}</p></div>` : ''}
     <p class="small muted" style="margin-top:8px">Swaps keep to our rules: mild, dried herbs, no mustard, olives or mushrooms.</p>
     <div class="foot"><button class="btn primary" data-close>Got it</button></div>`);
 }
@@ -2572,7 +2583,7 @@ function openCook(r, s, f) {
     const myT = cookTimers.find((t) => t.rid === d.s.id && t.step === d.i);
     const others = cookTimers.filter((t) => t !== myT);
     const more = last && pending() >= 0;
-    el.classList.toggle('candle', !!sess.candle && isDate(rr)); el.classList.toggle('hands', !!sess.hands);
+    el.classList.toggle('candle', !!sess.candle && isDate(rr)); el.classList.toggle('hands', !!sess.hands); el.classList.toggle('night', nightOn(sess) && !(sess.candle && isDate(rr))); // 2.0 #65
     // same step redrawn (read aloud, timer, ingredients, candle...): keep the step text where it was scrolled to
     if (sess.prep) { miseDraw(el, sess, d, close, draw); return; }
     const pos = `${d.s.id}:${d.i}`, cb0 = $('.cbody', el), keepY = cb0 && el.dataset.pos === pos ? cb0.scrollTop : 0; el.dataset.pos = pos;
@@ -2585,11 +2596,12 @@ function openCook(r, s, f) {
       <div class="cbody" id="cBody">${sess.showIngs ? `<div class="k">INGREDIENTS · ${esc(rr.title.toUpperCase())}</div><div class="ings">${rr.groups.map((g) => (g.name ? `<div class="k" style="margin-top:12px">${esc(g.name.toUpperCase())}</div>` : '') + g.items.map((it) => `<div>• ${ingLine(it, d.f, false)}</div>`).join('')).join('')}</div>${state.notes[d.s.id] ? `<div class="k" style="margin-top:16px">OUR NOTES</div><p class="cnotes">${esc(state.notes[d.s.id])}</p>` : ''}`
         : `<div class="k">${esc(rr.title.toUpperCase())}</div>${tg ? `<div class="tgwho ${laneOwner(rr, d.i) === 'both' ? 'both' : ''}">${laneOwner(rr, d.i) === 'both' ? 'Both of you' : esc(laneOwner(rr, d.i)) + '’s step'}</div>` : ''}<h2>${esc(st.title)}</h2>${tg ? (() => { const o = otherOf(sess.who); let j = -1; for (let k = d.i + 1; k < rr.steps.length && j < 0; k++) if (laneOwner(rr, k) === o) j = k; if (j < 0) for (let k = d.i - 1; k >= 0 && j < 0; k--) if (laneOwner(rr, k) === o) j = k; return j >= 0 && laneOwner(rr, d.i) !== 'both' ? `<p class="tgmean">Meanwhile, ${o}: <b>${esc(rr.steps[j].title)}</b></p>` : ''; })() : ''}${d.i === 0 && state.notes[d.s.id] ? `<p class="cnotes">${svg('edit')}${esc(state.notes[d.s.id])}</p>` : ''}${uses.length ? `<div class="cuses">${(st.uses || []).map((ref) => { const t = stepUses(rr, { uses: [ref] }, d.f)[0]; return t ? `<button class="use ${ui.used && ui.used[d.s.id] && ui.used[d.s.id][ref] ? 'on' : ''}" data-use="${esc(ref)}">${esc(t)}</button>` : ''; }).join('')}</div>` : ''}<p>${tx(st.text)}</p>${st.lvNote ? `<p class="lvstep">${esc(st.lvNote)}</p>` : ''}
         ${st.timer ? `<button class="timer ${myT ? 'run' : ''}" id="cTimer">${svg('timer')}<span id="cTimerTxt" ${myT ? `data-tleft="${myT.id}"` : ''}>${myT ? fmtSec(myT.left) : 'Start ' + st.timer + ' min timer'}</span></button><button class="linkbtn csound" id="cSound">${svg('speaker')}Alarm: ${esc((CHIMES[state.settings.chime] || CHIMES.bell)[0])}</button>${myT && myT.left > 180 ? waitTip(rr, d.i) : ''}` : ''}`}
+        ${sess.showIngs ? '' : `${stepArt(st, true)}<button class="rescue" id="cRescue">${svg('heart')}<span>Something going wrong? We can fix it</span></button>`}
         ${sess.hands ? `<p class="handshint">${sess.rec ? 'Listening — say “next”, “back” or “repeat”. ' : ''}Tap anywhere on the right for next, the left for back.</p>` : ''}</div>
       ${!sess.showIngs && !last ? `<div class="cnext"><span>NEXT</span><b>${esc(rr.steps[nm].title)}</b> — ${esc(rr.steps[nm].text.split(/(?<=\.)\s/)[0])}</div>` : ''}
       ${others.length ? `<div class="ttray">${others.map((t) => `<button data-tgo="${t.id}"><b data-tleft="${t.id}">${fmtSec(t.left)}</b><span>${t.label ? esc(short(t.label)) : esc(short(t.dish)) + ' · step ' + (t.step + 1)}</span></button>`).join('')}</div>` : ''}
       <div class="cnav"><button class="btn" id="cPrev" ${d.i === 0 ? 'disabled style="opacity:.35"' : ''}>Back</button><button class="btn gold" id="cNext">${last ? (more ? 'Next dish' : 'Done ♥') : 'Next step'}</button></div>
-      <div class="cfoot"><span class="cfl">${sess.dishes.length < 2 ? '<button class="linkbtn" id="cAdd">+ Cook a second dish</button>' : ''}${togetherLanes(rr) && !tg ? '<button class="linkbtn" id="cTg">Cook together</button>' : ''}</span><span class="awake">${wakeLock ? 'Screen will stay awake while cooking' : ''}</span></div>`;
+      <div class="cfoot"><span class="cfl"><button class="linkbtn" id="cNight">${nightOn(sess) ? 'Night light off' : 'Night light'}</button>${sess.dishes.length < 2 ? '<button class="linkbtn" id="cAdd">+ Cook a second dish</button>' : ''}${togetherLanes(rr) && !tg ? '<button class="linkbtn" id="cTg">Cook together</button>' : ''}</span><span class="awake">${wakeLock ? 'Screen will stay awake while cooking' : ''}</span></div>`;
     if (keepY && $('.cbody', el)) $('.cbody', el).scrollTop = keepY;
     $('#cClose', el).onclick = close;
     $('#cIngs', el).onclick = () => { sess.showIngs = !sess.showIngs; draw(); };
@@ -2613,6 +2625,8 @@ function openCook(r, s, f) {
     if ($('#cTgSwap', el)) $('#cTgSwap', el).onclick = () => { state.settings.togetherMain = otherOf(mainCook()); save(); if (!mine(d, d.i)) { const j = nextMine(d, d.i, 1); if (j >= 0) d.i = j; } draw(); };
     $$('[data-tw]', el).forEach((b) => (b.onclick = () => { sess.who = b.dataset.tw; if (!mine(d, d.i)) { const j = nextMine(d, d.i, 1); if (j < 0) { const k = nextMine(d, d.i, -1); if (k >= 0) d.i = k; } else d.i = j; } draw(); }));
     $('#cMusic', el).onclick = openPlaylist;
+    $('#cNight', el).onclick = () => { sess.night = !nightOn(sess); draw(); };
+    if ($('#cRescue', el)) $('#cRescue', el).onclick = () => openRescue(rr);
     if ($('#cAlign', el)) $('#cAlign', el).onclick = () => { startAlign(sess); draw(); };
     $$('.use', el).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); useIngredient(d.r, d.s.id, b.dataset.use, b); }));
     if ($('#cSound', el)) $('#cSound', el).onclick = () => { nextChime(); draw(); };
@@ -2999,7 +3013,23 @@ function alarmStop() {
 }
 function nextChime() { const ks = Object.keys(CHIMES); const k = ks[(ks.indexOf(state.settings.chime || 'bell') + 1) % ks.length]; state.settings.chime = k; save(); actx(); playChime(k); }
 function tapSound() { if (state.settings.sounds) tone(1900, 0, 0.045, 0.045); }
-document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.btn,.chip,.iconbtn,#tabbar a,.seg button,.segtext button,.checklist li,.bone')) { actx(); tapSound(); } }, true);
+// 2.0 #105: soft, realistic kitchen sounds, made from filtered noise (only with Gentle sounds on, which starts off):
+// a wooden spoon tap on a tick, a jar lid on opening a sauce, a page flutter on a chapter
+let NOISE = null;
+function noiseBuf(c) { if (NOISE) return NOISE; const b = c.createBuffer(1, Math.floor(c.sampleRate * 0.6), c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return (NOISE = b); }
+function kSound(kind) {
+  if (!state.settings.sounds) return; const c = actx(); if (!c) return;
+  const vol = state.settings.volume > 0 ? state.settings.volume : 1; const t = c.currentTime + 0.005; const out = AUD_OUT || c.destination;
+  const burst = (start, dur, f, q, v, type = 'bandpass') => {
+    const s = c.createBufferSource(); s.buffer = noiseBuf(c); const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t + start); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v * vol), t + start + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
+    s.connect(fl); fl.connect(g); g.connect(out); s.start(t + start, Math.random() * 0.3); s.stop(t + start + dur + 0.02);
+  };
+  if (kind === 'spoon') { burst(0, 0.06, 900, 6, 0.22); tone(420, 0, 0.08, 0.05, 'triangle'); }
+  else if (kind === 'lid') { burst(0, 0.16, 2600, 1.2, 0.05, 'highpass'); tone(1850, 0.15, 0.32, 0.03); tone(2780, 0.15, 0.22, 0.018); }
+  else if (kind === 'page') { for (let i = 0; i < 4; i++) burst(i * 0.045, 0.07, 3200 - i * 300, 0.8, 0.05 - i * 0.008); }
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.btn,.chip,.iconbtn,#tabbar a,.seg button,.segtext button,.checklist li,.bone')) { actx(); if (e.target.closest('.checklist li') && !e.target.closest('button')) kSound('spoon'); else tapSound(); } }, true);
 
 // ---------------------------------------------------------------- undo memory + shake to undo (#29)
 let lastUndo = null;
@@ -3071,7 +3101,7 @@ function sortRecipes(list) {
   return l;
 }
 function sortChips() { return `<div class="sortrow" role="group" aria-label="Sort">${SORTS.map(([k, n]) => `<button class="${(ui.sort || 'book') === k ? 'on' : ''}" data-sort="${k}">${n}</button>`).join('')}</div>`; }
-function bindSort(redraw) { $$('[data-sort]').forEach((b) => (b.onclick = () => { ui.sort = b.dataset.sort; redraw(); })); }
+function bindSort(redraw) { $$('[data-sort]').forEach((b) => (b.onclick = () => { ui.sort = b.dataset.sort; ui.sorted = true; redraw(); })); }
 function viewCategory(slugName) {
   if (slugName === HOLIDAY_CAT) { go('#/holidays'); return; }
   const c = catOf(slugName);
@@ -3084,14 +3114,14 @@ function viewCategory(slugName) {
     <p class="ch-s">${catNoun(c, items.length)}</p>${ORN}</div>
     ${items.length > 1 ? sortChips() : ''}
     <div class="rlist" style="margin-top:14px">${items.map(rcard).join('') || '<div class="empty">No recipes here yet.</div>'}</div></div>`);
-  bindSort(() => viewCategory(slugName)); setInk(slugName);
+  bindSort(() => viewCategory(slugName)); setInk(slugName); if (!ui.sorted) kSound('page'); ui.sorted = false;
 }
 
 // update 14.0: the holiday recipes page lists every holiday, the one in season (or coming next) first
 function holidaySections(items) {
   const fmt = (d) => d.toLocaleDateString('en-CA', { month: 'long', day: 'numeric' }); const on = holidaysOn();
   return HOLIDAYS.map(([k, name, note]) => [k, name, note, holidayStart(k)]).sort((a, b) => a[3] - b[3]).map(([k, name, note, st]) => { const list = items.filter((r) => holidayOf(r) === k);
-    return list.length ? `<div class="sec"><div class="sec-title">${name}<span class="act">${list.length}</span></div><p class="small muted xm-note">${note} ${on.includes(k) ? 'In season now.' : `Its tab opens ${fmt(st)}.`}</p><div class="rlist" style="margin-top:10px">${list.map(rcard).join('')}</div></div>` : ''; }).join('');
+    return list.length ? `<div class="sec"><div class="sec-title">${name}<span class="act">${list.length}</span></div><p class="small muted xm-note">${note} ${on.includes(k) ? 'In season now.' : `Its tab opens ${fmt(st)}.`}</p>${list.some((r) => courseOf(r).includes('main')) && list.length > 2 ? `<button class="btn sm ghost hm-btn" data-hmenu="${k}">${svg('calendar')}Build a ${esc(name)} menu</button>` : ''}<div class="rlist" style="margin-top:10px">${list.map(rcard).join('')}</div></div>` : ''; }).join('');
 }
 // ---------------------------------------------------------------- tonight's plan (#31)
 function tonightPlan() { const t = state.tonight; return t && t.date === todayISO() && summary(t.recipeId) && !state.hidden[t.recipeId] ? t : null; }
@@ -3286,7 +3316,7 @@ function viewHome(partial) {
     const secs = {
       cover: coverHTML(dinners), door: doorHTML(), strip: filmStripHTML(), moods: moodsHTML(), season: seasonHTML(), acura: acuraCornerHTML(),
       table: kitchenTable(recipes, favs),
-      notes: quietNotes(`${holidaySticker()}
+      notes: quietNotes(`${holidaySticker()}${surpriseNote()}
       ${showAn ? `<div class="annv"><div class="fk">${an.days === 1 ? 'TOMORROW' : `IN ${an.days} DAYS`} · ${an.yrs}-YEAR ANNIVERSARY<button class="x" id="anX" aria-label="Dismiss">×</button></div><p>${an.sug ? `How about <b>${esc(an.sug.title)}</b> — ${esc(an.sigWhy)}?` : 'Plan something special to cook together.'}</p>${an.sug ? `<div class="btnrow" style="margin-top:10px"><a class="btn sm ghost" href="#/r/${an.sug.id}">Open recipe</a><button class="btn sm gold" id="anPlan">Plan date night</button></div>` : ''}</div>` : ''}
       ${ourDishCard()}
       ${rc ? recapCard(rc, true) : ''}
@@ -3690,10 +3720,19 @@ function aisleOf(g) {
   if (/rice|pasta|noodle|spaghetti|flour|sugar|oil|vinegar|sauce|honey|oats|peanut butter|cornstarch|baking/.test(n)) return 'pantry';
   return 'other';
 }
+// 2.0 #68: each meal on the list gets a little coloured ribbon, so we can see why something is there (and what to skip if a meal changes)
+const RIB_COLS = ['#3E5A9E', '#7A4A96', '#C9A24A', '#4A3A8C', '#C9B8E8', '#222A5C'];
+let RIB = {};
+function ribbonMeals(items) {
+  const titles = new Set(visibleRecipes().map((r) => r.title)); const out = [];
+  items.filter((g) => !g.checked && g.from).forEach((g) => g.from.split(', ').forEach((f) => { if (titles.has(f) && !out.includes(f)) out.push(f); }));
+  RIB = {}; out.slice(0, RIB_COLS.length).forEach((f, i) => { RIB[f] = RIB_COLS[i]; }); return out.slice(0, RIB_COLS.length);
+}
+const ribsHTML = (g) => { const r = (g.from || '').split(', ').filter((f) => RIB[f]); return r.length ? `<span class="ribs" aria-hidden="true">${r.map((f) => `<i style="--rb:${RIB[f]}"></i>`).join('')}</span>` : ''; };
 function grocRow(g, gd) {
   const who = gd && gd.split && gd.split[g.id];
   return `<li data-g="${g.id}" class="swr ${g.checked ? 'done' : ''}"><div class="swb"><span>${svg('check')}${g.checked ? 'Untick' : 'Got it'}</span><span>Delete${svg('close')}</span></div>
-    <div class="swf"><span class="box">${CHECK}</span><span class="txt"><span class="gn">${esc(g.name)}</span>${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
+    <div class="swf"><span class="box">${CHECK}</span><span class="txt">${ribsHTML(g)}<span class="gn">${esc(g.name)}</span>${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
     ${gd ? `<button class="whobtn ${who ? 'on' : ''}" data-who="${g.id}" aria-label="Who grabs ${esc(g.name)}">${who ? hat(who, 18) : '<span class="nobody">who?</span>'}</button>` : `<button class="del" data-del="${g.id}" aria-label="Remove ${esc(g.name)}">×</button>`}</div></li>`;
 }
 function dateModeCard(items) {
@@ -3716,10 +3755,12 @@ function viewGrocery() {
   if (gd && !gd.split) gd.split = {};
   const gv = gd ? ui.gview || 'All' : 'All';
   const shown = items.filter((g) => gv === 'All' || gd.split[g.id] === gv);
+  const meals = ribbonMeals(items);
   render(`<div class="wrap">
     <div class="kicker">${esc(storeName())} run<span class="rule"></span></div>
     <h1 class="h1" style="margin-top:6px">Grocery List</h1>
     <p class="lead hand">${left ? `${left} thing${left === 1 ? '' : 's'} to grab` : items.length ? 'All done — nice.' : 'Empty for now.'}</p>
+    ${meals.length > 1 ? `<div class="riblegend">${meals.map((f) => `<span><i style="--rb:${RIB[f]}"></i>${esc(f)}</span>`).join('')}</div>` : ''}
     <div class="storebar"><label class="storesel">${svg('pin')}<select id="gStore" aria-label="Store">${STORES.map(([k, n]) => `<option value="${k}" ${k === curStore() ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <a class="chip" id="gFlyer" href="${flippLink(storeName())}" target="_blank" rel="noopener">${svg('tag')}Flyer</a><button class="chip" id="scanG">${svg('camera')}Receipt</button></div>
     ${gd ? dateModeCard(items) : (() => { const t = tripEstimate(); return t.n && t.priced ? `<div class="trip"><span>Estimated trip</span><b>~${money(t.total + t.tax)}</b><small>${t.priced === t.n ? 'all' : t.priced + ' of ' + t.n} items priced · ${t.here ? `${t.here} at ${esc(storeName())} prices we've paid, the rest ` : ''}typical No Frills packs</small><small>${t.taxN ? `incl. ~${money(t.tax, true)} HST on ${t.taxN} taxable item${t.taxN === 1 ? '' : 's'}` : t.taxOpen ? '' : 'no HST — groceries are zero-rated'}${t.taxOpen ? `${t.taxN ? ' · ' : ''}+13% HST on ${t.taxOpen} unpriced taxable item${t.taxOpen === 1 ? '' : 's'}` : ''} · an estimate</small>${(() => { const dn = items.filter((g) => g.checked).length; return dn ? `<span class="tprog" aria-label="${dn} of ${items.length} in the cart"><i style="transform:scaleX(${(dn / items.length).toFixed(3)})"></i></span><small class="tdone">${dn} of ${items.length} in the cart</small>` : ''; })()}</div>` : ''; })()}
@@ -3735,7 +3776,7 @@ function viewGrocery() {
     }).join('') || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>'}</div>` : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
     ${items.length ? `<div class="gsummary"><span>${done} checked</span><span style="display:flex;gap:8px"><button class="btn sm ghost" id="gClear" ${done ? '' : 'disabled style="opacity:.4"'}>Clear checked</button><button class="btn sm ghost" id="gAll">Clear all</button></span></div>
     <p class="small muted" style="margin-top:10px">Checking something off marks it “Have it” in the Pantry. Sorted by aisle.</p>` : ''}
-    ${ui.instore ? forgotCard() : ''}
+    ${ui.instore ? forgotCard() : dueCard()}
   </div>`);
   $('#view .wrap').classList.toggle('instore', !!ui.instore);
   const redraw = () => viewGrocery();
@@ -3751,7 +3792,7 @@ function viewGrocery() {
   $('#stBtn') && ($('#stBtn').onclick = openStaples);
   const tick = (id, li) => {
     const g = state.grocery[id]; if (!g) return; g.checked = !g.checked; g.at = now();
-    if (g.checked) { g.checkedAt = now(); g.checkedBy = state.profile.me || null; } else { delete g.checkedAt; delete g.checkedBy; }
+    if (g.checked) { g.checkedAt = now(); g.checkedBy = state.profile.me || null; logBuy(g.key); } else { delete g.checkedAt; delete g.checkedBy; unlogBuy(g.key); }
     if (g.checked && !g.dog) { const p = state.pantry[g.key] || { name: g.name, cat: g.cat }; state.pantry[g.key] = { ...p, level: 'have', at: now() }; }
     save(); if (li) li.classList.toggle('done', g.checked);
     setTimeout(redraw, 260);
@@ -3793,15 +3834,33 @@ function stopInstore() { ui.instore = false; if (storeLock) { storeLock.release(
 window.addEventListener('hashchange', () => { if (ui.instore && !/^#\/grocery/.test(location.hash)) stopInstore(); });
 document.addEventListener('visibilitychange', () => { if (ui.instore && document.visibilityState === 'visible' && /^#\/grocery/.test(location.hash)) storeLockOn(); });
 // "Forgot anything?": pantry items marked low or out, and staples, that aren't on the list yet
+// 2.0 #72: restock rhythm: each tick on the list notes the day we bought it (state.buyLog[key] = [iso...]); after 3 buys
+// we know roughly how often (milk weekly, rice monthly) and gently suggest it when it's usually due
+function logBuy(key) { const l = state.buyLog || (state.buyLog = {}); const d = todayISO(); const a = l[key] || (l[key] = []); if (a[a.length - 1] !== d) a.push(d); if (a.length > 12) a.splice(0, a.length - 12); }
+function unlogBuy(key) { const a = (state.buyLog || {})[key]; if (a && a[a.length - 1] === todayISO()) a.pop(); }
+function buyRhythm(key) {
+  const a = (state.buyLog || {})[key]; if (!a || a.length < 3) return null;
+  const ds = a.map((d) => new Date(d + 'T12:00').getTime()); const gaps = ds.slice(1).map((d, i) => (d - ds[i]) / 864e5).filter((g) => g >= 2);
+  if (gaps.length < 2) return null; const every = Math.round(gaps.reduce((x, y) => x + y, 0) / gaps.length);
+  const since = daysSince(a[a.length - 1]);
+  return { every, since, due: since >= Math.max(2, Math.round(every * 0.9)) };
+}
+const rhythmWord = (n) => (n <= 8 ? 'weekly' : n <= 16 ? 'every 2 weeks' : n <= 40 ? 'monthly' : `every ${Math.round(n / 7)} weeks`);
 function forgotList() {
-  const seen = new Set(Object.values(state.grocery).map((g) => g.key)); const out = []; // anything already on the list, ticked or not
+  const seen = new Set(Object.values(state.grocery).filter((g) => !g.checked || (g.checkedAt && new Date(g.checkedAt).toDateString() === new Date().toDateString()) || !buyRhythm(g.key)).map((g) => g.key)); const out = []; // anything on the list (a ticked staple that's due again counts as off it)
+  Object.keys(state.buyLog || {}).forEach((key) => { const b = buyRhythm(key); const p = state.pantry[key]; if (b && b.due && !seen.has(key) && p && p.name && p.level !== 'lots') { seen.add(key); out.push({ key, name: p.name, cat: p.cat, why: 'due', every: b.every }); } });
   Object.entries(state.pantry).forEach(([key, p]) => { if ((p.level === 'low' || p.level === 'out') && !seen.has(key)) { seen.add(key); out.push({ key, name: p.name, cat: p.cat, why: p.level === 'out' ? 'out' : 'low' }); } });
   staplesList().forEach((x) => { const key = pantryKey(x.name); if (!seen.has(key) && levelOf(key) !== 'lots') { seen.add(key); out.push({ key, name: x.name, cat: x.cat, why: 'staple' }); } });
   return out.slice(0, 10);
 }
+// 2.0 #72: outside the store, only the staples that are usually due by now (they lead forgotList, so the indexes match)
+function dueCard() {
+  const l = forgotList().filter((x) => x.why === 'due'); if (!l.length) return '';
+  return `<div class="sec forgot due"><div class="sec-title">Usually due about now</div><div class="chips">${l.map((x, i) => `<button class="chip" data-forgot="${i}">${svg('plus')}${esc(x.name)}<small>usually ${rhythmWord(x.every)}</small></button>`).join('')}</div></div>`;
+}
 function forgotCard() {
   const l = forgotList(); if (!l.length) return '';
-  return `<div class="sec forgot"><div class="sec-title">Forgot anything?</div><div class="chips">${l.map((x, i) => `<button class="chip" data-forgot="${i}">${svg('plus')}${esc(x.name)}<small>${x.why === 'staple' ? 'staple' : x.why === 'out' ? 'out' : 'low'}</small></button>`).join('')}</div></div>`;
+  return `<div class="sec forgot"><div class="sec-title">Forgot anything?</div><div class="chips">${l.map((x, i) => `<button class="chip" data-forgot="${i}">${svg('plus')}${esc(x.name)}<small>${x.why === 'due' ? `usually ${rhythmWord(x.every)}` : x.why === 'staple' ? 'staple' : x.why === 'out' ? 'out' : 'low'}</small></button>`).join('')}</div></div>`;
 }
 // hold a grocery row: which recipes need it, what we paid for it here, and a Flipp search
 function longPress(el, fn) {
@@ -5735,6 +5794,43 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
+ "name": "2.0 update · part 10",
+ "id": "u200j-2026-11",
+ "date": "2026-11-30",
+ "intro": "Holiday menus, and surprise dinners stay wrapped.",
+ "notes": [
+  ["Build a holiday menu", "On the Christmas tab and the Holidays page, pick a main, sides and something sweet. You get one timeline for when to start each dish, and one tap adds everything we don't have to the list"],
+  ["A wrapped surprise", "When one of us plans a mystery meal, Home shows a wrapped present until it's time to cook"]
+ ]
+},
+{
+ "name": "2.0 update · part 9",
+ "id": "u200i-2026-11",
+ "date": "2026-11-30",
+ "intro": "Sauces, jars, the grocery list and a few small touches.",
+ "notes": [
+  ["Swap the sauce", "On a recipe made with one of our shelf sauces, tap Swap beside the sauce to use another of the same kind. The ingredients and the step change to match, and Change puts it back"],
+  ["Jar labels", "Made a batch of a sauce or blend? Tap “We made a batch” for a dated jar label. The jar goes on the right pantry shelf with its best-by date"],
+  ["Meal ribbons", "Each grocery item shows a little coloured ribbon for the meal it's for, with a key at the top"],
+  ["Usually due", "Once we've bought something a few times, the list learns how often (milk weekly, rice monthly) and suggests it when it's usually due"],
+  ["Kitchen sounds", "With Gentle sounds on (Settings → Sounds), ticking an ingredient sounds like a wooden spoon tap, a sauce opens with a jar lid and a chapter with a page flutter"],
+  ["Our handwriting", "Pick a handwriting each in Settings → This phone. Pinned notes and love notes show in the writer's own hand"]
+ ]
+},
+{
+ "name": "2.0 update · part 8",
+ "id": "u200h-2026-11",
+ "date": "2026-11-30",
+ "intro": "A little more help at the stove.",
+ "notes": [
+  ["Doneness pictures", "The doneness card has a small drawn chart with the safe temperatures, so the number has a picture"],
+  ["Step pictures", "Steps like dredging, whisking, searing or letting meat rest have a little drawing, on the recipe and in cook mode"],
+  ["What is that?", "Some ingredients have a ? button that says what they are and where they usually are at No Frills"],
+  ["Night light", "After 9 pm, cook mode switches to a dim amber look. Tap Night light at the bottom to turn it on or off"],
+  ["We can fix it", "In cook mode, tap “Something going wrong?” for quick fixes: this recipe's own first, then everyday ones like too salty or too thick"]
+ ]
+},
+{
  "name": "2.0 update · part 7",
  "id": "u200g-2026-11",
  "date": "2026-11-30",
@@ -6908,7 +7004,7 @@ function settingsExtrasHTML() {
   const st = state.settings;
   const vol = Math.round((st.volume > 0 ? st.volume : 1) * 100);
   return `<div class="setgroup"><div class="sec-title">Sounds</div>
-      <label class="setrow"><span class="l"><b>Gentle sounds</b><span>Soft clicks on taps and a tick when the wheel spins</span></span><span class="switch"><input type="checkbox" id="sndT" ${st.sounds ? 'checked' : ''}><i></i></span></label>
+      <label class="setrow"><span class="l"><b>Gentle sounds</b><span>Soft clicks on taps, a wooden spoon on a tick, a jar lid on a sauce and a page flutter on a chapter</span></span><span class="switch"><input type="checkbox" id="sndT" ${st.sounds ? 'checked' : ''}><i></i></span></label>
       <div class="setrow"><span class="l"><b>Volume</b><span>For the alarm and the gentle sounds</span></span><span class="volwrap"><input type="range" id="volR" min="20" max="100" step="10" value="${vol}" aria-label="Volume"><output id="volO">${vol}%</output></span></div>
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Timer alarm</b><span>Tap one to hear it. It rings loud until you tap Stop. On iPhone it only sounds while Our Kitchen is open on screen.</span></span></div>
       <div class="chimes" id="chimeSeg">${Object.entries(CHIMES).map(([k, [n]]) => `<button data-ch="${k}" class="${(st.chime || 'bell') === k ? 'on' : ''}">${svg('speaker')}${esc(n)}</button>`).join('')}</div>
@@ -6937,6 +7033,7 @@ function bindSettingsExtras() {
   $$('#defLvSeg button').forEach((b) => (b.onclick = () => { st.defLevel = b.dataset.dl; save(); $$('#defLvSeg button').forEach((x) => x.classList.toggle('on', x === b)); }));
   $('#awkT').onchange = (e) => { st.awake = e.target.checked; save(); };
   $('#miseT').onchange = (e) => { st.mise = e.target.checked; save(); };
+  $$('[data-hand]').forEach((b) => (b.onclick = () => { const [n, k] = b.dataset.hand.split(':'); st.hands = { ...(st.hands || {}), [n]: k }; save(); $$(`[data-hand^="${n}:"]`).forEach((x) => x.classList.toggle('on', x === b)); }));
   $('#dinT').onchange = (e) => { if (e.target.value) { st.dinnerAt = e.target.value; save(); toast('Saved'); } };
   $('#plBtn').onclick = openPlaylist;
 }
@@ -7008,6 +7105,7 @@ const sauceLv = (id) => (state.sauceLv && state.sauceLv[id]) || (state.settings.
 function setSauceLv(id, lv) { if (!state.sauceLv) state.sauceLv = {}; if (lv === 'classic') delete state.sauceLv[id]; else state.sauceLv[id] = lv; save(); }
 function openSauceCard(id) {
   const s = sauceById(id); if (!s) return;
+  kSound('lid');
   const fam = (SAUCES.families.find((f) => f[0] === s.family) || [, ''])[1];
   const draw = (el) => {
     $('.qbody', el).innerHTML = sauceBody(s, sauceLv(id));
@@ -7036,11 +7134,12 @@ function viewSauce(id) {
   const draw = () => {
     render(`<div class="wrap sauce1"><div class="s1head"><button class="bottle solo" data-pop aria-label="${esc(s.name)}"><img class="bb" src="${SHELF}bottle-${s.id}.webp" alt="" decoding="async"><img class="bc" src="${SHELF}cap-${s.id}.webp" alt="" decoding="async"></button>
       <div><div class="kicker">${esc(fam)}<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">${esc(s.name)}</h1><p class="lead" style="margin-top:6px">${esc(s.makes)}</p></div></div>
-      <div class="qcard page">${sauceBody(s, sauceLv(id))}</div></div>`, 'sauce-' + id);
+      <div class="qcard page">${sauceBody(s, sauceLv(id))}</div>${s.keeps ? `<button class="btn ghost block" id="jarBtn" style="margin-top:14px">${svg('jar')}We made a batch · jar label</button>` : ''}</div>`, 'sauce-' + id);
+    if ($('#jarBtn')) $('#jarBtn').onclick = () => openJarLabel(s.name, s.keeps, 'sauces');
     $$('[data-sl]').forEach((b) => (b.onclick = () => { setSauceLv(id, b.dataset.sl); draw(); }));
     const p = $('[data-pop]'); if (p) p.onclick = () => popThen(p, () => {});
   };
-  draw();
+  draw(); kSound('lid');
 }
 // #26: a little jar beside an ingredient group that's one of our sauces or blends; tapping it shows that card here
 function quickFor(r, rid, groupName, items) {
@@ -7062,6 +7161,10 @@ function bindQuick(root) {
 }
 
 // ---------------------------------------------------------------- the 2.0 update: more on Home (#116, #11, #78, #8, #19, #76, #90, #84, #87, #91, #22, #2)
+// 2.0 #79: each of us has a handwriting for notes (picked once in Settings), so we can tell who wrote what without names
+const HANDS = [['kalam', 'Neat print'], ['caveat', 'Loopy script'], ['patrick', 'Rounded']];
+function handOf(who) { const h = state.settings.hands || {}; return who === 'Faith' ? h.Faith || 'caveat' : who === 'Corey' ? h.Corey || 'kalam' : null; }
+const handCls = (who) => (handOf(who) ? ` hw-${handOf(who)}` : '');
 // #116: one dinner a month is the cover, the same all month; once we cook it, it wears our photo and the date
 function coverPick(dinners, mk = monthKey()) {
   const pool = dinners.filter((r) => r.image && !r.custom).sort((a, b) => (a.id < b.id ? -1 : 1)); if (!pool.length) return null;
@@ -7081,7 +7184,7 @@ function coverHTML(dinners) {
 // #11 + #78: the fridge door: one pinned note either of us can write, and tonight's who's-cooking sign
 function doorHTML() {
   const n = state.pinNote; const sg = state.cookSign && state.cookSign.date === todayISO() ? state.cookSign.who : null;
-  return `<div class="sec"><div class="door"><button class="pin-note" id="pinNote"><i class="tack"></i>${n && n.text ? `<span class="pn-t">${esc(n.text)}</span><small>— ${esc(n.by || 'us')}</small>` : '<span class="pn-t pn-empty">Leave a note…</span>'}</button>
+  return `<div class="sec"><div class="door"><button class="pin-note" id="pinNote"><i class="tack"></i>${n && n.text ? `<span class="pn-t${handCls(n.by)}">${esc(n.text)}</span><small>— ${esc(n.by || 'us')}</small>` : '<span class="pn-t pn-empty">Leave a note…</span>'}</button>
     <button class="flipsign ${sg ? 'set' : ''}" id="flipSign" aria-label="Who's cooking tonight"><i class="fs-cord"></i><span class="fs-board"><small>Tonight</small><b>${sg === 'Together' ? 'We’re cooking together' : sg ? `${esc(sg)}’s cooking` : 'Who’s cooking?'}</b></span></button></div></div>`;
 }
 function openPinNote() {
@@ -7143,14 +7246,13 @@ function acuraCornerHTML() {
   return `<div class="sec"><div class="acorner"><a class="ac-c" href="#/acura"><span class="ac-bowl">${bowlArt()}</span><span class="ac-ct"><small>Acura today</small>${pawMeter(given)}<b>${given === 0 ? 'No treats yet' : given < 2 ? 'Room for one more' : given === 2 ? 'Maybe one small one' : 'That’s plenty for today'}</b></span></a><button class="btn sm gold" id="acPlus1" aria-label="Log a treat">+ Treat</button></div></div>`;
 }
 // #91: a countdown sticker before a holiday's tab shows up
-function holidayDay(k, y) { if (k === 'valentines') return new Date(y, 1, 14); if (k === 'easter') return easterSunday(y); if (k === 'thanksgiving') { const d = new Date(y, 9, 1); const off = (8 - d.getDay()) % 7; return new Date(y, 9, 1 + off + 7); } return null; }
 function holidaySticker() {
   const t = dayOnly(new Date());
   for (const [k, name] of HOLIDAYS) {
     if (!holidayRecipes(k).length || !HOLIDAY_WINDOWS[k]) continue;
     for (const y of [t.getFullYear(), t.getFullYear() + 1]) {
-      const day = holidayDay(k, y); const st = HOLIDAY_WINDOWS[k](y)[0]; if (!day) continue;
-      const n = Math.round((day - t) / 864e5);
+      const day = HOLIDAY_DAY[k] ? HOLIDAY_DAY[k](y) : null; const st = HOLIDAY_WINDOWS[k](y)[0]; if (!day) continue;
+      const n = daysTo(day);
       if (t < st && n > 0 && n <= 30) return `<a class="hsticker" href="#/holidays"><b>${n}</b><span>sleep${n === 1 ? '' : 's'} to ${esc(name)}</span></a>`;
     }
   }
@@ -7182,6 +7284,7 @@ function viewFound() {
     ${rows.length ? rows.map(([x, [title, kind, im]]) => { const g = day(x.at); const head = g !== last ? `<div class="sec-title" style="margin-top:18px">${g}</div>` : ''; last = g; return `${head}<a class="lfrow" href="${x.h}"><span class="lf-im">${im ? img(im, '') : svg(kind === 'Sauce' ? 'jar' : kind === 'Acura’s treat' ? 'paw' : 'book')}</span><span><b>${esc(title)}</b><small>${esc(kind)}</small></span>${svg('chevR')}</a>`; }).join('') : '<div class="empty" data-art="note">Open a few recipes, sauces or guides and they’ll be waiting here.</div>'}</div>`);
 }
 function bindHome2() {
+  $('#giftNote') && ($('#giftNote').onclick = openMystery);
   $('#pinNote') && ($('#pinNote').onclick = openPinNote);
   $('#flipSign') && ($('#flipSign').onclick = (e) => { const cur = state.cookSign && state.cookSign.date === todayISO() ? state.cookSign.who : null; const nx = SIGNS[(SIGNS.indexOf(cur) + 1) % SIGNS.length]; state.cookSign = nx ? { date: todayISO(), who: nx, by: state.profile.me || null } : null; save(); const b = e.currentTarget; b.classList.toggle('set', !!nx); $('b', b).textContent = nx === 'Together' ? 'We’re cooking together' : nx ? `${nx}’s cooking` : 'Who’s cooking?'; if (!reducedMotion()) { b.classList.remove("fsflip"); void b.offsetWidth; b.classList.add("fsflip"); } });
   $('#acPlus1') && ($('#acPlus1').onclick = () => { const a = state.acura || (state.acura = {}); const g = a.given || (a.given = {}); g[todayISO()] = (g[todayISO()] || 0) + 1; save(); const c = $('.acorner'); if (c) c.parentElement.outerHTML = acuraCornerHTML(); bindHome2(); toast('Treat logged for Acura ♥'); });
@@ -7262,6 +7365,188 @@ function openTabMenu(a) {
   bar.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('hashchange', closeTabMenu);
 })();
+// ---------------------------------------------------------------- the 2.0 update: in the kitchen (#34, #65, #119, #60, #28)
+// #34: a drawn doneness chart beside the temperature, so the number has a picture (Health Canada safe temperatures)
+function donenessKind(r) {
+  const t = ((r.title || '') + ' ' + (r.groups || []).map((g) => g.items.map((i) => i.name).join(' ')).join(' ')).toLowerCase();
+  if (/\b(salmon|cod|tilapia|haddock|halibut|trout|fish)\b/.test(t)) return 'fish';
+  if (/\b(shrimp|lobster|scallop)/.test(t)) return 'shellfish';
+  if (/\b(steak|sirloin|tenderloin|ribeye|strip loin|flank)\b/.test(t) && !/ground/.test(t)) return 'steak';
+  if (/ground (beef|pork|turkey|chicken)|burger|meatball|meatloaf/.test(t)) return /turkey|chicken/.test(t) ? 'groundpoultry' : 'ground';
+  if (/\b(chicken|turkey)\b/.test(t)) return 'poultry';
+  if (/\bpork\b|ham\b/.test(t)) return 'pork';
+  return null;
+}
+const DONE_ART = {
+  steak: [['Medium-rare', '63°C', '#B8434A', '#8A5A4A'], ['Medium', '71°C', '#C9827A', '#8A5A4A'], ['Well done', '77°C', '#9A7A68', '#7A5A48']],
+  pork: [['Just done', '71°C · a blush of pink is fine', '#EBD2C2', '#B88A6A']],
+  poultry: [['Pieces', '74°C', '#F2E6D6', '#C49A62'], ['Whole bird', '82°C', '#F0E2CE', '#B88A52']],
+  ground: [['Burgers, meatballs', '71°C', '#A88068', '#6A4A38']],
+  groundpoultry: [['Ground chicken, turkey', '74°C', '#E6D6C2', '#A8845E']],
+  fish: [['Raw', 'see-through', '#E8988A', '#E8988A'], ['Done', '70°C', '#F6E8DA', '#E3B9A0']],
+  shellfish: [['Raw', 'grey, see-through', '#A8A4A8', '#A8A4A8'], ['Done', 'pink, opaque', '#F2B49A', '#E8846A']],
+};
+function donenessArt(r) {
+  const k = donenessKind(r); let a = k && DONE_ART[k]; if (!a) return '';
+  if (k === 'poultry') a = a.filter(([n]) => (n === 'Whole bird') === /\bwhole\b|roast (chicken|turkey)|turkey breast roast/i.test((r.title || '') + ' ' + (r.groups || []).map((g) => g.items.map((i) => i.name).join(' ')).join(' ')));
+  const shape = (inner, outer) => (k === 'fish' ? `<path d="M6 24c6-12 22-16 34-10 4 2 7 5 9 8-2 3-5 6-9 8-12 6-28 2-34-6z" fill="${inner}" stroke="${outer}" stroke-width="2"/><path d="M18 16c3 5 3 11 0 16M28 14c3 6 3 14 0 20" stroke="${outer}" stroke-width="1.4" fill="none" opacity=".7"/>`
+    : k === 'shellfish' ? `<path d="M12 30c-6-8-2-20 10-22 10-2 20 6 20 16-6-2-10 0-12 4-4-2-8-2-10 2z" fill="${inner}" stroke="${outer}" stroke-width="2"/><path d="M18 14c4 2 6 6 6 10M26 12c4 3 6 8 5 12" stroke="${outer}" stroke-width="1.3" fill="none" opacity=".7"/>`
+      : `<ellipse cx="27" cy="24" rx="22" ry="15" fill="${outer}"/><ellipse cx="27" cy="24" rx="17" ry="10.5" fill="${inner}"/>`);
+  return `<div class="donechart" role="img" aria-label="Doneness picture guide">${a.map(([n, temp, i, o]) => `<figure><svg viewBox="0 0 54 48" aria-hidden="true">${shape(i, o)}</svg><figcaption><b>${esc(n)}</b><small>${esc(temp)}</small></figcaption></figure>`).join('')}<p class="dc-src">Safe internal temperatures from Health Canada</p></div>`;
+}
+// #65: cook-mode night light: a dim amber look after 9 pm (or whenever we turn it on)
+function nightOn(sess) { const p = (state.settings.cook || {}).night || 'auto'; if (sess && sess.night != null) return sess.night; if (p === 'on') return true; if (p === 'off') return false; const h = new Date().getHours(); return h >= 21 || h < 5; }
+// #119: the rescue button: this recipe's own fixes first, then the everyday ones (all within our food rules)
+const RESCUES = [
+  ['Too salty', 'Add more of everything else: a splash of unsalted broth or water, a little cream, or a peeled potato simmered 10 minutes and removed. A squeeze of lemon or a pinch of sugar also softens salt. Serve with plain rice, pasta or bread.'],
+  ['Too thick', 'Loosen it a splash at a time: broth for savoury sauces and soups, milk for creamy ones, pasta water for pasta. Stir and give it a minute between splashes.'],
+  ['Too thin', 'Simmer uncovered a few more minutes, or whisk 1 tsp cornstarch into 1 tbsp cold water and stir it in at a simmer until it turns glossy. Repeat once if needed.'],
+  ['Burnt on the bottom', 'Don’t stir. Pour the good part into a clean pot, leaving the burnt layer behind. Taste it — if it tastes smoky, a little cream, butter or a pinch of sugar helps.'],
+  ['Tastes bland', 'Salt a pinch at a time first, then a squeeze of lemon or a splash of vinegar. Then dried herbs, garlic powder or a little Parmesan. Taste after each one.'],
+  ['Sauce split or curdled', 'Take it off the heat. Whisk in a spoonful of cold cream or a small knob of cold butter. For a cheese sauce, a squeeze of lemon and fast whisking brings it back.'],
+  ['Meat is tough', 'Slice it thin across the grain and serve it with extra sauce or gravy. For stews, it usually needs longer, not shorter — cover and keep simmering gently.'],
+  ['Not cooked in the middle', 'Lower the heat, cover, and give it a few more minutes. Check with the thermometer: chicken 74°C, pork 71°C, ground meat 71°C, fish 70°C.'],
+];
+function openRescue(r) {
+  const own = (r && r.fixIt) || [];
+  openSheet(`<h2>Don’t worry, we can fix it</h2><p class="sub">${own.length ? `First, the fixes for ${esc(r.title)}, then the everyday ones.` : 'Tap what’s happening.'}</p>
+    <div class="card fix rescue-list" style="margin-top:12px">${[...own.map((x) => [x.problem, x.fix, 1]), ...RESCUES].map(([p, f, mine]) => `<details><summary>${mine ? '<i class="rmine">This recipe</i>' : ''}${esc(p)}</summary><p>${tx(f)}</p></details>`).join('')}</div>
+    <div class="foot"><button class="btn primary" data-close>Back to cooking</button></div>`);
+}
+// #60: little drawings for the steps where words aren't enough
+const STEP_ART = [
+  [/\bdredg|bread(ing)? station|flour.{0,30}egg.{0,30}(crumb|panko)/i, 'Dredge', '<path d="M6 34h22c0 6-5 10-11 10S6 40 6 34zM34 34h22c0 6-5 10-11 10s-11-4-11-10zM62 34h22c0 6-5 10-11 10s-11-4-11-10z"/><path d="M10 34c2-3 5-4 7-2 2-2 5-1 7 2M38 34c3-2 8-2 14 0M66 34c2-2 4-3 6-1 2-2 5-2 8 1"/><path d="M14 22c4-6 10-6 13-2M42 16c3-4 8-4 10 0M72 20c3-5 9-5 11-1"/><path d="M27 20l9-3M52 16l9 3" stroke-dasharray="2 3"/>'],
+  [/butterfl/i, 'Butterfly', '<path d="M10 30c0-12 16-20 34-20s34 8 34 20-16 16-34 16S10 42 10 30z"/><path d="M44 10v36" stroke-dasharray="3 3"/><path d="M60 6l-8 22"/><path d="M58 4l6 2"/><path d="M24 26c4-2 8-2 12 0M54 26c4-2 8-2 12 0"/>'],
+  [/\bsear\b|brown (it|them|the) (on all|all over|well)/i, 'Sear', '<path d="M6 34h60c0 6-6 10-14 10H20c-8 0-14-4-14-10z"/><path d="M66 36h20"/><path d="M18 34c0-6 8-10 18-10s18 4 18 10"/><path d="M22 18c-3-4 3-6 0-10M36 16c-3-4 3-6 0-10M50 18c-3-4 3-6 0-10"/>'],
+  [/\bwhisk\b/i, 'Whisk', '<path d="M10 22h52c0 14-12 22-26 22S10 36 10 22z"/><path d="M58 4L40 26"/><path d="M40 26c-6 4-10 2-8-2 2-5 8-6 10-4M40 26c-2 6-6 8-8 6"/><path d="M18 30c6 3 14 3 20 0"/>'],
+  [/roll (it |the dough |them )?out|rolling pin/i, 'Roll out', '<path d="M8 40h76"/><path d="M14 40c2-8 14-12 32-12s30 4 32 12"/><rect x="18" y="10" width="56" height="12" rx="6"/><path d="M8 16h10M74 16h10"/>'],
+  [/\brest\b.{0,40}(minutes|min)|tent (it )?(loosely )?with foil/i, 'Let it rest', '<path d="M6 40h80v4H6z"/><path d="M14 40c0-10 14-16 32-16s32 6 32 16"/><path d="M12 38l14-18 20-6 20 6 14 18"/><path d="M26 20l4 6M46 14v6M66 20l-4 6"/>'],
+  [/fold (in|it|the)|gently fold/i, 'Fold gently', '<path d="M8 22h60c0 14-12 22-30 22S8 36 8 22z"/><path d="M72 6c-8 4-16 14-20 26"/><path d="M50 34c-8 2-16-2-18-8 6-4 14-2 18 2"/>'],
+];
+function stepArt(st, big) {
+  const a = STEP_ART.find(([rx]) => rx.test((st.title || '') + '. ' + (st.text || ''))); if (!a) return '';
+  return `<figure class="stepart${big ? ' big' : ''}"><svg viewBox="0 0 92 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${a[2]}</svg><figcaption>${esc(a[1])}</figcaption></figure>`;
+}
+// #28: what an unfamiliar ingredient is, and where it usually is at No Frills
+const GLOSSARY = [
+  [/peameal/i, 'Canada’s own back bacon, rolled in cornmeal. Lean and mild — fry slices like ham.', 'meat'],
+  [/panko/i, 'Light, flaky Japanese breadcrumbs. Crunchier than regular breadcrumbs.', 'intl'],
+  [/fish sauce/i, 'A thin, salty Thai sauce. Smells strong in the bottle but just tastes savoury in the dish.', 'intl'],
+  [/sesame oil/i, 'Toasted sesame oil: dark and nutty, used a few drops at a time for flavour, not for frying.', 'intl'],
+  [/hoisin/i, 'A thick, sweet, mild Chinese sauce, a bit like barbecue sauce.', 'intl'],
+  [/oyster sauce/i, 'A thick, savoury-sweet Chinese sauce. Not fishy once it’s cooked.', 'intl'],
+  [/rice vinegar/i, 'A mild, slightly sweet vinegar. Softer than white vinegar.', 'intl'],
+  [/gnocchi/i, 'Little Italian potato dumplings. Shelf-stable packs boil in about 3 minutes.', 'pasta'],
+  [/gruy[eè]re/i, 'A nutty Swiss cheese that melts beautifully. Often in the deli cheese case.', 'deli'],
+  [/provolone/i, 'A mild Italian slicing cheese that melts well.', 'deli'],
+  [/fancy molasses/i, 'The lighter, sweeter molasses (not blackstrap).', 'baking'],
+  [/corn syrup/i, 'Golden (Crown) corn syrup — keeps tarts and candy smooth.', 'baking'],
+  [/evaporated milk/i, 'Canned milk with some water cooked off. Unsweetened — not the same as condensed.', 'baking'],
+  [/condensed milk/i, 'Thick, very sweet canned milk (Eagle Brand). Not the same as evaporated.', 'baking'],
+  [/coconut milk/i, 'Canned coconut milk — shake the can well. Mild, not sweet.', 'intl'],
+  [/35% cream|whipping cream/i, '35% whipping cream. It holds up to simmering without splitting.', 'dairy'],
+  [/half-and-half|10% cream/i, '10% cream (half-and-half): for coffee and lighter sauces.', 'dairy'],
+  [/refried beans/i, 'Cooked, mashed pinto beans in a can. Warm with a splash of water.', 'intl'],
+  [/rice noodles/i, 'Flat dried rice noodles. Soak in hot water instead of boiling.', 'intl'],
+  [/lo mein|egg noodles/i, 'Chinese egg noodles. Fresh ones are in the produce fridge; dried with the pasta.', 'intl'],
+  [/split peas/i, 'Dried peas split in half — no soaking needed for soup.', 'baking'],
+  [/pumpkin pur[eé]e/i, 'Plain cooked pumpkin (E.D. Smith). Not pumpkin pie filling, which is spiced and sweetened.', 'baking'],
+  [/crispy fried onions/i, 'Crunchy fried onion pieces in a can or bag (French’s), for topping casseroles.', 'intl'],
+  [/graham cracker crumbs/i, 'Ready-crushed graham crackers for pie crusts and squares.', 'baking'],
+  [/bread[- ]and[- ]butter pickle/i, 'Sweet, mild pickle slices — not sour dills.', 'condiments'],
+  [/arborio/i, 'Short, plump rice for risotto. It turns creamy as you stir.', 'pasta'],
+  [/cornstarch/i, 'A fine white powder for thickening sauces. Mix it with cold water first.', 'baking'],
+  [/tortellini/i, 'Cheese-filled pasta. The refrigerated kind cooks in about 3 minutes.', 'dairy'],
+  [/stewing beef/i, 'Chunks of tougher beef (chuck) that turn tender after long, slow simmering.', 'meat'],
+  [/orzo/i, 'Rice-shaped pasta.', 'pasta'],
+];
+const NF_AISLE = { meat: 'the meat counter, along the back wall', intl: 'the international foods aisle', pasta: 'the pasta and rice aisle', deli: 'the deli cheese case', baking: 'the baking aisle', dairy: 'the dairy wall', condiments: 'the condiments aisle, by the pickles' };
+function glossFor(it) { const g = GLOSSARY.find(([rx]) => rx.test(it.name || '')); return g ? { what: g[1], where: NF_AISLE[g[2]] } : null; }
+// ---------------------------------------------------------------- the 2.0 update: sauces and jars (#54, #53)
+// #54: swap a recipe's sauce for another from the shelf of the same kind; the ingredients follow (state.sauceSwap[id] = { group, sauce })
+function sauceGroupOf(rid, groupName) { return SAUCES && groupName ? SAUCES.sauces.find((x) => x.at[rid] === groupName) || null : null; }
+function sauceSwapsFor(orig) { return SAUCES ? SAUCES.sauces.filter((x) => x.id !== orig.id && x.family === orig.family) : []; }
+function applySauceSwap(r) {
+  const sw = r && r.id && (state.sauceSwap || {})[r.id]; const to = sw && sauceById(sw.sauce); if (!to) return r;
+  const gi = r.groups.findIndex((g) => g.name === sw.group); if (gi < 0) return r;
+  const k = (r.servings || 4) / (to.serves || 4);
+  const items = (to.items || []).map((it, n) => ({ ...it, qty: it.qty != null ? Math.round(it.qty * k * 100) / 100 : it.qty, ref: `ss${gi}-${n}`, swapped: true }));
+  const groups = r.groups.map((g, i) => (i === gi ? { ...g, name: `${to.name} (swapped)`, items, swapFrom: sw.group } : g));
+  const word = sw.group.toLowerCase().split(/\s+/).pop(); let noted = false;
+  const steps = r.steps.map((st) => { if (noted || !new RegExp('\\b' + word.replace(/[^\w]/g, ''), 'i').test(st.title + ' ' + st.text)) return st; noted = true; return { ...st, lvNote: `${st.lvNote ? st.lvNote + ' · ' : ''}Swapped: make the ${to.name} here instead — ${(to.steps || []).join(' ')}` }; });
+  const byRef = { ...(r.byRef || {}) }; items.forEach((it) => { byRef[it.ref] = it; });
+  return { ...r, groups, steps, byRef };
+}
+function openSauceSwap(rid, groupName) {
+  const orig = sauceGroupOf(rid, groupName); if (!orig) return;
+  const cur = ((state.sauceSwap || {})[rid] || {}).sauce || null; const list = sauceSwapsFor(orig);
+  openSheet(`<h2>Swap the sauce</h2><p class="sub">Use another ${esc((SAUCES.families.find((f) => f[0] === orig.family) || [, 'sauce'])[1].toLowerCase())} from our shelf. The ingredients and the step update to match.</p>
+    <div class="swaplist">${[orig, ...list].map((x) => `<button class="${(cur || orig.id) === x.id ? 'on' : ''}" data-sw="${x.id}"><img src="${SHELF}cap-${x.id}.webp" alt="" decoding="async"><span><b>${esc(x.name)}</b><small>${x.id === orig.id ? 'As written' : esc(x.makes)}</small></span></button>`).join('')}</div>
+    <div class="foot"><button class="btn" data-close>Cancel</button></div>`, (b) => {
+    $$('[data-sw]', b).forEach((x) => (x.onclick = () => {
+      const m = state.sauceSwap || (state.sauceSwap = {});
+      if (x.dataset.sw === orig.id) delete m[rid]; else m[rid] = { group: groupName, sauce: x.dataset.sw, at: now() };
+      save(); closeSheet(); viewRecipe(rid); toast(x.dataset.sw === orig.id ? 'Back to the sauce as written' : `Swapped for ${sauceById(x.dataset.sw).name}`);
+    }));
+  });
+}
+// #53: made a batch of a sauce or blend? A dated jar label, and the jar goes on the pantry shelf with its best-by date
+function keepDays(txt) { const m = /(\d+)(?:\s*[–-]\s*(\d+))?\s*(day|week|month)/i.exec(txt || ''); if (!m) return null; const n = +(m[2] || m[1]); return n * ({ day: 1, week: 7, month: 30 }[m[3].toLowerCase()]); }
+function openJarLabel(name, keeps, cat) {
+  const opts = [['fridge', 'Fridge', keepDays(keeps.fridge)], ['freezer', 'Freezer', keepDays(keeps.freezer)], ['cupboard', 'Cupboard', keepDays(keeps.room)]].filter((o) => o[2]);
+  if (!opts.length) return;
+  let where = opts[0][0];
+  const fmt = (d) => d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+  const draw = (b) => {
+    const o = opts.find((x) => x[0] === where); const best = new Date(); best.setDate(best.getDate() + o[2]);
+    b.innerHTML = `<h2>Jar label</h2><p class="sub">Write this on the jar, and it goes on our pantry shelf so we know when to use it.</p>
+      <div class="jarlabel"><b>${esc(name)}</b><span>made ${fmt(new Date())}</span><span>best by ${fmt(best)}</span><small>${esc(o[1])}</small></div>
+      ${opts.length > 1 ? `<div class="seg jarseg" role="group" aria-label="Where it's kept">${opts.map(([k, n]) => `<button data-jw="${k}" class="${k === where ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+      <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn gold" id="jarSave">Add to the pantry</button></div>`;
+    $$('[data-jw]', b).forEach((x) => (x.onclick = () => { where = x.dataset.jw; draw(b); }));
+    $('#jarSave', b).onclick = () => {
+      const key = pantryKey(name + ' homemade'); const iso = best.toISOString().slice(0, 10);
+      state.pantry[key] = { ...(state.pantry[key] || {}), name: `${name} (homemade)`, cat: where === 'freezer' ? 'frozen' : cat, level: 'lots', useBy: iso, zone: where, jar: { made: todayISO(), where }, at: now() };
+      save(); closeSheet(); toast(`${name} is on the ${o[1].toLowerCase()} shelf · best by ${fmt(best)}`);
+    };
+  };
+  openSheet('<div></div>', (b) => draw(b));
+}
+// ---------------------------------------------------------------- the 2.0 update: holiday menus and surprises (#93, #81)
+// #93: pick a main, sides and a dessert from a holiday's recipes, then get one merged grocery list and one timeline
+function openHolidayMenu(list, name) {
+  const by = (c) => list.filter((r) => courseOf(r).includes(c));
+  const mains = by('main'), sides = by('side'), sweets = by('dessert');
+  const pick = { main: mains[0] ? mains[0].id : null, sides: new Set(sides.slice(0, 2).map((r) => r.id)), dessert: sweets[0] ? sweets[0].id : null };
+  let eat = state.settings.dinnerAt || '17:30';
+  const chosen = () => [pick.main, ...pick.sides, pick.dessert].filter(Boolean).map(summary).filter(Boolean);
+  const timeline = () => { const [h, m] = eat.split(':').map(Number); const at = new Date(); at.setHours(h, m || 0, 0, 0);
+    return chosen().map((s) => ({ s, start: new Date(at - (s.total || 30) * 6e4 - (courseOf(s).includes('dessert') ? 0 : 5 * 6e4)) })).sort((a, b) => a.start - b.start); };
+  const row = (r, kind, on) => `<button class="hm-pick ${on ? 'on' : ''}" data-hm="${kind}:${r.id}"><span class="box">${CHECK}</span><span><b>${esc(r.title)}</b><small>${r.total} min · ${esc(r.price || '')}</small></span></button>`;
+  const draw = (b) => {
+    const tl = timeline();
+    b.innerHTML = `<h2>${esc(name)} menu</h2><p class="sub">Pick a main, sides and something sweet. We'll make one list and a timeline.</p>
+      ${mains.length ? `<div class="fgroup"><h4>The main</h4>${mains.map((r) => row(r, 'main', pick.main === r.id)).join('')}</div>` : ''}
+      ${sides.length ? `<div class="fgroup"><h4>Sides</h4>${sides.map((r) => row(r, 'side', pick.sides.has(r.id))).join('')}</div>` : ''}
+      ${sweets.length ? `<div class="fgroup"><h4>Something sweet</h4>${sweets.map((r) => row(r, 'dessert', pick.dessert === r.id)).join('')}</div>` : ''}
+      <div class="fgroup"><h4>Timeline</h4><div class="field"><label for="hmEat">We eat at</label><input id="hmEat" type="time" value="${eat}"></div>
+      ${tl.length ? `<ol class="hm-tl">${tl.map((x) => `<li><b>${esc(fmtTime(x.start))}</b><span>Start ${esc(x.s.title)}${courseOf(x.s).includes('dessert') ? ' (it can be made ahead)' : ''}</span></li>`).join('')}<li><b>${esc(fmtTime(new Date(new Date().setHours(...eat.split(':').map(Number), 0, 0))))}</b><span>Dinner ♥</span></li></ol>` : '<p class="small muted">Pick a dish to see when to start.</p>'}</div>
+      <div class="foot"><button class="btn" data-close>Close</button><button class="btn gold" id="hmList" ${tl.length ? '' : 'disabled'}>Add it all to the list</button></div>`;
+    $$('[data-hm]', b).forEach((x) => (x.onclick = () => { const [k, id] = x.dataset.hm.split(':'); if (k === 'side') { if (pick.sides.has(id)) pick.sides.delete(id); else pick.sides.add(id); } else pick[k] = pick[k] === id ? null : id; const y = b.parentElement.scrollTop; draw(b); b.parentElement.scrollTop = y; }));
+    $('#hmEat', b).onchange = (e) => { if (e.target.value) { eat = e.target.value; const y = b.parentElement.scrollTop; draw(b); b.parentElement.scrollTop = y; } };
+    $('#hmList', b).onclick = () => {
+      let n = 0; chosen().forEach((s) => (s.pantry || []).forEach((p) => { const k = pantryKey(p.name); if (!['lots', 'have'].includes(levelOf(k)) && addGrocery(p.name, p.cat, k, s.title)) n++; }));
+      save(); closeSheet(); toast(n ? `Added ${n} thing${n === 1 ? '' : 's'} for the ${name} menu` : 'Everything is already on the list or in the pantry', 'See the list', () => go('#/grocery'));
+    };
+  };
+  openSheet('<div></div>', (b) => draw(b));
+}
+// #81: a surprise dinner stays a wrapped present on Home until it's time to cook
+function surpriseNote() {
+  const m = state.mystery; if (!m || m.revealed || !summary(m.recipeId)) return '';
+  const mine = state.profile.me && m.by === state.profile.me;
+  return `<button class="nudge gift" id="giftNote"><i class="gift-box" aria-hidden="true"><i></i></i><span>${mine ? `Your surprise dinner for ${esc(other(m.by))} is wrapped.` : `${esc(m.by)} planned a surprise dinner. It stays wrapped until it’s time to cook.`}</span></button>`;
+}
 // ---------------------------------------------------------------- the 2.0 update: speed and reach (#110, #111)
 // #110: after Home settles, quietly fetch the recipes we're most likely to open next (tonight, the pick, the open
 // bookmark, the last one viewed) and decode their photos, so they open instantly
@@ -7309,7 +7594,8 @@ function pantryShelvesHTML(shown) {
   const tok = (x) => { const l = levelOf(x.key); return `<button class="ptok s-${PSHAPE[x.cat] || 'can'} lv-${l}" data-pk="${x.key}" aria-label="${esc(x.name)}: ${esc((LEVELS.find((v) => v[0] === l) || [])[2] || '')}"><i class="pc"><i class="fl"></i></i><span>${esc(x.name)}</span></button>`; };
   const frz = Object.values(state.freezer);
   const zones = PZONES.map(([z, name, cats]) => {
-    const its = set.filter((x) => cats.includes(x.cat)).sort((a, b) => cats.indexOf(a.cat) - cats.indexOf(b.cat) || a.name.localeCompare(b.name));
+    const zn = (x) => (state.pantry[x.key] || {}).zone; // 2.0 #53: a homemade jar sits where we keep it
+    const its = set.filter((x) => (zn(x) ? zn(x) === z : cats.includes(x.cat))).sort((a, b) => cats.indexOf(a.cat) - cats.indexOf(b.cat) || a.name.localeCompare(b.name));
     const extra = z === 'freezer' && frz.length ? `<a class="ptok s-fbag lv-have fz" href="#/freezer"><i class="pc"><i class="fl"></i></i><span>${frz.reduce((a, x) => a + x.portions, 0)} frozen portion${frz.reduce((a, x) => a + x.portions, 0) === 1 ? '' : 's'}</span></a>` : '';
     if (!its.length && !extra) return '';
     return `<div class="pzone z-${z}"><div class="pz-k">${name}<span>${its.length || ''}</span></div><div class="pz-shelf">${its.map(tok).join('')}${extra}</div></div>`;

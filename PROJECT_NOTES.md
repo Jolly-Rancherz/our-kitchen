@@ -415,6 +415,30 @@ exactly 812pt although the image continues.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
 
+## 2.0 update · part 10 — holiday menu builder, wrapped surprise (2026-11-30)
+IDEAS_redesign #93, #81 — batch 2 complete.
+- #93 `openHolidayMenu(list, name)`: picks by `courseOf` (main 1, sides many, dessert 1); timeline from settings.dinnerAt (editable in the sheet) minus each dish's total (+5 min for savoury dishes); "Add it all" adds each picked recipe's index `pantry` items not at lots/have via `addGrocery` (from = recipe title, so meal ribbons show). Buttons: `[data-hmenu]` in holidaySections (holidays with a main and 3+ recipes) and `#xmMenu` on the Christmas tab.
+- #81 `surpriseNote()` in Home's quietNotes while state.mystery is unrevealed (the existing Mystery meal); tap opens openMystery.
+- Clean-up: holidaySticker now uses the existing `HOLIDAY_DAY` + `daysTo`, buyRhythm uses `daysSince` (no duplicate helpers).
+
+## 2.0 update · part 9 — swap a sauce, jar labels, meal ribbons, restock rhythm, kitchen sounds, our handwriting (2026-11-30)
+IDEAS_redesign #54, 53, 68, 72, 105, 79. (#81 is the existing Mystery meal; #93 holiday menu builder is still to do.)
+- #54 `applySauceSwap(r)` runs after `applyLevel` in viewRecipe: the group named in `sauce.at[rid]` is replaced by the other sauce's items (scaled by servings/serves, refs `ss<gi>-<n>`, added to byRef so ticks/? work) and a lvNote goes on the first step that mentions the sauce. New key state.sauceSwap {rid: {group, sauce, at}}. Candidates: same `family`. Sheet `openSauceSwap`; cost stays the level cost.
+- #53 `openJarLabel(name, keeps, cat)` from the sauce page and blend recipes (`#jarBtn`): days from keeps.fridge/freezer/room via `keepDays`; saves state.pantry[`<name>-homemade`] with level lots, useBy, `zone` and `jar {made, where}`. pantryShelvesHTML honours `zone` before the cat → zone map.
+- #68 `ribbonMeals()` / `ribsHTML()`: up to 6 meals (from g.from titles) get palette colours; legend under the lead.
+- #72 `logBuy`/`unlogBuy` on grocery ticks → new key state.buyLog {key: [iso…]} (last 12). `buyRhythm` needs 3 buys / 2 gaps; due at 90% of the average gap. Due items lead `forgotList()` (why 'due'); outside the store `dueCard()` shows just those.
+- #105 `kSound('spoon'|'lid'|'page')` (filtered noise + a soft tone) behind the existing Gentle sounds switch (off by default): checklist tick, viewSauce/openSauceCard, viewCategory (not on re-sorts).
+- #79 `HANDS`, `handOf(who)`, `handCls(who)`; settings.hands {Corey, Faith} (defaults Kalam / Caveat). Fonts fonts/Kalam.woff2, fonts/PatrickHand.woff2 (OFL, Google Fonts). Used on the pinned note and love note.
+- Test: pwtest/t20h.mjs (covers parts 8 and 9).
+
+## 2.0 update · part 8 — doneness pictures, step pictures, ingredient cards, night light, rescue (2026-11-30)
+IDEAS_redesign #34, 60, 28, 65, 119 (#63 voice next and #106 step buzz already existed — checked).
+- #34 `donenessKind(r)` + `DONE_ART` + `donenessArt(r)` under the DONENESS card (Health Canada temps: steak 63/71/77, pork 71, poultry pieces 74 / whole 82 (whole only for whole-bird recipes), ground 71 / ground poultry 74, fish 70).
+- #60 `STEP_ART` (dredge, butterfly, sear, whisk, roll out, rest, fold) + `stepArt(st, big)` on recipe steps and in cook mode.
+- #28 `GLOSSARY` + `NF_AISLE` + `glossFor(it)`: the swap button becomes a "?" for these and `openSub` shows what it is, where at No Frills, then the swap. No photos (none on hand) — text only.
+- #65 `nightOn(sess)`: settings.cook.night 'auto' (21:00–05:00) | 'on' | 'off'; sess.night overrides for the session (the Night light link in cfoot). Candlelight wins when it's on. CSS `#cook.night`.
+- #119 `RESCUES` + `openRescue(r)` (recipe fixIt first) from `#cRescue` in cook mode.
+
 ## 2.0 update · part 7 — breadcrumbs, running headers, chapter openers + ink, tab shortcuts, paper settle (2026-11-30)
 IDEAS_redesign #13, 37, 40, 42, 17, 48.
 - #13 `crumbTrail(h)` / `addCrumbs(h)`: called at the end of `render()` (so in-place re-renders keep it); inserts `nav.crumbs` at the top of `.r-head` or the first `.wrap`. None on tab roots, the book, add/settings. Wraps instead of truncating.
@@ -433,7 +457,7 @@ Batch 2 begins (IDEAS_redesign #116, 11, 78, 8, 19, 76, 90, 84, 87, 91, 22, 2). 
 - #19/#76 `MOODS` + `moodList()` + `moodsHTML()`; page `viewSet` at `#/set/:key` (weeknight, date, crowd, freezer, rainy, cheap). Ranked by our ratings/favourites/cooks.
 - #90 `IN_SEASON` (Ontario, by month; Nov–Apr labelled storage crops) — `seasonHTML()` only lists produce one of our dinners uses (no repeats).
 - #84/#87 `acuraCornerHTML()` + `pawMeter()`; + Treat writes acura.given[today] (same field the Acura page uses).
-- #91 `holidaySticker()` / `holidayDay()` — inside quietNotes, only in the 30 days before a holiday's window opens.
+- #91 `holidaySticker()` (uses the existing `HOLIDAY_DAY` + `daysTo`; part 10 removed a duplicate holidayDay) — inside quietNotes, only in the 30 days before a holiday's window opens.
 - #22 `trailAdd()` keeps the last 40 visited recipe/sauce/treat/chapter/mood/guide routes in its own localStorage key `ourkitchen.trail` (this phone only, not in backups); `viewFound` at `#/found`; drawer item + "See all" on Recently viewed.
 - #2 `saveBookmark` also stores p (0–1 read fraction); Kitchen Table shows "N% read".
 - Test: pwtest/t20f.mjs. CSS block "2.0 update · part 6" at the end of css/app.css (classes .cover20/.cv*, .door/.pin-note/.flipsign, .film/.frame, .moodgrid/.mtile — `.mood` was taken, .inseason/.isn, .acorner/.paws, .hsticker, .lfrow).
