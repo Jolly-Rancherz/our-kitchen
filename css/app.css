@@ -2799,3 +2799,19 @@ a.ac-bday>svg:last-child{width:16px;height:16px;margin-left:auto;flex:none;fill:
 .bdcount>div:nth-child(2){background:var(--tile2)}.bdcount>div:nth-child(3){background:var(--tile3)}
 .bdcount b{font-family:"Cinzel";font-size:1.5rem;font-variant-numeric:oldstyle-nums;line-height:1.1}
 .bdcount span{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-soft)}
+/* ---- 2.0 update · part 14b: summer tab, fridge photo, offline tag ---- */
+#tabbar a[data-tab="summer"] svg{fill:none}
+.frrow{margin-top:8px}
+.frpick{display:inline-flex;align-items:center;gap:6px}
+.frpick svg,.fridge svg{width:16px;height:16px;fill:none;stroke:currentColor}
+.fridge{margin:10px 0 0;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.fridge .frimg{flex:0 0 auto;padding:0;border:0;background:none;border-radius:8px;overflow:hidden;width:72px;height:72px}
+.fridge .frimg img{width:100%;height:100%;object-fit:cover;display:block}
+.fridge figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:.85rem;min-width:0}
+.fridge figcaption span{flex:1 1 100%;overflow-wrap:anywhere}
+.fridge.big{flex-direction:column;align-items:stretch}
+.fridge.big .frimg{width:100%;height:auto}
+.fridge.big .frimg img{height:auto;max-height:70vh;object-fit:contain}
+#offTag{position:absolute;right:12px;top:calc(100% + 2px);max-width:calc(100% - 24px);background:#F6F0E4;color:#2B2433;border:1px solid #C9A24A;border-radius:0 0 8px 8px;padding:3px 10px;font-size:.72rem;font-weight:600;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s;box-shadow:0 2px 6px rgba(34,42,92,.18)}
+#offTag.on{opacity:1;visibility:visible;transition:opacity .25s ease}
+@media (prefers-reduced-motion:reduce){#offTag{transition:none}}

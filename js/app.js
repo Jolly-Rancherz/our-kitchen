@@ -3943,6 +3943,20 @@ function dateModeCard(items) {
     <div class="gd-split"><span>${hat('Corey', 16)}Corey ${cnt('Corey')}</span><span>${hat('Faith', 16)}Faith ${cnt('Faith')}</span><button class="btn sm ghost" id="gdSplit">Split by aisle</button></div>
     <div class="segtext gd-view" style="grid-template-columns:repeat(3,1fr)">${['All', 'Corey', 'Faith'].map((n) => `<button data-gv="${n}" class="${(ui.gview || 'All') === n ? 'on' : ''}">${n === 'All' ? 'Everything' : n + "'s list"}</button>`).join('')}</div></div>`;
 }
+// 2.0 #69: snap the fridge before shopping; it sits at the top of this trip's list ("do we have milk?"). One photo (state.fridgePhoto), hidden after 4 days.
+const frAgo = (t) => { const m = Math.round((now() - t) / 6e4), h = Math.round(m / 60), d = Math.round(m / 1440); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : h < 24 ? h + (h === 1 ? ' hour ago' : ' hours ago') : d === 1 ? 'yesterday' : d + ' days ago'; };
+function fridgeHTML() {
+  const f = state.fridgePhoto; const fresh = f && now() - f.at < 4 * 864e5;
+  const pick = (t) => `<label class="linkbtn frpick">${svg('camera')}<span>${t}</span><input type="file" id="gFridge" accept="image/*" capture="environment" hidden></label>`;
+  if (!fresh) return `<div class="frrow">${pick('Snap the fridge before you go')}</div>`;
+  return `<figure class="fridge${ui.frBig ? ' big' : ''}"><button class="frimg" id="frBig" aria-label="${ui.frBig ? 'Make the fridge photo smaller' : 'Make the fridge photo bigger'}"><img src="${f.data}" alt="Our fridge before this trip"></button>
+    <figcaption><span>Our fridge · ${esc(frAgo(f.at))}</span>${pick('Retake')}<button class="linkbtn" id="frDrop">Remove</button></figcaption></figure>`;
+}
+function bindFridge(redraw) {
+  $('#gFridge') && ($('#gFridge').onchange = (e) => shrinkPhoto(e.target.files[0], 900, 0, 0.66).then((data) => { state.fridgePhoto = { data, at: now() }; save(); redraw(); }).catch(() => toast('Could not read that photo')));
+  $('#frBig') && ($('#frBig').onclick = () => { ui.frBig = !ui.frBig; redraw(); });
+  $('#frDrop') && ($('#frDrop').onclick = () => { const bak = state.fridgePhoto; delete state.fridgePhoto; save(); redraw(); toast('Fridge photo removed', 'Undo', () => { state.fridgePhoto = bak; save(); redraw(); }); });
+}
 function viewGrocery() {
   setTop({ title: 'GROCERY LIST' });
   const items = Object.values(state.grocery);
@@ -3960,6 +3974,7 @@ function viewGrocery() {
     ${meals.length > 1 ? `<div class="riblegend">${meals.map((f) => `<span><i style="--rb:${RIB[f]}"></i>${esc(f)}</span>`).join('')}</div>` : ''}
     <div class="storebar"><label class="storesel">${svg('pin')}<select id="gStore" aria-label="Store">${STORES.map(([k, n]) => `<option value="${k}" ${k === curStore() ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <a class="chip" id="gFlyer" href="${flippLink(storeName())}" target="_blank" rel="noopener">${svg('tag')}Flyer</a><button class="chip" id="scanG">${svg('camera')}Receipt</button></div>
+    ${fridgeHTML()}
     ${gd ? dateModeCard(items) : (() => { const t = tripEstimate(); return t.n && t.priced ? `<div class="trip"><span>Estimated trip</span><b>~${money(t.total + t.tax)}</b><small>${t.priced === t.n ? 'all' : t.priced + ' of ' + t.n} items priced · ${t.here ? `${t.here} at ${esc(storeName())} prices we've paid, the rest ` : ''}typical No Frills packs</small><small>${t.taxN ? `incl. ~${money(t.tax, true)} HST on ${t.taxN} taxable item${t.taxN === 1 ? '' : 's'}` : t.taxOpen ? '' : 'no HST — groceries are zero-rated'}${t.taxOpen ? `${t.taxN ? ' · ' : ''}+13% HST on ${t.taxOpen} unpriced taxable item${t.taxOpen === 1 ? '' : 's'}` : ''} · an estimate</small>${(() => { const dn = items.filter((g) => g.checked).length; return dn ? `<span class="tprog" aria-label="${dn} of ${items.length} in the cart"><i style="transform:scaleX(${(dn / items.length).toFixed(3)})"></i></span><small class="tdone">${dn} of ${items.length} in the cart</small>` : ''; })()}</div>` : ''; })()}
     <div class="btnrow" style="margin-top:10px">${gd ? '' : `<button class="btn ghost" id="gdStart" ${left ? '' : 'disabled style="opacity:.4"'}>${svg('heart')}Shop together</button>`}<button class="btn ${ui.instore ? 'gold' : 'ghost'}" id="gStoreMode" ${gd ? 'style="grid-column:1/-1"' : ''}>${svg('cart')}${ui.instore ? 'Done shopping' : 'In the store'}</button></div>
     ${gd || ui.instore ? '' : `<div class="btnrow" style="margin-top:8px"><button class="btn ghost" id="wkBtn">${svg('calendar')}Plan the week</button><button class="btn ghost" id="stBtn">${svg('plus')}Staples</button></div>`}
@@ -4004,7 +4019,7 @@ function viewGrocery() {
   $$('[data-who]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const id = b.dataset.who; const cur = gd.split[id]; const nx = !cur ? 'Corey' : cur === 'Corey' ? 'Faith' : null; if (nx) gd.split[id] = nx; else delete gd.split[id]; save(); redraw(); }));
   $('#gClear') && ($('#gClear').onclick = () => { const bak = { ...state.grocery }; Object.values(state.grocery).forEach((g) => { if (g.checked) delete state.grocery[g.id]; }); save(); redraw(); toast('Cleared checked items', 'Undo', () => { state.grocery = bak; save(); redraw(); }); });
   $('#gAll') && ($('#gAll').onclick = () => confirmSheet('Clear the whole list?', 'This removes every item, checked or not.', 'Clear all', () => withUndo('List cleared', () => { state.grocery = {}; }, viewGrocery), true));
-  $('#scanG').onclick = openScan;
+  $('#scanG').onclick = openScan; bindFridge(redraw);
   $('#gStore').onchange = (e) => { state.settings.store = e.target.value; save(); redraw(); toast(`Shopping at ${storeName()}`); };
   $('#gStoreMode').onclick = () => { if (ui.instore) stopInstore(); else { ui.instore = true; storeLockOn(); } redraw(); };
   $$('[data-forgot]').forEach((b) => (b.onclick = () => { const x = forgotList()[+b.dataset.forgot]; if (!x) return; addGrocery(x.name, x.cat || guessCat(x.name), x.key, 'forgot'); save(); redraw(); toast(`${x.name} added`); }));
@@ -8281,8 +8296,14 @@ function startAlign(sess) {
 }
 
 // ---------------------------------------------------------------- boot extras
+// 2.0 #113: a small paper tag under the top bar while offline — everything's saved on the phone, so it all still works
+function offlineTag() {
+  const bar = $('#topbar'); if (!bar) return;
+  let t = $('#offTag'); if (!t) { t = document.createElement('div'); t.id = 'offTag'; t.setAttribute('role', 'status'); t.textContent = 'Offline · everything’s still here'; bar.appendChild(t); }
+  t.classList.toggle('on', navigator.onLine === false);
+}
 function bootExtras() {
-  initSW();
+  initSW(); offlineTag(); addEventListener('online', offlineTag); addEventListener('offline', offlineTag);
   if (state.settings.shake) {
     enableShake(false).then((ok) => { if (!ok) document.addEventListener('touchend', () => enableShake(true), { once: true }); });
   }
