@@ -3346,6 +3346,7 @@ function kSound(kind) {
   };
   if (kind === 'spoon') { burst(0, 0.06, 900, 6, 0.22); tone(420, 0, 0.08, 0.05, 'triangle'); }
   else if (kind === 'lid') { burst(0, 0.16, 2600, 1.2, 0.05, 'highpass'); tone(1850, 0.15, 0.32, 0.03); tone(2780, 0.15, 0.22, 0.018); }
+  else if (kind === 'static') { burst(0, 0.75, 1700, 0.5, 0.03); for (let i = 0; i < 5; i++) burst(0.05 + Math.random() * 0.55, 0.025, 4200, 2, 0.04); } // 2.0 #115: soft radio static
   else if (kind === 'page') { for (let i = 0; i < 4; i++) burst(i * 0.045, 0.07, 3200 - i * 300, 0.8, 0.05 - i * 0.008); }
 }
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.btn,.chip,.iconbtn,#tabbar a,.seg button,.segtext button,.checklist li,.bone')) { actx(); if (e.target.closest('.checklist li') && !e.target.closest('button')) kSound('spoon'); else tapSound(); } }, true);
@@ -3653,7 +3654,7 @@ function viewHome(partial) {
     const tmr = plannedFor(isoPlus(1)); const thaw = tmr ? thawLine(summary(tmr)) : '';
     // 2.0 #9: one headline (tonight's plan or the pick), then every other section in the order set in Arrange Home (#95)
     const secs = {
-      cover: coverHTML(dinners), door: doorHTML(), strip: filmStripHTML(), moods: moodsHTML(), season: seasonHTML(), acura: acuraCornerHTML(),
+      cover: coverHTML(dinners), door: doorHTML(), strip: filmStripHTML(), moods: moodsHTML(), radio: radioHTML(), season: seasonHTML(), acura: acuraCornerHTML(),
       table: kitchenTable(recipes, favs),
       notes: quietNotes(`${holidaySticker()}${surpriseNote()}
       ${showAn ? `<div class="annv"><div class="fk">${an.days === 1 ? 'TOMORROW' : `IN ${an.days} DAYS`} · ${an.yrs}-YEAR ANNIVERSARY<button class="x" id="anX" aria-label="Dismiss">×</button></div><p>${an.sug ? `How about <b>${esc(an.sug.title)}</b> — ${esc(an.sigWhy)}?` : 'Plan something special to cook together.'}</p>${an.sug ? `<div class="btnrow" style="margin-top:10px"><a class="btn sm ghost" href="#/r/${an.sug.id}">Open recipe</a><button class="btn sm gold" id="anPlan">Plan date night</button></div>` : ''}</div>` : ''}
@@ -3722,7 +3723,7 @@ function viewHome(partial) {
   qc.onpointerdown = (e) => e.preventDefault(); // keep the keyboard steady
   qc.onclick = (e) => { e.preventDefault(); clearTimeout(viewHome.qT); ui.q = ''; q.value = ''; qc.hidden = true; viewHome(true); };
   bindQPad(q);
-  $('#filterBtn').onclick = openFilters;
+  $('#filterBtn').onclick = openFilters; bindRadio();
   const redraw = () => viewHome();
   $('#clearAll') && ($('#clearAll').onclick = () => { ui.q = ''; ui.filters = {}; viewHome(); });
   bindSort(viewHome);
@@ -7697,6 +7698,30 @@ function moodList(key) {
   const score = (r) => (state.ratings[r.id] || 0) * 2 + (state.favourites[r.id] ? 3 : 0) + cookedEntries(r.id).length;
   return key === 'cheap' ? list.sort((a, b) => score(b) - score(a) || a.cost - b.cost) : list.sort((a, b) => score(b) - score(a) || a.title.localeCompare(b.title));
 }
+// 2.0 #115: the kitchen radio — turn the dial and it lands on a "station" (one of the moods) and a random dinner from it,
+// with a little soft static (Gentle sounds only). Not the spin wheel: one station, one dinner, a radio needle.
+const RADIO_FM = ['88.1', '91.5', '94.3', '97.7', '101.1', '104.5'];
+function radioHTML() {
+  const sts = MOODS.filter(([k]) => moodList(k).length); if (!sts.length) return '';
+  const at = ui.radio ? ui.radio.pos : 50;
+  return `<div class="sec radio"><div class="sec-title">Kitchen radio</div><div class="rad">
+    <div class="rad-top"><div class="rad-grille" aria-hidden="true"></div><button class="rad-knob" id="radKnob" aria-label="Turn the dial for a dinner" style="--kr:${ui.radio ? ui.radio.turn : 0}deg"><i></i></button></div>
+    <div class="rad-dial" aria-hidden="true"><div class="rad-ticks">${['88', '92', '96', '100', '104', '108'].map((f) => `<span>${f}</span>`).join('')}</div><i class="rad-needle" style="left:${at}%"></i></div>
+    <div class="rad-out" id="radOut" aria-live="polite">${ui.radio ? radioOut(ui.radio) : '<span class="rad-hint">Turn the knob for tonight’s dinner.</span>'}</div></div></div>`;
+}
+function radioOut(rd) { const r = summary(rd.id); const m = MOODS.find((x) => x[0] === rd.k); return r && m ? `<span class="rad-st">${RADIO_FM[MOODS.indexOf(m)] || ''} FM · ${esc(m[1])}</span><a href="#/r/${r.id}">${esc(r.title)}</a>` : ''; }
+function bindRadio() {
+  const k = $('#radKnob'); if (!k) return;
+  k.onclick = () => {
+    const sts = MOODS.map((m, i) => [m, i]).filter(([m]) => moodList(m[0]).length); const prev = ui.radio && ui.radio.k;
+    const pick = sts.filter(([m]) => m[0] !== prev); const [m, i] = (pick.length ? pick : sts)[Math.floor(Math.random() * (pick.length || sts.length))];
+    const pool = comfortNudge(ntFilter(moodList(m[0]))); const list = pool.length ? pool : moodList(m[0]); const r = list[Math.floor(Math.random() * list.length)];
+    const pos = 8 + (i / Math.max(1, MOODS.length - 1)) * 84; const turn = ((ui.radio && ui.radio.turn) || 0) + 140 + Math.round(Math.random() * 160);
+    ui.radio = { k: m[0], id: r.id, pos, turn }; kSound('static');
+    k.style.setProperty('--kr', turn + 'deg'); const n = $('.rad-needle'); if (n) n.style.left = pos + '%';
+    const out = $('#radOut'); if (out) { out.classList.add('tuning'); out.innerHTML = '<span class="rad-hint">Tuning in</span>'; setTimeout(() => { out.classList.remove('tuning'); out.innerHTML = radioOut(ui.radio); }, reducedMotion() ? 0 : 750); }
+  };
+}
 function moodsHTML() {
   const tiles = MOODS.map(([k, n, sub]) => { const l = moodList(k); return l.length ? [k, n, sub, l] : null; }).filter(Boolean);
   if (!tiles.length) return '';
@@ -8307,7 +8332,7 @@ function waitTip(r, i) {
 // Faith's phones can differ; a section added later slots in after its default neighbour.
 ICON.grip = '<path d="M5 8h14M5 12h14M5 16h14"/>';
 ICON.thermo = '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9v7"/><circle cx="12" cy="17.2" r="1.2"/>';
-const HOME_SECS = [['cover', 'This month’s cover'], ['door', 'Pinned note & who’s cooking'], ['table', 'The Kitchen Table'], ['notes', 'Reminders & notes'], ['strip', 'Cooked this week'], ['cats', 'Categories'], ['moods', 'By the mood'], ['spices', 'Spice Rack'], ['sauces', 'Sauce Shelf'], ['favs', 'Favourites'], ['season', 'In season now'], ['acura', 'Acura’s corner'], ['cooked', 'Recently cooked'], ['week', 'Recipe of the week'], ['viewed', 'Recently viewed'], ['contents', 'Contents'], ['library', 'Kitchen Library']];
+const HOME_SECS = [['cover', 'This month’s cover'], ['door', 'Pinned note & who’s cooking'], ['table', 'The Kitchen Table'], ['notes', 'Reminders & notes'], ['strip', 'Cooked this week'], ['cats', 'Categories'], ['moods', 'By the mood'], ['radio', 'Kitchen radio'], ['spices', 'Spice Rack'], ['sauces', 'Sauce Shelf'], ['favs', 'Favourites'], ['season', 'In season now'], ['acura', 'Acura’s corner'], ['cooked', 'Recently cooked'], ['week', 'Recipe of the week'], ['viewed', 'Recently viewed'], ['contents', 'Contents'], ['library', 'Kitchen Library']];
 const HOME_KEY = 'ourkitchen.home';
 function homeLayout() {
   let o = {}; try { o = JSON.parse(localStorage.getItem(HOME_KEY)) || {}; } catch { o = {}; }

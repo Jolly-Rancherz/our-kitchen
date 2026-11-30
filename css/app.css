@@ -2857,3 +2857,18 @@ html.big .qp-l button{font-size:1.42rem}
 .seg.cf{grid-template-columns:repeat(3,1fr);width:100%}
 .seg.cf button{height:auto;min-height:40px;padding:6px 4px;line-height:1.2;overflow-wrap:anywhere}
 .seg.cf button.on{background:var(--tile2);color:#F6F0E4}
+/* #115 kitchen radio */
+.rad{background:#222A5C;color:#F6F0E4;padding:14px;border-radius:14px 14px 6px 6px;box-shadow:inset 0 0 0 3px #3E5A9E,0 6px 14px -8px rgba(34,42,92,.5)}
+.rad-top{display:grid;grid-template-columns:1fr 64px;gap:14px;align-items:center}
+.rad-grille{height:52px;border-radius:6px;background:repeating-linear-gradient(90deg,rgba(246,240,228,.22) 0 2px,transparent 2px 7px),#2B2433}
+.rad-knob{width:64px;height:64px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#E2C47A,#C9A24A 55%,#8C6A24);box-shadow:0 3px 6px rgba(0,0,0,.35);position:relative;transform:rotate(var(--kr,0deg));transition:transform .75s cubic-bezier(.2,.7,.2,1)}
+.rad-knob i{position:absolute;left:50%;top:6px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#222A5C}
+.rad-dial{position:relative;margin-top:12px;height:40px;background:#F6F0E4;border-radius:4px;overflow:hidden}
+.rad-ticks{display:flex;justify-content:space-between;padding:4px 8px 0;font-family:"Cinzel";font-weight:600;font-size:.62rem;color:#2B2433;background:repeating-linear-gradient(90deg,#2B2433 0 1px,transparent 1px 10px) 0 100%/100% 9px no-repeat;height:100%}
+.rad-needle{position:absolute;top:2px;bottom:2px;width:3px;margin-left:-1.5px;background:#7A4A96;transition:left .75s cubic-bezier(.2,.7,.2,1)}
+.rad-out{margin-top:12px;min-height:44px;display:flex;flex-direction:column;gap:2px}
+.rad-out .rad-st{font-family:"Cinzel";font-weight:600;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#ECDDB4}
+.rad-out a{font-family:"Cinzel";font-weight:650;font-size:1.05rem;line-height:1.25;color:#F6F0E4;text-decoration:underline;text-decoration-color:#C9A24A;text-underline-offset:3px;overflow-wrap:anywhere}
+.rad-hint{font-size:.9rem;color:#ECDDB4}
+.rad-out.tuning{opacity:.75}
+@media (prefers-reduced-motion:reduce){.rad-knob,.rad-needle{transition:none}}
