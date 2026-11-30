@@ -2472,3 +2472,42 @@ html[data-theme="dark"] #view.inked{--chi:color-mix(in srgb,var(--ch) 45%,#F6F0E
 @media (prefers-reduced-motion:reduce){.tmenu{animation:none}}
 /* #48 paper settle: a solid edge under the sheet so its tiny settle never shows a gap */
 .sheet{box-shadow:0 60px 0 0 var(--bg)}
+/* ---- 2.0 update · part 8: in the kitchen ---- */
+/* #34 doneness picture guide */
+.donechart{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.donechart figure{display:grid;justify-items:center;gap:3px;flex:1 1 80px;min-width:0;text-align:center}
+.donechart svg{width:62px;height:auto}
+.donechart b{display:block;font-size:.8rem;font-weight:600;overflow-wrap:anywhere}
+.donechart small{display:block;font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}
+.dc-src{flex-basis:100%;font-size:.7rem;color:var(--muted);text-align:center}
+/* #60 step pictures */
+.stepart{display:flex;align-items:center;gap:8px;margin:8px 0 2px;color:var(--group)}
+.stepart svg{width:84px;height:44px;flex:none}
+.stepart figcaption{font-family:var(--f-note);font-size:1.05rem;color:var(--muted)}
+#view.inked .stepart{color:var(--chi)}
+#cook .stepart.big{margin-top:20px;color:var(--gold-soft)}
+#cook .stepart.big svg{width:138px;height:72px}
+#cook .stepart.big figcaption{color:rgba(246,240,228,.75);font-size:1.25rem}
+/* #119 rescue */
+#cook .rescue{display:flex;align-items:center;gap:10px;width:100%;margin-top:22px;padding:12px 14px;border:1.5px dashed rgba(246,240,228,.35);border-radius:10px;color:#F6F0E4;font:inherit;font-size:1rem;text-align:left}
+#cook .rescue svg{flex:0 0 20px;width:20px;height:20px;fill:none;stroke:var(--gold-soft);stroke-width:1.8}
+#cook .rescue span{overflow-wrap:anywhere}
+.rmine{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:3px;background:var(--tile2);color:#F6F0E4;font-style:normal;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;vertical-align:1px}
+/* #28 ingredient card */
+.subbtn.gl{opacity:.75}
+.gli{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.4px solid var(--group);color:var(--group);font-family:var(--f-lead);font-size:.82rem;line-height:1}
+.gl-where{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:.9rem;color:var(--ink2)}
+.gl-where svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--gold-deep);stroke-width:1.7;margin-top:1px}
+/* #65 cook-mode night light: dim amber, nothing bright */
+#cook.night{background:#15110B;color:#D9B98A}
+#cook.night .ctop .iconbtn{color:#D9B98A}
+#cook.night .cstep,#cook.night .cbody .k{color:#A8844E}
+#cook.night .prog i{background:rgba(217,185,138,.14)}
+#cook.night .prog i.on{background:#9A7638}
+#cook.night .timer{color:#D9B98A;border-color:#9A7638}
+#cook.night .cnav .btn{color:#D9B98A;border-color:rgba(217,185,138,.35);background:transparent}
+#cook.night .cnav .btn.gold{background:#9A7638;border-color:#9A7638;color:#15110B}
+#cook.night .cfoot .linkbtn{color:#A8844E}
+#cook.night .rescue{color:#D9B98A;border-color:rgba(217,185,138,.3)}
+#cook.night .stepart.big{color:#A8844E}
+html.strip body:has(#cook.night:not([hidden])){background:#15110B}

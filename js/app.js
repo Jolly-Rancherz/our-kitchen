@@ -718,7 +718,7 @@ async function viewRecipe(id) {
   const guests = state.guests[id];
   const love = state.loveNotes[id];
   const story = state.stories[id] != null ? state.stories[id] : r.story;
-  const subBtn = (it) => { return subFor(it) ? `<button class="subbtn" data-sub="1" aria-label="Swap ideas for ${esc(it.name)}">${svg('swap')}</button>` : ''; };
+  const subBtn = (it) => { const g = glossFor(it); return subFor(it) || g ? `<button class="subbtn${g ? ' gl' : ''}" data-sub="1" aria-label="${g ? 'About' : 'Swap ideas for'} ${esc(it.name)}">${g ? '<b class="gli">?</b>' : svg('swap')}</button>` : ''; }; // 2.0 #28: ? = what it is + where at No Frills
   const lastReact = cooked.find((c) => c.reactions && Object.keys(c.reactions).length);
   const units = state.settings.units || 'both';
   const planned = !!(tonightPlan() && tonightPlan().recipeId === id); const first = cooked[cooked.length - 1]; const hs = heartsScore(id); const lw = favWho(id); const pend = pendingTaste(id);
@@ -758,12 +758,12 @@ async function viewRecipe(id) {
 
     <div class="sec"><div class="sec-title">Method</div>
       <button class="btn primary block" id="cookBtn">${svg('play')}${cookResumeAt(id, r) ? `Pick up at step ${cookResumeAt(id, r) + 1}` : 'Step-by-step cook mode'}</button>
-      <ul class="checklist steps" style="margin-top:8px">${r.steps.map((st, si) => `<li data-s="${si}" class="${ck.s[si] ? 'done' : ''}"><span class="stepnum"><span>${si + 1}</span>${CHECK}</span><span class="txt"><strong>${esc(st.title)}.</strong>${heatDial(st.text)} ${tx(st.text)}${st.lvNote ? `<em class="lvstep">${esc(st.lvNote)}</em>` : ''}${marginNotes(r, st, whyUsed)}${useChips(r, st, id, f)}${st.timer ? `<span class="tm">${svg('timer', 'style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2"')}${st.timer} min</span>` : ''}</span></li>`).join('')}</ul>
+      <ul class="checklist steps" style="margin-top:8px">${r.steps.map((st, si) => `<li data-s="${si}" class="${ck.s[si] ? 'done' : ''}"><span class="stepnum"><span>${si + 1}</span>${CHECK}</span><span class="txt"><strong>${esc(st.title)}.</strong>${heatDial(st.text)} ${tx(st.text)}${st.lvNote ? `<em class="lvstep">${esc(st.lvNote)}</em>` : ''}${marginNotes(r, st, whyUsed)}${stepArt(st)}${useChips(r, st, id, f)}${st.timer ? `<span class="tm">${svg('timer', 'style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2"')}${st.timer} min</span>` : ''}</span></li>`).join('')}</ul>
       ${sv !== base ? `<p class="small muted" style="margin-top:6px">Amounts in the list and in each step are scaled for ${sv} servings; pan sizes and times in the steps are written for ${base}.</p>` : ''}
     </div>
     ${platingCard(r0, lv, isFancyNight(id))}
 
-    ${r.doneness ? `<div class="sec card"><h3>${isBlend ? 'FOOD SAFETY' : 'DONENESS'}</h3><p style="font-size:.95rem">${tx(r.doneness)}${isBlend ? '' : ' Check with an instant-read thermometer in the thickest part.'}</p></div>` : ''}
+    ${r.doneness ? `<div class="sec card"><h3>${isBlend ? 'FOOD SAFETY' : 'DONENESS'}</h3><p style="font-size:.95rem">${tx(r.doneness)}${isBlend ? '' : ' Check with an instant-read thermometer in the thickest part.'}</p>${isBlend ? '' : donenessArt(r)}</div>` : ''}
 
     ${(r.fixIt || []).length ? `<div class="sec"><div class="sec-title">Fix it</div><div class="card fix" style="padding-top:2px;padding-bottom:2px">${r.fixIt.map((x) => `<details><summary>${esc(x.problem)}</summary><p>${tx(x.fix)}</p></details>`).join('')}</div></div>` : ''}
 
@@ -2289,8 +2289,9 @@ function openStory(id, r) {
   });
 }
 function openSub(it) {
-  openSheet(`<h2>Swap for ${esc(it.name)}</h2><p class="sub">If you're out, or want to change it up:</p>
-    <div class="card subcard" style="margin-top:12px"><p>${tx(subFor(it) || 'No swap saved for this one.')}</p></div>
+  const g = glossFor(it); const sw = subFor(it);
+  openSheet(`<h2>${g ? esc(it.name[0].toUpperCase() + it.name.slice(1)) : `Swap for ${esc(it.name)}`}</h2>${g ? `<p class="sub">${esc(g.what)}</p>${g.where ? `<p class="gl-where">${svg('pin')}<span>At No Frills it’s usually in ${esc(g.where)}.</span></p>` : ''}` : ''}
+    ${sw || !g ? `${g ? '<div class="fgroup"><h4>If you’re out</h4></div>' : '<p class="sub">If you\'re out, or want to change it up:</p>'}<div class="card subcard" style="margin-top:${g ? 0 : 12}px"><p>${tx(sw || 'No swap saved for this one.')}</p></div>` : ''}
     <p class="small muted" style="margin-top:8px">Swaps keep to our rules: mild, dried herbs, no mustard, olives or mushrooms.</p>
     <div class="foot"><button class="btn primary" data-close>Got it</button></div>`);
 }
@@ -2572,7 +2573,7 @@ function openCook(r, s, f) {
     const myT = cookTimers.find((t) => t.rid === d.s.id && t.step === d.i);
     const others = cookTimers.filter((t) => t !== myT);
     const more = last && pending() >= 0;
-    el.classList.toggle('candle', !!sess.candle && isDate(rr)); el.classList.toggle('hands', !!sess.hands);
+    el.classList.toggle('candle', !!sess.candle && isDate(rr)); el.classList.toggle('hands', !!sess.hands); el.classList.toggle('night', nightOn(sess) && !(sess.candle && isDate(rr))); // 2.0 #65
     // same step redrawn (read aloud, timer, ingredients, candle...): keep the step text where it was scrolled to
     if (sess.prep) { miseDraw(el, sess, d, close, draw); return; }
     const pos = `${d.s.id}:${d.i}`, cb0 = $('.cbody', el), keepY = cb0 && el.dataset.pos === pos ? cb0.scrollTop : 0; el.dataset.pos = pos;
@@ -2585,11 +2586,12 @@ function openCook(r, s, f) {
       <div class="cbody" id="cBody">${sess.showIngs ? `<div class="k">INGREDIENTS · ${esc(rr.title.toUpperCase())}</div><div class="ings">${rr.groups.map((g) => (g.name ? `<div class="k" style="margin-top:12px">${esc(g.name.toUpperCase())}</div>` : '') + g.items.map((it) => `<div>• ${ingLine(it, d.f, false)}</div>`).join('')).join('')}</div>${state.notes[d.s.id] ? `<div class="k" style="margin-top:16px">OUR NOTES</div><p class="cnotes">${esc(state.notes[d.s.id])}</p>` : ''}`
         : `<div class="k">${esc(rr.title.toUpperCase())}</div>${tg ? `<div class="tgwho ${laneOwner(rr, d.i) === 'both' ? 'both' : ''}">${laneOwner(rr, d.i) === 'both' ? 'Both of you' : esc(laneOwner(rr, d.i)) + '’s step'}</div>` : ''}<h2>${esc(st.title)}</h2>${tg ? (() => { const o = otherOf(sess.who); let j = -1; for (let k = d.i + 1; k < rr.steps.length && j < 0; k++) if (laneOwner(rr, k) === o) j = k; if (j < 0) for (let k = d.i - 1; k >= 0 && j < 0; k--) if (laneOwner(rr, k) === o) j = k; return j >= 0 && laneOwner(rr, d.i) !== 'both' ? `<p class="tgmean">Meanwhile, ${o}: <b>${esc(rr.steps[j].title)}</b></p>` : ''; })() : ''}${d.i === 0 && state.notes[d.s.id] ? `<p class="cnotes">${svg('edit')}${esc(state.notes[d.s.id])}</p>` : ''}${uses.length ? `<div class="cuses">${(st.uses || []).map((ref) => { const t = stepUses(rr, { uses: [ref] }, d.f)[0]; return t ? `<button class="use ${ui.used && ui.used[d.s.id] && ui.used[d.s.id][ref] ? 'on' : ''}" data-use="${esc(ref)}">${esc(t)}</button>` : ''; }).join('')}</div>` : ''}<p>${tx(st.text)}</p>${st.lvNote ? `<p class="lvstep">${esc(st.lvNote)}</p>` : ''}
         ${st.timer ? `<button class="timer ${myT ? 'run' : ''}" id="cTimer">${svg('timer')}<span id="cTimerTxt" ${myT ? `data-tleft="${myT.id}"` : ''}>${myT ? fmtSec(myT.left) : 'Start ' + st.timer + ' min timer'}</span></button><button class="linkbtn csound" id="cSound">${svg('speaker')}Alarm: ${esc((CHIMES[state.settings.chime] || CHIMES.bell)[0])}</button>${myT && myT.left > 180 ? waitTip(rr, d.i) : ''}` : ''}`}
+        ${sess.showIngs ? '' : `${stepArt(st, true)}<button class="rescue" id="cRescue">${svg('heart')}<span>Something going wrong? We can fix it</span></button>`}
         ${sess.hands ? `<p class="handshint">${sess.rec ? 'Listening — say “next”, “back” or “repeat”. ' : ''}Tap anywhere on the right for next, the left for back.</p>` : ''}</div>
       ${!sess.showIngs && !last ? `<div class="cnext"><span>NEXT</span><b>${esc(rr.steps[nm].title)}</b> — ${esc(rr.steps[nm].text.split(/(?<=\.)\s/)[0])}</div>` : ''}
       ${others.length ? `<div class="ttray">${others.map((t) => `<button data-tgo="${t.id}"><b data-tleft="${t.id}">${fmtSec(t.left)}</b><span>${t.label ? esc(short(t.label)) : esc(short(t.dish)) + ' · step ' + (t.step + 1)}</span></button>`).join('')}</div>` : ''}
       <div class="cnav"><button class="btn" id="cPrev" ${d.i === 0 ? 'disabled style="opacity:.35"' : ''}>Back</button><button class="btn gold" id="cNext">${last ? (more ? 'Next dish' : 'Done ♥') : 'Next step'}</button></div>
-      <div class="cfoot"><span class="cfl">${sess.dishes.length < 2 ? '<button class="linkbtn" id="cAdd">+ Cook a second dish</button>' : ''}${togetherLanes(rr) && !tg ? '<button class="linkbtn" id="cTg">Cook together</button>' : ''}</span><span class="awake">${wakeLock ? 'Screen will stay awake while cooking' : ''}</span></div>`;
+      <div class="cfoot"><span class="cfl"><button class="linkbtn" id="cNight">${nightOn(sess) ? 'Night light off' : 'Night light'}</button>${sess.dishes.length < 2 ? '<button class="linkbtn" id="cAdd">+ Cook a second dish</button>' : ''}${togetherLanes(rr) && !tg ? '<button class="linkbtn" id="cTg">Cook together</button>' : ''}</span><span class="awake">${wakeLock ? 'Screen will stay awake while cooking' : ''}</span></div>`;
     if (keepY && $('.cbody', el)) $('.cbody', el).scrollTop = keepY;
     $('#cClose', el).onclick = close;
     $('#cIngs', el).onclick = () => { sess.showIngs = !sess.showIngs; draw(); };
@@ -2613,6 +2615,8 @@ function openCook(r, s, f) {
     if ($('#cTgSwap', el)) $('#cTgSwap', el).onclick = () => { state.settings.togetherMain = otherOf(mainCook()); save(); if (!mine(d, d.i)) { const j = nextMine(d, d.i, 1); if (j >= 0) d.i = j; } draw(); };
     $$('[data-tw]', el).forEach((b) => (b.onclick = () => { sess.who = b.dataset.tw; if (!mine(d, d.i)) { const j = nextMine(d, d.i, 1); if (j < 0) { const k = nextMine(d, d.i, -1); if (k >= 0) d.i = k; } else d.i = j; } draw(); }));
     $('#cMusic', el).onclick = openPlaylist;
+    $('#cNight', el).onclick = () => { sess.night = !nightOn(sess); draw(); };
+    if ($('#cRescue', el)) $('#cRescue', el).onclick = () => openRescue(rr);
     if ($('#cAlign', el)) $('#cAlign', el).onclick = () => { startAlign(sess); draw(); };
     $$('.use', el).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); useIngredient(d.r, d.s.id, b.dataset.use, b); }));
     if ($('#cSound', el)) $('#cSound', el).onclick = () => { nextChime(); draw(); };
@@ -7262,6 +7266,102 @@ function openTabMenu(a) {
   bar.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('hashchange', closeTabMenu);
 })();
+// ---------------------------------------------------------------- the 2.0 update: in the kitchen (#34, #65, #119, #60, #28)
+// #34: a drawn doneness chart beside the temperature, so the number has a picture (Health Canada safe temperatures)
+function donenessKind(r) {
+  const t = ((r.title || '') + ' ' + (r.groups || []).map((g) => g.items.map((i) => i.name).join(' ')).join(' ')).toLowerCase();
+  if (/\b(salmon|cod|tilapia|haddock|halibut|trout|fish)\b/.test(t)) return 'fish';
+  if (/\b(shrimp|lobster|scallop)/.test(t)) return 'shellfish';
+  if (/\b(steak|sirloin|tenderloin|ribeye|strip loin|flank)\b/.test(t) && !/ground/.test(t)) return 'steak';
+  if (/ground (beef|pork|turkey|chicken)|burger|meatball|meatloaf/.test(t)) return /turkey|chicken/.test(t) ? 'groundpoultry' : 'ground';
+  if (/\b(chicken|turkey)\b/.test(t)) return 'poultry';
+  if (/\bpork\b|ham\b/.test(t)) return 'pork';
+  return null;
+}
+const DONE_ART = {
+  steak: [['Medium-rare', '63°C', '#B8434A', '#8A5A4A'], ['Medium', '71°C', '#C9827A', '#8A5A4A'], ['Well done', '77°C', '#9A7A68', '#7A5A48']],
+  pork: [['Just done', '71°C · a blush of pink is fine', '#EBD2C2', '#B88A6A']],
+  poultry: [['Pieces', '74°C', '#F2E6D6', '#C49A62'], ['Whole bird', '82°C', '#F0E2CE', '#B88A52']],
+  ground: [['Burgers, meatballs', '71°C', '#A88068', '#6A4A38']],
+  groundpoultry: [['Ground chicken, turkey', '74°C', '#E6D6C2', '#A8845E']],
+  fish: [['Raw', 'see-through', '#E8988A', '#E8988A'], ['Done', '70°C', '#F6E8DA', '#E3B9A0']],
+  shellfish: [['Raw', 'grey, see-through', '#A8A4A8', '#A8A4A8'], ['Done', 'pink, opaque', '#F2B49A', '#E8846A']],
+};
+function donenessArt(r) {
+  const k = donenessKind(r); const a = k && DONE_ART[k]; if (!a) return '';
+  const shape = (inner, outer) => (k === 'fish' ? `<path d="M6 24c6-12 22-16 34-10 4 2 7 5 9 8-2 3-5 6-9 8-12 6-28 2-34-6z" fill="${inner}" stroke="${outer}" stroke-width="2"/><path d="M18 16c3 5 3 11 0 16M28 14c3 6 3 14 0 20" stroke="${outer}" stroke-width="1.4" fill="none" opacity=".7"/>`
+    : k === 'shellfish' ? `<path d="M12 30c-6-8-2-20 10-22 10-2 20 6 20 16-6-2-10 0-12 4-4-2-8-2-10 2z" fill="${inner}" stroke="${outer}" stroke-width="2"/><path d="M18 14c4 2 6 6 6 10M26 12c4 3 6 8 5 12" stroke="${outer}" stroke-width="1.3" fill="none" opacity=".7"/>`
+      : `<ellipse cx="27" cy="24" rx="22" ry="15" fill="${outer}"/><ellipse cx="27" cy="24" rx="17" ry="10.5" fill="${inner}"/>`);
+  return `<div class="donechart" role="img" aria-label="Doneness picture guide">${a.map(([n, temp, i, o]) => `<figure><svg viewBox="0 0 54 48" aria-hidden="true">${shape(i, o)}</svg><figcaption><b>${esc(n)}</b><small>${esc(temp)}</small></figcaption></figure>`).join('')}<p class="dc-src">Safe internal temperatures from Health Canada</p></div>`;
+}
+// #65: cook-mode night light: a dim amber look after 9 pm (or whenever we turn it on)
+function nightOn(sess) { const p = (state.settings.cook || {}).night || 'auto'; if (sess && sess.night != null) return sess.night; if (p === 'on') return true; if (p === 'off') return false; const h = new Date().getHours(); return h >= 21 || h < 5; }
+// #119: the rescue button: this recipe's own fixes first, then the everyday ones (all within our food rules)
+const RESCUES = [
+  ['Too salty', 'Add more of everything else: a splash of unsalted broth or water, a little cream, or a peeled potato simmered 10 minutes and removed. A squeeze of lemon or a pinch of sugar also softens salt. Serve with plain rice, pasta or bread.'],
+  ['Too thick', 'Loosen it a splash at a time: broth for savoury sauces and soups, milk for creamy ones, pasta water for pasta. Stir and give it a minute between splashes.'],
+  ['Too thin', 'Simmer uncovered a few more minutes, or whisk 1 tsp cornstarch into 1 tbsp cold water and stir it in at a simmer until it turns glossy. Repeat once if needed.'],
+  ['Burnt on the bottom', 'Don’t stir. Pour the good part into a clean pot, leaving the burnt layer behind. Taste it — if it tastes smoky, a little cream, butter or a pinch of sugar helps.'],
+  ['Tastes bland', 'Salt a pinch at a time first, then a squeeze of lemon or a splash of vinegar. Then dried herbs, garlic powder or a little Parmesan. Taste after each one.'],
+  ['Sauce split or curdled', 'Take it off the heat. Whisk in a spoonful of cold cream or a small knob of cold butter. For a cheese sauce, a squeeze of lemon and fast whisking brings it back.'],
+  ['Meat is tough', 'Slice it thin across the grain and serve it with extra sauce or gravy. For stews, it usually needs longer, not shorter — cover and keep simmering gently.'],
+  ['Not cooked in the middle', 'Lower the heat, cover, and give it a few more minutes. Check with the thermometer: chicken 74°C, pork 71°C, ground meat 71°C, fish 70°C.'],
+];
+function openRescue(r) {
+  const own = (r && r.fixIt) || [];
+  openSheet(`<h2>Don’t worry, we can fix it</h2><p class="sub">${own.length ? `First, the fixes for ${esc(r.title)}, then the everyday ones.` : 'Tap what’s happening.'}</p>
+    <div class="card fix rescue-list" style="margin-top:12px">${[...own.map((x) => [x.problem, x.fix, 1]), ...RESCUES].map(([p, f, mine]) => `<details><summary>${mine ? '<i class="rmine">This recipe</i>' : ''}${esc(p)}</summary><p>${tx(f)}</p></details>`).join('')}</div>
+    <div class="foot"><button class="btn primary" data-close>Back to cooking</button></div>`);
+}
+// #60: little drawings for the steps where words aren't enough
+const STEP_ART = [
+  [/\bdredg|bread(ing)? station|flour.{0,30}egg.{0,30}(crumb|panko)/i, 'Dredge', '<path d="M6 34h22c0 6-5 10-11 10S6 40 6 34zM34 34h22c0 6-5 10-11 10s-11-4-11-10zM62 34h22c0 6-5 10-11 10s-11-4-11-10z"/><path d="M10 34c2-3 5-4 7-2 2-2 5-1 7 2M38 34c3-2 8-2 14 0M66 34c2-2 4-3 6-1 2-2 5-2 8 1"/><path d="M14 22c4-6 10-6 13-2M42 16c3-4 8-4 10 0M72 20c3-5 9-5 11-1"/><path d="M27 20l9-3M52 16l9 3" stroke-dasharray="2 3"/>'],
+  [/butterfl/i, 'Butterfly', '<path d="M10 30c0-12 16-20 34-20s34 8 34 20-16 16-34 16S10 42 10 30z"/><path d="M44 10v36" stroke-dasharray="3 3"/><path d="M60 6l-8 22"/><path d="M58 4l6 2"/><path d="M24 26c4-2 8-2 12 0M54 26c4-2 8-2 12 0"/>'],
+  [/\bsear\b|brown (it|them|the) (on all|all over|well)/i, 'Sear', '<path d="M6 34h60c0 6-6 10-14 10H20c-8 0-14-4-14-10z"/><path d="M66 36h20"/><path d="M18 34c0-6 8-10 18-10s18 4 18 10"/><path d="M22 18c-3-4 3-6 0-10M36 16c-3-4 3-6 0-10M50 18c-3-4 3-6 0-10"/>'],
+  [/\bwhisk\b/i, 'Whisk', '<path d="M10 22h52c0 14-12 22-26 22S10 36 10 22z"/><path d="M58 4L40 26"/><path d="M40 26c-6 4-10 2-8-2 2-5 8-6 10-4M40 26c-2 6-6 8-8 6"/><path d="M18 30c6 3 14 3 20 0"/>'],
+  [/roll (it |the dough |them )?out|rolling pin/i, 'Roll out', '<path d="M8 40h76"/><path d="M14 40c2-8 14-12 32-12s30 4 32 12"/><rect x="18" y="10" width="56" height="12" rx="6"/><path d="M8 16h10M74 16h10"/>'],
+  [/\brest\b.{0,40}(minutes|min)|tent (it )?(loosely )?with foil/i, 'Let it rest', '<path d="M6 40h80v4H6z"/><path d="M14 40c0-10 14-16 32-16s32 6 32 16"/><path d="M12 38l14-18 20-6 20 6 14 18"/><path d="M26 20l4 6M46 14v6M66 20l-4 6"/>'],
+  [/fold (in|it|the)|gently fold/i, 'Fold gently', '<path d="M8 22h60c0 14-12 22-30 22S8 36 8 22z"/><path d="M72 6c-8 4-16 14-20 26"/><path d="M50 34c-8 2-16-2-18-8 6-4 14-2 18 2"/>'],
+];
+function stepArt(st, big) {
+  const a = STEP_ART.find(([rx]) => rx.test((st.title || '') + '. ' + (st.text || ''))); if (!a) return '';
+  return `<figure class="stepart${big ? ' big' : ''}"><svg viewBox="0 0 92 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${a[2]}</svg><figcaption>${esc(a[1])}</figcaption></figure>`;
+}
+// #28: what an unfamiliar ingredient is, and where it usually is at No Frills
+const GLOSSARY = [
+  [/peameal/i, 'Canada’s own back bacon, rolled in cornmeal. Lean and mild — fry slices like ham.', 'meat'],
+  [/panko/i, 'Light, flaky Japanese breadcrumbs. Crunchier than regular breadcrumbs.', 'intl'],
+  [/fish sauce/i, 'A thin, salty Thai sauce. Smells strong in the bottle but just tastes savoury in the dish.', 'intl'],
+  [/sesame oil/i, 'Toasted sesame oil: dark and nutty, used a few drops at a time for flavour, not for frying.', 'intl'],
+  [/hoisin/i, 'A thick, sweet, mild Chinese sauce, a bit like barbecue sauce.', 'intl'],
+  [/oyster sauce/i, 'A thick, savoury-sweet Chinese sauce. Not fishy once it’s cooked.', 'intl'],
+  [/rice vinegar/i, 'A mild, slightly sweet vinegar. Softer than white vinegar.', 'intl'],
+  [/gnocchi/i, 'Little Italian potato dumplings. Shelf-stable packs boil in about 3 minutes.', 'pasta'],
+  [/gruy[eè]re/i, 'A nutty Swiss cheese that melts beautifully. Often in the deli cheese case.', 'deli'],
+  [/provolone/i, 'A mild Italian slicing cheese that melts well.', 'deli'],
+  [/fancy molasses/i, 'The lighter, sweeter molasses (not blackstrap).', 'baking'],
+  [/corn syrup/i, 'Golden (Crown) corn syrup — keeps tarts and candy smooth.', 'baking'],
+  [/evaporated milk/i, 'Canned milk with some water cooked off. Unsweetened — not the same as condensed.', 'baking'],
+  [/condensed milk/i, 'Thick, very sweet canned milk (Eagle Brand). Not the same as evaporated.', 'baking'],
+  [/coconut milk/i, 'Canned coconut milk — shake the can well. Mild, not sweet.', 'intl'],
+  [/35% cream|whipping cream/i, '35% whipping cream. It holds up to simmering without splitting.', 'dairy'],
+  [/half-and-half|10% cream/i, '10% cream (half-and-half): for coffee and lighter sauces.', 'dairy'],
+  [/refried beans/i, 'Cooked, mashed pinto beans in a can. Warm with a splash of water.', 'intl'],
+  [/rice noodles/i, 'Flat dried rice noodles. Soak in hot water instead of boiling.', 'intl'],
+  [/lo mein|egg noodles/i, 'Chinese egg noodles. Fresh ones are in the produce fridge; dried with the pasta.', 'intl'],
+  [/split peas/i, 'Dried peas split in half — no soaking needed for soup.', 'baking'],
+  [/pumpkin pur[eé]e/i, 'Plain cooked pumpkin (E.D. Smith). Not pumpkin pie filling, which is spiced and sweetened.', 'baking'],
+  [/crispy fried onions/i, 'Crunchy fried onion pieces in a can or bag (French’s), for topping casseroles.', 'intl'],
+  [/graham cracker crumbs/i, 'Ready-crushed graham crackers for pie crusts and squares.', 'baking'],
+  [/bread[- ]and[- ]butter pickle/i, 'Sweet, mild pickle slices — not sour dills.', 'condiments'],
+  [/arborio/i, 'Short, plump rice for risotto. It turns creamy as you stir.', 'pasta'],
+  [/cornstarch/i, 'A fine white powder for thickening sauces. Mix it with cold water first.', 'baking'],
+  [/tortellini/i, 'Cheese-filled pasta. The refrigerated kind cooks in about 3 minutes.', 'dairy'],
+  [/stewing beef/i, 'Chunks of tougher beef (chuck) that turn tender after long, slow simmering.', 'meat'],
+  [/orzo/i, 'Rice-shaped pasta.', 'pasta'],
+];
+const NF_AISLE = { meat: 'the meat counter, along the back wall', intl: 'the international foods aisle', pasta: 'the pasta and rice aisle', deli: 'the deli cheese case', baking: 'the baking aisle', dairy: 'the dairy wall', condiments: 'the condiments aisle, by the pickles' };
+function glossFor(it) { const g = GLOSSARY.find(([rx]) => rx.test(it.name || '')); return g ? { what: g[1], where: NF_AISLE[g[2]] } : null; }
 // ---------------------------------------------------------------- the 2.0 update: speed and reach (#110, #111)
 // #110: after Home settles, quietly fetch the recipes we're most likely to open next (tonight, the pick, the open
 // bookmark, the last one viewed) and decode their photos, so they open instantly
