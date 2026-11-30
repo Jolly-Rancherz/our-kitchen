@@ -1422,7 +1422,7 @@ function inkGraph(entries, key, lo, hi) {
   if (!asc.length) return '';
   let run = 0; const pts = [[0, 0]]; asc.forEach((c) => { run += Number(c.amount || 0); pts.push([+c.date.slice(8, 10), run]); });
   const top = Math.max(hi * 1.1, run * 1.05); const X = (d) => (8 + (d / dim) * 284).toFixed(1); const Y = (v) => (70 - (v / top) * 62).toFixed(1);
-  return `<svg class="inkg" viewBox="0 0 300 78" role="img" aria-label="Running total this month, ${money(run)}"><rect x="8" y="${Y(hi)}" width="284" height="${(Y(lo) - Y(hi)).toFixed(1)}" class="band"/><path class="base" d="M8 70h284"/>
+  return `<svg class="inkg" viewBox="0 0 300 78" role="img" aria-label="Running total this month, ${money(run)}"><rect x="8" y="${Y(hi)}" width="284" height="${(Y(lo) - Y(hi)).toFixed(1)}" class="band"/><text x="290" y="${(+Y(hi) + 7).toFixed(1)}" text-anchor="end">target</text><path class="base" d="M8 70h284"/>
     <polyline points="${pts.map(([d, v]) => X(d) + ',' + Y(v)).join(' ')}"/><circle cx="${X(pts[pts.length - 1][0])}" cy="${Y(run)}" r="3"/></svg>`;
 }
 function runningTotals(entries) { const asc = entries.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0))); const m = {}; let t = 0; asc.forEach((c) => { t += Number(c.amount || 0); m[c.id] = t; }); return m; }
@@ -5940,6 +5940,22 @@ function recapCard(rc, dismiss) {
 // tools/build_index.py reads and checks it). The top entry is the version shown at the foot of Settings, its id drives
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
+{
+ "name": "2.0 update · part 12",
+ "id": "u200l-2026-11",
+ "date": "2026-11-30",
+ "intro": "The budget becomes a ledger, and the shelves learn a few tricks.",
+ "notes": [
+  ["A ledger for dinner money", "Each dinner is written in by hand with a running total beside it, and a little ink line shows the month against our target"],
+  ["Cooking vs takeout", "Two plates of coins show what this month's dinners cost us and what the same nights would have cost as takeout"],
+  ["Budget weather", "Sunny when we're comfortably under, cloudy near the top of the range, rain if it's running over"],
+  ["Price lines", "Items we've scanned on a few receipts show a tiny line of what we've paid, with “low” when it's the best price yet. They're in Prices we've paid too"],
+  ["Jars running low", "A homemade blend or sauce jar steps down each time we cook with it. A low jar looks emptier on the Spice Rack, and the grocery list suggests making more"],
+  ["Sauce of the month", "One sauce a month on the Sauce Shelf, with a tip and dinners to try it in"],
+  ["Fill a jar", "On a sauce, pick 125, 250 or 500 ml and the amounts change to fill that jar"],
+  ["The spice wheel", "Under the Spice Rack: our dried herbs and mild spices round a wheel. Tap one to see what goes with it and how strong it is"]
+ ]
+},
 {
  "name": "2.0 update · part 11",
  "id": "u200k-2026-11",

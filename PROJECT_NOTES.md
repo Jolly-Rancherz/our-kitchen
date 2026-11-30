@@ -416,6 +416,17 @@ exactly 812pt although the image continues.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
 
+## 2.0 update · part 12 — budget ledger, plates, weather, price lines; low jars, sauce of the month, fill a jar, spice wheel (2026-11-30)
+IDEAS_redesign #73, #74, #75, #77, #55, #56, #57, #58.
+- #77 `BWX` + `budgetWeather(total, proj, lo, hi)` (sun < 90% of low, part ≤ high, cloud ≤ 110% high, rain) → `wxHTML` top-right of `.bigtotal` (this month uses the projected total, past months the total). Named BWX because `WX` is the weather cache.
+- #74 `platesHTML(entries, takeoutCost)`: our cost (`mealCost`) vs nights × takeoutCost, CSS coin stacks (≤ 9 coins, scaled to the larger).
+- #73 `inkGraph` (cumulative by day vs the lo–hi band) above `ul.cooked.ledger`; `runningTotals` gives each row its running total (`.run`). Row titles in the note hand.
+- #75 `priceSpark(key)` from `state.priceLog` (≥ 2 prices) in grocery rows (`g.key`) and the price list.
+- #55 `useJars(rid)` at the top of `afterCooked`: a pantry entry with `jar` (made by a jar label, key `pantryKey(name + ' homemade')`) steps down via `LEVEL_DOWN` for the recipe's blend (`SAUCES.blendIn`) and sauces (`sc.at`). Rack jar gets `.low`/`.out` (glass overlay beside/below the label, calibrated to the jar art), `lowJarsCard()` on the grocery list links to the blend recipe.
+- #56 `sauceOfMonth()` (month hash, like the cover) → `sauceMonthHTML()` on the Sauce Shelf page and a link under Home's sauce bin.
+- #57 `sauceMl(s)` parses "About 1½ cups" (×250 ml); `jarChips` (As written / 125 / 250 / 500 ml, `ui.sjar`, this visit) scale `ingLine` in `sauceBody` (card and page).
+- #58 `SPICE_WHEEL` (12 dried herbs/mild spices: kind, strength 1–3, partners, uses) and `viewWheel()` at `#/wheel` (route, back name 'Wheel', crumb 'Spice wheel'); linked under the Spice Rack. HTML buttons round a circle, SVG curves to partners.
+
 ## 2.0 update · part 11 — the recipe page, part two (2026-11-30)
 IDEAS_redesign #29, #99, #25, #32, #102, #64, #104, #38, #10, #43, #47, #100.
 - #29 `GEAR_ART` (regex → 40×40 line sketch) + `gearArt`/`gearHTML`; ticks live in `ui.gear` only (this visit), toggled in place (no re-render).
