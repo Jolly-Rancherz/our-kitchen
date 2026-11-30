@@ -2406,11 +2406,57 @@ function viewStory() {
     ${months.length ? months.map((m) => { const rc = monthRecap(m.k); return `<div class="sec"><div class="sec-title">${esc(monthName(m.k))}</div>${rc && m.k !== monthKey() ? recapCard(rc) : ''}
       <ul class="timeline">${m.items.map((c) => { const ph = photoFor(c); return `<li><span class="dot"></span><div class="tl-body"><div class="tl-d">${esc(shortDate(c.date))}${c.by ? ' · ' + esc(c.by === 'Both' ? 'cooked together' : c.by + ' cooked') : ''}</div>
         <div class="tl-t">${c.recipeId !== 'other' && summary(c.recipeId) ? `<a href="#/r/${c.recipeId}">${esc(c.title)}</a>` : esc(c.title)}</div>
-        ${reactLine(c) ? `<button class="tl-r" data-react="${c.id}">${esc(reactLine(c))}</button>` : `<button class="linkbtn" data-react="${c.id}">How was it?</button>`}
+        <div class="tl-acts">${reactLine(c) ? `<button class="tl-r" data-react="${c.id}">${esc(reactLine(c))}</button>` : `<button class="linkbtn" data-react="${c.id}">How was it?</button>`}<button class="linkbtn" data-pc="${c.id}">Postcard</button></div>
         ${ph.length ? `<div class="tl-ph">${ph.slice(0, 3).map((p) => `<img src="${p.data}" alt="" loading="lazy">`).join('')}</div>` : ''}</div></li>`; }).join('')}</ul></div>`; }).join('')
       : '<div class="empty" style="margin-top:16px">Tap “Mark as cooked” after dinner and it becomes part of our story — with photos and dates.</div>'}
   </div>`);
   $$('[data-react]').forEach((b) => (b.onclick = () => openReact(state.cooked[b.dataset.react], viewStory)));
+  $$('[data-pc]').forEach((b) => (b.onclick = () => openPostcard(state.cooked[b.dataset.pc])));
+}
+// 2.0 #83: turn a cooked dinner into a postcard (our photo from that day or the book's, the date, a note) to send to family.
+// Drawn on a canvas; every line wraps and the type shrinks until it fits, so nothing is ever cut off.
+function pcLines(g, txt, maxW) { const out = []; let line = ''; String(txt || '').split(/\s+/).filter(Boolean).forEach((w) => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); if (line) out.push(line); return out; }
+function pcFit(g, txt, font, sizes, maxW, maxLines) { for (const z of sizes) { g.font = font(z); const ls = pcLines(g, txt, maxW); if (ls.length <= maxLines && ls.every((l) => g.measureText(l).width <= maxW)) return { z, ls }; } const z = sizes[sizes.length - 1]; g.font = font(z); return { z, ls: pcLines(g, txt, maxW) }; }
+async function drawPostcard(c, note) {
+  try { await Promise.all([document.fonts.load('700 40px Cinzel'), document.fonts.load('500 40px Caveat'), document.fonts.load('italic 40px "Instrument Serif"')]); } catch (e) {}
+  const W = 1500, H = 1000; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const cream = '#F6F0E4', ink = '#2B2433', plum = '#7A4A96', navy = '#222A5C', gold = '#C9A24A';
+  g.fillStyle = cream; g.fillRect(0, 0, W, H); g.strokeStyle = gold; g.lineWidth = 4; g.strokeRect(24, 24, W - 48, H - 48);
+  const r = summary(c.recipeId); const mine = (state.photos[c.recipeId] || []).filter((p) => p.date === c.date)[0];
+  const ph = await loadImg(mine ? mine.data : r && r.image ? r.image : '');
+  const px = 70, py = 70, pw = 700, phh = H - 140;
+  g.fillStyle = '#fff'; g.fillRect(px - 14, py - 14, pw + 28, phh + 28);
+  if (ph) { const sc = Math.max(pw / ph.width, phh / ph.height); const sw = pw / sc, sh = phh / sc; g.drawImage(ph, (ph.width - sw) / 2, (ph.height - sh) / 2, sw, sh, px, py, pw, phh); } else { g.fillStyle = navy; g.fillRect(px, py, pw, phh); }
+  const x0 = 840, x1 = W - 70, cw = x1 - x0;
+  g.strokeStyle = plum; g.lineWidth = 3; g.strokeRect(x1 - 130, 70, 130, 150); g.strokeRect(x1 - 122, 78, 114, 134);
+  g.fillStyle = plum; g.font = '700 26px Cinzel'; g.textAlign = 'center'; g.fillText('OUR', x1 - 65, 130); g.fillText('KITCHEN', x1 - 65, 162); g.font = '40px serif'; g.fillText('♥', x1 - 65, 204);
+  g.textAlign = 'left'; g.fillStyle = gold; g.font = '700 26px Cinzel'; g.fillText('A POSTCARD', x0, 100);
+  g.fillStyle = ink; g.font = 'italic 34px "Instrument Serif"'; g.fillText(shortDate(c.date), x0, 146);
+  const tw = cw - 160; const t = pcFit(g, c.title, (z) => `700 ${z}px Cinzel`, [52, 46, 40, 34, 30], tw, 3); let y = 230;
+  t.ls.forEach((l) => { g.fillText(l, x0, y); y += t.z * 1.2; }); y = Math.max(y, 250) + 20;
+  g.fillStyle = gold; g.fillRect(x0, y, cw, 3); y += 60;
+  const room = H - 150 - y; const n = pcFit(g, note, (z) => `500 ${z}px Caveat`, [56, 50, 44, 38, 34, 30, 26], cw, 99);
+  let lh = n.z * 1.15; while (n.ls.length * lh > room && n.z > 18) { n.z -= 2; g.font = `500 ${n.z}px Caveat`; n.ls = pcLines(g, note, cw); lh = n.z * 1.15; }
+  g.fillStyle = navy; g.font = `500 ${n.z}px Caveat`; n.ls.forEach((l) => { g.fillText(l, x0, y); y += lh; });
+  g.fillStyle = plum; g.font = 'italic 32px "Instrument Serif"'; g.fillText('Love, Corey ♥ Faith', x0, H - 90);
+  return cv;
+}
+function openPostcard(c) {
+  if (!c) return;
+  const def = c.note || (reactLine(c) ? `We made this on ${shortDate(c.date)} — ${reactLine(c)}.` : `We made this for dinner on ${shortDate(c.date)}. Thinking of you!`);
+  openSheet(`<h2>Send a postcard</h2><p class="sub">${esc(c.title)} · ${esc(shortDate(c.date))}</p>
+    <div class="field"><label for="pcNote">A note on the back</label><textarea id="pcNote" rows="3" maxlength="220">${esc(def)}</textarea></div>
+    <div class="pcprev"><img id="pcImg" alt="The postcard"></div>
+    <div class="foot"><button class="btn" data-close>Close</button><button class="btn primary" id="pcSend">${svg('share')}Send it</button></div>`, (b) => {
+    let cv = null; let tm = 0;
+    const draw = async () => { cv = await drawPostcard(c, $('#pcNote', b).value.trim()); const im = $('#pcImg', b); if (im) im.src = cv.toDataURL('image/jpeg', 0.85); };
+    $('#pcNote', b).oninput = () => { clearTimeout(tm); tm = setTimeout(draw, 350); }; draw();
+    $('#pcSend', b).onclick = async () => {
+      if (!cv) await draw(); const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.9)); const file = new File([blob], slug(c.title) + '-postcard.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: c.title }).catch(() => {}); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Postcard saved');
+    };
+  });
 }
 function reactPicker(cur) {
   return ['Corey', 'Faith'].map((n) => `<div class="setrow" style="border:0;padding:6px 0"><span class="l"><b>${n}</b></span><div class="seg react" data-who="${n}">${REACT.map(([k, l]) => `<button type="button" data-rv="${k}" class="${cur[n] === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`).join('');
