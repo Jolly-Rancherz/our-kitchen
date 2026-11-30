@@ -400,7 +400,7 @@ function routeName(h) {
   if ((m = /^#\/c\/([\w-]+)/.exec(h))) { const n = catOf(m[1]).name; return n.length > 9 ? n.split(/[\s&,]+/)[0] : n; }
   if (/^#\/r\//.test(h)) return 'Recipe';
   if ((m = /^#\/acura\/t\//.exec(h))) return 'Treat';
-  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', book: 'Book', found: 'Found', wheel: 'Wheel', passport: 'Passport', box: 'Box', planner: 'Planner', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
+  const names = { pantry: 'Pantry', grocery: 'Grocery', budget: 'Budget', us: 'Us', acura: 'Acura', christmas: 'Christmas', settings: 'Settings', library: 'Library', guide: 'Guide', sauces: 'Sauces', sauce: 'Sauce', freezer: 'Freezer', wish: 'Wish list', places: 'Places', story: 'Story', calendar: 'Calendar', year: 'Year', holidays: 'Holidays', holiday: 'Holiday', summer: 'Summer', book: 'Book', found: 'Found', wheel: 'Wheel', passport: 'Passport', box: 'Box', planner: 'Planner', set: 'Moods', menu: 'Menu', keepsake: 'Keepsake' }; // fits the 72px back column at 10.5px (longest: Christmas)
   m = /^#\/([a-z]+)/.exec(h); return (m && names[m[1]]) || 'Back';
 }
 function setTop({ title = 'OUR KITCHEN', back = null, right = '', left = '' } = {}) {
@@ -521,6 +521,7 @@ const routes = [
   [/^#\/acura\/t\/([\w-]+)$/, viewTreat],
   [/^#\/acura\/safety$/, viewAcuraSafety],
   [/^#\/acura\/birthday$/, viewAcuraBirthday],
+  [/^#\/summer$/, viewSummer],
   [/^#\/places$/, viewPlaces],
   [/^#\/sauces$/, viewSauces],
   [/^#\/sauce\/([\w-]+)$/, viewSauce],
@@ -1277,7 +1278,21 @@ const catNoun = (c, n) => { const w = (c && c.noun) || 'recipe'; return `${n} ${
 // update 14.0: one seasonal slot before Acura's tab: Christmas (Nov 1–Dec 31) or the holiday in season. When the
 // season ends the slot is removed and the six tabs share the bar evenly (grid columns follow the tab count, so there
 // is never a gap). It's set at boot under the splash; a day change while the app is open swaps it, cross-faded.
+// 2.0 #94: in July and August the seasonal slot is the Summer kitchen (no-oven dinners) — the home for a barbecue chapter later
+const summerOn = (d = new Date()) => [6, 7].includes(d.getMonth()) && summerRecipes().length > 0;
+function summerRecipes() { return dinnerPool(visibleRecipes()).filter((r) => { const m = (r.tags || {}).method || []; return (m.includes('stovetop') || m.includes('air-fryer')) && !m.includes('oven-bake') && r.category !== 'comfort-soups' && (r.total || 99) <= 45; }); }
+function viewSummer() {
+  if (!summerOn()) { go('#/'); return; }
+  setTop({ title: 'SUMMER' });
+  const rs = summerRecipes().sort((a, b) => a.total - b.total); const quick = rs.filter((r) => r.total <= 30), rest = rs.filter((r) => r.total > 30);
+  const sec = (t, list, note) => (list.length ? `<div class="sec"><div class="sec-title">${t}<span class="act">${list.length}</span></div><p class="small muted">${note}</p><div class="rlist" style="margin-top:10px">${list.map(rcard).join('')}</div></div>` : '');
+  render(`<div class="wrap summer"><div class="kicker">The summer kitchen<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Summer</h1>
+    <p class="lead hand">Dinners that keep the house cool — stovetop or air fryer, no oven.</p>
+    ${sec('Quick', quick, 'Thirty minutes or less.')}${sec('A little longer', rest, 'Still no oven.')}
+    <p class="small muted" style="margin-top:14px">A barbecue chapter will live here one day. For now, these are our coolest dinners.</p></div>`, 'summer');
+}
 function seasonTab(d = new Date()) {
+  if (summerOn(d) && !holidayTabKey(d)) return { tab: 'summer', href: '#/summer', label: 'Summer', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>' };
   if (xmasSeason(d) && xmasRecipes().length) return { tab: 'christmas', href: '#/christmas', label: 'Christmas', icon: '<path d="M12 3l4 5h-2.5l3.5 4.5h-2.5l4 5H5.5l4-5H7l3.5-4.5H8z"/><path d="M12 17.5V21"/>' };
   const k = holidayTabKey(d); if (!k) return null;
   return { tab: 'holiday', href: '#/holiday', label: HOLIDAY_TAB[k].label, icon: HOLIDAY_TAB[k].icon, key: k };
@@ -1299,7 +1314,7 @@ function syncXmasTab(fade) {
   if (fade && !document.hidden && !reducedMotion()) {
     bar.classList.add('swap'); setTimeout(() => { apply(); requestAnimationFrame(() => bar.classList.remove('swap')); }, 160);
   } else apply();
-  if (!want && /^#\/(christmas|holiday)$/.test(location.hash)) go('#/');
+  if (!want && /^#\/(christmas|holiday|summer)$/.test(location.hash)) go('#/');
 }
 let seasonDay = new Date().toDateString();
 const seasonCheck = () => { const d = new Date().toDateString(); if (d === seasonDay) return; seasonDay = d; syncXmasTab(true); };
@@ -4674,7 +4689,7 @@ async function viewAcuraBirthday() {
   const ps = Object.values(AC().photos || {}).filter((x) => x.date >= yearAgo).sort((a, b) => (a.date < b.date ? -1 : 1));
   const cake = D && (D.treats.find((x) => x.id === 'birthday-pupcakes') || D.treats[0]);
   render(`<div class="ac"><div class="wrap acbd"><div class="kicker">${PAW('sm')}Good pup<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Acura’s birthday</h1>
-    <div class="bdcount"><div><b>${yrs}</b><span>year${yrs === 1 ? '' : 's'} old</span></div><div><b>${days.toLocaleString('en-CA')}</b><span>days with us</span></div><div><b>${bd.days === 0 ? '🎂' : bd.days}</b><span>${bd.days === 0 ? 'today!' : 'days to go'}</span></div></div>
+    <div class="bdcount"><div><b>${yrs}</b><span>year${yrs === 1 ? '' : 's'} old</span></div><div><b>${days.toLocaleString('en-CA')}</b><span>days with us</span></div><div><b>${bd.days === 0 ? '♥' : bd.days}</b><span>${bd.days === 0 ? 'today!' : 'days to go'}</span></div></div>
     ${cake ? `<div class="sec"><div class="sec-title">${PAW('sm')}The birthday treat</div><a class="ac-card" href="#/acura/t/${cake.id}"><div class="im">${img(thumb(cake.image), cake.title)}</div><div class="ac-b"><b>${esc(cake.title)}</b><span class="sub">${esc(cake.subtitle)}</span></div></a></div>` : ''}
     <div class="sec"><div class="sec-title">${PAW('sm')}Her year in photos</div>${ps.length ? `<div class="photos">${ps.map((x) => `<div class="ph"><img src="${x.data}" alt="Acura on ${esc(x.date)}"><span>${esc(shortDate(x.date))}</span></div>`).join('')}</div>` : '<p class="small muted">Photos added to her wall this year show up here.</p>'}</div></div></div>`, 'acura-bday');
 }
@@ -5296,7 +5311,7 @@ function surprisePool(recipes, lim) {
 }
 
 // ---------------------------------------------------------------- router: tabs, direction-aware transitions, per-tab scroll memory (#5, #15)
-const TAB_ROOTS = { '#/': 'recipes', '#/pantry': 'pantry', '#/grocery': 'grocery', '#/budget': 'budget', '#/us': 'us', '#/acura': 'acura', '#/christmas': 'christmas', '#/holiday': 'holiday' };
+const TAB_ROOTS = { '#/': 'recipes', '#/pantry': 'pantry', '#/grocery': 'grocery', '#/budget': 'budget', '#/us': 'us', '#/acura': 'acura', '#/christmas': 'christmas', '#/holiday': 'holiday', '#/summer': 'summer' };
 function tabOf(h) {
   if (/^#\/(pantry|freezer)/.test(h)) return 'pantry';
   if (h.startsWith('#/grocery')) return 'grocery';
@@ -5305,6 +5320,7 @@ function tabOf(h) {
   if (h.startsWith('#/acura') || h === '#/book/c/acura' || h.startsWith('#/book/t/')) return 'acura';
   if (h === '#/christmas' || h === '#/c/christmas' || h.startsWith('#/r/christmas-')) return xmasOn() ? 'christmas' : 'recipes'; // update 12.7
   if (h === '#/holiday') return holidayTabKey() ? 'holiday' : 'recipes'; // update 14.0
+  if (h === '#/summer') return summerOn() ? 'summer' : 'recipes'; // 2.0 #94
   if (h.startsWith('#/r/' + HOLIDAY_CAT + '-')) { const r = summary(h.slice(4)); return r && holidayTabKey() && holidayOf(r) === holidayTabKey() ? 'holiday' : 'recipes'; }
   if (h.startsWith('#/settings')) return '';
   return 'recipes';
@@ -7608,7 +7624,7 @@ function crumbTrail(h) {
   if (/^#\/guide$/.test(h)) return [R, ['#/library', 'Library'], [null, 'Guide']];
   if (/^#\/acura\/safety$/.test(h)) return [TAB_HOME.acura, [null, 'Food safety']];
   if (/^#\/acura\/birthday$/.test(h)) return [TAB_HOME.acura, [null, 'Her birthday']];
-  if (TAB_ROOTS[h] !== undefined || /^#\/(book|add|settings|scan|ideas|christmas|holiday)/.test(h)) return null;
+  if (TAB_ROOTS[h] !== undefined || /^#\/(book|add|settings|scan|ideas|christmas|holiday|summer)/.test(h)) return null;
   const tab = TAB_HOME[tabOf(h)] || R; const names = { found: 'Lost & found', wheel: 'Spice wheel', passport: 'Dinner passport', box: 'Family recipe box', planner: 'The planner', library: 'Kitchen Library', sauces: 'Sauce Shelf', holidays: 'Holiday recipes', wish: 'Wish list', places: 'Places we love', story: 'Our story', year: 'Our year', calendar: 'Calendar', freezer: 'Freezer', menu: 'Menu', keepsake: 'Keepsake' };
   m = /^#\/([a-z]+)/.exec(h); return m && names[m[1]] ? [tab, [null, names[m[1]]]] : null;
 }
