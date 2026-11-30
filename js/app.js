@@ -3505,9 +3505,10 @@ function wheelSVG(segs) {
     return `<path d="M${C} ${C}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${cols[i % 4]}" stroke="var(--gold)" stroke-width="1.2"/>`;
   }).join('');
   // the run-through: a long name wraps onto a second (and third) line in the slice, a little smaller, never cut with an ellipsis
-  const wlLines = (t) => { const out = []; let line = ''; t.split(' ').forEach((w) => { const x = line ? line + ' ' + w : w; if (x.length > 17 && line) { out.push(line); line = w; } else line = x; }); if (line) out.push(line); return out; };
-  const labels = segs.map((s, i) => { const c = ((i + 0.5) * 360) / n; const ls = wlLines(s.title.replace(/\s+(with|and|&)\s+.*$/i, '')); const fz = ls.length === 1 ? 11.5 : ls.length === 2 ? 10 : 8.6; const lh = fz * 1.1;
-    return `<text transform="rotate(${(c - 90).toFixed(1)} ${C} ${C})" x="${C + 26}" y="${C}" class="wl" style="font-size:${fz}px">${ls.map((l, k) => `<tspan x="${C + 26}" dy="${k ? lh : -((ls.length - 1) * lh) / 2}">${esc(l)}</tspan>`).join('')}</text>`; }).join('');
+  const wlLines = (t, max) => { const out = []; let line = ''; t.split(' ').forEach((w) => { const x = line ? line + ' ' + w : w; if (x.length > max && line) { out.push(line); line = w; } else line = x; }); if (line) out.push(line); return out; };
+  const WL_FIT = [[17, 11.5], [20, 10], [24, 8.6], [28, 7.6]]; // [chars per line, px]: one line, then two, three, four, each a little smaller
+  const labels = segs.map((s, i) => { const c = ((i + 0.5) * 360) / n; let ls = [], fz = 7.6; for (let k = 0; k < WL_FIT.length; k++) { ls = wlLines(s.title, WL_FIT[k][0]); fz = WL_FIT[k][1]; if (ls.length <= k + 1) break; } const lh = fz * 1.12;
+    return `<text transform="rotate(${(c - 90).toFixed(1)} ${C} ${C})" x="${C + 28}" y="${C}" class="wl" style="font-size:${fz}px">${ls.map((l, k) => `<tspan x="${C + 28}" dy="${k ? lh : -((ls.length - 1) * lh) / 2}">${esc(l)}</tspan>`).join('')}</text>`; }).join('');
   return `<svg viewBox="0 0 300 300" class="wheel-svg"><g id="wheelG">${body}${labels}<circle cx="${C}" cy="${C}" r="20" fill="var(--bg)" stroke="var(--gold)" stroke-width="2"/></g><circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--gold)" stroke-width="3"/></svg>`;
 }
 function openRandom() {
