@@ -746,7 +746,7 @@ async function viewRecipe(id) {
     ${cooked.length ? '' : scratchCard(id, r0.funFact)}
     ${levelBar(r0, id, lv)}
     ${haveCard(r)}
-    ${love ? `<button class="lovenote" id="loveShow"><span class="lk">${svg('heart')}A NOTE${love.by ? ' FROM ' + esc(love.by.toUpperCase()) : ''}</span><span class="lt">${esc(love.text)}</span></button>` : ''}
+    ${love ? `<button class="lovenote" id="loveShow"><span class="lk">${svg('heart')}A NOTE${love.by ? ' FROM ' + esc(love.by.toUpperCase()) : ''}</span><span class="lt${handCls(love.by)}">${esc(love.text)}</span></button>` : ''}
     ${r.family ? `<div class="card famcard"><h3>THE STORY</h3><p>${esc(story || 'Tap to add the story behind this one.')}</p><button class="linkbtn" id="storyEdit">Edit the story</button></div>` : ''}
     ${(r.beforeYouStart || []).length || (r.gear || []).length ? `<div class="card before"><h3>BEFORE YOU START</h3><ul>${(r.beforeYouStart || []).map((b) => `<li><span class="ic">${svg(b.icon)}</span><span>${tx(b.text)}</span></li>`).join('')}</ul>
       ${(r.gear || []).length ? `<details class="gear"><summary>Gear you'll need (${r.gear.length})</summary><ul>${r.gear.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
@@ -1352,6 +1352,8 @@ function viewSettings() {
     <div class="setgroup"><div class="sec-title">This phone</div>
       <div class="setrow"><span class="l"><b>Whose phone is this?</b><span>Used to note who cooked (and for sharing later)</span></span></div>
       <div class="segtext" style="grid-template-columns:1fr 1fr" id="meSeg">${['Corey', 'Faith'].map((n) => `<button data-me="${n}" class="${state.profile.me === n ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Our handwriting</b><span>For pinned notes and love notes, so we know who wrote what</span></span></div>
+      ${['Corey', 'Faith'].map((n) => `<div class="handrow"><span>${n}</span><div class="segtext" style="grid-template-columns:repeat(3,1fr)">${HANDS.map(([k, l]) => `<button data-hand="${n}:${k}" class="hw-${k} ${handOf(n) === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`).join('')}
       <div class="setrow"><span class="l"><b>Our anniversary</b><span>For the ♥ Us page</span></span><input class="numin" id="anniv" type="date" style="width:auto" value="${esc(st.anniversary || '')}"></div>
     </div>
     <div class="setgroup"><div class="sec-title">Budget</div>
@@ -6986,6 +6988,7 @@ function bindSettingsExtras() {
   $$('#defLvSeg button').forEach((b) => (b.onclick = () => { st.defLevel = b.dataset.dl; save(); $$('#defLvSeg button').forEach((x) => x.classList.toggle('on', x === b)); }));
   $('#awkT').onchange = (e) => { st.awake = e.target.checked; save(); };
   $('#miseT').onchange = (e) => { st.mise = e.target.checked; save(); };
+  $$('[data-hand]').forEach((b) => (b.onclick = () => { const [n, k] = b.dataset.hand.split(':'); st.hands = { ...(st.hands || {}), [n]: k }; save(); $$(`[data-hand^="${n}:"]`).forEach((x) => x.classList.toggle('on', x === b)); }));
   $('#dinT').onchange = (e) => { if (e.target.value) { st.dinnerAt = e.target.value; save(); toast('Saved'); } };
   $('#plBtn').onclick = openPlaylist;
 }
@@ -7113,6 +7116,10 @@ function bindQuick(root) {
 }
 
 // ---------------------------------------------------------------- the 2.0 update: more on Home (#116, #11, #78, #8, #19, #76, #90, #84, #87, #91, #22, #2)
+// 2.0 #79: each of us has a handwriting for notes (picked once in Settings), so we can tell who wrote what without names
+const HANDS = [['kalam', 'Neat print'], ['caveat', 'Loopy script'], ['patrick', 'Rounded']];
+function handOf(who) { const h = state.settings.hands || {}; return who === 'Faith' ? h.Faith || 'caveat' : who === 'Corey' ? h.Corey || 'kalam' : null; }
+const handCls = (who) => (handOf(who) ? ` hw-${handOf(who)}` : '');
 // #116: one dinner a month is the cover, the same all month; once we cook it, it wears our photo and the date
 function coverPick(dinners, mk = monthKey()) {
   const pool = dinners.filter((r) => r.image && !r.custom).sort((a, b) => (a.id < b.id ? -1 : 1)); if (!pool.length) return null;
@@ -7132,7 +7139,7 @@ function coverHTML(dinners) {
 // #11 + #78: the fridge door: one pinned note either of us can write, and tonight's who's-cooking sign
 function doorHTML() {
   const n = state.pinNote; const sg = state.cookSign && state.cookSign.date === todayISO() ? state.cookSign.who : null;
-  return `<div class="sec"><div class="door"><button class="pin-note" id="pinNote"><i class="tack"></i>${n && n.text ? `<span class="pn-t">${esc(n.text)}</span><small>— ${esc(n.by || 'us')}</small>` : '<span class="pn-t pn-empty">Leave a note…</span>'}</button>
+  return `<div class="sec"><div class="door"><button class="pin-note" id="pinNote"><i class="tack"></i>${n && n.text ? `<span class="pn-t${handCls(n.by)}">${esc(n.text)}</span><small>— ${esc(n.by || 'us')}</small>` : '<span class="pn-t pn-empty">Leave a note…</span>'}</button>
     <button class="flipsign ${sg ? 'set' : ''}" id="flipSign" aria-label="Who's cooking tonight"><i class="fs-cord"></i><span class="fs-board"><small>Tonight</small><b>${sg === 'Together' ? 'We’re cooking together' : sg ? `${esc(sg)}’s cooking` : 'Who’s cooking?'}</b></span></button></div></div>`;
 }
 function openPinNote() {

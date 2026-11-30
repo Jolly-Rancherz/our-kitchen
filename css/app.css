@@ -2532,3 +2532,12 @@ html.strip body:has(#cook.night:not([hidden])){background:#15110B}
 .riblegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.8rem;color:var(--muted)}
 .riblegend span{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
 .riblegend i{flex:none;width:7px;height:14px;background:var(--rb);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+/* #79 our handwriting */
+@font-face{font-family:"Kalam";src:url("../fonts/Kalam.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Patrick Hand";src:url("../fonts/PatrickHand.woff2") format("woff2");font-weight:400;font-display:swap}
+.hw-caveat{font-family:"Caveat","Instrument Serif",cursive!important}
+.hw-kalam{font-family:"Kalam","Caveat",cursive!important;font-size:.88em}
+.hw-patrick{font-family:"Patrick Hand","Caveat",cursive!important;font-size:.95em}
+.handrow{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.handrow>span{font-size:.85rem;font-weight:600}
+.handrow .segtext button{font-size:1rem;line-height:1.1}
