@@ -6430,6 +6430,30 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
+ "name": "2.2 update",
+ "id": "u220-2026-11",
+ "date": "2026-11-30",
+ "intro": "A more grown-up, published-cookbook look across every tab, page and sheet. Same purple, same greeting, same food pictures.",
+ "notes": [
+  [
+   "Pages open like chapters",
+   "Every tab and page starts with a centred title page: a small heading between gold rules, a bigger title, the line under it, and a little gold diamond."
+  ],
+  [
+   "Crisper cards and dividers",
+   "Cards, tiles and buttons have a fine printed border and an inner rule like a plate in a book, and every section heading ends in a hairline and a gold diamond."
+  ],
+  [
+   "Recipes read like a cookbook",
+   "Prep, cook and total time sit in a clean spec table, groups of ingredients get their own rule, and the steps have big gold numbers in the margin (they fill in gold when done)."
+  ],
+  [
+   "Sheets and Settings",
+   "Sheets open with a double gold rule and bigger titles, and Settings rows and groups are spaced more evenly. Settings is the same width and still scrolls the same way."
+  ]
+ ]
+},
+{
  "name": "2.1 update",
  "id": "u210-2026-11",
  "date": "2026-11-30",

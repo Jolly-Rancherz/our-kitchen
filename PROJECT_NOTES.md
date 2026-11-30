@@ -416,6 +416,14 @@ exactly 812pt although the image continues.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
 
+## 2.2 update (2026-11-30) — published-cookbook edition (UPDATES id u220-2026-11)
+- CSS only (one layer at the end of css/app.css, starting "2.2 — the published-cookbook edition"); no markup or data changes.
+- Tokens: --rule, --rule-soft, --sp-sec (30px section rhythm), --lift, --dia (gold diamond SVG).
+- Title pages: `.wrap > :is(.kicker:first-child, .xm-band + .kicker)` is centred with rules on both sides; the following .h1 is 2.4rem and centred; the .lead is centred and ends with a rule–diamond–rule ornament (::after). Home's .home-head greeting/temperature and the recipe .r-head (drop cap) are deliberately untouched by these selectors.
+- Plate cards: 1px --rule border + inset card/rule-soft rings on .card, .tooltile, .wkcard, .librow, .rmx, .fontpick button, .pick-card, .fs-card, .ac-card, .annv, .kt-card.
+- .sec-title::after = hairline + diamond; .sheet border-top 4px double gold, sheet h2 1.45rem; #topbar second rule; recipe .stats = transparent spec table with hairlines; .group-name rule; .steps .stepnum gold margin numerals (done = gold fill); .setgroup/.setrow spacing.
+- Kept exactly: foggy purple background, Home greeting + live temp, tile images, bottom tab sizes, Settings width/scroll, all 2.1 work.
+
 ## 2.1 update (2026-11-30) — CHANGES_round2.md (UPDATES id u210-2026-11)
 Corey's post-2.0 round, all 11 items. Saved data: nothing in `ourkitchen.v1` is rewritten; only additive `settings.font`.
 - #1 Spices + sauces = ONE Home section `spices` → `spiceSauceHTML()` (rack, then the fridge-door bin, then `.shelflinks`). Replaced `spiceRackHTML`/`sauceShelfHTML`; the `sauces` Home key is gone. Categories drops the `spice-blends` tile unless `spices` is hidden (`tiles` in viewHome). Index data was always clean (8 blends, no duplicates).
@@ -675,3 +683,4 @@ Batch 2 begins (IDEAS_redesign #116, 11, 78, 8, 19, 76, 90, 84, 87, 91, 22, 2). 
 - audit_recipes.py: the olives rule no longer matches the `olive-oil` price key.
 - Temps: chicken 74°C, ground beef/pork 71°C, pork chops/schnitzel 71°C, cod 70°C, ginger beef fried well past 63°C, reheats 74°C.
 - Recipe pills: a "Freezer-friendly" badge is skipped when `tags.leftovers` already has freezer (it showed twice on beef stew and several Christmas recipes).
+
