@@ -2492,7 +2492,7 @@ async function drawPostcard(c, note) {
   if (ph) { const sc = Math.max(pw / ph.width, phh / ph.height); const sw = pw / sc, sh = phh / sc; g.drawImage(ph, (ph.width - sw) / 2, (ph.height - sh) / 2, sw, sh, px, py, pw, phh); } else { g.fillStyle = navy; g.fillRect(px, py, pw, phh); }
   const x0 = 840, x1 = W - 70, cw = x1 - x0;
   g.strokeStyle = plum; g.lineWidth = 3; g.strokeRect(x1 - 130, 70, 130, 150); g.strokeRect(x1 - 122, 78, 114, 134);
-  g.fillStyle = plum; g.font = '700 26px Cinzel'; g.textAlign = 'center'; g.fillText('OUR', x1 - 65, 130); g.fillText('KITCHEN', x1 - 65, 162); g.font = '40px serif'; g.fillText('♥', x1 - 65, 204);
+  g.fillStyle = plum; g.font = '700 20px Cinzel'; g.textAlign = 'center'; g.fillText('OUR', x1 - 65, 130); g.fillText('KITCHEN', x1 - 65, 158); g.font = '40px serif'; g.fillText('♥', x1 - 65, 204);
   g.textAlign = 'left'; g.fillStyle = gold; g.font = '700 26px Cinzel'; g.fillText('A POSTCARD', x0, 100);
   g.fillStyle = ink; g.font = 'italic 34px "Instrument Serif"'; g.fillText(shortDate(c.date), x0, 146);
   const tw = cw - 160; const t = pcFit(g, c.title, (z) => `700 ${z}px Cinzel`, [52, 46, 40, 34, 30], tw, 3); let y = 230;
