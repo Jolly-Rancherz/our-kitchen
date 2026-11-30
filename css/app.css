@@ -2511,3 +2511,18 @@ html[data-theme="dark"] #view.inked{--chi:color-mix(in srgb,var(--ch) 45%,#F6F0E
 #cook.night .rescue{color:#D9B98A;border-color:rgba(217,185,138,.3)}
 #cook.night .stepart.big{color:#A8844E}
 html.strip body:has(#cook.night:not([hidden])){background:#15110B}
+/* ---- 2.0 update · part 9: sauces and jars ---- */
+.swapsauce{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-family:var(--f-body);letter-spacing:0;text-transform:none}
+.swapsauce svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.swaplist{display:grid;gap:8px;margin-top:14px}
+.swaplist button{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);text-align:left;font:inherit;color:var(--ink);min-width:0}
+.swaplist button.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.swaplist img{flex:0 0 34px;width:34px;height:34px;object-fit:contain}
+.swaplist b{display:block;font-weight:600;overflow-wrap:anywhere}
+.swaplist small{display:block;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.jarlabel{margin:16px auto 4px;max-width:260px;padding:16px 14px;text-align:center;background:#F3EAD2;color:#2B2433;border:2px solid #C9A24A;outline:1px solid #C9A24A;outline-offset:-7px;border-radius:6px;display:grid;gap:3px;transform:rotate(-1deg)}
+.jarlabel b{font-family:var(--f-title);font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;overflow-wrap:anywhere}
+.jarlabel span{font-family:var(--f-note);font-size:1.15rem;line-height:1.1}
+.jarlabel small{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#7A6E86}
+.jarseg{margin-top:12px;width:100%;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.group-name:has(.swapsauce){display:flex;align-items:center;gap:6px}

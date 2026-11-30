@@ -212,6 +212,7 @@ const DEFAULT_STATE = () => ({
   dateMenus: {},       // monthKey -> { starter, main, dessert, at } date-in menu we chose
   // update 9 (added collections only — nothing above changes shape; acura gains paws: treatId -> ts, cooked entries gain level)
   levels: {},          // recipeId -> 'basic' | 'fancy' (last level used; missing = Classic, the recipe as written)
+  sauceSwap: {},       // 2.0 #54: { recipeId: { group, sauce, at } } a recipe's sauce swapped for another from the shelf
   pinNote: null,       // 2.0 #11: { text, by, at } the note pinned on Home
   cookSign: null,      // 2.0 #78: { date, who, by } tonight's who's-cooking sign (only counts on its date)
   favOrder: [],        // 2.0 #3: favourite recipe ids in our own shelf order (new favourites go to the front)
@@ -692,7 +693,7 @@ async function viewRecipe(id) {
   if (!r0 && state.deleted[id]) { setTop({ back: '#/' }); render('<div class="wrap"><div class="empty">This meal was deleted.<br><button class="btn sm" id="unDel" style="margin-top:12px">Bring it back</button></div></div>'); $('#unDel').onclick = () => { restoreRecipe(id); viewRecipe(id); toast('Back in the book ♥'); }; return; }
   if (!r0) { render('<div class="wrap"><div class="empty">That recipe could not be found.</div></div>'); setTop({ back: '#/' }); return; }
   // update 9: everything below reads the recipe at the chosen level (Classic = r0 as written, items keep their refs)
-  const lv = levelFor(id, r0); const r = applyLevel(r0, lv); const lc = levelCost(r0, lv);
+  const lv = levelFor(id, r0); const r = applySauceSwap(applyLevel(r0, lv)); const lc = levelCost(r0, lv); // 2.0 #54: a swapped sauce follows
   state.recent = [id, ...state.recent.filter((x) => x !== id)].slice(0, 12); save();
   const c = catOf(s.category);
   const base = r.servings || 4;
@@ -751,8 +752,8 @@ async function viewRecipe(id) {
 
     <div class="sec"><div class="sec-title">Ingredients<button class="act" id="resetBtn">Reset ticks</button><button class="act unitbtn" id="unitBtn" aria-label="Units">${units === 'metric' ? 'grams' : units === 'us' ? 'cups' : 'cups + g'}</button></div>
       <div class="portion"><div class="val" id="svVal">${sv}</div><input type="range" id="sv" min="1" max="10" step="1" value="${sv}" style="--p:${((sv - 1) / 9) * 100}%" aria-label="${isBlend ? 'Batches' : 'Servings'}"><div class="lbl">${isBlend ? 'batches' : 'servings'}<br>${sv === base ? 'as written' : '× ' + (Math.round(f * 100) / 100)}</div></div>
-      ${blendLine(r, id)}${r.groups.map((g, gi) => `<div class="ing-group">${g.name || quickFor(r, id, g.name, g.items) ? `<div class="group-name">${esc(g.name || '')}${quickFor(r, id, g.name, g.items)}</div>` : ''}<ul class="checklist">
-        ${g.items.map((it) => `<li data-i="${it.ref}" class="${ck.i[it.ref] ? 'done' : ''} ${subBtn(it) || outBtn(it) ? 'hasbtn' : ''}${it.added ? ' lvadd' : ''}"><span class="box">${CHECK}</span><span class="txt">${ingLine(it, f)}${stepWhy.has(it.ref) ? '' : whyHTML(it)}${backupHTML(it)}</span>${subBtn(it) || outBtn(it) ? `<span class="ibtns">${subBtn(it)}${outBtn(it)}</span>` : ''}</li>`).join('')}</ul></div>`).join('')}
+      ${blendLine(r, id)}${r.groups.map((g, gi) => { const sg = sauceGroupOf(id, g.swapFrom || g.name); const ssw = sg && sauceSwapsFor(sg).length ? `<button class="linkbtn swapsauce" data-ssw="${esc(g.swapFrom || g.name)}">${svg('swap')}${g.swapFrom ? 'Change' : 'Swap'}</button>` : ''; return `<div class="ing-group">${g.name || quickFor(r, id, g.name, g.items) ? `<div class="group-name">${esc(g.name || '')}${quickFor(r, id, g.name, g.items)}${ssw}</div>` : ''}<ul class="checklist">
+        ${g.items.map((it) => `<li data-i="${it.ref}" class="${ck.i[it.ref] ? 'done' : ''} ${subBtn(it) || outBtn(it) ? 'hasbtn' : ''}${it.added ? ' lvadd' : ''}"><span class="box">${CHECK}</span><span class="txt">${ingLine(it, f)}${stepWhy.has(it.ref) ? '' : whyHTML(it)}${backupHTML(it)}</span>${subBtn(it) || outBtn(it) ? `<span class="ibtns">${subBtn(it)}${outBtn(it)}</span>` : ''}</li>`).join('')}</ul></div>`; }).join('')}
       <button class="btn ghost block" id="missingBtn" style="margin-top:12px">${svg('cart')}Add to grocery list</button>
     </div>
 
@@ -808,6 +809,7 @@ async function viewRecipe(id) {
       </div></div>
 
     <div class="sec r-actions">
+      ${isBlend && r.keeps ? `<button class="btn gold block" id="jarBtn">${svg('jar')}We made a batch · jar label</button>` : ''}
       <button class="btn gold block" id="cookedBtn"${isBlend ? ' hidden' : ''}>${svg('check')}Mark as cooked</button>
       <div class="btnrow"${isBlend ? ' hidden' : ''}><button class="btn ghost" id="cravBtn">${svg('heart')}Cook for me?</button><button class="btn ghost ${planned ? 'on' : ''}" id="tonightBtn">${svg('clock')}${planned ? 'Tonight ✓' : 'Plan tonight'}</button></div>
       <div class="btnrow"><button class="btn ghost" id="shareBtn">${svg('share')}Share</button><button class="btn ghost" id="moreBtn">${svg('more')}More…</button></div>
@@ -819,6 +821,8 @@ async function viewRecipe(id) {
   </div>`, 'r/' + id);
   setInk(s.category); runningHead(c.name, r.title); // 2.0 #42, #37
 
+  $$('[data-ssw]').forEach((b) => (b.onclick = () => openSauceSwap(id, b.dataset.ssw)));
+  if ($('#jarBtn')) $('#jarBtn').onclick = () => openJarLabel(r.title, r.keeps, 'spices');
   $('#favBtn').onclick = (e) => { toggleFav(id, e.currentTarget); e.currentTarget.classList.toggle('on', !!state.favourites[id]); };
   $$('.checklist li[data-i]').forEach((li) => (li.onclick = (e) => {
     if (e.target.closest('.outbtn')) { weAreOut(itemAt(r, li.dataset.i), r, f, e.target.closest('.outbtn')); return; }
@@ -7040,7 +7044,8 @@ function viewSauce(id) {
   const draw = () => {
     render(`<div class="wrap sauce1"><div class="s1head"><button class="bottle solo" data-pop aria-label="${esc(s.name)}"><img class="bb" src="${SHELF}bottle-${s.id}.webp" alt="" decoding="async"><img class="bc" src="${SHELF}cap-${s.id}.webp" alt="" decoding="async"></button>
       <div><div class="kicker">${esc(fam)}<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">${esc(s.name)}</h1><p class="lead" style="margin-top:6px">${esc(s.makes)}</p></div></div>
-      <div class="qcard page">${sauceBody(s, sauceLv(id))}</div></div>`, 'sauce-' + id);
+      <div class="qcard page">${sauceBody(s, sauceLv(id))}</div>${s.keeps ? `<button class="btn ghost block" id="jarBtn" style="margin-top:14px">${svg('jar')}We made a batch · jar label</button>` : ''}</div>`, 'sauce-' + id);
+    if ($('#jarBtn')) $('#jarBtn').onclick = () => openJarLabel(s.name, s.keeps, 'sauces');
     $$('[data-sl]').forEach((b) => (b.onclick = () => { setSauceLv(id, b.dataset.sl); draw(); }));
     const p = $('[data-pop]'); if (p) p.onclick = () => popThen(p, () => {});
   };
@@ -7362,6 +7367,56 @@ const GLOSSARY = [
 ];
 const NF_AISLE = { meat: 'the meat counter, along the back wall', intl: 'the international foods aisle', pasta: 'the pasta and rice aisle', deli: 'the deli cheese case', baking: 'the baking aisle', dairy: 'the dairy wall', condiments: 'the condiments aisle, by the pickles' };
 function glossFor(it) { const g = GLOSSARY.find(([rx]) => rx.test(it.name || '')); return g ? { what: g[1], where: NF_AISLE[g[2]] } : null; }
+// ---------------------------------------------------------------- the 2.0 update: sauces and jars (#54, #53)
+// #54: swap a recipe's sauce for another from the shelf of the same kind; the ingredients follow (state.sauceSwap[id] = { group, sauce })
+function sauceGroupOf(rid, groupName) { return SAUCES && groupName ? SAUCES.sauces.find((x) => x.at[rid] === groupName) || null : null; }
+function sauceSwapsFor(orig) { return SAUCES ? SAUCES.sauces.filter((x) => x.id !== orig.id && x.family === orig.family) : []; }
+function applySauceSwap(r) {
+  const sw = r && r.id && (state.sauceSwap || {})[r.id]; const to = sw && sauceById(sw.sauce); if (!to) return r;
+  const gi = r.groups.findIndex((g) => g.name === sw.group); if (gi < 0) return r;
+  const k = (r.servings || 4) / (to.serves || 4);
+  const items = (to.items || []).map((it, n) => ({ ...it, qty: it.qty != null ? Math.round(it.qty * k * 100) / 100 : it.qty, ref: `ss${gi}-${n}`, swapped: true }));
+  const groups = r.groups.map((g, i) => (i === gi ? { ...g, name: `${to.name} (swapped)`, items, swapFrom: sw.group } : g));
+  const word = sw.group.toLowerCase().split(/\s+/).pop(); let noted = false;
+  const steps = r.steps.map((st) => { if (noted || !new RegExp('\\b' + word.replace(/[^\w]/g, ''), 'i').test(st.title + ' ' + st.text)) return st; noted = true; return { ...st, lvNote: `${st.lvNote ? st.lvNote + ' · ' : ''}Swapped: make the ${to.name} here instead — ${(to.steps || []).join(' ')}` }; });
+  const byRef = { ...(r.byRef || {}) }; items.forEach((it) => { byRef[it.ref] = it; });
+  return { ...r, groups, steps, byRef };
+}
+function openSauceSwap(rid, groupName) {
+  const orig = sauceGroupOf(rid, groupName); if (!orig) return;
+  const cur = ((state.sauceSwap || {})[rid] || {}).sauce || null; const list = sauceSwapsFor(orig);
+  openSheet(`<h2>Swap the sauce</h2><p class="sub">Use another ${esc((SAUCES.families.find((f) => f[0] === orig.family) || [, 'sauce'])[1].toLowerCase())} from our shelf. The ingredients and the step update to match.</p>
+    <div class="swaplist">${[orig, ...list].map((x) => `<button class="${(cur || orig.id) === x.id ? 'on' : ''}" data-sw="${x.id}"><img src="${SHELF}cap-${x.id}.webp" alt="" decoding="async"><span><b>${esc(x.name)}</b><small>${x.id === orig.id ? 'As written' : esc(x.makes)}</small></span></button>`).join('')}</div>
+    <div class="foot"><button class="btn" data-close>Cancel</button></div>`, (b) => {
+    $$('[data-sw]', b).forEach((x) => (x.onclick = () => {
+      const m = state.sauceSwap || (state.sauceSwap = {});
+      if (x.dataset.sw === orig.id) delete m[rid]; else m[rid] = { group: groupName, sauce: x.dataset.sw, at: now() };
+      save(); closeSheet(); viewRecipe(rid); toast(x.dataset.sw === orig.id ? 'Back to the sauce as written' : `Swapped for ${sauceById(x.dataset.sw).name}`);
+    }));
+  });
+}
+// #53: made a batch of a sauce or blend? A dated jar label, and the jar goes on the pantry shelf with its best-by date
+function keepDays(txt) { const m = /(\d+)(?:\s*[–-]\s*(\d+))?\s*(day|week|month)/i.exec(txt || ''); if (!m) return null; const n = +(m[2] || m[1]); return n * ({ day: 1, week: 7, month: 30 }[m[3].toLowerCase()]); }
+function openJarLabel(name, keeps, cat) {
+  const opts = [['fridge', 'Fridge', keepDays(keeps.fridge)], ['freezer', 'Freezer', keepDays(keeps.freezer)], ['cupboard', 'Cupboard', keepDays(keeps.room)]].filter((o) => o[2]);
+  if (!opts.length) return;
+  let where = opts[0][0];
+  const fmt = (d) => d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+  const draw = (b) => {
+    const o = opts.find((x) => x[0] === where); const best = new Date(); best.setDate(best.getDate() + o[2]);
+    b.innerHTML = `<h2>Jar label</h2><p class="sub">Write this on the jar, and it goes on our pantry shelf so we know when to use it.</p>
+      <div class="jarlabel"><b>${esc(name)}</b><span>made ${fmt(new Date())}</span><span>best by ${fmt(best)}</span><small>${esc(o[1])}</small></div>
+      ${opts.length > 1 ? `<div class="seg jarseg" role="group" aria-label="Where it's kept">${opts.map(([k, n]) => `<button data-jw="${k}" class="${k === where ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+      <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn gold" id="jarSave">Add to the pantry</button></div>`;
+    $$('[data-jw]', b).forEach((x) => (x.onclick = () => { where = x.dataset.jw; draw(b); }));
+    $('#jarSave', b).onclick = () => {
+      const key = pantryKey(name + ' homemade'); const iso = best.toISOString().slice(0, 10);
+      state.pantry[key] = { ...(state.pantry[key] || {}), name: `${name} (homemade)`, cat: where === 'freezer' ? 'frozen' : cat, level: 'lots', useBy: iso, zone: where, jar: { made: todayISO(), where }, at: now() };
+      save(); closeSheet(); toast(`${name} is on the ${o[1].toLowerCase()} shelf · best by ${fmt(best)}`);
+    };
+  };
+  openSheet('<div></div>', (b) => draw(b));
+}
 // ---------------------------------------------------------------- the 2.0 update: speed and reach (#110, #111)
 // #110: after Home settles, quietly fetch the recipes we're most likely to open next (tonight, the pick, the open
 // bookmark, the last one viewed) and decode their photos, so they open instantly
@@ -7409,7 +7464,8 @@ function pantryShelvesHTML(shown) {
   const tok = (x) => { const l = levelOf(x.key); return `<button class="ptok s-${PSHAPE[x.cat] || 'can'} lv-${l}" data-pk="${x.key}" aria-label="${esc(x.name)}: ${esc((LEVELS.find((v) => v[0] === l) || [])[2] || '')}"><i class="pc"><i class="fl"></i></i><span>${esc(x.name)}</span></button>`; };
   const frz = Object.values(state.freezer);
   const zones = PZONES.map(([z, name, cats]) => {
-    const its = set.filter((x) => cats.includes(x.cat)).sort((a, b) => cats.indexOf(a.cat) - cats.indexOf(b.cat) || a.name.localeCompare(b.name));
+    const zn = (x) => (state.pantry[x.key] || {}).zone; // 2.0 #53: a homemade jar sits where we keep it
+    const its = set.filter((x) => (zn(x) ? zn(x) === z : cats.includes(x.cat))).sort((a, b) => cats.indexOf(a.cat) - cats.indexOf(b.cat) || a.name.localeCompare(b.name));
     const extra = z === 'freezer' && frz.length ? `<a class="ptok s-fbag lv-have fz" href="#/freezer"><i class="pc"><i class="fl"></i></i><span>${frz.reduce((a, x) => a + x.portions, 0)} frozen portion${frz.reduce((a, x) => a + x.portions, 0) === 1 ? '' : 's'}</span></a>` : '';
     if (!its.length && !extra) return '';
     return `<div class="pzone z-${z}"><div class="pz-k">${name}<span>${its.length || ''}</span></div><div class="pz-shelf">${its.map(tok).join('')}${extra}</div></div>`;
