@@ -452,13 +452,221 @@ function placeholderArt(r) {
   return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${c.colour}"><svg viewBox="0 0 24 24" style="width:40%;height:40%;fill:none;stroke:#F6F0E4;stroke-width:1.2">${ICON.pot}</svg></div>`;
 }
 
+// ---------------------------------------------------------------- 2.1 #7: icons everywhere — ONE matcher for every food,
+// amount and step (recipes, cook mode, grocery, pantry and anything we add ourselves). Sharp drawn 24×24 line icons.
+// foodKey(name, cat) → item icon · unitKey(qty, unit) → measuring icon · stepKey(title, text) → tool icon.
+const FI = {
+  ginger: '<path d="M4 15c2-3 5-3 7-2 1-3 3-4 5-3 2-2 4-1 4 1s-2 3-4 3c0 2-2 4-5 4-3 1-6 0-7-3z"/><path d="M11 13c0 1 .5 2 1.5 2.5"/>',
+  egg: '<path d="M12 3c3.6 0 6 5.4 6 9.6A6 6 0 0 1 6 12.6C6 8.4 8.4 3 12 3z"/><path d="M9.2 13.5a3 3 0 0 0 2.4 2.7"/>',
+  milk: '<path d="M8 8l2-4h4l2 4v12H8z"/><path d="M8 8h8M10 4h4"/><path d="M10.5 12.5h3v4h-3z"/>',
+  bread: '<path d="M5 11a3.5 3.5 0 0 1 2-6.4h10A3.5 3.5 0 0 1 19 11v9H5z"/><path d="M9 9.5l1.5-1.5M12.5 9.5L14 8"/>',
+  cheese: '<path d="M3 15l12-8 6 3v8H3z"/><path d="M3 15h18"/><circle cx="8" cy="17.3" r=".9"/><circle cx="15" cy="12.5" r="1"/><circle cx="17" cy="17" r=".8"/>',
+  butter: '<path d="M4 14l4-5h12v6l-4 4H4z"/><path d="M4 14h12l4-5M16 14v5"/>',
+  chicken: '<path d="M14.5 4.5a5 5 0 0 1 2.2 8.4l-3.6 3.6-3.6-3.6-.1-3.5A5 5 0 0 1 14.5 4.5z"/><path d="M9.5 13l-3.7 3.7"/><path d="M5.8 16.7a1.6 1.6 0 1 0-1 2.5 1.6 1.6 0 1 0 2.5-1z"/>',
+  beef: '<path d="M4 11c0-4 4-6 8-6s8 2 8 6-3 8-8 8c-4 0-8-3-8-8z"/><path d="M9 9.5c2-1 4-.5 5 1s-.5 3.5-3 3.2"/><circle cx="15.5" cy="14.5" r="1.4"/>',
+  pork: '<path d="M5 9.5C5 6.5 8 5 11.5 5 16 5 20 7 20 11.5S16.5 19 12 19c-4 0-7-2.5-7-5.5"/><path d="M5 9.5c2 .5 3 2 3 4"/><circle cx="13.5" cy="12" r="2.3"/>',
+  bacon: '<path d="M3 8c3-2 5 2 9 0s6-2 9 0M3 16c3-2 5 2 9 0s6-2 9 0"/><path d="M3 8v8M21 8v8"/><path d="M3 12c3-2 5 2 9 0s6-2 9 0"/>',
+  sausage: '<path d="M6 17.5c-2-2-1.5-5 1-7.5l3-3c2.5-2.5 5.5-3 7.5-1s1.5 5-1 7.5l-3 3c-2.5 2.5-5.5 3-7.5 1z"/><path d="M4.5 19.5l1.5-2M18 6l1.5-2"/><path d="M10 10l2 2"/>',
+  fish: '<path d="M3 12c3-4 7-6 11-6 3 0 5 2.5 6 6-1 3.5-3 6-6 6-4 0-8-2-11-6z"/><path d="M3 12l-1-3.5M3 12l-1 3.5"/><circle cx="16" cy="10.5" r=".9"/><path d="M11 9c1 2 1 4 0 6"/>',
+  shrimp: '<path d="M18 6a7 7 0 0 1-7 13c-2.5 0-4.5-1.5-5-3.5"/><path d="M18 6c-3 0-6 2-6.5 5.5S13 16 15.5 15"/><path d="M6 15.5L3.5 17l1 2.5 2-1.5"/><path d="M18 6l3-2M17 9.5l3 .5M14 12l2.5 1.5"/>',
+  rice: '<path d="M7 8h10l-1 12H8z"/><path d="M9 4.5h6L17 8H7z"/><path d="M10 12.5l.6.6M13 14l.6.6M11 16.5l.6.6M14 11l.6.6"/>',
+  pasta: '<path d="M6 4c0 4 3 5 3 8s-3 4-3 8M10 4c0 4 3 5 3 8s-3 4-3 8M14 4c0 4 3 5 3 8s-3 4-3 8M18 4c0 4 2 5 2 8s-2 4-2 8"/>',
+  noodles: '<path d="M4 12h16l-2 7H6z"/><path d="M7 12c0-3 2-4 2-7M11 12c0-3 2-4 2-7M15 12c0-3 2-4 2-7"/><path d="M15 3l6 3M14 6l7 1"/>',
+  onion: '<path d="M12 4c-1 2-6 4-6 9a6 6 0 0 0 12 0c0-5-5-7-6-9z"/><path d="M12 4c-1.5 3-3 5.5-3 9s1.3 6 3 6 3-2.5 3-6-1.5-6-3-9z"/><path d="M10 20.5l-1 1.5M12 20.5v1.5M14 20.5l1 1.5"/>',
+  garlic: '<path d="M12 3v3.5c-1 1.5-6 3.5-6 8a6 6 0 0 0 12 0c0-4.5-5-6.5-6-8"/><path d="M12 9c-2 2-2.5 4-2.5 6.5S10.6 20 12 20s2.5-2 2.5-4.5S14 11 12 9z"/>',
+  clove: '<path d="M12 4c2 2 6 6 6 10a6 6 0 0 1-12 0c0-2 1-3 2-3.5"/><path d="M12 4c-1 3-1.5 6-.5 10"/>',
+  potato: '<path d="M5 13.5C5 8.5 9 5 13.5 5 17.5 5 20 8 20 11.5S17 19 11.5 19C7.5 19 5 16.8 5 13.5z"/><circle cx="10" cy="11" r=".7"/><circle cx="14.5" cy="9.5" r=".7"/><circle cx="15" cy="14.5" r=".7"/><circle cx="10.5" cy="15.5" r=".7"/>',
+  broccoli: '<path d="M10.5 13l-1 7h5l-1-7"/><path d="M7 13.5a3 3 0 0 1-1.5-5.6A3.5 3.5 0 0 1 12 5a3.5 3.5 0 0 1 6.5 2.9A3 3 0 0 1 17 13.5z"/><path d="M12 13v3"/>',
+  carrot: '<path d="M14.5 9.5L4 20l2.5-9.5a4 4 0 0 1 8-1z"/><path d="M14.5 9.5c1-1 3-1 5 .5M14.5 9.5c1-1 1-3-.5-5M14.5 9.5l4-4"/><path d="M8 13l1.5 1.5M6.5 16.5L8 18"/>',
+  corn: '<path d="M12 3c2.5 2 3.5 6 3.5 9s-1 6-3.5 9c-2.5-3-3.5-6-3.5-9s1-7 3.5-9z"/><path d="M8.5 13C6 12 4.5 9.5 4.5 7c3 0 5 2.5 5.5 5M15.5 13c2.5-1 4-3.5 4-6-3 0-5 2.5-5.5 5"/><path d="M10 9h4M9.5 12h5M10 15h4"/>',
+  pepper: '<path d="M12 7c-4 0-6 2.5-6 6 0 4 2.5 7 6 7s6-3 6-7c0-3.5-2-6-6-6z"/><path d="M12 7V4.5c0-1 1-1.5 2-1.5"/><path d="M9.5 9.5c-1 2-1 5 .5 7"/>',
+  leaf: '<path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14z"/><path d="M5 19l8-8M10 14H7M13 11V8"/>',
+  tomato: '<circle cx="12" cy="13.5" r="6.5"/><path d="M9 7l3 1.5L15 7M12 8.5V5"/>',
+  lettuce: '<path d="M4 13c0-4 3-7 8-7s8 3 8 7-3 7-8 7-8-3-8-7z"/><path d="M12 6v14M12 11l-4-3M12 11l4-3M12 15l-5-3M12 15l5-3"/>',
+  cucumber: '<path d="M6 18C3.5 15.5 6 10 10 6s8.5-5 10-3.5S18.5 10 14 14s-5.5 6.5-8 4z"/><path d="M9 12l.5.5M12 9l.5.5M11.5 13l.5.5M15 9.5l.5.5"/>',
+  apple: '<path d="M12 7.5c-2-1.5-7-1.5-7 4.5 0 4 3 8 5 8 1 0 1.3-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8 0-6-5-6-7-4.5z"/><path d="M12 7.5c0-2 1-3.5 2.5-4"/>',
+  lemon: '<path d="M5 12c0-4 3.5-7 7.5-7 3 0 4.5 1 5.5 2s2 2.5 2 5.5c0 4-3 7.5-7 7.5S5 16 5 12z"/><path d="M4 12h2M18 6l2-2"/><path d="M12 9.5a2.5 2.5 0 0 1 2.5 2.5"/>',
+  berry: '<circle cx="8.5" cy="14" r="3.5"/><circle cx="15.5" cy="14" r="3.5"/><circle cx="12" cy="9" r="3.5"/><path d="M12 5.5V3"/>',
+  banana: '<path d="M5 15c4 3 11 2 14-5l1-4"/><path d="M5 15c2 4 10 5 14-2"/><path d="M20 6l-1-1.5"/>',
+  avocado: '<path d="M12 3c3 0 5 5 6 9a6 6 0 0 1-12 0c1-4 3-9 6-9z"/><circle cx="12" cy="14" r="2.6"/>',
+  peas: '<path d="M3 15c5 4 13 4 18-6"/><path d="M3 15c3-6 12-10 18-6"/><circle cx="8" cy="13" r="1.5"/><circle cx="12" cy="11.6" r="1.5"/><circle cx="16" cy="10.6" r="1.5"/>',
+  greenbean: '<path d="M4 18c6 0 9-3 10.5-7S18 5 20 5"/><path d="M5 20c6 0 10-3 11.5-7S19 7 20.5 7"/><path d="M20 5l1-1.5"/>',
+  cabbage: '<circle cx="12" cy="12.5" r="7.5"/><path d="M12 5c-2.5 3-2.5 12 0 15M12 5c2.5 3 2.5 12 0 15M5 11c3 1 11 1 14 0"/>',
+  celery: '<path d="M8 21V9M12 21V7M16 21V9"/><path d="M8 9C6 7 6 4 8 3c1 2 2 3 4 4 2-1 3-2 4-4 2 1 2 4 0 6"/>',
+  squash: '<path d="M12 6c-4 0-7 3-7 7 0 4 3 7 7 7s7-3 7-7c0-4-3-7-7-7z"/><path d="M9 6.8c-1 2-1 10.5 0 12.4M15 6.8c1 2 1 10.5 0 12.4M12 6V3.5l2-.5"/>',
+  sauce: '<path d="M10 3h4v3l2 3v12H8V9l2-3z"/><path d="M8 13h8M10 6h4"/>',
+  soy: '<path d="M9 21h6V10l-1.5-2.5V4h-3v3.5L9 10z"/><path d="M9 14h6"/><path d="M10.5 4h3"/>',
+  ketchup: '<path d="M8 21h8l-.5-11L14 6h-4L8.5 10z"/><path d="M10 6V3.5h4V6"/><path d="M9.5 14h5"/>',
+  honey: '<path d="M7 9h10v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M6 6h12v3H6z"/><path d="M12 6V3M10.5 13.5l1.5 1 1.5-1v2l-1.5 1-1.5-1z"/>',
+  jar: '<path d="M7 8h10v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M7.5 4h9v4h-9z"/><path d="M9.5 12h5v5h-5z"/>',
+  herbs: '<path d="M7 9h10v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M7.5 5h9v4h-9z"/><path d="M12 19c0-3 0-5-2-6.5M12 16.5c0-2 1-3.5 2.5-4"/>',
+  salt: '<path d="M8 10c0-3 1.8-6 4-6s4 3 4 6v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M11 6.5h.01M13 6.5h.01M12 8h.01"/>',
+  grinder: '<path d="M9 9h6l1 12H8z"/><path d="M10 9V6h4v3M12 6V3M10 3h4"/><path d="M8.5 14h7"/>',
+  can: '<path d="M6 6c0-1.1 2.7-2 6-2s6 .9 6 2v12c0 1.1-2.7 2-6 2s-6-.9-6-2z"/><path d="M6 6c0 1.1 2.7 2 6 2s6-.9 6-2"/><path d="M6 10.5c0 1 2.7 1.8 6 1.8s6-.8 6-1.8M6 15c0 1 2.7 1.8 6 1.8s6-.8 6-1.8"/>',
+  flour: '<path d="M6 8l1-4h10l1 4v12H6z"/><path d="M6 8h12"/><path d="M12 11.5c-1.5 1.5-1.5 3.5 0 5 1.5-1.5 1.5-3.5 0-5zM9.5 14.5l2.5 2M14.5 14.5L12 16.5"/>',
+  sugar: '<path d="M6 9l6-4 6 4v10l-6 3-6-3z"/><path d="M6 9l6 3 6-3M12 12v10"/>',
+  oil: '<path d="M10 3h4v3.5l2.5 4V21h-9V10.5l2.5-4z"/><path d="M12 13c-1.3 1.5-1.8 2.5-1.8 3.3a1.8 1.8 0 0 0 3.6 0c0-.8-.5-1.8-1.8-3.3z"/>',
+  vinegar: '<path d="M10.5 3h3v4l2.5 3v11H8V10l2.5-3z"/><path d="M8 13h8M10.5 5h3"/><path d="M10.5 16.5h3"/>',
+  broth: '<path d="M7 8l2.5-4h5L17 8v13H7z"/><path d="M7 8h10M14.5 4l-1 4"/><path d="M10 13c1 1 3 1 4 0M10 16c1 1 3 1 4 0"/>',
+  cream: '<path d="M8 8l1.5-4h5L16 8v13H8z"/><path d="M8 8h8"/><path d="M10 14c.8-1 3.2-1 4 0"/>',
+  tub: '<path d="M5 9h14l-1.5 11h-11z"/><path d="M4 6h16v3H4z"/><path d="M9 14h6"/>',
+  yeast: '<path d="M5 7h14v12H5z"/><path d="M5 11h14"/><circle cx="9" cy="15" r="1"/><circle cx="12.5" cy="14" r=".8"/><circle cx="15" cy="16" r="1"/>',
+  tortilla: '<circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r=".8"/><circle cx="14" cy="9" r=".8"/><circle cx="15" cy="14" r=".8"/><circle cx="10" cy="15" r=".8"/>',
+  taco: '<path d="M3 17a9 9 0 0 1 18 0z"/><path d="M6.5 12c1 1 2 1 3 0s2-1 3 0 2 1 3 0 2-1 2.5 0"/>',
+  bun: '<path d="M4 12a8 6 0 0 1 16 0z"/><path d="M4 15h16M5 15v2.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V15"/><path d="M9 8.5h.01M12 7.5h.01M15 8.5h.01"/>',
+  beans: '<path d="M7 5c3 0 4 3 3 6s-4 3-5 1 0-7 2-7zM15.5 9c2.5 0 3.5 2.5 2.5 5s-3.5 2.5-4.5.8.2-5.8 2-5.8zM9 14c2.5 0 3.5 2.5 2.5 5s-3.5 2.5-4.5.8S7.2 14 9 14z"/>',
+  nut: '<path d="M12 4c4 0 7 3.5 7 8s-3 8-7 8-7-3.5-7-8 3-8 7-8z"/><path d="M12 4v16M8.5 7.5c1 3 1 6 0 9M15.5 7.5c-1 3-1 6 0 9"/>',
+  choc: '<path d="M5 4h14v16H5z"/><path d="M5 9.3h14M5 14.6h14M9.7 4v16M14.3 4v16"/>',
+  water: '<path d="M12 3C9 7.5 6.5 10.8 6.5 14a5.5 5.5 0 0 0 11 0c0-3.2-2.5-6.5-5.5-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+  wine: '<path d="M8 3h8c0 5-1 9-4 9s-4-4-4-9zM12 12v8M8.5 21h7"/><path d="M8.3 7h7.4"/>',
+  frozen: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M10 4.5l2 1.5 2-1.5M10 19.5l2-1.5 2 1.5"/>',
+  pastry: '<path d="M4 8h16v10H4z"/><path d="M4 11.3h16M4 14.6h16"/><path d="M7 8V6h10v2"/>',
+  pie: '<path d="M3 13h18l-2 5H5z"/><path d="M4 13c1-4 4.5-6 8-6s7 2 8 6"/><path d="M8 10l2 1.5M12 9v2M16 10l-2 1.5"/>',
+  oats: '<path d="M12 21V8M12 8c-2-1-3-3-2.5-5 2 .5 3 2.5 2.5 5zM12 12c-2-1-4-1-5 .5 1.5 1.5 3.5 1 5-.5zM12 12c2-1 4-1 5 .5-1.5 1.5-3.5 1-5-.5zM12 16c-2-1-4-1-5 .5 1.5 1.5 3.5 1 5-.5zM12 16c2-1 4-1 5 .5-1.5 1.5-3.5 1-5-.5z"/>',
+  ham: '<path d="M14 4c3.5 0 6 2.5 6 6 0 4.5-4.5 9.5-9 9.5-3 0-5.5-2-5.5-5 0-5 4-10.5 8.5-10.5z"/><circle cx="13.5" cy="10.5" r="2.2"/><path d="M6 17l-2.5 2.5"/>',
+  ribs: '<path d="M4 8c5 2 11 2 16 0v8c-5 2-11 2-16 0z"/><path d="M8 9v8.5M12 9.5v9M16 9v8.5"/>',
+  wing: '<path d="M4 15c3-6 8-9 15-9-1 6-5 11-11 12-2 .3-3.5-1-4-3z"/><path d="M9 12c2-1 4-1 6-3"/>',
+  turkey: '<path d="M6 14c0-4 3-7 6-7s6 3 6 7-3 5-6 5-6-1-6-5z"/><path d="M8 18l-2 3M16 18l2 3"/><path d="M9 7.5C8 5 9 3 10.5 3M15 7.5c1-2.5 0-4.5-1.5-4.5"/>',
+  lamb: '<path d="M8 8a4 4 0 0 1 8 0 4 4 0 0 1 2 7.5A4 4 0 0 1 12 18a4 4 0 0 1-6-2.5A4 4 0 0 1 8 8z"/><path d="M10 18v3M14 18v3"/>',
+  lobster: '<path d="M12 8v10M9.5 9.5h5v6l-2.5 3-2.5-3z"/><path d="M9.5 10L6 6.5 4 8l2 2M14.5 10L18 6.5 20 8l-2 2M10 4l2 4 2-4"/>',
+  pickle: '<path d="M9 21h6a2 2 0 0 0 2-2V8H7v11a2 2 0 0 0 2 2z"/><path d="M6.5 4h11v4h-11z"/><path d="M11 11c-1 2-1 5 .5 7.5M13.5 11.5c1 2 .8 4.5-.3 6.5"/>',
+  colour: '<path d="M9 21h6v-9l-1.5-2V6h-3v4L9 12z"/><path d="M10.5 3.5h3V6h-3z"/><path d="M12 14.5c-1 1-1.3 1.8-1.3 2.4a1.3 1.3 0 0 0 2.6 0c0-.6-.3-1.4-1.3-2.4z"/>',
+  // measures
+  tbsp: '<ellipse cx="7.5" cy="9" rx="4.5" ry="3.3"/><path d="M11.8 10l9 4.5"/><path d="M5 9.2c.8-.9 3-1.1 4.5-.3"/>',
+  tsp: '<ellipse cx="8" cy="10" rx="3.2" ry="2.4"/><path d="M11 10.8l9 3.6"/>',
+  halftsp: '<path d="M4.8 10a3.2 2.4 0 0 1 6.4 0z"/><path d="M4.8 10a3.2 2.4 0 0 0 6.4 0"/><path d="M11 10.8l9 3.6"/><path d="M14 19.5l4-5"/>',
+  qtrtsp: '<path d="M8 7.6a3.2 2.4 0 0 1 3.2 2.4H8z"/><ellipse cx="8" cy="10" rx="3.2" ry="2.4"/><path d="M11 10.8l9 3.6"/><path d="M14 19.5l4-5"/>',
+  cup1: '<path d="M5 7h11l-1 12H6z"/><path d="M16 9h2.5a1.5 1.5 0 0 1 0 3H15.6"/><path d="M5.4 9h10.2"/>',
+  cuphalf: '<path d="M5 7h11l-1 12H6z"/><path d="M16 9h2.5a1.5 1.5 0 0 1 0 3H15.6"/><path d="M5.7 13h9.6"/>',
+  cupthird: '<path d="M5 7h11l-1 12H6z"/><path d="M16 9h2.5a1.5 1.5 0 0 1 0 3H15.6"/><path d="M5.85 14.6h9.3"/>',
+  cupqtr: '<path d="M5 7h11l-1 12H6z"/><path d="M16 9h2.5a1.5 1.5 0 0 1 0 3H15.6"/><path d="M6 16h9"/>',
+  jug: '<path d="M7 5h9l-1 3v12H7z"/><path d="M15 9h2.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M7 11h3M7 14h3M7 17h3"/>',
+  scale: '<path d="M4 20h16l-1.5-9h-13z"/><path d="M12 11V7M6 7h12"/><circle cx="12" cy="15.5" r="2.3"/><path d="M12 15.5l1.2-1.2"/>',
+  pinch: '<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 7l4.5-2.5a1.5 1.5 0 0 1 1.5 2.6L13 10"/><path d="M8 13c0 3 1.5 5 4.5 5"/><path d="M13 14h.01M15 16h.01M14.5 19h.01M17 18h.01"/>',
+  pack: '<path d="M5 7h14v13H5z"/><path d="M5 7l2-3h10l2 3"/><path d="M9 11h6"/>',
+  slice: '<path d="M4 16l14-9 2 3-14 9z"/><path d="M4 16l2 3"/>',
+  // steps
+  knife: '<path d="M3 20L16 7l2 2-8 8z"/><path d="M16 7l2.5-2.5a1.4 1.4 0 0 1 2 2L18 9"/>',
+  stir: '<path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M14 12L19 3"/><path d="M8 15c1.5 1 4.5 1 6 0"/>',
+  whisk: '<path d="M14.5 9.5L21 3"/><path d="M14.5 9.5c-3-3-8.5-4-10-2.5s-.5 7 2.5 10 8.5 4 10 2.5 .5-7-2.5-10z"/><path d="M14.5 9.5c-2.5-1.5-6.5-2-7.5-1s-.5 5 2 7.5 6.5 3 7.5 2 .5-5.5-2-8.5z"/>',
+  pot: '<path d="M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M3 10h18M2.5 12.5H5M19 12.5h2.5"/><path d="M9 7c0-1 1-1.5 1-2.5M13 7c0-1 1-1.5 1-2.5"/>',
+  pan: '<path d="M3 11h13v1.5a4.5 4.5 0 0 1-4.5 4.5H7.5A4.5 4.5 0 0 1 3 12.5z"/><path d="M16 12h5.5"/><path d="M7 8c0-1 1-1.5 1-2.5M11 8c0-1 1-1.5 1-2.5"/>',
+  airfryer: '<path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M4 12h16M10 16h4"/><circle cx="12" cy="7.5" r="2"/>',
+  oven: '<path d="M4 3h16v18H4z"/><path d="M4 8h16"/><path d="M7 11h10v7H7z"/><circle cx="7.5" cy="5.5" r=".8"/><circle cx="10.5" cy="5.5" r=".8"/><path d="M14 5.5h3"/>',
+  flip: '<path d="M3 15h10l-2 3H5z"/><path d="M13 15h3"/><path d="M8 11c0-4 3-7 7-7"/><path d="M13 2l2 2-2 2"/>',
+  shaker: '<path d="M8 10c0-3 1.8-6 4-6s4 3 4 6v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M5 3l1 1M19 3l-1 1M3.5 7h1.5M19 7h1.5"/>',
+  timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M10 3h4M12 3v3.5M18 7l1.5-1.5"/>',
+  rest: '<path d="M4 17h16M6 17c0-4 2.7-7 6-7s6 3 6 7"/><path d="M10 7c0-1 1-1.5 1-2.5M14 7c0-1 1-1.5 1-2.5"/><path d="M3 20h18"/>',
+  serve: '<path d="M3 17h18"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8M10.5 8h3"/><path d="M5 20h14"/>',
+  mixbowl: '<path d="M3 10h18a9 9 0 0 1-18 0z"/><path d="M13 10l5-7"/><path d="M8 13.5c1.5 1 3 1 4.5 0"/>',
+  boil: '<path d="M5 11h14v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M3 11h18"/><circle cx="9" cy="7.5" r="1.3"/><circle cx="13.5" cy="6" r="1"/><circle cx="12" cy="9" r=".8"/>',
+  bake: '<path d="M3 15h18l-1.5 4h-15z"/><path d="M6 15c0-3 2-5 4-5h4c2 0 4 2 4 5"/><path d="M9 7c0-1 1-1.5 1-2.5M13 7c0-1 1-1.5 1-2.5"/>',
+  sheetpan: '<path d="M3 9h18l-2 8H5z"/><path d="M7 12.5h.01M10 12h.01M13 12.5h.01M16 12h.01"/>',
+  grill: '<path d="M4 9h16a8 8 0 0 1-16 0z"/><path d="M4 9h16M8 6v3M12 5v4M16 6v3M8 17l-2 4M16 17l2 4"/>',
+  marinate: '<path d="M5 6h14v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 9h14"/><path d="M8 14c2 2 6 2 8 0"/>',
+  drain: '<path d="M3 9h18l-2 7H5z"/><path d="M7 12h.01M10 12.5h.01M13 12h.01M16 12.5h.01"/><path d="M9 19v2M12 18.5v2.5M15 19v2"/>',
+  grate: '<path d="M7 3h10l2 18H5z"/><path d="M9 8h1M13 8h1M9 12h1M13 12h1M9 16h1M13 16h1M10 3V1.5h4V3"/>',
+  roll: '<path d="M6 9h12v6H6z"/><path d="M6 12H2M18 12h4"/><path d="M4 20h16"/>',
+  spread: '<path d="M3 21l9-9"/><path d="M12 12c3-3 6-6 8-8 1 1 1 3-1 5l-5 5"/><path d="M4 16h6"/>',
+  thaw: '<path d="M12 3v10M7.7 5.5l8.6 5M7.7 10.5l8.6-5"/><path d="M12 15.5c-1.3 1.6-2 2.7-2 3.6a2 2 0 0 0 4 0c0-.9-.7-2-2-3.6z"/>',
+  cool: '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 15v2"/><path d="M17 6h3M17 9h2"/>',
+  steam: '<path d="M4 13h16v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10c0-2 2-2 2-4s-1-2-1-3M12.5 10c0-2 2-2 2-4s-1-2-1-3"/>',
+  dough: '<path d="M4 15c0-4 3.5-7 8-7s8 3 8 7c0 2-1.5 3-3 3H7c-1.5 0-3-1-3-3z"/><path d="M9 12c1 .5 2 .5 3 0M13 14c1 .5 2 .5 3 0"/>',
+  layer: '<path d="M4 8l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/>',
+  mash: '<path d="M12 3v9M8 12h8l-1 3H9z"/><path d="M9.5 15v3M12 15v3M14.5 15v3"/><path d="M4 20h16"/>',
+  microwave: '<path d="M3 5h18v14H3z"/><path d="M5.5 8h10v8h-10z"/><path d="M18.5 8v.01M18.5 11v.01M18.5 14h0"/>',
+  blend: '<path d="M8 3h8l-1 11H9z"/><path d="M7 14h10v3a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z"/><path d="M10 9l4-2"/>',
+  wrap: '<path d="M5 6h14v12H5z"/><path d="M5 6l7 6 7-6"/>',
+};
+// first match wins: the more specific words come first. (Food rules: no mushrooms, mustard or olives in the book.)
+const FOOD_MATCH = [
+  [/peanut butter/, 'jar'], [/coconut milk/, 'can'], [/pineapple/, 'can'], [/pickle/, 'pickle'], [/fresh ginger|ginger root/, 'ginger'], [/egg noodle|lo mein|rice noodle|noodle/, 'noodles'], [/\beggs?\b|egg yolk|egg white/, 'egg'],
+  [/buttermilk|evaporated milk|condensed milk|half-and-half|milk\b/, 'milk'], [/whipping cream|sour cream|cream cheese|ricotta|custard powder|yogurt|cottage/, 'tub'],
+  [/butter\b|margarine/, 'butter'], [/cheddar|mozzarella|parmesan|provolone|swiss|gruyere|cheese|tortellini/, 'cheese'],
+  [/breadcrumb|panko|graham|crumbs/, 'flour'], [/tortilla chip/, 'taco'], [/tortilla|pita|wrap\b/, 'tortilla'], [/taco shell/, 'taco'],
+  [/bun\b|buns|roll\b|rolls|kaiser|hoagie|english muffin|bagel/, 'bun'], [/bread|baguette|toast/, 'bread'],
+  [/puff pastry|pie shell|tart shell|pastry|pound cake/, 'pie'],
+  [/chicken wing|wings/, 'wing'], [/chicken broth|beef broth|broth|stock\b/, 'broth'], [/chicken|drumstick/, 'chicken'], [/turkey/, 'turkey'],
+  [/bacon|pancetta/, 'bacon'], [/sausage|pepperoni|hot dog/, 'sausage'], [/ham\b|ham steak|deli ham/, 'ham'], [/ribs\b/, 'ribs'],
+  [/pork/, 'pork'], [/lamb/, 'lamb'], [/beef|steak|sirloin|striploin|tenderloin|roast\b|burger/, 'beef'],
+  [/shrimp|prawn/, 'shrimp'], [/lobster|crab/, 'lobster'], [/salmon|tuna|cod\b|haddock|tilapia|fish fillet|fillets?\b/, 'fish'], [/fish sauce/, 'sauce'],
+  [/rice vinegar|vinegar/, 'vinegar'], [/rice\b|risotto|quinoa|couscous/, 'rice'],
+  [/spaghetti|linguine|fettuccine|penne|rigatoni|rotini|macaroni|lasagna|pasta|shells|gnocchi|orzo/, 'pasta'],
+  [/green onion|scallion|spring onion/, 'leaf'], [/onion powder/, 'herbs'], [/crispy fried onion/, 'can'], [/onion|shallot|leek/, 'onion'],
+  [/garlic powder/, 'herbs'], [/garlic/, 'garlic'],
+  [/sweet potato|potato|fries|hash brown/, 'potato'], [/broccoli|cauliflower/, 'broccoli'], [/peas & carrots|peas and carrots/, 'peas'], [/carrot|parsnip/, 'carrot'],
+  [/corn syrup/, 'honey'], [/cornstarch|corn starch/, 'flour'], [/corn\b|corn on the cob/, 'corn'], [/bell pepper|red pepper|green pepper|sweet pepper|yellow pepper|orange pepper/, 'pepper'],
+  [/spinach|kale|chard|arugula/, 'leaf'], [/lettuce|romaine|iceberg|coleslaw|salad mix/, 'lettuce'], [/cabbage|brussels/, 'cabbage'],
+  [/tomato paste|tomato sauce|crushed tomato|diced tomato|marinara|salsa|pizza sauce/, 'can'], [/ketchup/, 'ketchup'], [/tomato/, 'tomato'],
+  [/cucumber|zucchini/, 'cucumber'], [/pickle/, 'pickle'], [/celery/, 'celery'], [/squash|pumpkin/, 'squash'], [/green bean|snap pea/, 'greenbean'], [/\bpeas?\b|split peas|bean sprout/, 'peas'],
+  [/black beans|kidney beans|refried|chickpea|lentil|beans\b/, 'beans'], [/avocado/, 'avocado'], [/apple(?! cider)/, 'apple'],
+  [/lemon|lime|orange(?! juice)|marmalade/, 'lemon'], [/berr|cranberr|raisin|dates\b|cherr/, 'berry'], [/banana/, 'banana'], [/pineapple|coconut milk|canned|\bcan\b/, 'can'],
+  [/jam\b|jelly|honey|maple syrup|molasses|syrup/, 'honey'], [/soy sauce|oyster sauce|worcestershire|teriyaki|hoisin|bbq sauce|hot sauce|sauce|dressing|mayonnaise|mayo/, 'sauce'],
+  [/olive oil|canola|vegetable oil|sesame oil|oil\b|cooking spray/, 'oil'], [/orange juice|apple juice|juice/, 'jug'], [/red wine|white wine|wine/, 'wine'],
+  [/boiling water|water|\bice\b/, 'water'], [/salt\b/, 'salt'], [/black pepper|peppercorn|white pepper/, 'grinder'],
+  [/thyme|oregano|basil|rosemary|sage|parsley|dill|bay lea|italian seasoning|herb/, 'herbs'],
+  [/flour/, 'flour'], [/icing sugar|brown sugar|sugar/, 'sugar'], [/yeast/, 'yeast'], [/baking powder|baking soda/, 'can'], [/vanilla|extract|food colou?r/, 'colour'],
+  [/chocolate|cocoa/, 'choc'], [/oats|granola|cereal/, 'oats'], [/almond|pecan|walnut|cashew|peanut|nuts?\b|sesame seed|seeds/, 'nut'], [/coconut/, 'nut'],
+    [/paprika|cumin|cinnamon|nutmeg|allspice|clove|turmeric|coriander|chili powder|garam|seasoning|spice|ground ginger|curry|cayenne/, 'jar'],
+];
+const FOOD_CAT = { meat: 'beef', produce: 'leaf', dairy: 'milk', grains: 'rice', sauces: 'sauce', spices: 'jar', baking: 'flour', frozen: 'frozen', canned: 'can', other: 'pack' };
+const foodKeyMemo = new Map();
+function foodKey(name, cat) {
+  const n = String(name || '').toLowerCase(); const mk = n + '|' + (cat || ''); if (foodKeyMemo.has(mk)) return foodKeyMemo.get(mk);
+  let k = (FOOD_MATCH.find(([re]) => re.test(n)) || [])[1];
+  if (!k) k = FOOD_CAT[cat] || (/frozen/.test(n) ? 'frozen' : 'pack');
+  foodKeyMemo.set(mk, k); return k;
+}
+function unitKey(qty, unit) {
+  const u = String(unit || '').toLowerCase().replace(/s$/, '');
+  if (u === 'tbsp' || u === 'tablespoon') return 'tbsp';
+  if (u === 'tsp' || u === 'teaspoon') return qty != null && qty <= 0.3 ? 'qtrtsp' : qty != null && qty <= 0.6 ? 'halftsp' : 'tsp';
+  if (u === 'cup') return qty == null || qty >= 0.75 ? 'cup1' : qty >= 0.45 ? 'cuphalf' : qty >= 0.3 ? 'cupthird' : 'cupqtr';
+  if (/^(ml|l|litre|liter|fl oz)$/.test(u)) return 'jug';
+  if (/^(g|kg|lb|oz|gram|pound)$/.test(u)) return 'scale';
+  if (/^(pinch|dash)$/.test(u)) return 'pinch';
+  if (u === 'clove') return 'clove';
+  if (u === 'can' || u === 'tin') return 'can';
+  if (/^(jar)$/.test(u)) return 'jar';
+  if (/^(bag|pack|package|box|crown)$/.test(u)) return 'pack';
+  if (/^(slice|strip)$/.test(u)) return 'slice';
+  return null;
+}
+const STEP_MATCH = [
+  [/air[- ]?fr/, 'airfryer'], [/microwave/, 'microwave'], [/preheat|bake|roast|broil|oven/, 'oven'], [/flip|turn (them|it|the)|turning/, 'flip'],
+  [/whisk|beat\b|beat the|whip/, 'whisk'], [/chop|slice|dice|mince|cut\b|cut the|carve|trim|halve|cube/, 'knife'], [/grate|shred/, 'grate'],
+  [/marinat|brine/, 'marinate'], [/drain|rinse/, 'drain'], [/boil|blanch|poach|par-boil|par-cook/, 'boil'], [/simmer|soup|stew|gravy|thicken|reduce|\brice\b/, 'pot'],
+  [/sear|brown|fry|saut|crisp|toast|skillet|pan\b|melt|soften|cook the|cook\b/, 'pan'], [/steam/, 'steam'], [/grill|bbq|barbecue/, 'grill'],
+  [/mash/, 'mash'], [/knead|dough|rise|shape|roll/, 'dough'], [/layer|assemble|build|fill|stuff/, 'layer'], [/blend|puree/, 'blend'], [/wrap|cover with foil/, 'wrap'],
+  [/season|sprinkle|salt|rub|spice/, 'shaker'], [/glaze|baste|brush|spread|frost|butter the/, 'spread'], [/thaw|defrost/, 'thaw'],
+  [/stir|sauce|mix|combine|toss|coat|fold|wet|dry\b|dressing|measure|soak/, 'mixbowl'], [/line|sheet pan|tray/, 'sheetpan'],
+  [/rest|let (it )?sit|stand/, 'rest'], [/chill|cool|fridge|freeze|\bice\b/, 'cool'], [/serve|plate|garnish|top|finish|enjoy|slice and serve/, 'serve'],
+  [/wait|minutes|timer/, 'timer'],
+];
+function stepKey(title, text) {
+  const t = String(title || '').toLowerCase(); const x = String(text || '').toLowerCase();
+  return (STEP_MATCH.find(([re]) => re.test(t)) || STEP_MATCH.find(([re]) => re.test(x.slice(0, 90))) || [])[1] || 'timer';
+}
+const fic = (k, cls = 'fic') => (FI[k] ? `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${FI[k]}</svg>` : '');
+const foodIc = (name, cat, cls) => fic(foodKey(name, cat), cls);
+const itemIc = (it, cls) => foodIc(it.pantry ? it.pantry.name : it.name, it.pantry && it.pantry.cat, cls);
+const AISLE_IC = { produce: 'carrot', bakery: 'bread', meat: 'beef', dairy: 'milk', frozen: 'frozen', pantry: 'flour', canned: 'can', spices: 'jar', sauces: 'sauce', grains: 'rice', baking: 'flour', other: 'pack' };
+const aisleIc = (k) => fic(AISLE_IC[k] || 'pack', 'fic gh-ic');
+
 // ---------------------------------------------------------------- theme
+// round 2 #9: type systems (display · accent · body). The CSS maps every font in the app to these roles, so one switch
+// changes all text; index.html sets the same data-font before first paint, so there's no flash on launch.
+const roleFont = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || 'serif'; // a role's font stack, for canvas text
+const FONTS = [['classic', 'Classic', 'Cinzel · Instrument Serif · Outfit'], ['supper', 'Supper Club', 'Playfair · Cormorant · Jost'],
+  ['diner', 'Diner', 'Bebas Neue · Pacifico · Work Sans'], ['farm', 'Farmhouse', 'Fraunces · Kaushan · Nunito'],
+  ['gallery', 'Gallery', 'Syne · DM Serif · Manrope'], ['recipebox', 'Recipe Box', 'Abril · Special Elite · Karla'], ['deco', 'Deco', 'Big Shoulders · Baskerville · Josefin']];
 const mq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const t = state.settings.theme;
   const dark = t === 'dark' || (t === 'auto' && mq.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.classList.toggle('big', !!state.settings.bigText);
+  document.documentElement.dataset.font = FONTS.some((f) => f[0] === state.settings.font) ? state.settings.font : 'classic';
   applyPaper();
   // status bar colour follows the header (both scheme-specific tags, since the app theme can differ from the phone's)
   const xm = document.body && document.body.classList.contains('xmas');
@@ -713,7 +921,7 @@ function openFilters() {
 
 // ---------------------------------------------------------------- views: recipe
 const OCC = { 'date-night': 'Date Night', 'takeout-night': 'Takeout Night', 'comfort-night': 'Comfort Night', weeknight: 'Weeknight Easy' };
-function ingLine(it, f, withHave = true) {
+function ingLine(it, f, withHave = true, withIcon = true) {
   const q = it.qty == null ? null : it.qty * f;
   const units = state.settings.units || 'both';
   const amt = q == null ? '' : amtText(it, f);
@@ -723,7 +931,9 @@ function ingLine(it, f, withHave = true) {
     const l = levelOf(pantryKey(it.pantry.name));
     if (l === 'out') have = '<span class="have out">Out</span>'; else if (l === 'low') have = '<span class="have low">Low</span>';
   }
-  return `${amt ? `<span class="amt">${esc(amt)}</span>${met} ` : ''}${esc(nameFor(it.name, amt))}${it.note ? `<span class="note">, ${esc(it.note)}${it.asWritten && f !== 1 ? ' (as written)' : ''}</span>` : ''}${it.optional ? '<span class="opt">optional</span>' : ''}${have}`;
+  // 2.1 #7: the item's own icon, and a measuring icon on the amount (tbsp spoon, ¼ cup, scale, jug…) — from the one matcher
+  const uk = withIcon && amt ? unitKey(q, it.unit) : null;
+  return `${withIcon ? itemIc(it) : ''}${amt ? `<span class="amt">${uk ? fic(uk, 'fic u') : ''}${esc(amt)}</span>${met} ` : ''}${esc(nameFor(it.name, amt))}${it.note ? `<span class="note">, ${esc(it.note)}${it.asWritten && f !== 1 ? ' (as written)' : ''}</span>` : ''}${it.optional ? '<span class="opt">optional</span>' : ''}${have}`;
 }
 // the 2.0 update #36: a printed page number that never changes: chapter × 100 + recipe number (Seafood 12 → p. 712)
 const recipeTag = (s) => recipeLabel(s) + (pageNo(s.id) ? ' · ' + pageNo(s.id) : '');
@@ -878,7 +1088,7 @@ async function viewRecipe(id) {
 
     <div class="sec"><div class="sec-title">Method</div>
       <button class="btn primary block" id="cookBtn">${svg('play')}${cookResumeAt(id, r) ? `Pick up at step ${cookResumeAt(id, r) + 1}` : 'Step-by-step cook mode'}</button>
-      <ul class="checklist steps" style="margin-top:8px">${r.steps.map((st, si) => `<li data-s="${si}" class="${ck.s[si] ? 'done' : ''}"><span class="stepnum"><span>${si + 1}</span>${CHECK}</span><span class="txt"><strong>${esc(st.title)}.</strong>${heatDial(st.text)} ${tx(st.text)}${st.lvNote ? `<em class="lvstep">${esc(st.lvNote)}</em>` : ''}${marginNotes(r, st, whyUsed)}${stepArt(st)}${useChips(r, st, id, f)}${st.timer ? `<span class="tm">${svg('timer', 'style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2"')}${st.timer} min</span>` : ''}</span></li>`).join('')}</ul>
+      <ul class="checklist steps" style="margin-top:8px">${r.steps.map((st, si) => `<li data-s="${si}" class="${ck.s[si] ? 'done' : ''}"><span class="stepnum"><span>${si + 1}</span>${CHECK}</span><span class="txt"><strong>${fic(stepKey(st.title, st.text), 'fic st')}${esc(st.title)}.</strong>${heatDial(st.text)} ${tx(st.text)}${st.lvNote ? `<em class="lvstep">${esc(st.lvNote)}</em>` : ''}${marginNotes(r, st, whyUsed)}${stepArt(st)}${useChips(r, st, id, f)}${st.timer ? `<span class="tm">${svg('timer', 'style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2"')}${st.timer} min</span>` : ''}</span></li>`).join('')}</ul>
       ${sv !== base ? `<p class="small muted" style="margin-top:6px">Amounts in the list and in each step are scaled for ${sv} servings; pan sizes and times in the steps are written for ${base}.</p>` : ''}
     </div>
     ${platingCard(r0, lv, isFancyNight(id))}
@@ -1117,7 +1327,7 @@ function openMissing(r, s, f) {
   }));
   const lab = { lots: 'Have lots', have: 'Have it', low: 'Running low', out: 'Out' };
   openSheet(`<h2>Add to grocery list</h2><p class="sub">Only what's missing is ticked — anything marked "Have it" or "Have lots" in the pantry starts unticked. Amounts merge with what's already on the list${state.guests[s.id] ? ` · scaled for ${state.guests[s.id]} people` : ''}.</p>
-    <ul class="checklist" style="margin-top:10px">${rows.map((x, i) => `<li data-x="${i}" class="${x.sel ? 'done' : ''}"><span class="box">${CHECK}</span><span>${esc(x.name)}${x.amts.length ? ` <span class="amt small">${esc(sumAmounts(x.amts))}</span>` : ''} <span class="note small">${x.on ? '· already on list' : x.l ? '· ' + lab[x.l] : '· not tracked'}${x.opt ? ' · optional' : ''}</span></span></li>`).join('')}</ul>
+    <ul class="checklist" style="margin-top:10px">${rows.map((x, i) => `<li data-x="${i}" class="${x.sel ? 'done' : ''}"><span class="box">${CHECK}</span><span>${foodIc(x.name, x.cat)}${esc(x.name)}${x.amts.length ? ` <span class="amt small">${esc(sumAmounts(x.amts))}</span>` : ''} <span class="note small">${x.on ? '· already on list' : x.l ? '· ' + lab[x.l] : '· not tracked'}${x.opt ? ' · optional' : ''}</span></span></li>`).join('')}</ul>
     <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn primary" id="addSel">Add to grocery list</button></div>`, (b) => {
     $$('li', b).forEach((li) => (li.onclick = () => { const x = rows[li.dataset.x]; x.sel = !x.sel; li.classList.toggle('done', x.sel); }));
     $('#addSel', b).onclick = () => {
@@ -1216,10 +1426,10 @@ function viewPantry() {
     ${pview === 'shelves' ? pantryShelvesHTML(shown) : PANTRY_CATS.map(([ck, cn]) => {
       const rows = shown.filter((x) => x.cat === ck).sort((a, b) => a.name.localeCompare(b.name));
       if (!rows.length) return '';
-      return `<div class="pgroup"><div class="gh">${esc(cn)}<span>${rows.length}</span></div>${rows.map((x) => {
+      return `<div class="pgroup"><div class="gh">${aisleIc(ck)}${esc(cn)}<span>${rows.length}</span></div>${rows.map((x) => {
         const l = levelOf(x.key);
         const used = x.recipes.length ? x.recipes.length + ' recipe' + (x.recipes.length === 1 ? '' : 's') : 'added by you';
-        return `<div class="prow" data-k="${x.key}"><div class="nm"><button class="nmbtn" data-pk="${x.key}">${esc(x.name)}</button><small>${used}</small>${useByTag(state.pantry[x.key])}${['low', 'out'].includes(l) ? (onList(x.key) ? '<span class="addl onlist">✓ On list</span>' : `<button class="addl" data-add="${x.key}">+ Grocery list</button>`) : ''}</div>
+        return `<div class="prow" data-k="${x.key}"><div class="nm"><button class="nmbtn" data-pk="${x.key}">${foodIc(x.name, x.cat)}${esc(x.name)}</button><small>${used}</small>${useByTag(state.pantry[x.key])}${['low', 'out'].includes(l) ? (onList(x.key) ? '<span class="addl onlist">✓ On list</span>' : `<button class="addl" data-add="${x.key}">+ Grocery list</button>`) : ''}</div>
           <div class="seg">${LEVELS.map(([lk, short, long]) => `<button data-l="${lk}" class="${l === lk ? 'on' : ''}" aria-label="${long}">${short}</button>`).join('')}</div></div>`;
       }).join('')}</div>`;
     }).join('') || `<div class="empty" data-art="shelf" style="margin-top:14px">${pf === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : pf === 'unset' ? 'Every item has a stock level.' : 'Nothing here yet.'}</div>`}
@@ -1562,6 +1772,8 @@ function viewSettings() {
       <div class="segtext" id="themeSeg">${[['light', 'Light', 'cream paper'], ['dark', 'Dark', 'midnight ink'], ['auto', 'Auto', 'match iPhone']].map(([k, l, s]) => `<button data-t="${k}" class="${st.theme === k ? 'on' : ''}">${l}<small>${s}</small></button>`).join('')}</div>
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Paper</b><span>Seasonal changes with the time of year and the holidays</span></span></div>
       <div class="segtext seg4" id="paperSeg">${[['seasonal', 'Seasonal'], ['classic', 'Classic'], ['linen', 'Linen'], ['parchment', 'Parchment']].map(([k, l]) => `<button data-pp="${k}" class="${(st.paper || 'seasonal') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Font style</b><span>Changes every word in the app: a bold title, a standout accent and an easy body</span></span></div>
+      <div class="fontpick" id="fontSeg" role="radiogroup" aria-label="Font style">${FONTS.map(([k, n, f]) => `<button role="radio" aria-checked="${(st.font || 'classic') === k}" data-fnt="${k}" data-font="${k}" class="${(st.font || 'classic') === k ? 'on' : ''}"><b>${n}</b><i>Corey &amp; Faith</i><span>Simmer for 20 minutes, then serve.</span><small>${f}</small></button>`).join('')}</div>
       <label class="setrow"><span class="l"><b>Kitchen textures</b><span>Flour dust, seasoning flecks and a few scorch marks</span></span><span class="switch"><input type="checkbox" id="texT" ${st.textures !== false ? 'checked' : ''}><i></i></span></label>
       <label class="setrow"><span class="l"><b>Bigger text</b><span>Easier to read from across the counter</span></span><span class="switch"><input type="checkbox" id="bigT" ${st.bigText ? 'checked' : ''}><i></i></span></label>
       <label class="setrow"><span class="l"><b>Calm mode</b><span>No page turns, pops or falling snow</span></span><span class="switch"><input type="checkbox" id="calmT" ${st.calm ? 'checked' : ''}><i></i></span></label>
@@ -1616,6 +1828,7 @@ function viewSettings() {
     </div></div>`);
   $$('#themeSeg button').forEach((b) => (b.onclick = () => { st.theme = b.dataset.t; save(); applyTheme(); viewSettings(); }));
   $('#bigT').onchange = (e) => { st.bigText = e.target.checked; save(); applyTheme(); };
+  $$('#fontSeg button').forEach((b) => (b.onclick = () => { st.font = b.dataset.fnt; save(); applyTheme(); $$('#fontSeg button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); }));
   $$('#paperSeg button').forEach((b) => (b.onclick = () => { st.paper = b.dataset.pp; save(); applyPaper(); $$('#paperSeg button').forEach((x) => x.classList.toggle('on', x === b)); }));
   $('#texT').onchange = (e) => { st.textures = e.target.checked; save(); applyPaper(); };
   $('#calmT').onchange = (e) => { st.calm = e.target.checked; save(); applyPaper(); applySeason(); };
@@ -2228,11 +2441,11 @@ function wxWords(code) {
   return 'stormy';
 }
 async function loadWeather() {
-  if (WX && now() - WX.at < 36e5) return;
+  if (WX && now() - WX.at < 12e5) return; // round 2: live London, ON — refreshed every 20 minutes and when the app comes back
   if (navigator.onLine === false) return;
   try {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 5000);
-    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=42.98&longitude=-81.25&current=temperature_2m,weather_code&timezone=America%2FToronto', { signal: ctl.signal, cache: 'no-store' });
+    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=42.9849&longitude=-81.2453&current=temperature_2m,weather_code&timezone=America%2FToronto', { signal: ctl.signal, cache: 'no-store' });
     clearTimeout(tm);
     if (!res.ok) return;
     const j = await res.json();
@@ -2249,7 +2462,8 @@ async function loadWeather() {
 // update 10.5: the weather rides on the greeting line (' · 1°C cloudy'); empty until it arrives (the line never moves)
 function wxLine() { const w = wxFresh(); return w ? ` · ${wxTemp(w.t)} ${String(wxWords(w.code)).toLowerCase()}` : ''; }
 function wxFresh() { return WX && now() - WX.at < 6 * 36e5 ? WX : null; }
-function wxTemp(t) { return state.settings.temp === 'F' ? Math.round(t * 9 / 5 + 32) + '°F' : t + '°C'; }
+// round 2: the weather is always London, ON in °C (the °C/°F setting is for oven and safe-cooking temperatures)
+function wxTemp(t) { return t + '°C'; }
 function wxMood(w) {
   const words = wxWords(w.code);
   if (w.t <= 5 || /snow|rain|drizzle|showers|storm/.test(words)) return { kind: 'cozy', line: w.t <= 0 ? 'soup weather' : 'cozy-dinner weather' };
@@ -2377,7 +2591,7 @@ function viewFreezer() {
   const lefts = Object.values(state.leftovers);
   render(`<div class="wrap"><div class="kicker">Cold storage<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Freezer</h1>
     <p class="lead hand">What's frozen and how long it's been in there.</p>
-    <div class="sec"><div class="addrow fz"><input id="fzNew" placeholder="e.g. Taco beef, chicken breasts…" enterkeyhint="done"><input id="fzN" class="numin" type="number" inputmode="numeric" min="1" value="2" aria-label="Portions"><button class="btn primary" id="fzAdd" aria-label="Add">${svg('plus')}</button></div>
+    <div class="sec"><div class="addrow fz"><input id="fzNew" placeholder="e.g. Taco beef" enterkeyhint="done"><input id="fzN" class="numin" type="number" inputmode="numeric" min="1" value="2" aria-label="Portions"><button class="btn primary" id="fzAdd" aria-label="Add">${svg('plus')}</button></div>
       <p class="small muted" style="margin-top:6px">Name · portions</p></div>
     ${list.length ? `<ul class="cooked" style="margin-top:12px">${list.map((x) => { const d = daysSince(x.date); const warn = d > 90; return `<li><div><div class="t">${esc(x.name)}</div><div class="d">${x.portions} portion${x.portions === 1 ? '' : 's'} · frozen ${esc(shortDate(x.date))}${warn ? ' · <b style="color:var(--gold-deep)">over 3 months — use soon</b>' : ''}</div></div><span style="display:flex;gap:6px;align-items:center"><button class="btn sm ghost" data-fzuse="${x.id}">Used one</button><button class="del" data-fzdel="${x.id}" aria-label="Remove">×</button></span></li>`; }).join('')}</ul>` : '<div class="empty" data-art="shelf" style="margin-top:12px">Nothing in the freezer list yet. Soups, taco beef and breaded cutlets freeze well for 2–3 months.</div>'}
     ${lefts.length ? `<div class="sec"><div class="sec-title">Move from the fridge</div><ul class="cooked">${lefts.map((l) => `<li><div><div class="t">${esc(l.title)}</div><div class="d">${l.portions} portion${l.portions === 1 ? '' : 's'} in the fridge</div></div><button class="btn sm ghost" data-fzmove="${l.id}">${svg('snow')}Freeze</button></li>`).join('')}</ul></div>` : ''}
@@ -2393,19 +2607,24 @@ function viewFreezer() {
 function openPantryItem(x) {
   const p = state.pantry[x.key] || {};
   openSheet(`<h2>${esc(x.name)}</h2><p class="sub">${esc(PCAT[x.cat] || 'Other')}${x.recipes.length ? ' · in ' + x.recipes.length + ' recipe' + (x.recipes.length === 1 ? '' : 's') : ''}</p>
-    <div class="seg pseg" style="margin-top:12px">${LEVELS.map(([lk, , long]) => `<button data-sl="${lk}" class="${p.level === lk ? 'on' : ''}">${long}</button>`).join('')}</div>
+    <div class="seg pseg" role="radiogroup" aria-label="How much we have" style="margin-top:12px">${LEVELS.map(([lk, , long]) => `<button role="radio" aria-checked="${p.level === lk}" data-sl="${lk}" class="${p.level === lk ? 'on' : ''}">${long}</button>`).join('')}</div>
     <div class="field"><label>Use by</label><input id="ubD" type="date" value="${esc(p.useBy || '')}"></div>
     <div class="chips" style="margin-top:8px">${[[2, 'In 2 days'], [4, '4 days'], [7, '1 week'], [14, '2 weeks']].map(([n, l]) => `<button class="chip" data-ub="${n}">${l}</button>`).join('')}</div>
     ${SUBS[x.key] ? `<div class="card subcard" style="margin-top:14px"><h3>SWAP IDEA</h3><p>${tx(SUBS[x.key])}</p></div>` : ''}
     <div class="foot" style="grid-template-columns:auto auto 1fr"><button class="btn" id="ubClear">Clear</button><button class="btn" id="ubFreeze">${svg('snow')}Freezer</button><button class="btn primary" id="ubSave">Save</button></div>
     ${!x.recipes.length ? '<button class="btn danger block" id="pDel" style="margin-top:10px">Remove from pantry</button>' : ''}`, (b) => {
     $$('[data-ub]', b).forEach((c) => (c.onclick = () => { $('#ubD', b).value = isoPlus(+c.dataset.ub); }));
-    $$('[data-sl]', b).forEach((c) => (c.onclick = () => { $$('[data-sl]', b).forEach((d) => d.classList.toggle('on', d === c)); pantrySetLevel(x, c.dataset.sl); }));
-    const set = (v) => { const cur = state.pantry[x.key] || { name: x.name, cat: x.cat, level: null }; if (v) state.pantry[x.key] = { ...cur, useBy: v, at: now() }; else { const c2 = { ...cur }; delete c2.useBy; state.pantry[x.key] = c2; } save(); closeSheet(); viewPantry(); };
+    // round 2 #8: a tap only fills the choice in gold; the last choice is applied when the sheet closes (any way it
+    // closes), so a mis-tap on Out can be switched to Running low without the item vanishing from the list
+    let pick = null;
+    const apply = () => { const l = pick; pick = null; if (l && l !== levelOf(x.key)) pantrySetLevel(x, l); };
+    sheetExit = apply;
+    $$('[data-sl]', b).forEach((c) => (c.onclick = () => { pick = c.dataset.sl; $$('[data-sl]', b).forEach((d) => { d.classList.toggle('on', d === c); d.setAttribute('aria-checked', String(d === c)); }); }));
+    const set = (v) => { apply(); const cur = state.pantry[x.key] || { name: x.name, cat: x.cat, level: null }; if (v) state.pantry[x.key] = { ...cur, useBy: v, at: now() }; else { const c2 = { ...cur }; delete c2.useBy; state.pantry[x.key] = c2; } save(); closeSheet(); viewPantry(); };
     $('#ubSave', b).onclick = () => set($('#ubD', b).value);
     $('#ubClear', b).onclick = () => set('');
     $('#ubFreeze', b).onclick = () => { const id = uid(); state.freezer[id] = { id, name: x.name, portions: 1, date: todayISO(), at: now() }; save(); closeSheet(); toast(`${x.name} added to the freezer`, 'Open', () => go('#/freezer')); };
-    $('#pDel', b) && ($('#pDel', b).onclick = () => { closeSheet(); withUndo(`${x.name} removed`, () => { delete state.pantry[x.key]; }, viewPantry); });
+    $('#pDel', b) && ($('#pDel', b).onclick = () => { pick = null; closeSheet(); withUndo(`${x.name} removed`, () => { delete state.pantry[x.key]; }, viewPantry); });
   });
 }
 function useByTag(p) {
@@ -2915,11 +3134,11 @@ function openCook(r, s, f) {
       ${tg ? `<div class="tgbar"><span class="tgk">${svg('users')}Together</span><div class="tgseg">${['Corey', 'Faith'].map((n) => `<button data-tw="${n}" class="${sess.who === n ? 'on' : ''}" aria-pressed="${sess.who === n}">${n}</button>`).join('')}</div><button class="linkbtn" id="cTgSwap">Swap jobs</button><button class="iconbtn" id="cTgOff" aria-label="Stop cooking together">${svg('close')}</button></div><p class="tgjobs">${mainCook()}: the mains · ${otherOf(mainCook())}: sides &amp; prep</p>` : ''}
       <div class="prog" id="cProg" role="group" aria-label="Jump to a step">${rr.steps.map((_, k) => `<i class="${k <= d.i ? 'on' : ''}${tg && !mine(d, k) ? ' oth' : ''}"></i>`).join('')}</div>
       <div class="cbody" id="cBody">${sess.showIngs ? `<div class="k">INGREDIENTS · ${esc(rr.title.toUpperCase())}</div><div class="ings">${rr.groups.map((g) => (g.name ? `<div class="k" style="margin-top:12px">${esc(g.name.toUpperCase())}</div>` : '') + g.items.map((it) => `<div>• ${ingLine(it, d.f, false)}</div>`).join('')).join('')}</div>${state.notes[d.s.id] ? `<div class="k" style="margin-top:16px">OUR NOTES</div><p class="cnotes">${esc(state.notes[d.s.id])}</p>` : ''}`
-        : `<div class="k">${esc(rr.title.toUpperCase())}</div>${tg ? `<div class="tgwho ${laneOwner(rr, d.i) === 'both' ? 'both' : ''}">${laneOwner(rr, d.i) === 'both' ? 'Both of you' : esc(laneOwner(rr, d.i)) + '’s step'}</div>` : ''}<h2>${esc(st.title)}</h2>${tg ? (() => { const o = otherOf(sess.who); let j = -1; for (let k = d.i + 1; k < rr.steps.length && j < 0; k++) if (laneOwner(rr, k) === o) j = k; if (j < 0) for (let k = d.i - 1; k >= 0 && j < 0; k--) if (laneOwner(rr, k) === o) j = k; return j >= 0 && laneOwner(rr, d.i) !== 'both' ? `<p class="tgmean">Meanwhile, ${o}: <b>${esc(rr.steps[j].title)}</b></p>` : ''; })() : ''}${d.i === 0 && state.notes[d.s.id] ? `<p class="cnotes">${svg('edit')}${esc(state.notes[d.s.id])}</p>` : ''}${uses.length ? `<div class="cuses">${(st.uses || []).map((ref) => { const t = stepUses(rr, { uses: [ref] }, d.f)[0]; return t ? `<button class="use ${ui.used && ui.used[d.s.id] && ui.used[d.s.id][ref] ? 'on' : ''}" data-use="${esc(ref)}">${esc(t)}</button>` : ''; }).join('')}</div>` : ''}<p>${tx(st.text)}</p>${st.lvNote ? `<p class="lvstep">${esc(st.lvNote)}</p>` : ''}
+        : `<div class="k">${esc(rr.title.toUpperCase())}</div>${tg ? `<div class="tgwho ${laneOwner(rr, d.i) === 'both' ? 'both' : ''}">${laneOwner(rr, d.i) === 'both' ? 'Both of you' : esc(laneOwner(rr, d.i)) + '’s step'}</div>` : ''}<h2>${fic(stepKey(st.title, st.text), 'fic st')}${esc(st.title)}</h2>${tg ? (() => { const o = otherOf(sess.who); let j = -1; for (let k = d.i + 1; k < rr.steps.length && j < 0; k++) if (laneOwner(rr, k) === o) j = k; if (j < 0) for (let k = d.i - 1; k >= 0 && j < 0; k--) if (laneOwner(rr, k) === o) j = k; return j >= 0 && laneOwner(rr, d.i) !== 'both' ? `<p class="tgmean">Meanwhile, ${o}: <b>${esc(rr.steps[j].title)}</b></p>` : ''; })() : ''}${d.i === 0 && state.notes[d.s.id] ? `<p class="cnotes">${svg('edit')}${esc(state.notes[d.s.id])}</p>` : ''}${uses.length ? `<div class="cuses">${(st.uses || []).map((ref) => { const t = stepUses(rr, { uses: [ref] }, d.f)[0]; return t ? `<button class="use ${ui.used && ui.used[d.s.id] && ui.used[d.s.id][ref] ? 'on' : ''}" data-use="${esc(ref)}">${(() => { const it = itemAt(rr, ref); return it ? itemIc(it) : ''; })()}${esc(t)}</button>` : ''; }).join('')}</div>` : ''}<p>${tx(st.text)}</p>${st.lvNote ? `<p class="lvstep">${esc(st.lvNote)}</p>` : ''}
         ${st.timer ? `<button class="timer ${myT ? 'run' : ''}" id="cTimer">${svg('timer')}<span id="cTimerTxt" ${myT ? `data-tleft="${myT.id}"` : ''}>${myT ? fmtSec(myT.left) : 'Start ' + st.timer + ' min timer'}</span></button><button class="linkbtn csound" id="cSound">${svg('speaker')}Alarm: ${esc((CHIMES[state.settings.chime] || CHIMES.bell)[0])}</button>${myT && myT.left > 180 ? waitTip(rr, d.i) : ''}` : ''}`}
         ${sess.showIngs ? '' : `${stepArt(st, true)}${stepPhotoHTML(d.s.id, d.i)}<button class="rescue" id="cRescue">${svg('heart')}<span>Something going wrong? We can fix it</span></button>`}
         ${sess.hands ? `<p class="handshint">${sess.rec ? 'Listening — say “next”, “back” or “repeat”. ' : ''}Tap anywhere on the right for next, the left for back.</p>` : ''}</div>
-      ${!sess.showIngs && !last ? `<div class="cnext"><span>NEXT</span><b>${esc(rr.steps[nm].title)}</b></div>` : ''}
+      ${!sess.showIngs && !last ? `<div class="cnext"><span>NEXT</span><b>${fic(stepKey(rr.steps[nm].title, rr.steps[nm].text), 'fic st')}${esc(rr.steps[nm].title)}</b></div>` : ''}
       ${others.length ? `<div class="ttray">${others.map((t) => `<button data-tgo="${t.id}"><b data-tleft="${t.id}">${fmtSec(t.left)}</b><span>${t.label ? esc(short(t.label)) : esc(short(t.dish)) + ' · step ' + (t.step + 1)}</span></button>`).join('')}</div>` : ''}
       <div class="cnav"><button class="btn" id="cPrev" ${d.i === 0 ? 'disabled style="opacity:.35"' : ''}>Back</button><button class="btn gold" id="cNext">${last ? (more ? 'Next dish' : 'Done ♥') : 'Next step'}</button></div>
       <div class="cfoot"><span class="cfl"><button class="linkbtn" id="cNight">${nightOn(sess) ? 'Night light off' : 'Night light'}</button>${sess.dishes.length < 2 ? '<button class="linkbtn" id="cAdd">+ Cook a second dish</button>' : ''}${togetherLanes(rr) && !tg ? '<button class="linkbtn" id="cTg">Cook together</button>' : ''}</span><span class="awake">${wakeLock ? 'Screen will stay awake while cooking' : ''}</span></div>`;
@@ -3015,7 +3234,7 @@ const SHEET_IN = 'transform .44s cubic-bezier(.25,1.1,.4,1)' /* 2.0 #48: lands l
 function openSheet(html, mount) {
   const w = $('#sheetWrap'); const sh = $('.sheet', w); const scrim = $('.sheet-scrim', w);
   const fresh = w.hidden; clearTimeout(sheetCloseT); sheetCloseT = null; w.classList.remove('closing');
-  sh.classList.remove('ideas-sheet'); $('#sheetBody').innerHTML = html;
+  runSheetExit(); sh.classList.remove('ideas-sheet'); $('#sheetBody').innerHTML = html;
   document.body.classList.add('sheet-open');
   sh.scrollTop = 0;
   if (mount) mount($('#sheetBody'));
@@ -3032,6 +3251,9 @@ function openSheet(html, mount) {
     else { sh.style.transition = ''; sh.style.transform = ''; scrim.style.transition = ''; scrim.style.opacity = ''; }
   }
 }
+// round 2 #8: a sheet can hold a choice until it closes (sheetExit runs once, after the sheet has slid away)
+let sheetExit = null;
+function runSheetExit() { const fx = sheetExit; sheetExit = null; if (fx) fx(); }
 function finishCloseSheet() {
   const w = $('#sheetWrap'); const sh = $('.sheet', w); const scrim = $('.sheet-scrim', w);
   clearTimeout(sheetCloseT); clearTimeout(sheetOpenT); sheetCloseT = null;
@@ -3039,6 +3261,7 @@ function finishCloseSheet() {
   w.hidden = true; w.classList.remove('closing'); sh.classList.remove('ideas-sheet'); $('#sheetBody').innerHTML = '';
   sh.style.transform = ''; sh.style.transition = ''; scrim.style.opacity = ''; scrim.style.transition = '';
   document.body.classList.remove('sheet-open');
+  runSheetExit();
   if (was) setTimeout(maybeApplyUpdate, 450);
 }
 function closeSheet(instant) {
@@ -3349,7 +3572,6 @@ function kSound(kind) {
   };
   if (kind === 'spoon') { burst(0, 0.06, 900, 6, 0.22); tone(420, 0, 0.08, 0.05, 'triangle'); }
   else if (kind === 'lid') { burst(0, 0.16, 2600, 1.2, 0.05, 'highpass'); tone(1850, 0.15, 0.32, 0.03); tone(2780, 0.15, 0.22, 0.018); }
-  else if (kind === 'static') { burst(0, 0.75, 1700, 0.5, 0.03); for (let i = 0; i < 5; i++) burst(0.05 + Math.random() * 0.55, 0.025, 4200, 2, 0.04); } // 2.0 #115: soft radio static
   else if (kind === 'page') { for (let i = 0; i < 4; i++) burst(i * 0.045, 0.07, 3200 - i * 300, 0.8, 0.05 - i * 0.008); }
 }
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.btn,.chip,.iconbtn,#tabbar a,.seg button,.segtext button,.checklist li,.bone')) { actx(); if (e.target.closest('.checklist li') && !e.target.closest('button')) kSound('spoon'); else tapSound(); } }, true);
@@ -3646,6 +3868,9 @@ function viewHome(partial) {
     const recent = state.recent.map((id) => recipes.find((r) => r.id === id)).filter(Boolean).slice(0, 8);
     const cats = INDEX.categories.filter((c) => c.slug !== XMAS).map((c) => ({ ...c, items: recipes.filter((r) => r.category === c.slug).sort((a, b) => a.num - b.num) })).filter((c) => c.slug !== HOLIDAY_CAT);
     const withRecipes = cats.filter((c) => c.items.length);
+    // the Spice Rack is the blends' home on Home: while it shows, the Categories grid leaves Spice Blends out (it was there twice).
+    // Hide the Spice Rack in Arrange Home and the tile comes back, so the chapter is always one tap away.
+    const tiles = homeLayout().hide.has('spices') ? withRecipes : withRecipes.filter((c) => c.slug !== 'spice-blends');
     const pk = recipes.find((r) => r.id === ui.pick);
     const plan = tonightPlan();
     const lefts = Object.values(state.leftovers).sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -3659,20 +3884,18 @@ function viewHome(partial) {
     const sm = !state.flashSeen[todayISO()] ? specialMemory() : null; const fb = !sm && !state.flashSeen[todayISO()] ? flashback() : null;
     const an = annivSoon(); const showAn = an && !state.annivSeen[an.key];
     const ny = yearInReviewDue();
-    const wn = !plan ? weatherNudge(dinners) : null;
     const fcl = isFriday() ? fridgeClear(dinners) : null;
     const tmr = plannedFor(isoPlus(1)); const thaw = tmr ? thawLine(summary(tmr)) : '';
     // 2.0 #9: one headline (tonight's plan or the pick), then every other section in the order set in Arrange Home (#95)
     const secs = {
-      cover: coverHTML(dinners), door: doorHTML(), strip: filmStripHTML(), moods: moodsHTML(), radio: radioHTML(), season: seasonHTML(), acura: acuraCornerHTML(),
+      cover: coverHTML(dinners), door: doorHTML(), strip: filmStripHTML(), moods: moodsHTML(), season: seasonHTML(), acura: acuraCornerHTML(),
       table: kitchenTable(recipes, favs),
-      notes: quietNotes(`${holidaySticker()}${surpriseNote()}
+      notes: quietNotes(`${holidaySticker()}
       ${showAn ? `<div class="annv"><div class="fk">${an.days === 1 ? 'TOMORROW' : `IN ${an.days} DAYS`} · ${an.yrs}-YEAR ANNIVERSARY<button class="x" id="anX" aria-label="Dismiss">×</button></div><p>${an.sug ? `How about <b>${esc(an.sug.title)}</b> — ${esc(an.sigWhy)}?` : 'Plan something special to cook together.'}</p>${an.sug ? `<div class="btnrow" style="margin-top:10px"><a class="btn sm ghost" href="#/r/${an.sug.id}">Open recipe</a><button class="btn sm gold" id="anPlan">Plan date night</button></div>` : ''}</div>` : ''}
       ${ourDishCard()}
       ${rc ? recapCard(rc, true) : ''}
       ${ny ? `<a class="nudge yr" href="#/year/${ny}"><span>${svg('star')}</span><span style="flex:1"><b>Our ${ny} in review</b> — every dinner, favourite and first, in one place.</span><span>${svg('chevR')}</span></a>` : ''}
       ${tmr && thaw ? `<button class="nudge prep" id="prepNudge"><span>${svg('thaw')}</span><span><b>Tomorrow: ${esc(summary(tmr).title)}</b> — ${esc(thaw)}.</span><span>${svg('chevR')}</span></button>` : ''}
-      ${wn ? `<a class="nudge wxn" href="#/r/${wn.r.id}"><span>${svg('snow')}</span><span>${esc(wn.line)} <b>${esc(wn.r.title)}</b></span><span>${svg('chevR')}</span></a>` : ''}
       ${fcl && fcl.any ? `<button class="nudge use" id="fridayNudge"><span>${svg('pantry')}</span><span><b>Fridge-clear Friday:</b> ${esc([...fcl.lefts.map((l) => 'leftover ' + l.title), ...fcl.u.items.map((x) => x.p.name)].slice(0, 3).join(', '))}${fcl.u.picks.length ? ` — try ${esc(fcl.u.picks[0].r.title)}` : ''}.</span><span>${svg('chevR')}</span></button>` : ''}
       ${uu.soon.length && uu.picks.length ? `<a class="nudge use" href="#/r/${uu.picks[0].r.id}"><span>${svg('clock')}</span><span><b>Use it up:</b> ${esc(uu.soon[0].p.name)} ${uu.soon[0].d === 0 ? 'is due today' : uu.soon[0].d === 1 ? 'is due tomorrow' : `is due in ${uu.soon[0].d} days`} — try ${esc(uu.picks[0].r.title)}.</span></a>` : ''}
       ${lefts.length ? `<div class="sec"><div class="sec-title">In the fridge</div><ul class="cooked fridge">${lefts.map((l) => `<li><div><div class="t">${leftoverLine(l)}</div><div class="d">${l.portions} portion${l.portions === 1 ? '' : 's'} left</div></div><button class="btn sm ghost" data-ate="${l.id}">Ate one</button></li>`).join('')}</ul></div>` : ''}
@@ -3680,16 +3903,13 @@ function viewHome(partial) {
       ${nudge ? `<a class="nudge" href="#/r/${nudge.r.id}"><span>${svg('reset')}</span><span>It's been <b>${nudge.days} days</b> since ${esc(nudge.r.title)}. Cook it again?</span></a>` : ''}`),
       cats: `
       <div class="sec"><div class="sec-title">Categories</div>
-        <div class="cats">${withRecipes.map((c, i) => `<a class="cat-tile r${(i % 4) + 1}" href="#/c/${c.slug}" style="background:${c.colour}">${img(c.tile, '')}
+        <div class="cats">${tiles.map((c, i) => `<a class="cat-tile r${(i % 4) + 1}" href="#/c/${c.slug}" style="background:${c.colour}">${img(c.tile, '')}
           <div class="lbl"><b>${esc(c.name)}</b><span>${catNoun(c, c.items.length)}</span></div></a>`).join('')}</div></div>`,
-      spices: spiceRackHTML(), sauces: sauceShelfHTML(),
+      spices: spiceSauceHTML(),
       favs: favShelfHTML(favs),
-      cooked: `
-      ${rcook.length ? `<div class="sec"><div class="sec-title">Recently cooked</div><div class="rcook">${rcook.map(({ r, c }) => `<div class="rc"><a href="#/r/${r.id}" class="rc-a"><div class="im">${r.image ? img(thumb(r.image), '') : placeholderArt(r)}</div><div class="rc-t"><b>${esc(r.title)}</b><small>${hat(c.by, 14)}${esc(dayWord(c.date))}</small></div></a><button class="btn sm ghost" data-again="${r.id}" aria-label="Cook ${esc(r.title)} again">${svg('play')}Again</button></div>`).join('')}</div></div>` : ''}`,
+      cooked: latelyHTML(rcook.length ? `<div class="rcook">${rcook.map(({ r, c }) => `<div class="rc"><a href="#/r/${r.id}" class="rc-a"><div class="im">${r.image ? img(thumb(r.image), '') : placeholderArt(r)}</div><div class="rc-t"><b>${esc(r.title)}</b><small>${hat(c.by, 14)}${esc(dayWord(c.date))}</small></div></a><button class="btn sm ghost" data-again="${r.id}" aria-label="Cook ${esc(r.title)} again">${svg('play')}Again</button></div>`).join('')}</div>` : '', recent.length ? `<div class="hrow">${recent.map(miniCard).join('')}</div>` : ''),
       week: `
       ${row ? `<div class="sec"><div class="sec-title">Recipe of the week</div><a class="wkcard" href="#/r/${row.id}"><div class="im">${row.image ? img(thumb(row.image), '') : placeholderArt(row)}</div><div><small>Something new to try</small><b>${esc(row.title)}</b><span>${row.price} · ${row.total} min · ~${money(row.cost)}</span></div></a></div>` : ''}`,
-      viewed: `
-      ${recent.length ? `<div class="sec"><div class="sec-title">Recently viewed<a class="act" href="#/found">See all</a></div><div class="hrow">${recent.map(miniCard).join('')}</div></div>` : ''}`,
       contents: `
       <details class="sec toc-fold"><summary class="sec-title">Contents<span class="act">${recipes.length} recipes</span></summary>
         ${withRecipes.map((c) => `<div class="toc-sec"><div class="sh"><span class="sq" style="background:${c.colour}"></span>${esc(c.name)}</div>
@@ -3733,7 +3953,7 @@ function viewHome(partial) {
   qc.onpointerdown = (e) => e.preventDefault(); // keep the keyboard steady
   qc.onclick = (e) => { e.preventDefault(); clearTimeout(viewHome.qT); ui.q = ''; q.value = ''; qc.hidden = true; viewHome(true); };
   bindQPad(q);
-  $('#filterBtn').onclick = openFilters; bindRadio();
+  $('#filterBtn').onclick = openFilters; bindLately();
   const redraw = () => viewHome();
   $('#clearAll') && ($('#clearAll').onclick = () => { ui.q = ''; ui.filters = {}; viewHome(); });
   bindSort(viewHome);
@@ -3910,7 +4130,7 @@ function weAreOut(it, r, f, btn) {
 function useChips(r, st, id, f) {
   if (!st.uses || !st.uses.length) return '';
   const used = (ui.used && ui.used[id]) || {};
-  return `<span class="uses">${st.uses.map((ref) => { const t = stepUses(r, { uses: [ref] }, f)[0]; return t ? `<button class="use ${used[ref] ? 'on' : ''}" data-use="${esc(ref)}" aria-label="Mark ${esc(t)} as used">${esc(t)}</button>` : ''; }).join('')}</span>`;
+  return `<span class="uses">${st.uses.map((ref) => { const t = stepUses(r, { uses: [ref] }, f)[0]; return t ? `<button class="use ${used[ref] ? 'on' : ''}" data-use="${esc(ref)}" aria-label="Mark ${esc(t)} as used">${(() => { const it = itemAt(r, ref); return it ? itemIc(it) : ''; })()}${esc(t)}</button>` : ''; }).join('')}</span>`;
 }
 const LEVEL_DOWN = { lots: 'have', have: 'low', low: 'out' };
 function useIngredient(r, id, ref, btn) {
@@ -4085,7 +4305,7 @@ const ribsHTML = (g) => { const r = (g.from || '').split(', ').filter((f) => RIB
 function grocRow(g, gd) {
   const who = gd && gd.split && gd.split[g.id];
   return `<li data-g="${g.id}" class="swr ${g.checked ? 'done' : ''}"><div class="swb"><span>${svg('check')}${g.checked ? 'Untick' : 'Got it'}</span><span>Delete${svg('close')}</span></div>
-    <div class="swf"><span class="box">${CHECK}</span><span class="txt">${ribsHTML(g)}<span class="gn">${esc(g.name)}</span>${priceSpark(g.key)}${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
+    <div class="swf"><span class="box">${CHECK}</span><span class="txt">${ribsHTML(g)}<span class="gn">${foodIc(g.name, g.cat)}${esc(g.name)}</span>${priceSpark(g.key)}${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
     ${gd ? `<button class="whobtn ${who ? 'on' : ''}" data-who="${g.id}" aria-label="Who grabs ${esc(g.name)}">${who ? hat(who, 18) : '<span class="nobody">who?</span>'}</button>` : `<button class="del" data-del="${g.id}" aria-label="Remove ${esc(g.name)}">×</button>`}</div></li>`;
 }
 function dateModeCard(items) {
@@ -4140,7 +4360,7 @@ function viewGrocery() {
     ${items.length ? `<div class="notepad">${AISLES.map(([ak, an]) => {
       const rows = shown.filter((g) => aisleOf(g) === ak).sort((a, b) => a.checked - b.checked || a.name.localeCompare(b.name));
       if (!rows.length) return '';
-      return `<div class="pgroup"><div class="gh">${esc(an)}<span>${rows.filter((g) => !g.checked).length} left</span></div><ul class="checklist glist">${rows.map((g) => grocRow(g, gd)).join('')}</ul></div>`;
+      return `<div class="pgroup"><div class="gh">${aisleIc(ak)}${esc(an)}<span>${rows.filter((g) => !g.checked).length} left</span></div><ul class="checklist glist">${rows.map((g) => grocRow(g, gd)).join('')}</ul></div>`;
     }).join('') || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>'}</div>` : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
     ${items.length ? `<div class="gsummary"><span>${done} checked</span><span style="display:flex;gap:8px"><button class="btn sm ghost" id="gClear" ${done ? '' : 'disabled style="opacity:.4"'}>Clear checked</button><button class="btn sm ghost" id="gAll">Clear all</button></span></div>
     <p class="small muted" style="margin-top:10px">Checking something off marks it “Have it” in the Pantry. Sorted by aisle.</p>` : ''}
@@ -5092,7 +5312,7 @@ function openWeekPlan() {
     rows.sort((a, b2) => AISLES.findIndex(([x]) => x === aisleOf(a)) - AISLES.findIndex(([x]) => x === aisleOf(b2)) || a.name.localeCompare(b2.name));
     const count = () => rows.filter((x) => x.sel).length;
     b.innerHTML = `<h2>Shopping list for the week</h2><p class="sub">${full.length} dinner${full.length === 1 ? '' : 's'}, ingredients merged. Things marked “Have it” or “Have lots” in the Pantry start unticked.</p>
-      <ul class="checklist">${rows.map((x, i) => `<li data-x="${i}" class="${x.sel ? 'done' : ''}"><span class="box">${CHECK}</span><span>${esc(x.name)}${x.amts.length ? ` <span class="amt small">${esc(sumAmounts(x.amts))}</span>` : ''}<span class="note small"> · ${x.from.length > 1 ? x.from.length + ' dinners' : esc(x.from[0])}${onList(x.k) ? ' · on the list' : x.l ? ' · ' + ({ lots: 'have lots', have: 'have it', low: 'low', out: 'out' }[x.l]) : ''}</span></span></li>`).join('')}</ul>
+      <ul class="checklist">${rows.map((x, i) => `<li data-x="${i}" class="${x.sel ? 'done' : ''}"><span class="box">${CHECK}</span><span>${foodIc(x.name, x.cat)}${esc(x.name)}${x.amts.length ? ` <span class="amt small">${esc(sumAmounts(x.amts))}</span>` : ''}<span class="note small"> · ${x.from.length > 1 ? x.from.length + ' dinners' : esc(x.from[0])}${onList(x.k) ? ' · on the list' : x.l ? ' · ' + ({ lots: 'have lots', have: 'have it', low: 'low', out: 'out' }[x.l]) : ''}</span></span></li>`).join('')}</ul>
       <div class="foot"><button class="btn" id="wkBack">Back</button><button class="btn primary" id="wkAdd">Add ${count()} to the list</button></div>`;
     $$('li[data-x]', b).forEach((li) => (li.onclick = () => { const x = rows[li.dataset.x]; x.sel = !x.sel; li.classList.toggle('done', x.sel); $('#wkAdd', b).textContent = `Add ${count()} to the list`; }));
     $('#wkBack', b).onclick = () => drawPlan(b);
@@ -5430,15 +5650,6 @@ function bindAcuraWall(root) {
       $('#acDel', s).onclick = () => { closeSheet(); withUndo('Photo removed', () => { delete AC().photos[p.id]; }, redraw); };
     });
   }));
-}
-
-// ---------------------------------------------------------------- #84 weather dinners: a soup / comfort nudge on cold or wet days
-function weatherNudge(recipes) {
-  const w = wxFresh(); if (!w || wxMood(w).kind !== 'cozy') return null;
-  const soups = recipes.filter((r) => r.category === 'comfort-soups' || ((r.tags || {}).occasion || []).includes('comfort-night'));
-  const r = dayShuffle(soups.length ? soups : moodPicks(recipes, 'cozy'), 11)[0]; if (!r) return null;
-  const sky = wxWords(w.code);
-  return { r, line: `${w.t <= 0 ? 'Freezing' : w.t <= 5 ? 'Chilly' : 'Wet'} out${/snow|rain|drizzle|showers|storm/.test(sky) ? ' with ' + sky : ''} (${wxTemp(w.t)}) — ${r.category === 'comfort-soups' ? 'soup' : 'comfort food'} night?` };
 }
 
 // ---------------------------------------------------------------- #85 fridge-clear Friday (Fridays on Home, any time in Ideas)
@@ -5924,12 +6135,12 @@ async function viewBook(part = 'title') {
     const n = pg(location.hash); const cap = n % 3 === 0 ? (treat ? 'Acura approved ♥' : 'from our table ♥') : '';
     const label = treat ? 'Acura’s Kitchen' : esc(catOf(s.category).name) + ' · ' + pad2(s.num);
     // update 13.1: the book reads amounts like the recipe page (eggs stay whole, “1 large egg” not “1 large eggs”)
-    const line = (it) => { const a = fmtQty(it.qty, it.unit, it.name); return `<li><span class="q">${esc(a)}</span><span>${esc(nameFor(it.name, a))}${it.note ? `<i>, ${esc(it.note)}</i>` : ''}</span></li>`; };
+    const line = (it) => { const a = fmtQty(it.qty, it.unit, it.name); return `<li><span class="q">${esc(a)}</span><span>${itemIc(it)}${esc(nameFor(it.name, a))}${it.note ? `<i>, ${esc(it.note)}</i>` : ''}</span></li>`; };
     html = `<article class="bk-rec"><div class="ch-k">${label}</div><h1 class="bk-rt">${esc(r.title)}</h1>${r.subtitle ? `<p class="bk-drop bk-sub">${esc(r.subtitle)}</p>` : ''}
       ${r.image ? `<figure class="bk-plate ${n % 2 ? 'tl' : 'tr'}">${img(r.image, r.imageAlt || r.title)}${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>` : ''}
       <p class="bk-meta">${treat ? esc(r.makes || '') : `Serves ${r.servings}`} · Prep ${r.prep} min · Cook ${r.cook} min</p>${bookMargin(m[2])}${ORN}
       <div class="bk-card"><h2 class="bk-h">Ingredients</h2>${r.groups.map((g) => `${g.name ? `<div class="bk-g">${esc(g.name)}</div>` : ''}<ul class="bk-ing">${g.items.map(line).join('')}</ul>`).join('')}</div>
-      <hr class="bk-dots"><h2 class="bk-h">Method</h2><ol class="bk-steps">${r.steps.map((st) => `<li><b>${esc(st.title)}.</b> ${esc(st.text)}</li>`).join('')}</ol>
+      <hr class="bk-dots"><h2 class="bk-h">Method</h2><ol class="bk-steps">${r.steps.map((st) => `<li><b>${fic(stepKey(st.title, st.text), 'fic st')}${esc(st.title)}.</b> ${esc(st.text)}</li>`).join('')}</ol>
       <div class="bk-stamp">${treat ? PAW() : ''}<span>from our<br>kitchen</span></div>
       <p class="bk-foot">${pages.indexOf(location.hash) + 1}</p></article>`;
   } else if (part === 'back') html = `<div class="bk-back">${ORN}<p class="bk-end">The end — for now.</p><p class="small">More pages get written every time we cook.</p><div class="splash-names">Corey ${HEART_SVG} Faith</div><p class="small muted">London, Ontario</p>${envelopeHTML()}<button class="btn sm" id="bkClose">Close the book</button></div>`;
@@ -6049,13 +6260,13 @@ function bindScratch() {
     x.strokeStyle = 'rgba(246,240,228,.16)'; x.lineWidth = 1;
     for (let i = -h; i < w; i += 7) { x.beginPath(); x.moveTo(i, h); x.lineTo(i + h, 0); x.stroke(); }
     x.fillStyle = '#222A5C'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = '700 12px Cinzel, serif'; x.fillText('SCRATCH WITH YOUR FINGER', w / 2, h / 2 - 9);
-    x.font = 'italic 15px "Instrument Serif", serif'; x.fillText('for a little fun fact', w / 2, h / 2 + 10);
+    x.font = `700 12px ${roleFont('--fd')}`; x.fillText('SCRATCH WITH YOUR FINGER', w / 2, h / 2 - 9);
+    x.font = `italic 15px ${roleFont('--fa')}`; x.fillText('for a little fun fact', w / 2, h / 2 + 10);
     x.globalCompositeOperation = 'destination-out'; x.strokeStyle = '#000'; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 30; // opaque ink clears fully
   };
   paint();
   // the label uses the app fonts; on a cold start they may land a moment later, so repaint once (if still untouched)
-  if (document.fonts && !document.fonts.check('700 12px Cinzel')) document.fonts.load('700 12px Cinzel').then(() => { if (!touched && cv.isConnected) paint(); }, () => {});
+  if (document.fonts && !document.fonts.check(`700 12px ${roleFont('--fd')}`)) document.fonts.load(`700 12px ${roleFont('--fd')}`).then(() => { if (!touched && cv.isConnected) paint(); }, () => {});
   const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const line = (a, b) => { x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0] + 0.01, b[1]); x.stroke(); };
   // share of the foil already cleared, sampled on a coarse grid (cheap enough to run on every lift)
@@ -6218,6 +6429,46 @@ function recapCard(rc, dismiss) {
 // tools/build_index.py reads and checks it). The top entry is the version shown at the foot of Settings, its id drives
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
+{
+ "name": "2.1 update",
+ "id": "u210-2026-11",
+ "date": "2026-11-30",
+ "intro": "A shorter Home, icons on everything, six font styles and a rougher, more hand-printed feel.",
+ "notes": [
+  [
+   "Spices and sauces in one spot",
+   "The wooden spice rack and the fridge-door sauces now sit together on Home, and Categories no longer repeats a Spice Blends tile (it comes back if you hide the rack in Arrange Home)."
+  ],
+  [
+   "A shorter Home",
+   "Sections are in a more natural order (today, then browsing, the pantry, what we've cooked, then the reference shelf), and Recently cooked and Recently viewed share one Lately section. Arrange Home still works; once you arrange it, your order is kept."
+  ],
+  [
+   "Rougher category tiles",
+   "The category tiles are a little smaller, with a scratchy printed frame and worn edges. The food pictures are the same."
+  ],
+  [
+   "Icons on everything",
+   "Every ingredient, step, grocery item, pantry jar and aisle has its own drawn icon (eggs, a milk carton, a garlic bulb, a whisk, the air fryer…). Amounts show the right measure too: a tablespoon, ½ tsp, a ⅓ cup, a jug for millilitres, a scale for grams."
+  ],
+  [
+   "Six font styles",
+   "Settings › Look & feel › Font style: Supper Club, Diner, Farmhouse, Gallery, Recipe Box and Deco, plus our Classic. Each one changes every word in the app, works offline and works with Bigger text."
+  ],
+  [
+   "Change your mind on the pantry sheet",
+   "Tapping Out (or any amount) on a pantry item now just fills it in gold. Switch it if you mis-tapped; the last choice is saved when the sheet closes."
+  ],
+  [
+   "A finer texture",
+   "Cards, sheets, tabs and buttons have a light grain of their own. The foggy purple page behind them is unchanged."
+  ],
+  [
+   "Tidied away",
+   "The kitchen radio, the wrapped-surprise note and the weather suggestion at the bottom of Home are gone. The weather on the greeting line stays, always London, ON in °C, and refreshes more often."
+  ]
+ ]
+},
 {
  "name": "2.0 update · final touches",
  "id": "u200p-2026-11",
@@ -7572,21 +7823,18 @@ function jarBtn(r, i) {
   return `<button class="jar${low ? ' low' + (lv === 'out' ? ' out' : '') : ''}" data-blend="${r.id}" aria-label="${esc(r.title)}${low ? ` (jar ${lv === 'out' ? 'empty' : 'low'})` : ''}" style="left:${pct(RACK_X[i % 4], 366)};top:${pct(RACK_Y[Math.floor(i / 4)], 290)}">
     <img class="jb" src="${SHELF}jar-${n}.webp" alt="" decoding="async"><img class="jc" src="${SHELF}jarcap-${n}.webp" alt="" decoding="async"></button>`;
 }
-function spiceRackHTML() {
-  const jars = blendJars(); if (!jars.length) return '';
-  return `<div class="sec shelfsec"><div class="sec-title">Spice Rack<a class="act" href="#/c/spice-blends">${jars.length} blends ›</a></div>
-    <div class="rack"><img class="rk" src="${SHELF}rack-back.webp" alt="" decoding="async">${jars.map(jarBtn).join('')}<img class="rk front" src="${SHELF}rack-front.webp" alt="" decoding="async"></div><a class="linkbtn wheellink" href="#/wheel">The spice wheel: what goes with what ›</a></div>`;
-}
 function bottleBtn(s, i) {
   return `<button class="bottle" data-sauce="${s.id}" aria-label="${esc(s.name)}" style="left:${pct(BIN_X[i], 362)}">
     <img class="bb" src="${SHELF}bottle-${s.id}.webp" alt="" decoding="async"><img class="bc" src="${SHELF}cap-${s.id}.webp" alt="" decoding="async"></button>`;
 }
 function binHTML(list) { return `<div class="bin"><img class="bk" src="${SHELF}bin-back.webp" alt="" decoding="async">${list.map(bottleBtn).join('')}<img class="bk front" src="${SHELF}bin-front.webp" alt="" decoding="async"></div>`; }
-function sauceShelfHTML() {
-  if (!SAUCES) return '';
-  const list = HOME_SAUCES.map(sauceById).filter(Boolean);
-  const som = sauceOfMonth();
-  return `<div class="sec shelfsec"><div class="sec-title">Sauce Shelf<a class="act" href="#/sauces">${SAUCES.sauces.length} sauces ›</a></div>${binHTML(list)}${som ? `<a class="linkbtn wheellink" href="#/sauce/${som.id}">Sauce of the month: ${esc(som.name)} ›</a>` : ''}</div>`;
+// round 2 #1: one spot for the real wooden spice rack and the fridge-door sauces (Spice Blends is no longer also a Categories tile)
+function spiceSauceHTML() {
+  const jars = blendJars(); const list = SAUCES ? HOME_SAUCES.map(sauceById).filter(Boolean) : []; const som = SAUCES ? sauceOfMonth() : null;
+  if (!jars.length && !list.length) return '';
+  return `<div class="sec shelfsec" id="spiceSec"><div class="sec-title">Spice rack &amp; sauces</div>
+    ${jars.length ? `<div class="rack"><img class="rk" src="${SHELF}rack-back.webp" alt="" decoding="async">${jars.map(jarBtn).join('')}<img class="rk front" src="${SHELF}rack-front.webp" alt="" decoding="async"></div>` : ''}${list.length ? binHTML(list) : ''}
+    <div class="shelflinks">${jars.length ? `<a href="#/c/spice-blends">${jars.length} spice blends ›</a><a href="#/wheel">The spice wheel ›</a>` : ''}${SAUCES ? `<a href="#/sauces">${SAUCES.sauces.length} sauces ›</a>` : ''}${som ? `<a href="#/sauce/${som.id}">Sauce of the month: ${esc(som.name)} ›</a>` : ''}</div></div>`;
 }
 // #45: tip the jar or bottle and pop its lid, then open the card (straight away in Calm mode / Reduce Motion)
 function popThen(btn, fn) {
@@ -7735,30 +7983,6 @@ function moodList(key) {
   const score = (r) => (state.ratings[r.id] || 0) * 2 + (state.favourites[r.id] ? 3 : 0) + cookedEntries(r.id).length;
   return key === 'cheap' ? list.sort((a, b) => score(b) - score(a) || a.cost - b.cost) : list.sort((a, b) => score(b) - score(a) || a.title.localeCompare(b.title));
 }
-// 2.0 #115: the kitchen radio — turn the dial and it lands on a "station" (one of the moods) and a random dinner from it,
-// with a little soft static (Gentle sounds only). Not the spin wheel: one station, one dinner, a radio needle.
-const RADIO_FM = ['88.1', '91.5', '94.3', '97.7', '101.1', '104.5'];
-function radioHTML() {
-  const sts = MOODS.filter(([k]) => moodList(k).length); if (!sts.length) return '';
-  const at = ui.radio ? ui.radio.pos : 50;
-  return `<div class="sec radio"><div class="sec-title">Kitchen radio</div><div class="rad">
-    <div class="rad-top"><div class="rad-grille" aria-hidden="true"></div><button class="rad-knob" id="radKnob" aria-label="Turn the dial for a dinner" style="--kr:${ui.radio ? ui.radio.turn : 0}deg"><i></i></button></div>
-    <div class="rad-dial" aria-hidden="true"><div class="rad-ticks">${['88', '92', '96', '100', '104', '108'].map((f) => `<span>${f}</span>`).join('')}</div><i class="rad-needle" style="left:${at}%"></i></div>
-    <div class="rad-out" id="radOut" aria-live="polite">${ui.radio ? radioOut(ui.radio) : '<span class="rad-hint">Turn the knob for tonight’s dinner.</span>'}</div></div></div>`;
-}
-function radioOut(rd) { const r = summary(rd.id); const m = MOODS.find((x) => x[0] === rd.k); return r && m ? `<span class="rad-st">${RADIO_FM[MOODS.indexOf(m)] || ''} FM · ${esc(m[1])}</span><a href="#/r/${r.id}">${esc(r.title)}</a>` : ''; }
-function bindRadio() {
-  const k = $('#radKnob'); if (!k) return;
-  k.onclick = () => {
-    const sts = MOODS.map((m, i) => [m, i]).filter(([m]) => moodList(m[0]).length); const prev = ui.radio && ui.radio.k;
-    const pick = sts.filter(([m]) => m[0] !== prev); const [m, i] = (pick.length ? pick : sts)[Math.floor(Math.random() * (pick.length || sts.length))];
-    const pool = comfortNudge(ntFilter(moodList(m[0]))); const list = pool.length ? pool : moodList(m[0]); const r = list[Math.floor(Math.random() * list.length)];
-    const pos = 8 + (i / Math.max(1, MOODS.length - 1)) * 84; const turn = ((ui.radio && ui.radio.turn) || 0) + 140 + Math.round(Math.random() * 160);
-    ui.radio = { k: m[0], id: r.id, pos, turn }; kSound('static');
-    k.style.setProperty('--kr', turn + 'deg'); const n = $('.rad-needle'); if (n) n.style.left = pos + '%';
-    const out = $('#radOut'); if (out) { out.classList.add('tuning'); out.innerHTML = '<span class="rad-hint">Tuning in</span>'; setTimeout(() => { out.classList.remove('tuning'); out.innerHTML = radioOut(ui.radio); }, reducedMotion() ? 0 : 750); }
-  };
-}
 function moodsHTML() {
   const tiles = MOODS.map(([k, n, sub]) => { const l = moodList(k); return l.length ? [k, n, sub, l] : null; }).filter(Boolean);
   if (!tiles.length) return '';
@@ -7826,7 +8050,6 @@ function viewFound() {
     ${rows.length ? rows.map(([x, [title, kind, im]]) => { const g = day(x.at); const head = g !== last ? `<div class="sec-title" style="margin-top:18px">${g}</div>` : ''; last = g; return `${head}<a class="lfrow" href="${x.h}"><span class="lf-im">${im ? img(im, '') : svg(kind === 'Sauce' ? 'jar' : kind === 'Acura’s treat' ? 'paw' : 'book')}</span><span><b>${esc(title)}</b><small>${esc(kind)}</small></span>${svg('chevR')}</a>`; }).join('') : '<div class="empty" data-art="note">Open a few recipes, sauces or guides and they’ll be waiting here.</div>'}</div>`);
 }
 function bindHome2() {
-  $('#giftNote') && ($('#giftNote').onclick = openMystery);
   $('#pinNote') && ($('#pinNote').onclick = openPinNote);
   $('#flipSign') && ($('#flipSign').onclick = (e) => { const cur = state.cookSign && state.cookSign.date === todayISO() ? state.cookSign.who : null; const nx = SIGNS[(SIGNS.indexOf(cur) + 1) % SIGNS.length]; state.cookSign = nx ? { date: todayISO(), who: nx, by: state.profile.me || null } : null; save(); const b = e.currentTarget; b.classList.toggle('set', !!nx); $('b', b).textContent = nx === 'Together' ? 'We’re cooking together' : nx ? `${nx}’s cooking` : 'Who’s cooking?'; if (!reducedMotion()) { b.classList.remove("fsflip"); void b.offsetWidth; b.classList.add("fsflip"); } });
   $('#acPlus1') && ($('#acPlus1').onclick = () => { const a = state.acura || (state.acura = {}); const g = a.given || (a.given = {}); g[todayISO()] = (g[todayISO()] || 0) + 1; save(); const c = $('.acorner'); if (c) c.parentElement.outerHTML = acuraCornerHTML(); bindHome2(); toast('Treat logged for Acura ♥'); });
@@ -8272,12 +8495,6 @@ function openHolidayMenu(list, name) {
   };
   openSheet('<div></div>', (b) => draw(b));
 }
-// #81: a surprise dinner stays a wrapped present on Home until it's time to cook
-function surpriseNote() {
-  const m = state.mystery; if (!m || m.revealed || !summary(m.recipeId)) return '';
-  const mine = state.profile.me && m.by === state.profile.me;
-  return `<button class="nudge gift" id="giftNote"><i class="gift-box" aria-hidden="true"><i></i></i><span>${mine ? `Your surprise dinner for ${esc(other(m.by))} is wrapped.` : `${esc(m.by)} planned a surprise dinner. It stays wrapped until it’s time to cook.`}</span></button>`;
-}
 // ---------------------------------------------------------------- the 2.0 update: speed and reach (#110, #111)
 // #110: after Home settles, quietly fetch the recipes we're most likely to open next (tonight, the pick, the open
 // bookmark, the last one viewed) and decode their photos, so they open instantly
@@ -8322,7 +8539,7 @@ const PSHAPE = { meat: 'tray', produce: 'bag', dairy: 'carton', grains: 'box', s
 const PZONES = [['fridge', 'Fridge', ['meat', 'produce', 'dairy']], ['freezer', 'Freezer', ['frozen']], ['cupboard', 'Cupboard', ['grains', 'sauces', 'baking', 'other']], ['rack', 'Spice rack', ['spices']]];
 function pantryShelvesHTML(shown) {
   const set = shown.filter((x) => levelOf(x.key)); const unset = shown.length - set.length;
-  const tok = (x) => { const l = levelOf(x.key); return `<button class="ptok s-${PSHAPE[x.cat] || 'can'} lv-${l}" data-pk="${x.key}" aria-label="${esc(x.name)}: ${esc((LEVELS.find((v) => v[0] === l) || [])[2] || '')}"><i class="pc"><i class="fl"></i></i><span>${esc(x.name)}</span></button>`; };
+  const tok = (x) => { const l = levelOf(x.key); return `<button class="ptok s-${PSHAPE[x.cat] || 'can'} lv-${l}" data-pk="${x.key}" aria-label="${esc(x.name)}: ${esc((LEVELS.find((v) => v[0] === l) || [])[2] || '')}"><i class="pc"><i class="fl"></i>${foodIc(x.name, x.cat, 'fic pti')}</i><span>${esc(x.name)}</span></button>`; };
   const frz = Object.values(state.freezer);
   const zones = PZONES.map(([z, name, cats]) => {
     const zn = (x) => (state.pantry[x.key] || {}).zone; // 2.0 #53: a homemade jar sits where we keep it
@@ -8343,7 +8560,7 @@ function miseDraw(el, sess, d, close, draw) {
   el.dataset.pos = 'prep:' + d.s.id;
   el.innerHTML = `<div class="ctop"><button class="iconbtn" id="cClose" aria-label="Close">${svg('close')}</button><div class="cstep">GET READY</div><div class="ctools"></div></div>
     <div class="cbody mise" id="cBody"><div class="k">${esc(rr.title.toUpperCase())}</div><h2>Mise en place</h2><p class="mise-sub">Measure everything into bowls first, then cooking is calm. Tap a bowl when it's ready.</p>
-      ${rr.groups.map((g) => `${g.name ? `<div class="k mise-g">${esc(g.name.toUpperCase())}</div>` : ''}<div class="mbowls">${g.items.map((it) => `<button class="mbowl ${ck.i[it.ref] ? 'done' : ''}" data-mi="${it.ref}" aria-pressed="${!!ck.i[it.ref]}"><i class="mbw"></i><span>${ingLine(it, d.f, false)}</span></button>`).join('')}</div>`).join('')}
+      ${rr.groups.map((g) => `${g.name ? `<div class="k mise-g">${esc(g.name.toUpperCase())}</div>` : ''}<div class="mbowls">${g.items.map((it) => `<button class="mbowl ${ck.i[it.ref] ? 'done' : ''}" data-mi="${it.ref}" aria-pressed="${!!ck.i[it.ref]}"><i class="mbw">${itemIc(it, 'fic mbi')}</i><span>${ingLine(it, d.f, false, false)}</span></button>`).join('')}</div>`).join('')}
     </div>
     <div class="cnav"><button class="btn" id="cSkip">Skip</button><button class="btn gold" id="cGo">${n === items.length ? 'All set · start step 1' : `Start step 1 · ${n} of ${items.length} ready`}</button></div>`;
   $('#cClose', el).onclick = close;
@@ -8369,16 +8586,28 @@ function waitTip(r, i) {
 // Faith's phones can differ; a section added later slots in after its default neighbour.
 ICON.grip = '<path d="M5 8h14M5 12h14M5 16h14"/>';
 ICON.thermo = '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9v7"/><circle cx="12" cy="17.2" r="1.2"/>';
-const HOME_SECS = [['cover', 'This month’s cover'], ['door', 'Pinned note & who’s cooking'], ['table', 'The Kitchen Table'], ['notes', 'Reminders & notes'], ['strip', 'Cooked this week'], ['cats', 'Categories'], ['moods', 'By the mood'], ['radio', 'Kitchen radio'], ['spices', 'Spice Rack'], ['sauces', 'Sauce Shelf'], ['favs', 'Favourites'], ['season', 'In season now'], ['acura', 'Acura’s corner'], ['cooked', 'Recently cooked'], ['week', 'Recipe of the week'], ['viewed', 'Recently viewed'], ['contents', 'Contents'], ['library', 'Kitchen Library']];
+// round 2 #2: a shorter Home in a sensible order — today first, then browsing, the pantry, what we've cooked, then reference
+const HOME_SECS = [['door', 'Pinned note & who’s cooking'], ['notes', 'Reminders & notes'], ['table', 'The Kitchen Table'], ['cats', 'Categories'], ['moods', 'By the mood'], ['favs', 'Favourites'], ['spices', 'Spice rack & sauces'], ['week', 'Recipe of the week'], ['season', 'In season now'], ['cooked', 'Lately: cooked & viewed'], ['strip', 'Cooked this week'], ['cover', 'This month’s cover'], ['acura', 'Acura’s corner'], ['contents', 'Contents'], ['library', 'Kitchen Library']];
 const HOME_KEY = 'ourkitchen.home';
 function homeLayout() {
   let o = {}; try { o = JSON.parse(localStorage.getItem(HOME_KEY)) || {}; } catch { o = {}; }
-  const known = HOME_SECS.map((x) => x[0]); const order = (Array.isArray(o.order) ? o.order : []).filter((k, i, a) => known.includes(k) && a.indexOf(k) === i);
+  const known = HOME_SECS.map((x) => x[0]); const order = (o.v === 2 && Array.isArray(o.order) ? o.order : []).filter((k, i, a) => known.includes(k) && a.indexOf(k) === i);
   known.forEach((k, i) => { if (!order.includes(k)) { const prev = known.slice(0, i).reverse().find((p) => order.includes(p)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, k); } });
   return { order, hide: new Set((Array.isArray(o.hide) ? o.hide : []).filter((k) => known.includes(k))) };
 }
-function saveHomeLayout(order, hide) { try { localStorage.setItem(HOME_KEY, JSON.stringify({ order, hide: [...hide] })); } catch { /* private mode: keeps this visit only */ } }
+function saveHomeLayout(order, hide) { try { localStorage.setItem(HOME_KEY, JSON.stringify({ v: 2, order, hide: [...hide] })); } catch { /* private mode: keeps this visit only */ } }
 // #9: everything that isn't the headline sits quietly together below it
+// 2.1 #2: Recently cooked and Recently viewed share one section (a Cooked / Viewed switch), so Home is shorter
+function latelyHTML(cooked, viewed) {
+  if (!cooked && !viewed) return '';
+  if (!cooked || !viewed) return cooked ? `<div class="sec"><div class="sec-title">Recently cooked</div>${cooked}</div>` : `<div class="sec"><div class="sec-title">Recently viewed<a class="act" href="#/found">See all</a></div>${viewed}</div>`;
+  const v = ui.lately === 'viewed';
+  return `<div class="sec lately"><div class="sec-title">Lately<span class="lyseg" role="tablist" aria-label="Lately"><button role="tab" data-ly="cooked" aria-selected="${!v}" class="${v ? '' : 'on'}">Cooked</button><button role="tab" data-ly="viewed" aria-selected="${v}" class="${v ? 'on' : ''}">Viewed</button></span></div>
+    <div class="lypan" data-lyp="cooked" ${v ? 'hidden' : ''}>${cooked}</div><div class="lypan" data-lyp="viewed" ${v ? '' : 'hidden'}>${viewed}<a class="linkbtn lyall" href="#/found">See all ›</a></div></div>`;
+}
+function bindLately() {
+  $$('[data-ly]').forEach((b) => (b.onclick = () => { ui.lately = b.dataset.ly; $$('[data-ly]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); }); $$('[data-lyp]').forEach((p) => (p.hidden = p.dataset.lyp !== ui.lately)); }));
+}
 function quietNotes(html) { return html.replace(/\s+/g, '') ? `<div class="sec quiet">${html}</div>` : ''; }
 // #3: favourites in our own order (state.favOrder); a new favourite goes to the front
 function favOrder(recipes) {
@@ -8569,6 +8798,7 @@ async function boot() {
   await router();
   if (!state.settings.welcomed) showWelcome();
   setTimeout(loadWeather, 1500);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadWeather(); });
   const wait = updatedNow ? 0 : Math.max(0, 800 - (performance.now() - t0));
   setTimeout(() => { $('#splash').classList.add('out'); setTimeout(() => $('#splash').remove(), 700); }, wait);
 }

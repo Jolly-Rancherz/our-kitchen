@@ -1,0 +1,4 @@
+The type-system fonts in this folder (Playfair Display, Cormorant Garamond, Jost, Bebas Neue, Pacifico, Work Sans,
+Fraunces, Kaushan Script, Nunito, Syne, DM Serif Display, Manrope, Abril Fatface, Special Elite, Karla,
+Big Shoulders Display, Libre Baskerville, Josefin Sans) are from Google Fonts (latin subset) under the SIL Open Font
+License 1.1 (Special Elite: Apache License 2.0). https://openfontlicense.org
