@@ -57,7 +57,7 @@ that every saved value survived (see `/workspace/cookbook/tools/preserve_*.mjs` 
   treat page and scroll), `ourDish` ({ id, date, remind, at, seen }), `acura.paws` (treat id → time approved).
   Cooked entries made in Update 9 also carry `level`. The default timer sound for NEW installs is 'bell'; a saved
   pick is kept
-- 2.0 added (add-only): `pins`, `stepPhotos` (part 11), `notTonight`, `familyBox`, `hmenu` (part 13), plus `sauceSwap`, `buyLog`, `pinNote`, `cookSign` (parts 6–9)
+- 2.0 added (add-only): `pins`, `stepPhotos` (part 11), `notTonight`, `familyBox`, `hmenu` (part 13), `fridgePhoto` (part 14), plus `sauceSwap`, `buyLog`, `pinNote`, `cookSign` (parts 6–9)
 - Update 9.1 added (add-only): `scratched` (recipe id or `acura-<treat id>` → time the first-time scratch card was
   revealed)
 
@@ -415,6 +415,16 @@ exactly 812pt although the image continues.
 - 15 new price keys (prices.json now 129). `nameFor` also singularizes potato/apple/cake at a quantity of 1.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
+
+## 2.0 update · part 14 — Acura vet notes, birthday page, bake two at once; summer tab; fridge photo; offline tag; accessibility (2026-11-30)
+IDEAS_redesign #88, #86, #85, #94, #69, #113, #112.
+- #88 `vetCardHTML()` (#acVet, edits `AC().profile` incl. new `food` field #apF) replaces the old allergy line; `allergyHit(t)` matches allergy words (> 3 letters, stop-words dropped) against ingredient names; `vetLine(t)` on the treat page (`.ac-vet`, `.hot` when it hits — not `.warn`, which is a global class).
+- #86 `viewAcuraBirthday()` at `#/acura/birthday` (crumb 'Her birthday'); the `.ac-bday` banner links there.
+- #85 `ovenOf(t)` (°C from steps, only with a cook time) + `openBatchPlan(D)` (#acBatch): groups by temperature, pick two, timeline staggers the shorter bake.
+- #94 `summerOn()` (Jul–Aug) / `summerRecipes()` (dinner pool, stovetop or air fryer, no oven-bake, not soups, ≤ 45 min) → `viewSummer()` at `#/summer`; `seasonTab` gives the slot to Summer unless a holiday tab is in season; tabOf/TAB_ROOTS/crumbs/route names updated, `syncXmasTab` redirects off-season.
+- #69 `fridgeHTML()`/`bindFridge()` on the grocery list: `state.fridgePhoto = { data, at }` (added key; 900 px JPEG 0.66), hidden after 4 days, tap to enlarge (`ui.frBig`), Remove with Undo.
+- #113 `offlineTag()` adds `#offTag` to the top bar; toggled by online/offline events (fade only, none under reduced motion).
+- #112 axe-core contrast pass (pwtest/a11y.mjs, 16 routes × light/dark × Bigger text): `--gold-deep`/`--kicker` #8E6E26 → #856722, new `--on-tile:#ECDDB4` for stat-tile labels, Acura light `--tile3`/`--peri` #B0703A → #96592C, `a.ac-bday` cream text again, aria-labels on the Settings number/date/time inputs.
 
 ## 2.0 update · part 13 — not tonight, special days, taste map, passport, family recipe box, planner (2026-11-30)
 IDEAS_redesign #96, #80, #82, #118, #117, #120, #92.

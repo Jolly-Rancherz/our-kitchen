@@ -6063,6 +6063,21 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
+ "name": "2.0 update · part 14",
+ "id": "u200n-2026-11",
+ "date": "2026-11-30",
+ "intro": "Acura gets vet notes and a birthday page, summer gets its own tab, and the grocery list remembers the fridge.",
+ "notes": [
+  ["Acura's vet notes", "Her weight, food and allergies on one card. A treat with something on her allergy list gets a gentle heads-up"],
+  ["Her birthday page", "Years old, days with us, a birthday treat and her photos from the past year. Tap the birthday banner"],
+  ["Bake two at once", "Pick two treats that bake at the same temperature and get one oven plan for both"],
+  ["The summer kitchen", "In July and August the seasonal tab becomes Summer: dinners that keep the house cool, with no oven"],
+  ["A photo of the fridge", "Snap the fridge before you go, and it sits at the top of the grocery list for the trip"],
+  ["Offline tag", "A small paper tag shows when there's no signal. Everything still works"],
+  ["Easier to read", "Gold labels and a few tiles are a touch darker so small text stays clear, in light and dark"]
+ ]
+},
+{
  "name": "2.0 update · part 13",
  "id": "u200m-2026-11",
  "date": "2026-11-30",

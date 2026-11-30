@@ -965,10 +965,10 @@ body.acura{
 html[data-theme="dark"] body.acura{
   --bg:#21140E; --bg2:#2C1B12; --card:#2E1D14; --ink:#F3E3CB; --ink2:#E8D3B5; --muted:#C3A487;
   --line:rgba(243,227,203,.13); --line-gold:rgba(201,162,74,.4);
-  --tile1:#5C3622; --tile2:#77402A; --tile3:#94602F; --tile4:#7F5235;
+  --tile1:#5C3622; --tile2:#77402A; --tile3:#8C5A2B; --tile4:#7F5235;
   --kicker:#D9B37A; --group:#E0B88E; --input:#28180F;
   --bar:#170D08; --bar-ink:#F3E3CB; --tabbg:#1C110B;
-  --navy:#3A2216; --plum:#6E3E24; --peri:#94602F; --lavender:#B98A5E;
+  --navy:#3A2216; --plum:#6E3E24; --peri:#8C5A2B; --lavender:#B98A5E;
 }
 html[data-theme="dark"] body.acura .btn.primary{background:var(--gold);border-color:var(--gold);color:#21140E}
 body.acura #toast{background:#4A2A1A}
@@ -2439,7 +2439,7 @@ body.cooking .thumbcook,body.book .thumbcook{display:none}
 .ac-bowl .bowl{width:100%;height:100%;margin:0}.ac-bowl .bowl .bt{display:none}
 /* ---- 2.0 update · part 7: wayfinding and chapter ink ---- */
 /* #42 chapter ink: --ch is the chapter colour; --chi is a readable version of it for lines and text */
-#view.inked{--chi:color-mix(in srgb,var(--ch) 78%,#2B2433);--chb:color-mix(in srgb,var(--ch) 62%,#222A5C)}
+#view.inked{--chi:color-mix(in srgb,var(--ch) 78%,#2B2433);--chb:color-mix(in srgb,var(--ch) 45%,#222A5C)}
 html[data-theme="dark"] #view.inked{--chi:color-mix(in srgb,var(--ch) 45%,#F6F0E4)}
 #view.inked .kicker .rule{background:var(--chi);opacity:.7}
 #view.inked .steps li:not(.done) .stepnum:not(.paw-n){background:var(--chb)}
@@ -2813,6 +2813,8 @@ a.ac-bday>svg:last-child{width:16px;height:16px;margin-left:auto;flex:none;fill:
 .fridge.big{flex-direction:column;align-items:stretch}
 .fridge.big .frimg{width:100%;height:auto}
 .fridge.big .frimg img{height:auto;max-height:70vh;object-fit:contain}
+/* #112: on Acura's warm tiles the labels are cream (gold is too faint on caramel) */
+body.acura{--on-tile:#F6F0E4}
 #offTag{position:absolute;right:12px;top:calc(100% + 2px);max-width:calc(100% - 24px);background:#F6F0E4;color:#2B2433;border:1px solid #C9A24A;border-radius:0 0 8px 8px;padding:3px 10px;font-size:.72rem;font-weight:600;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s;box-shadow:0 2px 6px rgba(34,42,92,.18)}
 #offTag.on{opacity:1;visibility:visible;transition:opacity .25s ease}
 @media (prefers-reduced-motion:reduce){#offTag{transition:none}}
