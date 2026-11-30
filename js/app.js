@@ -3698,10 +3698,19 @@ function aisleOf(g) {
   if (/rice|pasta|noodle|spaghetti|flour|sugar|oil|vinegar|sauce|honey|oats|peanut butter|cornstarch|baking/.test(n)) return 'pantry';
   return 'other';
 }
+// 2.0 #68: each meal on the list gets a little coloured ribbon, so we can see why something is there (and what to skip if a meal changes)
+const RIB_COLS = ['#3E5A9E', '#7A4A96', '#C9A24A', '#4A3A8C', '#C9B8E8', '#222A5C'];
+let RIB = {};
+function ribbonMeals(items) {
+  const titles = new Set(visibleRecipes().map((r) => r.title)); const out = [];
+  items.filter((g) => !g.checked && g.from).forEach((g) => g.from.split(', ').forEach((f) => { if (titles.has(f) && !out.includes(f)) out.push(f); }));
+  RIB = {}; out.slice(0, RIB_COLS.length).forEach((f, i) => { RIB[f] = RIB_COLS[i]; }); return out.slice(0, RIB_COLS.length);
+}
+const ribsHTML = (g) => { const r = (g.from || '').split(', ').filter((f) => RIB[f]); return r.length ? `<span class="ribs" aria-hidden="true">${r.map((f) => `<i style="--rb:${RIB[f]}"></i>`).join('')}</span>` : ''; };
 function grocRow(g, gd) {
   const who = gd && gd.split && gd.split[g.id];
   return `<li data-g="${g.id}" class="swr ${g.checked ? 'done' : ''}"><div class="swb"><span>${svg('check')}${g.checked ? 'Untick' : 'Got it'}</span><span>Delete${svg('close')}</span></div>
-    <div class="swf"><span class="box">${CHECK}</span><span class="txt"><span class="gn">${esc(g.name)}</span>${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
+    <div class="swf"><span class="box">${CHECK}</span><span class="txt">${ribsHTML(g)}<span class="gn">${esc(g.name)}</span>${g.amounts && g.amounts.length ? ` <span class="gamt">${esc(sumAmounts(g.amounts))}</span>` : ''}${g.from ? `<span class="from">for ${esc(g.from)}</span>` : ''}</span>
     ${gd ? `<button class="whobtn ${who ? 'on' : ''}" data-who="${g.id}" aria-label="Who grabs ${esc(g.name)}">${who ? hat(who, 18) : '<span class="nobody">who?</span>'}</button>` : `<button class="del" data-del="${g.id}" aria-label="Remove ${esc(g.name)}">×</button>`}</div></li>`;
 }
 function dateModeCard(items) {
@@ -3724,10 +3733,12 @@ function viewGrocery() {
   if (gd && !gd.split) gd.split = {};
   const gv = gd ? ui.gview || 'All' : 'All';
   const shown = items.filter((g) => gv === 'All' || gd.split[g.id] === gv);
+  const meals = ribbonMeals(items);
   render(`<div class="wrap">
     <div class="kicker">${esc(storeName())} run<span class="rule"></span></div>
     <h1 class="h1" style="margin-top:6px">Grocery List</h1>
     <p class="lead hand">${left ? `${left} thing${left === 1 ? '' : 's'} to grab` : items.length ? 'All done — nice.' : 'Empty for now.'}</p>
+    ${meals.length > 1 ? `<div class="riblegend">${meals.map((f) => `<span><i style="--rb:${RIB[f]}"></i>${esc(f)}</span>`).join('')}</div>` : ''}
     <div class="storebar"><label class="storesel">${svg('pin')}<select id="gStore" aria-label="Store">${STORES.map(([k, n]) => `<option value="${k}" ${k === curStore() ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <a class="chip" id="gFlyer" href="${flippLink(storeName())}" target="_blank" rel="noopener">${svg('tag')}Flyer</a><button class="chip" id="scanG">${svg('camera')}Receipt</button></div>
     ${gd ? dateModeCard(items) : (() => { const t = tripEstimate(); return t.n && t.priced ? `<div class="trip"><span>Estimated trip</span><b>~${money(t.total + t.tax)}</b><small>${t.priced === t.n ? 'all' : t.priced + ' of ' + t.n} items priced · ${t.here ? `${t.here} at ${esc(storeName())} prices we've paid, the rest ` : ''}typical No Frills packs</small><small>${t.taxN ? `incl. ~${money(t.tax, true)} HST on ${t.taxN} taxable item${t.taxN === 1 ? '' : 's'}` : t.taxOpen ? '' : 'no HST — groceries are zero-rated'}${t.taxOpen ? `${t.taxN ? ' · ' : ''}+13% HST on ${t.taxOpen} unpriced taxable item${t.taxOpen === 1 ? '' : 's'}` : ''} · an estimate</small>${(() => { const dn = items.filter((g) => g.checked).length; return dn ? `<span class="tprog" aria-label="${dn} of ${items.length} in the cart"><i style="transform:scaleX(${(dn / items.length).toFixed(3)})"></i></span><small class="tdone">${dn} of ${items.length} in the cart</small>` : ''; })()}</div>` : ''; })()}

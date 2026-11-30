@@ -2526,3 +2526,9 @@ html.strip body:has(#cook.night:not([hidden])){background:#15110B}
 .jarlabel small{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#7A6E86}
 .jarseg{margin-top:12px;width:100%;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .group-name:has(.swapsauce){display:flex;align-items:center;gap:6px}
+/* #68 meal ribbons on the grocery list */
+.ribs{display:inline-flex;gap:2px;margin-right:6px;vertical-align:1px}
+.ribs i{display:block;width:6px;height:13px;background:var(--rb);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.riblegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.8rem;color:var(--muted)}
+.riblegend span{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.riblegend i{flex:none;width:7px;height:14px;background:var(--rb);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
