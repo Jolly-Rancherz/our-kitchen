@@ -3422,6 +3422,8 @@ function sortRecipes(list) {
 }
 function sortChips() { return `<div class="sortrow" role="group" aria-label="Sort">${SORTS.map(([k, n]) => `<button class="${(ui.sort || 'book') === k ? 'on' : ''}" data-sort="${k}">${n}</button>`).join('')}</div>`; }
 function bindSort(redraw) { $$('[data-sort]').forEach((b) => (b.onclick = () => { ui.sort = b.dataset.sort; ui.sorted = true; redraw(); })); }
+// 2.0 #101: each chapter's hero ingredient, drawn close up (assets/hero/<slug>.webp), under the chapter divider
+const HERO_ART = ['chicken', 'pasta-italian', 'beef-turkey', 'steak-pork', 'seafood', 'takeout-at-home', 'comfort-soups', 'breakfast', 'spice-blends'];
 function viewCategory(slugName) {
   if (slugName === HOLIDAY_CAT) { go('#/holidays'); return; }
   const c = catOf(slugName);
@@ -3432,6 +3434,7 @@ function viewCategory(slugName) {
   render(`<div class="wrap"><div class="chapter">${openerArt(slugName)}<div class="ch-k">Chapter ${roman(ci || 1)}</div>${ORN}
     <h1 class="ch-t">${esc(c.name)}</h1>
     <p class="ch-s">${catNoun(c, items.length)}</p>${ORN}</div>
+    ${HERO_ART.includes(slugName) ? `<figure class="herox">${img('assets/hero/' + slugName + '.webp', '')}</figure>` : ''}
     ${items.length > 1 ? sortChips() : ''}
     <div class="rlist" style="margin-top:14px">${items.map(rcard).join('') || '<div class="empty">No recipes here yet.</div>'}</div></div>`);
   bindSort(() => viewCategory(slugName)); setInk(slugName); if (!ui.sorted) kSound('page'); ui.sorted = false;

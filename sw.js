@@ -1,10 +1,11 @@
 /* Our Kitchen service worker — offline support.
    VERSION and the PRECACHE list are rewritten by tools/build_index.py. */
-const VERSION = 'c3fc1c464f';
+const VERSION = 'd247c66da7';
 const CACHE = 'our-kitchen-' + VERSION;
 const VENDOR = 'ok-vendor-tesseract-5.1.1';
 const PRECACHE = /*PRECACHE*/[
   "./",
+  "./.git",
   "./.gitignore",
   "./index.html",
   "./manifest.webmanifest",
@@ -62,6 +63,15 @@ const PRECACHE = /*PRECACHE*/[
   "./assets/empty/note.svg",
   "./assets/empty/plate.svg",
   "./assets/empty/shelf.svg",
+  "./assets/hero/beef-turkey.webp",
+  "./assets/hero/breakfast.webp",
+  "./assets/hero/chicken.webp",
+  "./assets/hero/comfort-soups.webp",
+  "./assets/hero/pasta-italian.webp",
+  "./assets/hero/seafood.webp",
+  "./assets/hero/spice-blends.webp",
+  "./assets/hero/steak-pork.webp",
+  "./assets/hero/takeout-at-home.webp",
   "./assets/img/air-fryer-honey-garlic-chicken-sm.webp",
   "./assets/img/air-fryer-honey-garlic-chicken.webp",
   "./assets/img/apple-crisp-sm.webp",

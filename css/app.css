@@ -2872,3 +2872,6 @@ html.big .qp-l button{font-size:1.42rem}
 .rad-hint{font-size:.9rem;color:#ECDDB4}
 .rad-out.tuning{opacity:.75}
 @media (prefers-reduced-motion:reduce){.rad-knob,.rad-needle{transition:none}}
+/* #101 the chapter's hero ingredient, close up */
+.herox{margin:4px 0 14px;aspect-ratio:16/8;overflow:hidden;background:#222A5C;box-shadow:0 0 0 3px var(--card),0 0 0 4px rgba(201,162,74,.45)}
+.herox img{display:block;width:100%;height:100%;object-fit:cover}
