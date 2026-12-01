@@ -298,12 +298,24 @@
       "uses": []
     },
     {
-      "title": "Make the gravy",
-      "text": "Pour the pan juices through a sieve into a measuring cup, pressing on the onions, and spoon off the fat. Melt the butter in a saucepan over medium, whisk in the flour and cook 2 minutes until light golden. Whisk in the pan juices, broth and Worcestershire a little at a time until smooth, then simmer 4–5 minutes until it coats a spoon. Season with salt and pepper.",
-      "timer": 6,
+      "title": "Strain the pan juices",
+      "text": "Pour the pan juices through a sieve into a measuring cup, pressing on the onions, and spoon off the fat.",
+      "uses": []
+    },
+    {
+      "title": "Cook the flour",
+      "text": "Melt the butter in a saucepan over medium, whisk in the flour and cook 2 minutes until light golden.",
+      "timer": 2,
       "uses": [
         "2-0",
-        "2-1",
+        "2-1"
+      ]
+    },
+    {
+      "title": "Simmer the gravy",
+      "text": "Whisk in the pan juices, broth and Worcestershire a little at a time until smooth, then simmer 4–5 minutes until it coats a spoon. Season with salt and pepper.",
+      "timer": 5,
+      "uses": [
         "2-2",
         "2-3"
       ]
@@ -314,7 +326,7 @@
       "uses": []
     }
   ],
-  "together": "ABAAAB*",
+  "together": "ABAAABBB*",
   "fixIt": [
     {
       "problem": "Browning fast, centre still under 74°C",
@@ -366,7 +378,7 @@
       ],
       "stepNotes": {
         "1": "Basic: mash the butter with the dried thyme and paprika only.",
-        "5": "Basic: skip the Worcestershire."
+        "7": "Basic: skip the Worcestershire."
       },
       "costDrop": [],
       "costAdd": []
@@ -403,7 +415,7 @@
       "stepNotes": {
         "2": "Fancy: after the herb butter, lay the bacon strips side by side over the top, tucking the ends under.",
         "3": "Fancy: if the bacon is crisp before the turkey reaches 74°C, cover it loosely with foil.",
-        "5": "Fancy: whisk in the cream for the last minute of simmering."
+        "7": "Fancy: whisk in the cream for the last minute of simmering."
       },
       "addSteps": [
         {
