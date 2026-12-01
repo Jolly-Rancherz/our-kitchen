@@ -1416,17 +1416,15 @@ function viewPantry() {
     <p class="lead hand">Every ingredient in our recipes — no cupboard digging.</p>
     <div class="pantrylinks"><a class="chip" href="#/freezer">${svg('snow')}Freezer${Object.keys(state.freezer).length ? ' · ' + Object.values(state.freezer).reduce((a, x) => a + x.portions, 0) : ''}</a><button class="chip" id="scanP">${svg('camera')}Scan receipt</button>${(() => { const n = Object.values(state.pantry).filter((p) => { const d = useByDays(p); return d != null && d <= 2; }).length; return n ? `<span class="ub warn">${n} to use soon</span>` : ''; })()}</div>
     ${eatFirstHTML(cat)}
-    <div class="seg pvseg" role="group" aria-label="Pantry view"><button data-pv="shelves" class="${pview === 'shelves' ? 'on' : ''}">Shelves</button><button data-pv="list" class="${pview === 'list' ? 'on' : ''}">List</button></div>
+    <div class="seg pvseg" role="group" aria-label="Pantry view"><button data-pv="shelves" aria-pressed="${pview === 'shelves'}" class="${pview === 'shelves' ? 'on' : ''}">${svg('pantry')}Shelves</button><button data-pv="list" aria-pressed="${pview === 'list'}" class="${pview === 'list' ? 'on' : ''}">${svg('checks')}List</button></div>
     <div class="legend4"><div><b>${counts.lots}</b>Have lots</div><div><b>${counts.have}</b>Have it</div><div><b>${counts.low}</b>Running low</div><div><b>${counts.out}</b>Out</div></div>
     <div class="chips" style="margin-top:12px">
       <button class="chip ${pf === 'all' ? 'on' : ''}" data-pf="all">All ${items.length}</button>
       <button class="chip ${pf === 'need' ? 'on' : ''}" data-pf="need">Low & out ${counts.low + counts.out}</button>
       <button class="chip ${pf === 'unset' ? 'on' : ''}" data-pf="unset">Not set ${counts.none}</button></div>
     ${needs.length ? `<button class="btn plum block" id="addNeeds" style="margin-top:12px">${svg('cart')}Add ${needs.length} low & out to grocery list</button>` : ''}
-    ${pview === 'shelves' ? pantryShelvesHTML(shown) : PANTRY_CATS.map(([ck, cn]) => {
-      const rows = shown.filter((x) => x.cat === ck).sort((a, b) => a.name.localeCompare(b.name));
-      if (!rows.length) return '';
-      return `<div class="pgroup"><div class="gh">${aisleIc(ck)}${esc(cn)}<span>${rows.length}</span></div>${rows.map((x) => {
+    ${pview === 'shelves' ? pantryShelvesHTML(shown) : paGroups(shown).map(([ck, cn, rows]) => {
+      return `<div class="pgroup"><div class="gh">${aisleIc({ canned: 'baking', oils: 'sauces' }[ck] || ck)}${esc(cn)}<span>${rows.length}</span></div>${rows.map((x) => {
         const l = levelOf(x.key);
         const used = x.recipes.length ? x.recipes.length + ' recipe' + (x.recipes.length === 1 ? '' : 's') : 'added by you';
         return `<div class="prow" data-k="${x.key}"><div class="nm"><button class="nmbtn" data-pk="${x.key}">${foodIc(x.name, x.cat)}${esc(x.name)}</button><small>${used}</small>${useByTag(state.pantry[x.key])}${['low', 'out'].includes(l) ? (onList(x.key) ? '<span class="addl onlist">✓ On list</span>' : `<button class="addl" data-add="${x.key}">+ Grocery list</button>`) : ''}</div>
@@ -1438,7 +1436,8 @@ function viewPantry() {
   </div>`);
   $$('.chip[data-pf]').forEach((b) => (b.onclick = () => { ui.pantryFilter = b.dataset.pf; viewPantry(); }));
   $$('[data-pv]').forEach((b) => (b.onclick = () => { state.settings.pantryView = b.dataset.pv; save(); viewPantry(); }));
-  $$('.ptok[data-pk], .eatfirst [data-pk]').forEach((b) => (b.onclick = () => openPantryItem(cat[b.dataset.pk])));
+  $$('.pa-tile[data-pk], .eatfirst [data-pk]').forEach((b) => (b.onclick = () => openPantryItem(cat[b.dataset.pk])));
+  $$('[data-pj]').forEach((b) => (b.onclick = () => { const z = $('#pz-' + b.dataset.pj); if (z) z.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); }));
   $$('.prow').forEach((row) => {
     const x = cat[row.dataset.k];
     $$('.seg button', row).forEach((b) => (b.onclick = () => pantrySetLevel(x, b.dataset.l)));
@@ -8578,21 +8577,26 @@ function eatFirstHTML(cat) {
     return `<li class="${d <= 0 ? 'due' : ''}"><button class="ef-n" data-pk="${k}"><b>${esc(p.name || cat[k].name)}</b><small>${when(d)}</small></button>${r ? `<a href="#/r/${r.id}">${esc(r.title)}${svg('chevR')}</a>` : ''}</li>`; }).join('')}</ul></div>`;
 }
 // #66: the pantry as drawn shelves: fridge, freezer, cupboard and spice rack, each item a little container showing how full it is
-const PSHAPE = { meat: 'tray', produce: 'bag', dairy: 'carton', grains: 'box', sauces: 'bottle', spices: 'jar', baking: 'can', frozen: 'fbag', other: 'can' };
-const PZONES = [['fridge', 'Fridge', ['meat', 'produce', 'dairy']], ['freezer', 'Freezer', ['frozen']], ['cupboard', 'Cupboard', ['grains', 'sauces', 'baking', 'other']], ['rack', 'Spice rack', ['spices']]];
+// 2.3: every pantry item stands on the shelves, drawn as the real thing at its stock level (js/pantry-art.js), grouped
+// into proper shelves (produce, meat & fish, dairy & eggs…). Items with no level yet stand faded until they're set.
+const PA_ZONE = { produce: 'fridge', meat: 'fridge', dairy: 'fridge', frozen: 'freezer', spices: 'rack' };
+const PA_PREV = new Map(); // key -> level at the last render, so a changed level can cross-fade to its new art
+const paGroups = (list) => window.PantryArt.GROUPS.map(([g, label]) => [g, label, list.filter((x) => window.PantryArt.group(x.name, x.cat) === g).sort((a, b) => a.name.localeCompare(b.name))]).filter((x) => x[2].length);
 function pantryShelvesHTML(shown) {
-  const set = shown.filter((x) => levelOf(x.key)); const unset = shown.length - set.length;
-  const tok = (x) => { const l = levelOf(x.key); return `<button class="ptok s-${PSHAPE[x.cat] || 'can'} lv-${l}" data-pk="${x.key}" aria-label="${esc(x.name)}: ${esc((LEVELS.find((v) => v[0] === l) || [])[2] || '')}"><i class="pc"><i class="fl"></i>${foodIc(x.name, x.cat, 'fic pti')}</i><span>${esc(x.name)}</span></button>`; };
-  const frz = Object.values(state.freezer);
-  const zones = PZONES.map(([z, name, cats]) => {
-    const zn = (x) => (state.pantry[x.key] || {}).zone; // 2.0 #53: a homemade jar sits where we keep it
-    const its = set.filter((x) => (zn(x) ? zn(x) === z : cats.includes(x.cat))).sort((a, b) => cats.indexOf(a.cat) - cats.indexOf(b.cat) || a.name.localeCompare(b.name));
-    const extra = z === 'freezer' && frz.length ? `<a class="ptok s-fbag lv-have fz" href="#/freezer"><i class="pc"><i class="fl"></i></i><span>${frz.reduce((a, x) => a + x.portions, 0)} frozen portion${frz.reduce((a, x) => a + x.portions, 0) === 1 ? '' : 's'}</span></a>` : '';
-    if (!its.length && !extra) return '';
-    return `<div class="pzone z-${z}"><div class="pz-k">${name}<span>${its.length || ''}</span></div><div class="pz-shelf">${its.map(tok).join('')}${extra}</div></div>`;
-  }).join('');
-  return `${zones || `<div class="empty" data-art="shelf" style="margin-top:14px">${ui.pantryFilter === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : 'Set how much we have of something (Lots, Have, Low or Out) and it shows up on the shelves.'}</div>`}
-    ${unset ? `<p class="small muted pz-note">${unset} item${unset === 1 ? '' : 's'} with no stock level aren't on the shelves. <button class="linkbtn" data-pv="list">Set them in the list</button></p>` : ''}`;
+  const A = window.PantryArt; const anim = !reducedMotion();
+  const tok = (x) => {
+    const l = levelOf(x.key); const prev = PA_PREV.get(x.key); PA_PREV.set(x.key, l);
+    const lw = l ? (LEVELS.find((v) => v[0] === l) || [])[2] : 'Not set';
+    const art = anim && prev !== undefined && prev !== l ? A.svg(x.name, x.cat, prev || 'have', 'pa-old') + A.svg(x.name, x.cat, l || 'have', 'pa-new') : A.svg(x.name, x.cat, l || 'have');
+    return `<button class="pa-tile lv-${l || 'none'}" data-pk="${x.key}" aria-label="${esc(x.name)}: ${esc(lw)}"><i class="pa-art">${art}</i><b>${esc(x.name)}</b><small>${esc(lw)}</small></button>`;
+  };
+  const frz = Object.values(state.freezer); const portions = frz.reduce((a, x) => a + x.portions, 0);
+  const groups = paGroups(shown);
+  if (!groups.length) return `<div class="empty" data-art="shelf" style="margin-top:14px">${ui.pantryFilter === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : ui.pantryFilter === 'unset' ? 'Every item has a stock level.' : 'Nothing here yet.'}</div>`;
+  const inStock = (its) => its.filter((x) => ['lots', 'have', 'low'].includes(levelOf(x.key))).length;
+  return `<div class="pjump" role="navigation" aria-label="Jump to a shelf">${groups.map(([g, label, its]) => `<button class="chip" data-pj="${g}">${esc(label)}<span>${inStock(its)}/${its.length}</span></button>`).join('')}</div>
+    ${groups.map(([g, label, its]) => `<section class="pzone pz2 z-${PA_ZONE[g] || 'cupboard'}" id="pz-${g}"><div class="pz-k">${esc(label)}<span>${inStock(its)} of ${its.length} in stock</span></div>
+      <div class="pa-shelf">${its.map(tok).join('')}${g === 'frozen' && portions ? `<a class="pa-tile lv-have" href="#/freezer"><i class="pa-art">${A.svg('Frozen portions', 'frozen', 'have')}</i><b>${portions} frozen portion${portions === 1 ? '' : 's'}</b><small>Leftovers</small></a>` : ''}</div></section>`).join('')}`;
 }
 // ---------------------------------------------------------------- the 2.0 update: cook mode prep screen (#59) and while-you-wait jobs (#61)
 // #59: before step 1, every ingredient as a little bowl to get ready. Ticks are the recipe page's own ticks
