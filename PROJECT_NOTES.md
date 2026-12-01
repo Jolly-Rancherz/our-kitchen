@@ -416,6 +416,15 @@ exactly 812pt although the image continues.
 - Temps: ground pork/beef 71°C (tourtière filling), pork loin 71°C, reheats 74°C; rolls 90°C bread doneness.
 - Tourtière and the pork loin are 'main', so they join the Nov–Feb dinner pickers through `dinnerPool`.
 
+## 2.3 update (2026-11-30) — the pantry, drawn (UPDATES id u230-2026-11)
+- js/pantry-art.js (classic script loaded before app.js, exposes window.PantryArt): every pantry item matched by name (RULES, ordered regexes) to a drawn SVG archetype (fruit/veg piles, chicken pieces on a foam tray, whole chicken/carcass, fish/skeleton, steaks, roasts, mince, bacon, sausages, ham, ribs, deli slices, egg carton, gable carton with fill strip, butter, cheese wedge/slices, tubs, bags with windows, boxes with windows, cans, bottles and jars with fill lines, spice jars, bread, tortillas, frozen bags) at 4 levels: lots (more units), have, low (depleted art), out (dashed ghost in currentColor). All 208 recipe pantry items match a rule; unknown/user items use FALLBACK by shelf group. Art is built once per look into <symbol>s in one hidden sprite and drawn with <use>. Shared gradients in DEFS (pa-vol, pa-ball, pa-glass, pa-foil, pa-frost…). svg() crops with viewBox "6 12 68 60".
+- PantryArt.group(name, cat) = display shelf only (oils, canned, seafood→meat, tortellini→grains); saved categories untouched. Pantry list view uses the same groups (paGroups).
+- app.js: paTile() (cross-fades old→new art via PA_PREV when a level changed; Calm/reduced motion = straight swap), pantryShelvesHTML now shows ALL items (unset ones faded "Not set"), jump chips (bindViewBits). PSHAPE/PZONES removed. Note: the 2.0 #53 homemade-jar zone no longer places a jar in a zone; jars show in their shelf group.
+- #/spices (viewSpices): spices by kind (SPICE_KINDS) + all blends (blendJarsAll) on rack rows or as a list; blends use jarLevelOf; taps open openPantryItem / openBlendCard. Home link "The whole spice rack ›".
+- Sauce Shelf: Fridge door | List toggle + jump chips (existing families kept).
+- View choices live in their own key `ourkitchen.views` ({spice, sauce}); Pantry keeps settings.pantryView as before.
+- Tests: t21a selectors now '.pa-tile[data-pk]' and accept svg.pa.
+
 ## 2.2.1 update (2026-11-30) — speed and smoothness pass (UPDATES id u221-2026-11)
 - sw.js: pictures/fonts/icons (assets/, fonts/, icons/) now live in a long-lived cache `ok-media`, keyed `url?v=<sha1[:8]>`; build_index writes the `/*MEDIA*/{url: hash}/*ENDMEDIA*/` map, and PRECACHE holds only the shell (index, css, js, manifest, recipe json). Install fetches only media whose hash isn't cached; activate prunes media keys no longer listed. Before, every release re-downloaded all ~23.5 MB (cache:'reload' on 668 files). Verified with a SW test (swtest.mjs): install 163 shell + 505 media, offline render OK, a one-picture change fetches exactly 1 media file. The first update after 2.2.1 still fetches everything once (new cache).
 - build_index: skips dotfiles (".gitignore" was precached; a worktree's ".git" file was too).

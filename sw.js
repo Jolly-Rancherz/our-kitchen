@@ -1,6 +1,6 @@
 /* Our Kitchen service worker — offline support.
    VERSION and the PRECACHE list are rewritten by tools/build_index.py. */
-const VERSION = 'a90aead613';
+const VERSION = '9efceada0e';
 const CACHE = 'our-kitchen-' + VERSION;
 const VENDOR = 'ok-vendor-tesseract-5.1.1';
 // 2.2.1: pictures, fonts and icons, keyed by content hash (url?v=hash) and kept across app updates
@@ -519,6 +519,7 @@ const PRECACHE = /*PRECACHE*/[
   "./manifest.webmanifest",
   "./css/app.css",
   "./js/app.js",
+  "./js/pantry-art.js",
   "./recipes/categories.json",
   "./recipes/index.json",
   "./recipes/prices.json",

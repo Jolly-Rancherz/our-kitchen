@@ -732,6 +732,7 @@ const routes = [
   [/^#\/summer$/, viewSummer],
   [/^#\/places$/, viewPlaces],
   [/^#\/sauces$/, viewSauces],
+  [/^#\/spices$/, viewSpices],
   [/^#\/sauce\/([\w-]+)$/, viewSauce],
   [/^#\/menu$/, viewMenu],
   [/^#\/keepsake$/, viewKeepsake],
@@ -1437,7 +1438,7 @@ function viewPantry() {
   $$('.chip[data-pf]').forEach((b) => (b.onclick = () => { ui.pantryFilter = b.dataset.pf; viewPantry(); }));
   $$('[data-pv]').forEach((b) => (b.onclick = () => { state.settings.pantryView = b.dataset.pv; save(); viewPantry(); }));
   $$('.pa-tile[data-pk], .eatfirst [data-pk]').forEach((b) => (b.onclick = () => openPantryItem(cat[b.dataset.pk])));
-  $$('[data-pj]').forEach((b) => (b.onclick = () => { const z = $('#pz-' + b.dataset.pj); if (z) z.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); }));
+  bindViewBits(viewPantry);
   $$('.prow').forEach((row) => {
     const x = cat[row.dataset.k];
     $$('.seg button', row).forEach((b) => (b.onclick = () => pantrySetLevel(x, b.dataset.l)));
@@ -6432,6 +6433,30 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
+ "name": "2.3 update",
+ "id": "u230-2026-11",
+ "date": "2026-11-30",
+ "intro": "The pantry, drawn: every ingredient on real shelves, showing how much is left.",
+ "notes": [
+  [
+   "Shelves or a list",
+   "Pantry has a Shelves | List switch that remembers your choice. Both are sorted into proper shelves: produce, meat & fish, dairy & eggs, grains, pasta & bread, canned & broth, baking, oils & vinegars, sauces, spices and frozen, with quick-jump chips and how many are in stock."
+  ],
+  [
+   "Every ingredient looks like the real thing",
+   "Chicken on a foam tray, a salmon, an egg carton, a milk carton with its fill line, a rice bag, cans, jars and bottles, fruit and veg. Have lots shows more (two cartons, a bigger pile); running low really looks it (the fish shows its bones, a couple of eggs left, a scraped jar, a crumpled bag); out leaves an empty spot."
+  ],
+  [
+   "Smooth changes",
+   "Set a level and close the sheet: the shelf art fades to the new look without a jump (straight swap in Calm mode)."
+  ],
+  [
+   "The whole spice rack, and a sauce list",
+   "\u201cThe whole spice rack\u201d on Home opens every spice and blend on a wooden rack (Everyday basics, Dried herbs, Warm & sweet, Smoky & savoury, Blends), with a Spice rack | List switch. The Sauce Shelf has a Fridge door | List switch too."
+  ]
+ ]
+},
+{
  "name": "2.2.1 update",
  "id": "u221-2026-11",
  "date": "2026-11-30",
@@ -7858,6 +7883,7 @@ const SHELF = 'assets/shelf/';
 const RACK_X = [79.2, 157.4, 235.6, 313.8].map((c) => c - 36 - 14); const RACK_Y = [304 - 106 - 180, 438 - 106 - 180];
 const BIN_X = [66.8, 131.7, 196.5, 261.3, 326.2].map((c) => c - 32 - 16);
 const pct = (v, of) => (v / of * 100).toFixed(3) + '%';
+function blendJarsAll() { return visibleRecipes().filter((r) => r.category === 'spice-blends').sort((a, b) => a.num - b.num); }
 function blendJars() { return visibleRecipes().filter((r) => r.category === 'spice-blends').sort((a, b) => a.num - b.num).slice(0, 8); }
 function jarBtn(r, i) {
   const n = pad2(r.num);
@@ -7876,7 +7902,7 @@ function spiceSauceHTML() {
   if (!jars.length && !list.length) return '';
   return `<div class="sec shelfsec" id="spiceSec"><div class="sec-title">Spice rack &amp; sauces</div>
     ${jars.length ? `<div class="rack"><img class="rk" src="${SHELF}rack-back.webp" alt="" decoding="async">${jars.map(jarBtn).join('')}<img class="rk front" src="${SHELF}rack-front.webp" alt="" decoding="async"></div>` : ''}${list.length ? binHTML(list) : ''}
-    <div class="shelflinks">${jars.length ? `<a href="#/c/spice-blends">${jars.length} spice blends ›</a><a href="#/wheel">The spice wheel ›</a>` : ''}${SAUCES ? `<a href="#/sauces">${SAUCES.sauces.length} sauces ›</a>` : ''}${som ? `<a href="#/sauce/${som.id}">Sauce of the month: ${esc(som.name)} ›</a>` : ''}</div></div>`;
+    <div class="shelflinks">${jars.length ? `<a href="#/spices">The whole spice rack ›</a><a href="#/wheel">The spice wheel ›</a>` : ''}${SAUCES ? `<a href="#/sauces">${SAUCES.sauces.length} sauces ›</a>` : ''}${som ? `<a href="#/sauce/${som.id}">Sauce of the month: ${esc(som.name)} ›</a>` : ''}</div></div>`;
 }
 // #45: tip the jar or bottle and pop its lid, then open the card (straight away in Calm mode / Reduce Motion)
 function popThen(btn, fn) {
@@ -7924,14 +7950,17 @@ function openSauceCard(id) {
 function viewSauces() {
   setTop({ title: 'SAUCE SHELF', back: '#/' });
   if (!SAUCES) { render('<div class="wrap"><div class="empty">The Sauce Shelf could not load. Reopen the app to try again.</div></div>'); return; }
-  const fams = SAUCES.families.map(([k, n]) => [k, n, SAUCES.sauces.filter((s) => s.family === k)]).filter((f) => f[2].length);
+  const fams = SAUCES.families.map(([k, n]) => [k, n, SAUCES.sauces.filter((s) => s.family === k)]).filter((f) => f[2].length); const mode = viewPref('sauce', 'door');
   render(`<div class="wrap sauces"><div class="kicker">From every recipe<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The Sauce Shelf</h1>
     <p class="lead" style="margin-top:6px">Every sauce, gravy, glaze and dip in our book, each one its own little recipe.</p>
     ${sauceMonthHTML()}
-    ${fams.map(([k, n, list]) => `<div class="sec shelfsec"><div class="sec-title">${esc(n)}<span class="act">${list.length}</span></div>
+    ${viewSeg('sauce', mode, [['door', 'Fridge door', 'jar'], ['list', 'List', 'checks']])}
+    ${jumpChips(fams.map(([k, n, list]) => [k, n, list.length]))}
+    ${fams.map(([k, n, list]) => mode === 'door' ? `<div class="sec shelfsec" id="pz-${k}"><div class="sec-title">${esc(n)}<span class="act">${list.length}</span></div>
       ${Array.from({ length: Math.ceil(list.length / 5) }, (_, i) => binHTML(list.slice(i * 5, i * 5 + 5))).join('')}
-      <div class="slist">${list.map((s) => `<a href="#/sauce/${s.id}">${esc(s.name)}</a>`).join('')}</div></div>`).join('')}</div>`, 'sauces');
-  bindShelves($('#view'));
+      <div class="slist">${list.map((s) => `<a href="#/sauce/${s.id}">${esc(s.name)}</a>`).join('')}</div></div>`
+      : `<div class="pgroup" id="pz-${k}"><div class="gh">${esc(n)}<span>${list.length}</span></div>${list.map((s) => `<a class="sprow" href="#/sauce/${s.id}"><img class="sr-btl" src="${SHELF}bottle-${s.id}.webp" alt="" decoding="async" loading="lazy"><span><b>${esc(s.name)}</b><small>${s.used.length ? 'In ' + s.used.length + ' recipe' + (s.used.length === 1 ? '' : 's') : esc(s.makes || '')}${s.keeps && s.keeps.fridge ? ' · keeps ' + esc(s.keeps.fridge) : ''}</small></span>${svg('chevR')}</a>`).join('')}</div>`).join('')}</div>`, 'sauces');
+  bindShelves($('#view')); bindViewBits(viewSauces);
 }
 function viewSauce(id) {
   const s = sauceById(id);
@@ -8563,7 +8592,7 @@ function pantrySetLevel(x, l) {
   setLevel(x.key, x.name, x.cat, l);
   let added = false;
   if (levelOf(x.key) === 'out' && state.settings.autoRestock !== false && !onList(x.key)) { addGrocery(x.name, x.cat, x.key, 'Restock'); save(); added = true; }
-  if (/^#\/pantry/.test(location.hash)) viewPantry();
+  if (/^#\/pantry/.test(location.hash)) viewPantry(); else if (location.hash === '#/spices') viewSpices();
   if (added) toast(`${x.name} is out — added to the grocery list`, 'Undo', () => { Object.values(state.grocery).forEach((g) => { if (g.key === x.key && !g.checked && g.from === 'Restock') delete state.grocery[g.id]; }); save(); if (/^#\/pantry/.test(location.hash)) viewPantry(); });
 }
 // #70: what's closest to its date, in a little basket, each with a dinner that uses it
@@ -8582,14 +8611,50 @@ function eatFirstHTML(cat) {
 const PA_ZONE = { produce: 'fridge', meat: 'fridge', dairy: 'fridge', frozen: 'freezer', spices: 'rack' };
 const PA_PREV = new Map(); // key -> level at the last render, so a changed level can cross-fade to its new art
 const paGroups = (list) => window.PantryArt.GROUPS.map(([g, label]) => [g, label, list.filter((x) => window.PantryArt.group(x.name, x.cat) === g).sort((a, b) => a.name.localeCompare(b.name))]).filter((x) => x[2].length);
+// one drawn item on a shelf; when its level changed since the last render the old art fades out under the new
+function paTile(x, attr = `data-pk="${x.key}"`, lvl, none = 'Not set') {
+  const A = window.PantryArt; const l = lvl === undefined ? levelOf(x.key) : lvl; const prev = PA_PREV.get(x.key); PA_PREV.set(x.key, l);
+  const lw = l ? (LEVELS.find((v) => v[0] === l) || [])[2] : none;
+  const art = !reducedMotion() && prev !== undefined && prev !== l ? A.svg(x.name, x.cat, prev || 'have', 'pa-old') + A.svg(x.name, x.cat, l || 'have', 'pa-new') : A.svg(x.name, x.cat, l || 'have');
+  return `<button class="pa-tile lv-${l || 'none'}" ${attr} aria-label="${esc(x.name)}: ${esc(lw)}"><i class="pa-art">${art}</i><b>${esc(x.name)}</b><small>${esc(lw)}</small></button>`;
+}
+// 2.3: remembered view choices (their own key, so ourkitchen.v1 is never touched by a toggle)
+const VIEWS_KEY = 'ourkitchen.views';
+const viewPref = (k, d) => { try { return (JSON.parse(localStorage.getItem(VIEWS_KEY) || '{}') || {})[k] || d; } catch (e) { return d; } };
+const setViewPref = (k, v) => { try { const o = JSON.parse(localStorage.getItem(VIEWS_KEY) || '{}') || {}; o[k] = v; localStorage.setItem(VIEWS_KEY, JSON.stringify(o)); } catch (e) {} };
+const viewSeg = (k, cur, opts) => `<div class="seg pvseg" role="group" aria-label="View">${opts.map(([v, label, ic]) => `<button data-vw="${k}:${v}" aria-pressed="${cur === v}" class="${cur === v ? 'on' : ''}">${svg(ic)}${label}</button>`).join('')}</div>`;
+const jumpChips = (groups) => `<div class="pjump" role="navigation" aria-label="Jump to a shelf">${groups.map(([g, label, n, of]) => `<button class="chip" data-pj="${g}">${esc(label)}<span>${of == null ? n : n + '/' + of}</span></button>`).join('')}</div>`;
+function bindViewBits(redraw) {
+  $$('[data-vw]').forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.vw.split(':'); setViewPref(k, v); redraw(); }));
+  $$('[data-pj]').forEach((b) => (b.onclick = () => { const z = $('#pz-' + b.dataset.pj); if (z) z.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); }));
+}
+// 2.3: the full spice rack — every spice from our recipes and every blend, on wooden rack rows by kind
+const SPICE_KINDS = [['basics', 'Everyday basics', /^(salt|black pepper|garlic powder|onion powder|sesame seeds)$/i], ['herbs', 'Dried herbs', /dried|bay leaves|italian/i], ['warm', 'Warm & sweet', /cinnamon|nutmeg|cloves|allspice|ginger/i], ['smoky', 'Smoky & savoury', /paprika|chili|cumin|coriander|taco|turmeric|garam|curry|cayenne/i]];
+function viewSpices() {
+  setTop({ title: 'SPICE RACK', back: '#/' });
+  const cat = pantryCatalog(); const mode = viewPref('spice', 'rack');
+  const spices = Object.values(cat).filter((x) => window.PantryArt.group(x.name, x.cat) === 'spices');
+  const kinds = SPICE_KINDS.map(([k, label]) => [k, label, spices.filter((x) => (SPICE_KINDS.find((q) => q[2].test(x.name)) || SPICE_KINDS[0])[0] === k).sort((a, b) => a.name.localeCompare(b.name))]);
+  const blends = blendJarsAll().map((r) => ({ key: jarKey(r.title), name: r.title, cat: 'spices', id: r.id }));
+  const all = [...kinds, ['blends', 'Blends', blends]].filter((g) => g[2].length);
+  const lvOf = (x, g) => (g === 'blends' ? jarLevelOf(x.name) : levelOf(x.key));
+  const inStock = (g, its) => its.filter((x) => ['lots', 'have', 'low'].includes(lvOf(x, g))).length;
+  const attr = (x, g) => (g === 'blends' ? `data-blend="${x.id}"` : `data-pk="${x.key}"`);
+  const row = (x, g) => { const l = lvOf(x, g); return `<button class="sprow" ${attr(x, g)}><i class="sp-ic">${window.PantryArt.svg(x.name, 'spices', l || 'have')}</i><span><b>${esc(x.name)}</b><small>${l ? esc((LEVELS.find((v) => v[0] === l) || [])[2]) : g === 'blends' ? 'Our recipe · tap for the mix' : 'Not set'}</small></span>${svg('chevR')}</button>`; };
+  render(`<div class="wrap"><div class="kicker">Dried, ground &amp; blended<span class="rule"></span></div><h1 class="h1">Spice Rack</h1>
+    <p class="lead hand">Every spice in our recipes and every blend we mix, on one rack.</p>
+    ${viewSeg('spice', mode, [['rack', 'Spice rack', 'jar'], ['list', 'List', 'checks']])}
+    ${jumpChips(all.map(([g, label, its]) => [g, label, inStock(g, its), its.length]))}
+    ${all.map(([g, label, its]) => mode === 'rack'
+      ? `<section class="pzone pz2 z-rack sprack" id="pz-${g}"><div class="pz-k">${esc(label)}<span>${inStock(g, its)} of ${its.length} in stock</span></div><div class="pa-shelf">${its.map((x) => paTile(x, attr(x, g), lvOf(x, g), g === 'blends' ? 'Our recipe' : 'Not set')).join('')}</div></section>`
+      : `<div class="pgroup" id="pz-${g}"><div class="gh">${esc(label)}<span>${inStock(g, its)}/${its.length}</span></div>${its.map((x) => row(x, g)).join('')}</div>`).join('')}
+    <div class="shelflinks" style="margin-top:16px"><a href="#/wheel">The spice wheel ›</a><a href="#/c/spice-blends">Blend recipes ›</a></div></div>`, 'spices');
+  bindViewBits(viewSpices);
+  $$('[data-pk]', $('#view')).forEach((b) => (b.onclick = () => openPantryItem(cat[b.dataset.pk])));
+  $$('[data-blend]', $('#view')).forEach((b) => (b.onclick = () => openBlendCard(b.dataset.blend)));
+}
 function pantryShelvesHTML(shown) {
-  const A = window.PantryArt; const anim = !reducedMotion();
-  const tok = (x) => {
-    const l = levelOf(x.key); const prev = PA_PREV.get(x.key); PA_PREV.set(x.key, l);
-    const lw = l ? (LEVELS.find((v) => v[0] === l) || [])[2] : 'Not set';
-    const art = anim && prev !== undefined && prev !== l ? A.svg(x.name, x.cat, prev || 'have', 'pa-old') + A.svg(x.name, x.cat, l || 'have', 'pa-new') : A.svg(x.name, x.cat, l || 'have');
-    return `<button class="pa-tile lv-${l || 'none'}" data-pk="${x.key}" aria-label="${esc(x.name)}: ${esc(lw)}"><i class="pa-art">${art}</i><b>${esc(x.name)}</b><small>${esc(lw)}</small></button>`;
-  };
+  const A = window.PantryArt; const tok = (x) => paTile(x);
   const frz = Object.values(state.freezer); const portions = frz.reduce((a, x) => a + x.portions, 0);
   const groups = paGroups(shown);
   if (!groups.length) return `<div class="empty" data-art="shelf" style="margin-top:14px">${ui.pantryFilter === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : ui.pantryFilter === 'unset' ? 'Every item has a stock level.' : 'Nothing here yet.'}</div>`;
