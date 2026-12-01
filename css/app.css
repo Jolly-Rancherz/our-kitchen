@@ -3065,3 +3065,9 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .placehits .ph-k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#6b6378);margin-right:2px}
 .placehits .chip{color:var(--ink);text-decoration:none;gap:4px}
 .placehits .chip svg{width:14px;height:14px}
+
+/* 2.4 fix: All spices / All sauces links */
+.shelfnav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.shelfnav .chip{color:var(--ink);text-decoration:none;gap:6px}
+.shelfnav .chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.shelfnav .chip span{opacity:.6}

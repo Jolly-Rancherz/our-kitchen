@@ -782,7 +782,7 @@ const QPAD_IDEAS = [['chicken + rice', 'q'], ['Under 30 min', 'time:under-30'], 
 const PLACES = [
   ['Pantry', '#/pantry', 'pantry stock cupboard fridge shelves ingredients have running low out'], ['Grocery list', '#/grocery', 'grocery shopping list store buy'],
   ['Scan a receipt', '#/scan', 'scan receipt'], ['Budget', '#/budget', 'budget spend spending money cost'], ['Meal planner', '#/planner', 'planner plan week meal plan'],
-  ['Spice rack', '#/spices', 'spice spices rack herbs seasoning blend blends'], ['Sauce shelf', '#/sauces', 'sauce sauces gravy dip dips dressing fridge door'],
+  ['All spices', '#/spices', 'spice spices rack herbs seasoning blend blends all'], ['All sauces', '#/sauces', 'sauce sauces shelf gravy dip dips dressing fridge door all'],
   ['Spice wheel', '#/wheel', 'wheel spin random decide pick for us'], ['Freezer', '#/freezer', 'freezer frozen portions thaw'],
   ['Our calendar', '#/calendar', 'calendar dinners month'], ['Our story', '#/story', 'story photos memories'], ['Us', '#/us', 'us together anniversary dessert jar taste test dishes coin'],
   ['Dinner passport', '#/passport', 'passport countries cuisines stamps'], ['Places we love', '#/places', 'places restaurants eat out'], ['Date-in menu', '#/menu', 'date night menu courses'],
@@ -1433,7 +1433,7 @@ function viewPantry() {
   render(`<div class="wrap">
     <div class="kicker">What we have<span class="rule"></span></div>
     <h1 class="h1" style="margin-top:6px">Pantry</h1>
-    <p class="lead hand">Every ingredient in our recipes — no cupboard digging.</p>
+    <p class="lead hand">Every ingredient in our recipes — no cupboard digging.</p>${shelfNavHTML()}
     <div class="pantrylinks"><a class="chip" href="#/freezer">${svg('snow')}Freezer${Object.keys(state.freezer).length ? ' · ' + Object.values(state.freezer).reduce((a, x) => a + x.portions, 0) : ''}</a><button class="chip" id="scanP">${svg('camera')}Scan receipt</button>${(() => { const n = Object.values(state.pantry).filter((p) => { const d = useByDays(p); return d != null && d <= 2; }).length; return n ? `<span class="ub warn">${n} to use soon</span>` : ''; })()}</div>
     ${eatFirstHTML(cat)}
     <div class="seg pvseg" role="group" aria-label="Pantry view"><button data-pv="shelves" aria-pressed="${pview === 'shelves'}" class="${pview === 'shelves' ? 'on' : ''}">${svg('pantry')}Shelves</button><button data-pv="list" aria-pressed="${pview === 'list'}" class="${pview === 'list' ? 'on' : ''}">${svg('checks')}List</button></div>
@@ -3951,6 +3951,7 @@ function viewHome(partial) {
         <div class="btnrow"><button class="btn ghost" id="pickNo">${svg('thumbDown')}Not tonight</button><button class="btn gold" id="pickYes">${svg('thumbUp')}Let's make it</button></div></div>` : ''}
       <div class="quick"><button class="qt" id="randBtn">${svg('dice')}<span>Spin the wheel</span></button><button class="qt" id="canMake">${svg('pantry')}<span>What can we make?</span></button><button class="qt" id="ideasBtn">${svg('star')}<span>More ideas</span></button></div>
       ${lay.order.filter((k) => !lay.hide.has(k)).map((k) => secs[k]).join('')}
+      ${lay.hide.has('spices') || !secs.spices ? `<div class="sec">${shelfNavHTML()}</div>` : ''}
       <div class="arrange"><button class="linkbtn" id="arrangeBtn">${svg('grip')}Arrange Home</button></div>`;
   }
   const fc = filterCount();
@@ -6474,6 +6475,10 @@ const UPDATES = /* UPDATES:BEGIN */ [
   [
    "Drawings put right",
    "Salmon fillets are fillets on a tray, grated parmesan is a green shaker, and the last couple of eggs are easy to spot in the carton."
+  ],
+  [
+   "All spices, all sauces — always one tap away",
+   "All spices and All sauces sit right under the Spice rack & sauces title on Home, at the top of the Pantry, in the pull-down drawer, on the Kitchen Library shelf and in search. If the Home section is hidden in Arrange Home, the two links still show on Home."
   ]
  ]
 },
@@ -7942,12 +7947,15 @@ function bottleBtn(s, i) {
 }
 function binHTML(list) { return `<div class="bin"><img class="bk" src="${SHELF}bin-back.webp" alt="" decoding="async">${list.map(bottleBtn).join('')}<img class="bk front" src="${SHELF}bin-front.webp" alt="" decoding="async"></div>`; }
 // round 2 #1: one spot for the real wooden spice rack and the fridge-door sauces (Spice Blends is no longer also a Categories tile)
+// 2.4 fix: one pair of links to ALL spices and ALL sauces, used wherever they belong (Home, Pantry, a fallback when the
+// Home section is hidden in Arrange Home). Display only — nothing saved changes.
+const shelfNavHTML = () => `<nav class="shelfnav" aria-label="Spices and sauces"><a class="chip" href="#/spices">${svg('jar')}All spices<span>›</span></a><a class="chip" href="#/sauces">${svg('jar')}All sauces<span>›</span></a></nav>`;
 function spiceSauceHTML() {
   const jars = blendJars(); const list = SAUCES ? HOME_SAUCES.map(sauceById).filter(Boolean) : []; const som = SAUCES ? sauceOfMonth() : null;
   if (!jars.length && !list.length) return '';
-  return `<div class="sec shelfsec" id="spiceSec"><div class="sec-title">Spice rack &amp; sauces</div>
+  return `<div class="sec shelfsec" id="spiceSec"><div class="sec-title">Spice rack &amp; sauces</div>${shelfNavHTML()}
     ${jars.length ? `<div class="rack"><img class="rk" src="${SHELF}rack-back.webp" alt="" decoding="async">${jars.map(jarBtn).join('')}<img class="rk front" src="${SHELF}rack-front.webp" alt="" decoding="async"></div>` : ''}${list.length ? binHTML(list) : ''}
-    <div class="shelflinks">${jars.length ? `<a href="#/spices">The whole spice rack ›</a><a href="#/wheel">The spice wheel ›</a>` : ''}${SAUCES ? `<a href="#/sauces">${SAUCES.sauces.length} sauces ›</a>` : ''}${som ? `<a href="#/sauce/${som.id}">Sauce of the month: ${esc(som.name)} ›</a>` : ''}</div></div>`;
+    <div class="shelflinks">${jars.length ? `<a href="#/c/spice-blends">${blendJarsAll().length} blend recipes ›</a><a href="#/wheel">The spice wheel ›</a>` : ''}${som ? `<a href="#/sauce/${som.id}">Sauce of the month: ${esc(som.name)} ›</a>` : ''}</div></div>`;
 }
 // #45: tip the jar or bottle and pop its lid, then open the card (straight away in Calm mode / Reduce Motion)
 function popThen(btn, fn) {
@@ -8234,7 +8242,7 @@ function needNow(v, rh) {
 // 2.0 #17: hold a tab for its shortcuts (power moves without clutter); a normal tap still just opens the tab
 const TAB_SHORTCUTS = {
   recipes: [['Spin for dinner', 'dice', '#/', () => openRandom()], ['Search', 'search', '#/', () => { const q = $('#q'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }], ['Kitchen Library', 'book', '#/library'], ['Lost & found', 'clock', '#/found']],
-  pantry: [['What can we make?', 'pot', '#/pantry', () => openCanMake()], ['Our staples', 'jar', '#/pantry', () => openStaples()], ['Freezer', 'snow', '#/freezer']],
+  pantry: [['All spices', 'jar', '#/spices'], ['All sauces', 'jar', '#/sauces'], ['What can we make?', 'pot', '#/pantry', () => openCanMake()], ['Our staples', 'jar', '#/pantry', () => openStaples()], ['Freezer', 'snow', '#/freezer']],
   grocery: [['Scan a receipt', 'camera', '#/grocery', () => openScan()], ['Plan the week', 'calendar', '#/grocery', () => openWeekPlan()], ['The planner', 'calendar', '#/planner'], ['Price list', 'tag', '#/grocery', () => openPriceList()]],
   budget: [['Price list', 'tag', '#/budget', () => openPriceList()], ['Scan a receipt', 'camera', '#/grocery', () => openScan()]],
   us: [['Our story', 'heart', '#/story'], ['Calendar', 'calendar', '#/calendar'], ['Our year', 'star', '#/year'], ['Places we love', 'pin', '#/places']],
@@ -8696,7 +8704,7 @@ function viewSpices() {
     ${all.map(([g, label, its]) => mode === 'rack'
       ? `<section class="pzone pz2 z-rack sprack" id="pz-${g}"><div class="pz-k">${esc(label)}<span>${inStock(g, its)} of ${its.length} in stock</span></div><div class="pa-shelf">${its.map((x) => paTile(x, attr(x, g), lvOf(x, g), g === 'blends' ? 'Our recipe' : 'Not set')).join('')}</div></section>`
       : `<div class="pgroup" id="pz-${g}"><div class="gh">${esc(label)}<span>${inStock(g, its)}/${its.length}</span></div>${its.map((x) => row(x, g)).join('')}</div>`).join('')}
-    <div class="shelflinks" style="margin-top:16px"><a href="#/wheel">The spice wheel ›</a><a href="#/c/spice-blends">Blend recipes ›</a></div></div>`, 'spices');
+    <div class="shelflinks" style="margin-top:16px"><a href="#/wheel">The spice wheel ›</a><a href="#/c/spice-blends">Blend recipes ›</a><a href="#/sauces">All sauces ›</a></div></div>`, 'spices');
   bindViewBits(viewSpices);
   $$('[data-pk]', $('#view')).forEach((b) => (b.onclick = () => openPantryItem(cat[b.dataset.pk])));
   $$('[data-blend]', $('#view')).forEach((b) => (b.onclick = () => openBlendCard(b.dataset.blend)));
@@ -8846,7 +8854,7 @@ function openArrange() {
 }
 // #14: pull down on the header (or tap its little grip) for every tucked-away spot, as small drawn cards
 function drawerItems() {
-  return [['#/library', 'book', 'Kitchen Library'], ['#/found', 'clock', 'Lost & found'], ['#/box', 'book', 'Family recipe box'], ['#/planner', 'calendar', 'The planner'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
+  return [['#/spices', 'jar', 'All spices'], ['#/sauces', 'jar', 'All sauces'], ['#/library', 'book', 'Kitchen Library'], ['#/found', 'clock', 'Lost & found'], ['#/box', 'book', 'Family recipe box'], ['#/planner', 'calendar', 'The planner'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
     ['#/scan', 'camera', 'Scan a receipt'], ['#/add', 'plus', 'Add a recipe'], ...(holidayRecipes().length ? [['#/holidays', 'calendar', 'Holiday recipes']] : []), ['#/settings', 'gear', 'Settings']];
 }
 function openDrawer() {
@@ -8875,7 +8883,7 @@ function viewLibrary() {
   setTop({ title: 'KITCHEN LIBRARY', back: '#/' });
   const nb = visibleRecipes().filter((r) => r.category === 'spice-blends').length;
   const books = [
-    ['#/c/spice-blends', 'Spices', `${nb} blends`, 'b1', '<img src="assets/shelf/jar-03.webp" alt="" class="lb-jar"><img src="assets/shelf/jarcap-03.webp" alt="" class="lb-jar">'],
+    ['#/spices', 'Spices', `Every spice + ${nb} blends`, 'b1', '<img src="assets/shelf/jar-03.webp" alt="" class="lb-jar"><img src="assets/shelf/jarcap-03.webp" alt="" class="lb-jar">'],
     ['#/sauces', 'Sauces', `${SAUCES ? SAUCES.sauces.length : 33} sauces & dips`, 'b2', '<img src="assets/shelf/bottle-ranch.webp" alt="" class="lb-btl"><img src="assets/shelf/cap-ranch.webp" alt="" class="lb-btl">'],
     ['#/guide/temps', 'Safe temps', 'Done, every time', 'b3', svg('thermo')],
     ['#/guide/thaw', 'Thawing', 'Fridge, water, microwave', 'b4', svg('thaw')],
