@@ -3020,3 +3020,41 @@ html[data-theme="dark"] .steps .stepnum,html[data-theme="dark"] .steps li:nth-ch
 .wrap > :is(.kicker:first-child,.xm-band + .kicker) + .lead{text-align:center;margin-top:10px}
 .wrap > :is(.kicker:first-child,.xm-band + .kicker) + .lead::after{content:"";display:block;width:132px;height:10px;margin:14px auto 2px;
   background:linear-gradient(var(--rule),var(--rule)) left center/56px 1px no-repeat,linear-gradient(var(--rule),var(--rule)) right center/56px 1px no-repeat,var(--dia) center/10px 10px no-repeat}
+/* ================================================================ 2.3 — the pantry, drawn
+   Every item on its shelf (js/pantry-art.js). Planks run under each row; the art cross-fades when a level changes. */
+.pvseg button{display:flex;align-items:center;justify-content:center;gap:7px}
+.pvseg button svg{width:17px;height:17px;flex:none}
+.pjump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:2px 16px 4px;scroll-snap-type:x proximity}
+.pjump::-webkit-scrollbar{display:none}
+.pjump .chip{flex:none;scroll-snap-align:start;gap:6px}
+.pjump .chip span{font-size:.72em;opacity:.72;font-variant-numeric:tabular-nums}
+.pz2{content-visibility:auto;contain-intrinsic-size:auto 460px;scroll-margin-top:72px;padding:10px 8px 6px}
+.pz2 .pz-k{justify-content:space-between;padding:0 4px 2px}
+.pa-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));column-gap:0;row-gap:8px}
+.pa-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:0 3px 2px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pa-tile::before{content:"";position:absolute;left:0;right:0;top:62px;height:7px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 40%),var(--plank,#6E4428);box-shadow:0 3px 4px -2px rgba(20,12,24,.45)}
+.z-fridge .pa-tile::before,.z-freezer .pa-tile::before{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.2) 50%,rgba(120,150,180,.35));box-shadow:0 2px 3px -1px rgba(60,80,110,.35)}
+.pa-art{position:relative;display:block;width:100%;max-width:84px;height:64px;z-index:1;transition:transform .18s ease}
+.pa-tile:active .pa-art{transform:translateY(-2px) scale(1.04)}
+.pa-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pa-tile b{margin-top:9px;font-size:.66rem;font-weight:650;line-height:1.12;text-align:center;overflow-wrap:anywhere;max-width:100%}
+.pa-tile small{font-size:.58rem;font-weight:600;letter-spacing:.04em;opacity:.7;text-align:center}
+.pa-tile.lv-low small{color:#9A3A1E;opacity:1}.pa-tile.lv-out small{color:#7A1F2E;opacity:1}
+.pa-tile.lv-out .pa-art{color:rgba(43,36,51,.55)}
+.pa-tile.lv-none .pa-art{opacity:.72;filter:saturate(.6)}
+.pa-old{animation:paOut .42s ease forwards}
+.pa-new{animation:paIn .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes paOut{to{opacity:0;transform:translateY(-3px) scale(.96)}}
+@keyframes paIn{from{opacity:0;transform:translateY(5px) scale(.94)}}
+html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
+@media (prefers-reduced-motion:reduce){.pa-old{display:none}.pa-new{animation:none}}
+/* 2.3 spice rack + sauce list rows */
+.sprack{background:linear-gradient(180deg,#B88A5A,#97683C);color:#2B1D12}
+.sprack .pa-shelf{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.sprow{display:flex;align-items:center;gap:12px;width:100%;padding:8px 2px;border:0;border-bottom:1px solid var(--rule-soft,rgba(201,162,74,.25));background:none;color:inherit;font:inherit;text-align:left;text-decoration:none}
+.sprow > span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sprow b{font-weight:650;font-size:.92rem;overflow-wrap:anywhere}
+.sprow small{font-size:.74rem;opacity:.72}
+.sprow > svg{width:16px;height:16px;flex:none;opacity:.55;fill:none;stroke:currentColor;stroke-width:2}
+.sp-ic{flex:none;width:40px;height:36px;display:block}.sp-ic svg{width:100%;height:100%}
+.sr-btl{flex:none;width:30px;height:44px;object-fit:contain}
