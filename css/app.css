@@ -3065,3 +3065,16 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .placehits .ph-k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#6b6378);margin-right:2px}
 .placehits .chip{color:var(--ink);text-decoration:none;gap:4px}
 .placehits .chip svg{width:14px;height:14px}
+.pjt{scroll-margin-top:72px}
+.setjump{margin-bottom:6px}
+.gdone{opacity:.85}
+.gdone>summary{list-style:none;cursor:pointer}
+.gdone>summary::-webkit-details-marker{display:none}
+.gdone>summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 4px 3px 8px;transition:transform .2s}
+.gdone[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.calm .gdone>summary::after{transition:none}
+.chalk .ch-n{display:block;font-size:.62em;letter-spacing:.08em;opacity:.7;margin-top:2px}
+.chalk li.ch-wk{display:block;padding:8px 0 2px;border:0;font-family:inherit;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#C9A24A}
+.gdone>summary{align-items:center}
+.gdone>summary>svg{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.gdone>summary>b{flex:1;text-align:center;font-weight:inherit}

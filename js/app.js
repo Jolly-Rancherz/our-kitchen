@@ -1173,6 +1173,7 @@ async function viewRecipe(id) {
   setInk(s.category); runningHead(c.name, r.title); // 2.0 #42, #37
 
   $$('[data-ssw]').forEach((b) => (b.onclick = () => openSauceSwap(id, b.dataset.ssw)));
+  recipeJump();
   $('#remixBtn') && ($('#remixBtn').onclick = () => openRemix(r));
   if ($('#jarBtn')) $('#jarBtn').onclick = () => openJarLabel(r.title, r.keeps, 'spices');
   $('#favBtn').onclick = (e) => { toggleFav(id, e.currentTarget); e.currentTarget.classList.toggle('on', !!state.favourites[id]); };
@@ -1659,7 +1660,7 @@ function viewHoliday() {
 }
 // all the holidays, all year: the quiet row at the foot of Home opens this (not a book chapter, no Home tile)
 function viewHolidays() {
-  setTop({ title: 'HOLIDAYS' });
+  setTop({ title: 'HOLIDAYS', back: '#/' });
   const items = holidayRecipes();
   render(`<div class="wrap hols"><div class="kicker">${svg('star')}Holiday recipes<span class="rule"></span></div>
     <h1 class="h1" style="margin-top:6px">Holidays</h1>
@@ -1779,6 +1780,18 @@ function editEntry(c) {
 }
 
 // ---------------------------------------------------------------- views: settings
+// 2.4: one jump row for long pages (Settings groups, recipe sections): chips built from the sections on the page,
+// so they never drift from it; tapping one glides there (instant in Calm mode)
+function pageJump(after, secs, pre, label) {
+  if (!after || secs.length < 3) return;
+  const title = (g) => (($('.sec-title', g) || {}).firstChild || {}).textContent || '';
+  secs.forEach((g, i) => { g.id = 'pz-' + pre + i; g.classList.add('pjt'); });
+  after.insertAdjacentHTML('afterend', `<nav class="pjump ${pre}jump" aria-label="${label}">${secs.map((g, i) => `<button class="chip" data-pj="${pre}${i}">${esc(title(g).trim())}</button>`).join('')}</nav>`);
+  $$(`[data-pj^="${pre}"]`).forEach((b) => (b.onclick = () => { const z = $('#pz-' + b.dataset.pj); if (z) z.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); }));
+}
+const settingsJump = () => pageJump($('#view .h1'), $$('#view .setgroup').filter((g) => $('.sec-title', g)), 'set', 'Jump to a setting');
+const RJ = ['Ingredients', 'Method', 'Fix it', 'Good to know', 'Our notes'];
+const recipeJump = () => pageJump($('#view .stats'), $$('#view .sec').filter((g) => { const t = $('.sec-title', g); return t && t.parentNode === g && RJ.includes(((t.firstChild || {}).textContent || '').trim()); }), 'rj', 'Jump to a section');
 function viewSettings() {
   setTop({ title: 'SETTINGS', back: '#/' });
   const st = state.settings;
@@ -1858,6 +1871,7 @@ function viewSettings() {
   $$('#tempSeg button').forEach((b) => (b.onclick = () => { st.temp = b.dataset.tp; save(); viewSettings(); }));
   $('#seePrices') && ($('#seePrices').onclick = openPriceList);
   $('#clrPrices') && ($('#clrPrices').onclick = () => withUndo('Receipt prices forgotten', () => { state.prices = {}; }, viewSettings));
+  settingsJump();
   $('#showWN').onclick = openWhatsNew;
   bindSettingsExtras();
   $$('#meSeg button').forEach((b) => (b.onclick = () => { state.profile.me = b.dataset.me; save(); viewSettings(); }));
@@ -4379,11 +4393,11 @@ function viewGrocery() {
     <div class="addrow"><input id="gNew" placeholder="Add an item…" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="gAdd" aria-label="Add">${svg('plus')}</button>
       <select id="gCat" aria-label="Aisle"><option value="">Aisle: auto</option>${AISLES.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></div>
     ${items.length ? `<p class="small muted swhint">${ui.instore ? 'Tap to tick · hold for recipes and price' : `Swipe → to tick · ← to delete · hold for recipes and price${gd ? ' · tap the hat to say who grabs it' : ''}`}</p>` : ''}
-    ${items.length ? `<div class="notepad">${AISLES.map(([ak, an]) => {
-      const rows = shown.filter((g) => aisleOf(g) === ak).sort((a, b) => a.checked - b.checked || a.name.localeCompare(b.name));
+    ${items.length ? `<div class="notepad">${(AISLES.map(([ak, an]) => {
+      const rows = shown.filter((g) => !g.checked && aisleOf(g) === ak).sort((a, b) => a.name.localeCompare(b.name));
       if (!rows.length) return '';
-      return `<div class="pgroup"><div class="gh">${aisleIc(ak)}${esc(an)}<span>${rows.filter((g) => !g.checked).length} left</span></div><ul class="checklist glist">${rows.map((g) => grocRow(g, gd)).join('')}</ul></div>`;
-    }).join('') || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>'}</div>` : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
+      return `<div class="pgroup"><div class="gh">${aisleIc(ak)}${esc(an)}<span>${rows.length} left</span></div><ul class="checklist glist">${rows.map((g) => grocRow(g, gd)).join('')}</ul></div>`;
+    }).join('') + (() => { const ck = shown.filter((g) => g.checked).sort((a, b) => (b.checkedAt || 0) - (a.checkedAt || 0)); return ck.length ? `<details class="pgroup gdone"><summary class="gh">${svg('checks')}<b>In the cart</b><span>${ck.length}</span></summary><ul class="checklist glist">${ck.map((g) => grocRow(g, gd)).join('')}</ul></details>` : ''; })()) || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>'}</div>` : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
     ${items.length ? `<div class="gsummary"><span>${done} checked</span><span style="display:flex;gap:8px"><button class="btn sm ghost" id="gClear" ${done ? '' : 'disabled style="opacity:.4"'}>Clear checked</button><button class="btn sm ghost" id="gAll">Clear all</button></span></div>
     <p class="small muted" style="margin-top:10px">Checking something off marks it “Have it” in the Pantry. Sorted by aisle.</p>` : ''}
     ${ui.instore ? forgotCard() : dueCard()}${lowJarsCard()}
@@ -6474,6 +6488,22 @@ const UPDATES = /* UPDATES:BEGIN */ [
   [
    "Drawings put right",
    "Salmon fillets are fillets on a tray, grated parmesan is a green shaker, and the last couple of eggs are easy to spot in the carton."
+  ],
+  [
+   "Jump straight to it",
+   "Long pages open with a row of jump chips: every Settings group, and on a recipe Ingredients, Method, Fix it, Good to know and Our notes."
+  ],
+  [
+   "A tidier grocery list",
+   "Ticked items leave their aisle and gather in one folded In the cart group at the bottom, newest first, so the aisles only show what's left."
+  ],
+  [
+   "The week at a glance",
+   "The planner chalkboard shows the date beside each day, how many nights are planned, and where next week starts."
+  ],
+  [
+   "Turkey gravy in three steps",
+   "On the Christmas herb-butter turkey, the long gravy step is now three short ones: strain the juices, cook the flour, simmer the gravy. Same words, same amounts."
   ]
  ]
 },
@@ -8518,9 +8548,10 @@ function holidayDateFor(name) {
 }
 function chalkHTML() {
   const days = Array.from({ length: 7 }, (_, i) => isoPlus(i));
-  return `<div class="chalk"><div class="ch-in"><div class="ch-h">This week's menu</div><ul>${days.map((iso, i) => {
+  const planned = days.filter((iso) => plannedFor(iso) && summary(plannedFor(iso))).length;
+  return `<div class="chalk"><div class="ch-in"><div class="ch-h">This week's menu<small class="ch-n">${planned} of 7 planned</small></div><ul>${days.map((iso, i) => {
     const pid = plannedFor(iso); const r = pid && summary(pid); const d = dateOf(iso);
-    return `<li><span class="ch-d">${i === 0 ? 'Tonight' : esc(d.toLocaleDateString('en-CA', { weekday: 'short' }))}</span>${r ? `<a href="#/r/${r.id}">${esc(r.title)}</a>` : '<span class="ch-e">—</span>'}</li>`; }).join('')}</ul>
+    return `${i > 0 && d.getDay() === 1 ? '<li class="ch-wk">Next week</li>' : ''}<li><span class="ch-d">${i === 0 ? 'Tonight' : esc(d.toLocaleDateString('en-CA', { weekday: 'short' })) + ' ' + d.getDate()}</span>${r ? `<a href="#/r/${r.id}">${esc(r.title)}</a>` : '<span class="ch-e">—</span>'}</li>`; }).join('')}</ul>
     <div class="ch-f">♥ Corey &amp; Faith</div></div></div>`;
 }
 async function countdownSteps(hm) {
