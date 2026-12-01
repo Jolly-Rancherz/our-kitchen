@@ -778,6 +778,25 @@ const NEW_STAMP = '<span class="newstamp" aria-label="New in the book"><i>NEW</i
 // 2.0 #20: search opens like a lined notepad page: our recent searches in the note hand, plus a few ideas.
 // state.recentQ (added key) keeps the last 6 searches that found something.
 const QPAD_IDEAS = [['chicken + rice', 'q'], ['Under 30 min', 'time:under-30'], ['potatoes', 'q'], ['One pan', 'method:one-pan'], ['pasta + cheese', 'q'], ['Date night', 'occasion:date-night']];
+// 2.4: every page in one list, so search can jump to it ("freezer", "budget", "dark mode"…). No new buttons anywhere else.
+const PLACES = [
+  ['Pantry', '#/pantry', 'pantry stock cupboard fridge shelves ingredients have running low out'], ['Grocery list', '#/grocery', 'grocery shopping list store buy'],
+  ['Scan a receipt', '#/scan', 'scan receipt'], ['Budget', '#/budget', 'budget spend spending money cost'], ['Meal planner', '#/planner', 'planner plan week meal plan'],
+  ['Spice rack', '#/spices', 'spice spices rack herbs seasoning blend blends'], ['Sauce shelf', '#/sauces', 'sauce sauces gravy dip dips dressing fridge door'],
+  ['Spice wheel', '#/wheel', 'wheel spin random decide pick for us'], ['Freezer', '#/freezer', 'freezer frozen portions thaw'],
+  ['Our calendar', '#/calendar', 'calendar dinners month'], ['Our story', '#/story', 'story photos memories'], ['Us', '#/us', 'us together anniversary dessert jar taste test dishes coin'],
+  ['Dinner passport', '#/passport', 'passport countries cuisines stamps'], ['Places we love', '#/places', 'places restaurants eat out'], ['Date-in menu', '#/menu', 'date night menu courses'],
+  ['Wish list', '#/wish', 'wish list want to try'], ['Family recipe box', '#/box', 'family recipe box cards'], ['Kitchen library', '#/library', 'library books cookbooks'],
+  ['Kitchen guide', '#/guide', 'guide how to tips techniques'], ['Lost & found', '#/found', 'lost found hidden restore'], ['Year in review', '#/year', 'year review recap'],
+  ['Christmas', '#/christmas', 'christmas holiday cookies'], ['Holidays', '#/holidays', 'holidays easter thanksgiving'], ['Summer', '#/summer', 'summer bbq grill'],
+  ['Acura', '#/acura', 'acura dog treats pup'], ['Our cookbook', '#/book/title', 'cookbook book print pages'], ['Add a recipe', '#/add', 'add new recipe'],
+  ['Settings', '#/settings', 'settings theme dark light mode font text size bigger calm backup restore anniversary'],
+];
+function placeHitsHTML(q) {
+  q = (q || '').trim().toLowerCase(); if (q.length < 3 || /[+,]/.test(q)) return '';
+  const hits = PLACES.filter(([n, , k]) => q.split(/\s+/).every((w) => (n.toLowerCase() + ' ' + k).split(/\s+/).some((t) => t.startsWith(w)))).slice(0, 4);
+  return hits.length ? `<nav class="placehits" aria-label="Pages"><span class="ph-k">Go to</span>${hits.map(([n, h]) => `<a class="chip" href="${h}">${esc(n)}${svg('chevR')}</a>`).join('')}</nav>` : '';
+}
 function qpadHTML() {
   const rec = (state.recentQ || []).slice(0, 6);
   return `<div class="qp-k">${rec.length ? 'Lately we looked for' : 'Try'}${rec.length ? '<button class="linkbtn" data-qp-clear>Clear</button>' : ''}</div>
@@ -1425,7 +1444,7 @@ function viewPantry() {
       <button class="chip ${pf === 'unset' ? 'on' : ''}" data-pf="unset">Not set ${counts.none}</button></div>
     ${needs.length ? `<button class="btn plum block" id="addNeeds" style="margin-top:12px">${svg('cart')}Add ${needs.length} low & out to grocery list</button>` : ''}
     ${pview === 'shelves' ? pantryShelvesHTML(shown) : paGroups(shown).map(([ck, cn, rows]) => {
-      return `<div class="pgroup"><div class="gh">${aisleIc({ canned: 'baking', oils: 'sauces' }[ck] || ck)}${esc(cn)}<span>${rows.length}</span></div>${rows.map((x) => {
+      return `<div class="pgroup"><div class="gh">${aisleIc({ canned: 'baking', oils: 'sauces', 'hm-fridge': 'sauces', 'hm-cupboard': 'sauces', 'hm-freezer': 'frozen' }[ck] || ck)}${esc(cn)}<span>${rows.length}</span></div>${rows.map((x) => {
         const l = levelOf(x.key);
         const used = x.recipes.length ? x.recipes.length + ' recipe' + (x.recipes.length === 1 ? '' : 's') : 'added by you';
         return `<div class="prow" data-k="${x.key}"><div class="nm"><button class="nmbtn" data-pk="${x.key}">${foodIc(x.name, x.cat)}${esc(x.name)}</button><small>${used}</small>${useByTag(state.pantry[x.key])}${['low', 'out'].includes(l) ? (onList(x.key) ? '<span class="addl onlist">✓ On list</span>' : `<button class="addl" data-add="${x.key}">+ Grocery list</button>`) : ''}</div>
@@ -3862,7 +3881,7 @@ function viewHome(partial) {
   let body = '';
   if (searching) {
     const res = sortRecipes(recipes.filter(matchesFilters));
-    body = `<div class="sec"><div class="sec-title">${res.length} recipe${res.length === 1 ? '' : 's'}<button class="act" id="clearAll">Clear</button></div>${/[+,]/.test(ui.q) ? `<p class="small muted" style="margin:-4px 0 10px">Recipes that use ${esc(ui.q.split(/\s*[+,]\s*/).filter(Boolean).join(' + '))}</p>` : ''}
+    body = placeHitsHTML(ui.q) + `<div class="sec"><div class="sec-title">${res.length} recipe${res.length === 1 ? '' : 's'}<button class="act" id="clearAll">Clear</button></div>${/[+,]/.test(ui.q) ? `<p class="small muted" style="margin:-4px 0 10px">Recipes that use ${esc(ui.q.split(/\s*[+,]\s*/).filter(Boolean).join(' + '))}</p>` : ''}
       ${res.length > 1 ? sortChips() : ''}
       ${res.length ? `<div class="rlist" style="margin-top:12px">${res.map(rcard).join('')}</div>` : `<div class="empty">Nothing matches yet — try fewer filters. More recipes are on the way.</div>`}
       ${res.length > 1 ? '<button class="btn ghost block" id="spinRes" style="margin-top:14px">' + svg('dice') + 'Spin the wheel on these</button>' : ''}</div>`;
@@ -4918,17 +4937,19 @@ function viewUs() {
     ${ny ? `<a class="nudge yr" href="#/year/${ny}"><span>${svg('star')}</span><span style="flex:1"><b>Our ${ny} in review</b> — dinners, favourites and firsts.</span><span>${svg('chevR')}</span></a>` : ''}
     ${rc ? `<div class="sec">${recapCard(rc, false)}</div>` : ''}
     <div class="sec"><div class="sec-title">Just for us</div><div class="tools">
+      <div class="tools-k">Plan &amp; remember</div>
       <a class="tooltile" href="#/calendar">${svg('calendar')}<span><b>Our calendar</b><small>${(() => { const n = realDinners().filter((c) => c.date.startsWith(monthKey())).length; return n ? `${n} dinner${n === 1 ? '' : 's'} this month` : 'Cooked and planned, by day'; })()}</small></span></a>
+      <a class="tooltile" href="#/story">${svg('book')}<span><b>Our story</b><small>Every dinner, with photos</small></span></a>
+      <a class="tooltile" href="#/menu">${svg('candle')}<span><b>Date-in menu</b><small>${esc(new Date().toLocaleDateString('en-CA', { month: 'long' }))}'s three courses</small></span></a>
+      <a class="tooltile" href="#/places">${svg('star')}<span><b>Places we love</b><small>${Object.keys(state.places).length ? `${Object.keys(state.places).length} remembered` : 'Meals out to remember'}</small></span></a>
+      <div class="tools-k">Little games &amp; jars</div>
       <button class="tooltile" id="tFlip">${svg('coin')}<span><b>Who's on dishes?</b><small>${dishT.Corey + dishT.Faith ? `Corey ${dishT.Corey} · Faith ${dishT.Faith}` : 'Flip a coin'}</small></span></button>
       <button class="tooltile" id="tTaste">${svg('thumbUp')}<span><b>Taste test</b><small>${ts.n ? `Corey ${ts.Corey} · Faith ${ts.Faith}` : 'Guess hit or miss'}</small></span></button>
       <button class="tooltile" id="tJar">${svg('jar')}<span><b>Dessert jar</b><small>${jarN ? `${jarN} wish${jarN === 1 ? '' : 'es'} inside` : 'Add a sweet wish'}</small></span></button>
       <button class="tooltile" id="tMusic">${svg('music')}<span><b>Kitchen playlist</b><small>${state.settings.playlist ? 'Our playlist ♥' : 'Spotify · Apple Music'}</small></span></button>
       ${sig ? '' : `<button class="tooltile" id="sigPick2">${svg('star')}<span><b>Signature dish</b><small>Pick the one you're proudest of</small></span></button>`}
-      <a class="tooltile" href="#/story">${svg('book')}<span><b>Our story</b><small>Every dinner, with photos</small></span></a>
       <button class="tooltile" id="tMystery">${svg('eyeoff')}<span><b>Mystery meal</b><small>${state.mystery && !state.mystery.revealed ? `Clues waiting for ${esc(other(state.mystery.by))}` : 'Pick in secret, reveal later'}</small></span></button>
       <button class="tooltile" id="tThanks">${svg('heart')}<span><b>Thank-you jar</b><small>${Object.keys(state.thanks).length ? `${Object.keys(state.thanks).length} note${Object.keys(state.thanks).length === 1 ? '' : 's'} inside` : 'Thanks for dinner ♥'}</small></span></button>
-      <a class="tooltile" href="#/menu">${svg('candle')}<span><b>Date-in menu</b><small>${esc(new Date().toLocaleDateString('en-CA', { month: 'long' }))}'s three courses</small></span></a>
-      <a class="tooltile" href="#/places">${svg('star')}<span><b>Places we love</b><small>${Object.keys(state.places).length ? `${Object.keys(state.places).length} remembered` : 'Meals out to remember'}</small></span></a>
     </div>${pend.length ? `<div class="pendtt">${pend.map((t) => `<button data-tt="${t.recipeId}">${svg('thumbUp')}<span>Taste test waiting: <b>${esc(summary(t.recipeId).title)}</b> — reveal</span></button>`).join('')}</div>` : ''}</div>
     ${challengeCard()}
     ${badgeGrid()}
@@ -6432,6 +6453,30 @@ function recapCard(rc, dismiss) {
 // tools/build_index.py reads and checks it). The top entry is the version shown at the foot of Settings, its id drives
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
+{
+ "name": "2.4 Organized",
+ "id": "u240-2026-11",
+ "date": "2026-11-30",
+ "intro": "Easier to find your way around, and a few drawings put right.",
+ "notes": [
+  [
+   "Search finds pages too",
+   "Type \u201cfreezer\u201d, \u201cbudget\u201d, \u201cspices\u201d or \u201cdark mode\u201d in the Home search and a Go to row jumps straight to that page, above the recipes."
+  ],
+  [
+   "Us, sorted",
+   "The Just for us tools are in two groups: Plan & remember (calendar, story, date-in menu, places) and Little games & jars."
+  ],
+  [
+   "Homemade jars stay where we put them",
+   "A jar we made goes back on its own Homemade shelf in the fridge, cupboard or freezer, the spot we picked when we jarred it."
+  ],
+  [
+   "Drawings put right",
+   "Salmon fillets are fillets on a tray, grated parmesan is a green shaker, and the last couple of eggs are easy to spot in the carton."
+  ]
+ ]
+},
 {
  "name": "2.3 update",
  "id": "u230-2026-11",
@@ -8608,9 +8653,12 @@ function eatFirstHTML(cat) {
 // #66: the pantry as drawn shelves: fridge, freezer, cupboard and spice rack, each item a little container showing how full it is
 // 2.3: every pantry item stands on the shelves, drawn as the real thing at its stock level (js/pantry-art.js), grouped
 // into proper shelves (produce, meat & fish, dairy & eggs…). Items with no level yet stand faded until they're set.
-const PA_ZONE = { produce: 'fridge', meat: 'fridge', dairy: 'fridge', frozen: 'freezer', spices: 'rack' };
+const PA_ZONE = { produce: 'fridge', meat: 'fridge', dairy: 'fridge', frozen: 'freezer', spices: 'rack', 'hm-fridge': 'fridge', 'hm-cupboard': 'cupboard', 'hm-freezer': 'freezer' };
+// 2.4: a homemade jar keeps the spot we chose when we jarred it (pantry[k].jar.where); everything else sits on its shelf group
+const PA_HOME = [['hm-fridge', 'Homemade · fridge'], ['hm-cupboard', 'Homemade · cupboard'], ['hm-freezer', 'Homemade · freezer']];
+const paGroupOf = (x) => { const j = state.pantry[x.key] && state.pantry[x.key].jar; return j && j.where ? 'hm-' + j.where : window.PantryArt.group(x.name, x.cat); };
 const PA_PREV = new Map(); // key -> level at the last render, so a changed level can cross-fade to its new art
-const paGroups = (list) => window.PantryArt.GROUPS.map(([g, label]) => [g, label, list.filter((x) => window.PantryArt.group(x.name, x.cat) === g).sort((a, b) => a.name.localeCompare(b.name))]).filter((x) => x[2].length);
+const paGroups = (list) => [...PA_HOME, ...window.PantryArt.GROUPS].map(([g, label]) => [g, label, list.filter((x) => paGroupOf(x) === g).sort((a, b) => a.name.localeCompare(b.name))]).filter((x) => x[2].length);
 // one drawn item on a shelf; when its level changed since the last render the old art fades out under the new
 function paTile(x, attr = `data-pk="${x.key}"`, lvl, none = 'Not set') {
   const A = window.PantryArt; const l = lvl === undefined ? levelOf(x.key) : lvl; const prev = PA_PREV.get(x.key); PA_PREV.set(x.key, l);

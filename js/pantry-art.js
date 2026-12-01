@@ -235,6 +235,14 @@
     if (lv === 'lots') return paper + T(38, 52, 0.85, whole()) + T(42, 60, 0.95, whole());
     return paper + T(40, 57, 1, whole());
   }
+  // 2.4: salmon fillets as fillets (coral flesh with fat lines, silver skin edge) on a tray; low is one small tail piece
+  function salmonFillet(lv) {
+    const f = (w = 1) => P(`M${-14 * w} -3C${-9 * w} -8 ${9 * w} -8 ${14 * w} -4L${15 * w} 3C${8 * w} 6 ${-8 * w} 6 ${-14 * w} 3Z`, '#F08A66', { v: 'ball' }) + L(`M${-9 * w} -5c2 3 2 6 0 8M${-4 * w} -6c2 3 2 7 0 10M${1 * w} -6c2 3 2 7 0 10M${6 * w} -6c2 3 2 6 0 9M${10 * w} -5c1.5 2 1.5 5 0 7`, '#FBE2D4', 0.9, 0.85) + L(`M${-14 * w} 3C${-8 * w} 6 ${8 * w} 6 ${15 * w} 3`, '#8FA3B0', 1.4, 0.9);
+    const tail = () => P('M-9 -3C-5 -6 4 -5 8 -1L12 -4L11 2L8 3C3 5 -5 5 -9 2Z', '#F08A66', { v: 'ball' }) + L('M-5 -4c1.5 2 1.5 5 0 7M0 -4c1.5 2 1.5 5 0 7', '#FBE2D4', 0.8, 0.85) + L('M-9 2C-4 5 3 5 8 3', '#8FA3B0', 1.2, 0.9);
+    if (lv === 'low') return tray(40) + T(40, 60, 0.9, tail()) + film(40, 48);
+    if (lv === 'lots') return T(-5, -8, 1, `<g transform="translate(40 70) scale(.88) translate(-40 -70)">${tray() + T(40, 57, 1, f()) + film()}</g>`) + T(4, 0, 1, tray() + T(40, 55, 0.95, f()) + T(40, 61, 1, f()) + film());
+    return tray() + T(40, 55, 0.95, f()) + T(40, 61, 1, f()) + film();
+  }
   const shrimp = () => P('M6 -6C-2 -10 -10 -4 -9 3C-8 8 -2 9 2 6C-2 6 -4 3 -3 0C-2 -3 3 -4 6 -2Z', '#F09A7A', { v: 'ball' }) + L('M-6 -5l2 3M-8 0l3 1M-6 5l2 -2M0 -8l0 3', '#C8664A', 0.6) + P('M6 -6L10 -9L9 -4Z', '#E07A5A', { sw: 0.6 });
   const lobster = () => P('M-12 -4C-6 -8 6 -8 10 -3L14 -6L15 0L14 6L10 3C6 8 -6 8 -12 4Z', '#C8402E', { v: 'ball' }) + L('M-6 -6V6M-1 -7V7M4 -6V6', '#8C2A1E', 0.7) + P('M-12 -4C-15 -2 -15 2 -12 4Z', '#F3E6D6', { sw: 0.7 });
   const steak = (fat = '#F3E1D0', meat = '#B23A3E') => () => P('M-15 2C-16 -6 -6 -10 4 -9C13 -8 16 -2 14 4C12 9 -12 10 -15 2Z', fat, { v: 'ball' }) + P('M-12 2C-12 -4 -5 -7 3 -6C10 -5 13 -1 11 3C9 7 -10 8 -12 2Z', meat, {}) + L('M-8 0c3 -2 6 1 9 -1M-4 3c2 -1 5 0 7 -1M2 -4c2 0 3 1 5 0', '#F3E1D0', 0.7, 0.85) + D('<path d="M-12 2C-12 -4 -5 -7 3 -6C10 -5 13 -1 11 3C9 7 -10 8 -12 2Z" fill="url(#pa-ball)"/>');
@@ -259,13 +267,14 @@
   // ---- dairy & eggs -------------------------------------------------------------------------------------
   function eggs(lv) {
     const n = { lots: 12, have: 8, low: 2, out: 0 }[lv];
-    const cup = (x, y, filled) => E(x, y, 3.6, 1.6, '#C9C4B6', { sw: 0.6 }) + (filled ? E(x, y - 2.6, 3.2, 4, '#F2E3CC', { v: 'ball', sw: 0.8 }) : '');
+    const big = lv === 'low';
+    const cup = (x, y, filled) => E(x, y, 3.6, 1.6, big ? '#A9A396' : '#C9C4B6', { sw: 0.6 }) + (filled ? E(x, y - (big ? 3.4 : 2.6), big ? 4.2 : 3.2, big ? 5.2 : 4, big ? '#EBCDA4' : '#F2E3CC', { v: 'ball', sw: big ? 1 : 0.8 }) : '');
     let s = P('M14 56L18 70H62L66 56Z', '#D8D3C6', { v: 'top' }) + L('M20 63H60M24 56V70M32 56V70M40 56V70M48 56V70M56 56V70', '#B9B3A3', 0.6);
     const back = Array.from({ length: 6 }, (_, i) => [21 + i * 7.6, 55]), front = Array.from({ length: 6 }, (_, i) => [19 + i * 8.4, 58.5]);
     const order = [...back.map((p) => [...p, 0]), ...front.map((p) => [...p, 1])];
-    const fillOrder = [6, 7, 0, 1, 8, 9, 2, 3, 10, 11, 4, 5]; const has = new Set(fillOrder.slice(0, n));
+    const fillOrder = lv === 'low' ? [8, 9] : [6, 7, 0, 1, 8, 9, 2, 3, 10, 11, 4, 5]; const has = new Set(fillOrder.slice(0, n));
     s += order.map(([x, y], i) => cup(x, y, has.has(i))).join('');
-    s += lv === 'lots' ? '' : P('M14 56L10 40C30 37 50 37 70 40L66 56', '#DCD7CA', { op: 0.95, sw: 1 }) + L('M18 44c14 -2 30 -2 46 0', '#B9B3A3', 0.6);
+    s += lv === 'lots' || lv === 'low' ? '' : P('M14 56L10 40C30 37 50 37 70 40L66 56', '#DCD7CA', { op: 0.95, sw: 1 }) + L('M18 44c14 -2 30 -2 46 0', '#B9B3A3', 0.6);
     if (lv === 'lots') s = T(0, -12, 1, `<g transform="translate(40 70) scale(.92) translate(-40 -70)">${P('M14 56L18 70H62L66 56Z', '#D8D3C6', { v: 'top' }) + P('M14 56L18 46H62L66 56Z', '#E3DED2', { v: 'top' })}</g>`) + s;
     return s;
   }
@@ -280,7 +289,11 @@
     const wedge = (s) => T(40, 70, s, P('M-18 0V-10L14 -18V0Z', c, { v: 'vol' }) + P('M-18 -10L14 -18L18 -14L-14 -7Z', c, { v: 'top' }) + P('M14 -18L18 -14V2L14 0Z', rind, {}) + (holes ? D('<ellipse cx="-8" cy="-5" rx="2.2" ry="1.6" fill="#00000030"/><ellipse cx="2" cy="-9" rx="1.6" ry="1.2" fill="#00000030"/><ellipse cx="8" cy="-4" rx="2.4" ry="1.8" fill="#00000030"/>') : L('M-12 -4l3 -1M0 -7l4 -1', '#00000025', 0.6)));
     return lv === 'low' ? T(4, 0, 1, `<g transform="translate(40 70) scale(.45 .7) translate(-40 -70)">${wedge(1)}</g>`) + ground() : lv === 'lots' ? T(-6, -6, 1, wedge(0.85)) + T(6, 0, 1, wedge(0.9)) : wedge(1);
   }
-  const shaker = (lv) => bottle({ shape: 'jug', opaque: true, liq: '#F2EBD6', cap: '#2F6B3A', label: '#2F6B3A', mark: (x, y, w) => `<path d="M${x + 3} ${y + 7}h${w - 6}" stroke="#F2CF4A" stroke-width="1.5"/>` }, lv);
+  const shaker = (lv) => {
+    const one = () => R(31, 44, 18, 26, 2, '#2F6B3A', { v: 'vol' }) + D('<rect x="31" y="52" width="18" height="10" fill="#F2CF4A"/><path d="M33 57h14" stroke="#2F6B3A" stroke-width="1.3"/>') + R(30, 40, 20, 5, 1.5, '#F2EBD6', { v: 'top' }) + P('M33 40V38.5C33 37.6 41 37.6 41 38.5V40Z', '#E3D9BF', { sw: 0.7 }) + dots([[44, 42], [46.5, 42], [45.2, 43.4]], '#2B2433', 0.5, 0.7);
+    if (lv === 'low') return T(40, 60, 1, '<g transform="rotate(90) translate(-40 -55)">' + one() + '</g>') + dots([[22, 69], [24.5, 68.6], [21, 67.8], [26, 69.2]], '#F2E8C8', 0.9, 1) + ground();
+    return pair(one, lv);
+  };
   // ---- bread ---------------------------------------------------------------------------------------------
   function loaf(lv) {
     const one = (l) => (l === 'low'
@@ -319,7 +332,7 @@
     [/bean sprouts/i, (l) => bag({ c: '#F3F7FA', win: '#FBFBF4', bits: shreds('#EDE8C8'), band: '#5E9B3A' }, l)], [/coleslaw/i, (l) => bag({ c: '#F3F7FA', win: '#F3F7EA', bits: shreds('#A9CB7E'), band: '#7A4A96' }, l)],
     // meat & fish
     [/whole chicken/i, (l) => wholeChicken(l)], [/chicken breast/i, (l) => chickenTray(breast, l)], [/chicken drum/i, (l) => chickenTray(drum, l)], [/chicken wing/i, (l) => chickenTray(wing, l)], [/chicken thigh|turkey thigh/i, (l) => chickenTray(thigh, l)],
-    [/salmon fillet/i, (l) => fish({ g: 'salmon', flesh: '#F2A07E' }, l)], [/cod|haddock/i, (l) => fish({ g: 'cod', flesh: '#F6EEE2', fin: '#8D8A6E', frozen: true }, l)],
+    [/salmon fillet/i, (l) => salmonFillet(l)], [/cod|haddock/i, (l) => fish({ g: 'cod', flesh: '#F6EEE2', fin: '#8D8A6E', frozen: true }, l)],
     [/shrimp/i, (l) => tray() + pile({ lots: 5, have: 3, low: 1, out: 1 }[l], shrimp, 0.75) + film()], [/lobster/i, (l) => pile({ lots: 3, have: 2, low: 1, out: 1 }[l], lobster, 0.85) + ground()],
     [/ground (beef|pork|turkey)/i, (l, n) => mince(l, /turkey/i.test(n) ? '#E9A9A0' : /pork/i.test(n) ? '#E39A98' : '#C8565A')],
     [/sirloin steak|striploin steak|tenderloin steaks/i, (l) => meatPack(steak(), l, 1)], [/pork chop/i, (l) => meatPack(steak('#F6EADF', '#E7A3A0'), l)], [/stewing beef/i, (l) => meatPack(() => [[-6, -2], [4, -3], [-1, 3], [7, 3]].map(([x, y]) => R(x - 3.5, y - 3, 7, 6, 1.5, '#A8343A', { v: 'ball', sw: 0.8 })).join(''), l, 1)],
