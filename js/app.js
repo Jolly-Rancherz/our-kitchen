@@ -328,11 +328,12 @@ function pantryCatalog() {
   Object.entries(state.pantry).forEach(([k, v]) => { if (!map[k] && v.name) map[k] = { key: k, name: v.name, cat: v.cat || 'other', recipes: [] }; });
   return map;
 }
+const stockBar = (c) => { const n = c.lots + c.have + c.low + c.out; if (!n) return ''; const w = (v) => (v / n * 100).toFixed(2) + '%'; return `<div class="stockbar" role="img" aria-label="${c.lots + c.have} stocked, ${c.low} low, ${c.out} out, ${c.none} not set"><i class="sb-lots" style="width:${w(c.lots)}"></i><i class="sb-have" style="width:${w(c.have)}"></i><i class="sb-low" style="width:${w(c.low)}"></i><i class="sb-out" style="width:${w(c.out)}"></i></div>`; };
 const levelOf = (key) => (state.pantry[key] && state.pantry[key].level) || null;
 function setLevel(key, name, cat, level) {
   const cur = state.pantry[key] || { name, cat };
   state.pantry[key] = { ...cur, name, cat, level: cur.level === level ? null : level, at: now() };
-  save();
+  save(); updateBadge();
 }
 function onList(key) { return Object.values(state.grocery).some((g) => g.key === key && !g.checked); }
 function addGrocery(name, cat, key, from, amts) {
@@ -415,6 +416,7 @@ function go(hash) { location.hash = hash; }
 function updateBadge() {
   const n = Object.values(state.grocery).filter((g) => !g.checked).length;
   const b = $('#groceryBadge'); if (b) b.textContent = n ? String(n) : '';
+  const pb = $('#pantryBadge'); if (pb) { const lo = state.settings.lowBadge ? Object.values(state.pantry).filter((p) => p && p.name && ['low', 'out'].includes(p.level)).length : 0; pb.textContent = lo ? String(lo) : ''; }
 }
 // update 12.1: typo-tolerant search. A word matches if it is in the text, or (5+ letters) it is within one typo of a
 // word in the text or of that word's start ("lasagne", "chiken", "brocoli", "parmasan"); two typos allowed from 8 letters
@@ -733,6 +735,7 @@ const routes = [
   [/^#\/places$/, viewPlaces],
   [/^#\/sauces$/, viewSauces],
   [/^#\/spices$/, viewSpices],
+  [/^#\/pantry\/spices$/, viewPantrySpices],
   [/^#\/sauce\/([\w-]+)$/, viewSauce],
   [/^#\/menu$/, viewMenu],
   [/^#\/keepsake$/, viewKeepsake],
@@ -782,7 +785,7 @@ const QPAD_IDEAS = [['chicken + rice', 'q'], ['Under 30 min', 'time:under-30'], 
 const PLACES = [
   ['Pantry', '#/pantry', 'pantry stock cupboard fridge shelves ingredients have running low out'], ['Grocery list', '#/grocery', 'grocery shopping list store buy'],
   ['Scan a receipt', '#/scan', 'scan receipt'], ['Budget', '#/budget', 'budget spend spending money cost'], ['Meal planner', '#/planner', 'planner plan week meal plan'],
-  ['All spices', '#/spices', 'spice spices rack herbs seasoning blend blends all'], ['All sauces', '#/sauces', 'sauce sauces shelf gravy dip dips dressing fridge door all'],
+  ['All spices', '#/spices', 'spice spices rack herbs seasoning blend blends all'], ['Pantry spice rack', '#/pantry/spices', 'pantry spice rack jars stock cupboard low out'], ['All sauces', '#/sauces', 'sauce sauces shelf gravy dip dips dressing fridge door all'],
   ['Spice wheel', '#/wheel', 'wheel spin random decide pick for us'], ['Freezer', '#/freezer', 'freezer frozen portions thaw'],
   ['Our calendar', '#/calendar', 'calendar dinners month'], ['Our story', '#/story', 'story photos memories'], ['Us', '#/us', 'us together anniversary dessert jar taste test dishes coin'],
   ['Dinner passport', '#/passport', 'passport countries cuisines stamps'], ['Places we love', '#/places', 'places restaurants eat out'], ['Date-in menu', '#/menu', 'date night menu courses'],
@@ -1434,11 +1437,11 @@ function viewPantry() {
   render(`<div class="wrap">
     <div class="kicker">What we have<span class="rule"></span></div>
     <h1 class="h1" style="margin-top:6px">Pantry</h1>
-    <p class="lead hand">Every ingredient in our recipes — no cupboard digging.</p>${shelfNavHTML()}
+    <p class="lead hand">Every ingredient in our recipes — no cupboard digging.</p>${shelfNavHTML(true)}
     <div class="pantrylinks"><a class="chip" href="#/freezer">${svg('snow')}Freezer${Object.keys(state.freezer).length ? ' · ' + Object.values(state.freezer).reduce((a, x) => a + x.portions, 0) : ''}</a><button class="chip" id="scanP">${svg('camera')}Scan receipt</button>${(() => { const n = Object.values(state.pantry).filter((p) => { const d = useByDays(p); return d != null && d <= 2; }).length; return n ? `<span class="ub warn">${n} to use soon</span>` : ''; })()}</div>
     ${eatFirstHTML(cat)}
     <div class="seg pvseg" role="group" aria-label="Pantry view"><button data-pv="shelves" aria-pressed="${pview === 'shelves'}" class="${pview === 'shelves' ? 'on' : ''}">${svg('pantry')}Shelves</button><button data-pv="list" aria-pressed="${pview === 'list'}" class="${pview === 'list' ? 'on' : ''}">${svg('checks')}List</button></div>
-    <div class="legend4"><div><b>${counts.lots}</b>Have lots</div><div><b>${counts.have}</b>Have it</div><div><b>${counts.low}</b>Running low</div><div><b>${counts.out}</b>Out</div></div>
+    ${stockBar(counts)}<div class="legend4"><div><b>${counts.lots}</b>Have lots</div><div><b>${counts.have}</b>Have it</div><div><b>${counts.low}</b>Running low</div><div><b>${counts.out}</b>Out</div></div>
     <div class="chips" style="margin-top:12px">
       <button class="chip ${pf === 'all' ? 'on' : ''}" data-pf="all">All ${items.length}</button>
       <button class="chip ${pf === 'need' ? 'on' : ''}" data-pf="need">Low & out ${counts.low + counts.out}</button>
@@ -1822,7 +1825,21 @@ function viewSettings() {
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Temperatures</b></span></div>
       <div class="segtext" id="tempSeg">${[['both', 'Both', '°C (°F)'], ['C', '°C', 'Celsius'], ['F', '°F', 'Fahrenheit']].map(([k, l, t]) => `<button data-tp="${k}" class="${(st.temp || 'both') === k ? 'on' : ''}">${l}<small>${t}</small></button>`).join('')}</div>
     </div>
-    <div class="setgroup"><div class="sec-title">This phone</div>
+    <div class="setgroup"><div class="sec-title">Shelves &amp; lists</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Grocery list order</b><span>How the list is laid out while we shop</span></span></div>
+      <div class="segtext" id="gsortSeg">${[['aisle', 'By aisle'], ['az', 'A to Z'], ['recent', 'Newest']].map(([k, l]) => `<button data-gs="${k}" class="${(st.grocerySort || 'aisle') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Pantry opens as</b></span></div>
+      <div class="segtext" data-view="pantry">${[['shelves', 'Shelves'], ['list', 'List']].map(([k, l]) => `<button data-sv="pantry:${k}" class="${(st.pantryView === 'list' ? 'list' : 'shelves') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Spice Rack opens as</b><span>The Home rack of blends and spices</span></span></div>
+      <div class="segtext" data-view="spice">${[['rack', 'Rack'], ['list', 'List']].map(([k, l]) => `<button data-sv="spice:${k}" class="${(viewPref('spice', st.spiceView || 'rack')) === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Pantry spice rack opens as</b><span>The one that tracks what is in the cupboard</span></span></div>
+      <div class="segtext" data-view="pspice">${[['rack', 'Rack'], ['list', 'List']].map(([k, l]) => `<button data-sv="pspice:${k}" class="${(viewPref('pspice', st.pantrySpiceView || 'rack')) === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Sauce Shelf opens as</b></span></div>
+      <div class="segtext" data-view="sauce">${[['door', 'Fridge door'], ['list', 'List']].map(([k, l]) => `<button data-sv="sauce:${k}" class="${(viewPref('sauce', st.sauceView || 'door')) === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <label class="setrow"><span class="l"><b>Low-stock count on Pantry</b><span>A small number on the Pantry tab for what is running low or out</span></span><span class="switch"><input type="checkbox" id="lowT" ${st.lowBadge ? 'checked' : ''}><i></i></span></label>
+      <label class="setrow"><span class="l"><b>Restock staples</b><span>Marking something “Out” in the Pantry adds it to the grocery list</span></span><span class="switch"><input type="checkbox" id="rsT" ${st.autoRestock !== false ? 'checked' : ''}><i></i></span></label>
+    </div>
+    <div class="setgroup"><div class="sec-title">Us &amp; this phone</div>
       <div class="setrow"><span class="l"><b>Whose phone is this?</b><span>Used to note who cooked (and for sharing later)</span></span></div>
       <div class="segtext" style="grid-template-columns:1fr 1fr" id="meSeg">${['Corey', 'Faith'].map((n) => `<button data-me="${n}" class="${state.profile.me === n ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Our handwriting</b><span>For pinned notes and love notes, so we know who wrote what</span></span></div>
@@ -1832,26 +1849,23 @@ function viewSettings() {
     <div class="setgroup"><div class="sec-title">Budget</div>
       <div class="setrow"><span class="l"><b>Monthly target</b><span>Dinner spending range</span></span><span style="display:flex;gap:6px;align-items:center"><input class="numin" id="bLo" aria-label="Monthly target, low" type="number" inputmode="numeric" value="${st.budgetMin}"> – <input class="numin" id="bHi" aria-label="Monthly target, high" type="number" inputmode="numeric" value="${st.budgetMax}"></span></div>
       <div class="setrow"><span class="l"><b>Takeout for two</b><span>For the “saved vs takeout” stat</span></span><input class="numin" id="tko" aria-label="Takeout for two" type="number" inputmode="numeric" value="${st.takeoutCost}"></div>
-      <label class="setrow"><span class="l"><b>Restock staples</b><span>Marking something “Out” in the Pantry adds it to the grocery list</span></span><span class="switch"><input type="checkbox" id="rsT" ${st.autoRestock !== false ? 'checked' : ''}><i></i></span></label>
       ${Object.keys(state.prices).length ? `<div class="setrow"><span class="l"><b>Prices from receipts</b><span>${Object.keys(state.prices).length} remembered — used for cost estimates</span></span><span class="btnpair"><button class="btn sm ghost" id="seePrices">See</button><button class="btn sm ghost" id="clrPrices">Forget</button></span></div>` : ''}
     </div>
-    <div class="setgroup"><div class="sec-title">Our own recipes</div>
+    <div class="setgroup"><div class="sec-title">Recipes</div><div class="setsub">Our own</div>
       ${custom.length ? custom.map((r) => `<div class="setrow"><span class="l"><b>${esc(r.title)}</b><span>${esc(catOf(r.category).name)} ${pad2(r.num)}</span></span><a class="btn sm ghost" href="#/r/${r.id}">Open</a></div>`).join('') : '<p class="small muted">Recipes you add yourself show up here and in the book.</p>'}
       <a class="btn ghost block" href="#/add" style="margin-top:10px">${svg('plus')}Add a recipe</a>
-    </div>
-    <div class="setgroup"><div class="sec-title">Hidden meals</div>
+      <div class="setsub">Hidden meals</div>
       ${hidden.length ? hidden.map((r) => `<div class="setrow"><span class="l"><b>${esc(r.title)}</b><span>${esc(recipeLabel(r))}</span></span><button class="btn sm ghost" data-unhide="${r.id}">Unhide</button></div>`).join('') : '<p class="small muted">Nothing hidden. Use “Hide meal” on a recipe to tuck it away.</p>'}
-    </div>
-    ${deletedRecipes().length ? `<div class="setgroup"><div class="sec-title">Deleted recipes</div>
+    ${deletedRecipes().length ? `<div class="setsub">Deleted recipes</div>
       ${deletedRecipes().map((r) => `<div class="setrow"><span class="l"><b>${esc(r.title)}</b><span>${esc(recipeLabel(r))}</span></span><button class="btn sm ghost" data-undel="${r.id}">Restore</button></div>`).join('')}
-    </div>` : ''}
-    <div class="setgroup"><div class="sec-title">Backup</div>
+    ` : ''}
+    </div>
+    <div class="setgroup"><div class="sec-title">Backup &amp; more</div>
       <p class="small muted">Everything is saved on this phone. Export a backup now and then (or to move to a new phone).${st.lastBackup ? ` Last backup: ${esc(new Date(st.lastBackup).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }))}.` : ''} A reminder shows on the home screen once a month.</p>
       <div class="btnrow" style="margin-top:10px"><button class="btn ghost" id="exp">${svg('share')}Export</button><label class="btn ghost" style="cursor:pointer">${svg('reset')}Restore${RESTORE_INPUT}</label></div>
       <div class="setrow" style="margin-top:6px"><span class="l"><b>Safety snapshots</b><span>Automatic copies of the last few days on this phone</span></span><button class="btn sm ghost" id="snapsBtn">View</button></div>
       ${stripInstall() ? '<div class="setrow"><span class="l"><b>Move to the new install</b><span>Fixes the gap at the bottom of this phone</span></span><button class="btn sm ghost" id="stripSet">How</button></div>' : ''}
-    </div>
-    <div class="setgroup"><div class="sec-title">More</div>
+      <div class="setsub">More</div>
       <div class="setrow"><span class="l"><b>What's new</b><span>The latest update, in one place</span></span><button class="btn sm ghost" id="showWN">Show</button></div>
       <div class="setrow"><span class="l"><b>Show the welcome screen</b></span><button class="btn sm ghost" id="showW">Show</button></div>
       <div class="setrow"><span class="l"><b>Reset everything</b><span>Favourites, pantry, list, budget, ticks — all of it</span></span><button class="btn sm danger" id="resetAll">Reset</button></div>
@@ -1873,7 +1887,7 @@ function viewSettings() {
   $('#clrPrices') && ($('#clrPrices').onclick = () => withUndo('Receipt prices forgotten', () => { state.prices = {}; }, viewSettings));
   settingsJump();
   $('#showWN').onclick = openWhatsNew;
-  bindSettingsExtras();
+  bindSettingsExtras(); bindShelfSettings();
   $$('#meSeg button').forEach((b) => (b.onclick = () => { state.profile.me = b.dataset.me; save(); viewSettings(); }));
   const num = (id, k) => ($(id).onchange = (e) => { const v = parseFloat(e.target.value); if (v > 0) { st[k] = v; save(); toast('Saved'); } });
   $('#anniv').onchange = (e) => { st.anniversary = e.target.value; save(); applySeason(); toast('Saved ♥'); };
@@ -2493,7 +2507,7 @@ async function loadWeather() {
 }
 // the Home weather line: today's weather, or just the town until it arrives (same single line either way)
 // update 10.5: the weather rides on the greeting line (' · 1°C cloudy'); empty until it arrives (the line never moves)
-function wxLine() { const w = wxFresh(); return w ? ` · ${wxTemp(w.t)} ${String(wxWords(w.code)).toLowerCase()}` : ''; }
+function wxLine() { const w = state.settings.showWeather === false ? null : wxFresh(); return w ? ` · ${wxTemp(w.t)} ${String(wxWords(w.code)).toLowerCase()}` : ''; }
 function wxFresh() { return WX && now() - WX.at < 6 * 36e5 ? WX : null; }
 // round 2: the weather is always London, ON in °C (the °C/°F setting is for oven and safe-cooking temperatures)
 function wxTemp(t) { return t + '°C'; }
@@ -2637,6 +2651,7 @@ function viewFreezer() {
 }
 
 // ---------------------------------------------------------------- pantry item sheet (#36)
+const redrawPantry = () => (location.hash === '#/pantry/spices' ? viewPantrySpices() : viewPantry());
 function openPantryItem(x) {
   const p = state.pantry[x.key] || {};
   openSheet(`<h2>${esc(x.name)}</h2><p class="sub">${esc(PCAT[x.cat] || 'Other')}${x.recipes.length ? ' · in ' + x.recipes.length + ' recipe' + (x.recipes.length === 1 ? '' : 's') : ''}</p>
@@ -2653,11 +2668,11 @@ function openPantryItem(x) {
     const apply = () => { const l = pick; pick = null; if (l && l !== levelOf(x.key)) pantrySetLevel(x, l); };
     sheetExit = apply;
     $$('[data-sl]', b).forEach((c) => (c.onclick = () => { pick = c.dataset.sl; $$('[data-sl]', b).forEach((d) => { d.classList.toggle('on', d === c); d.setAttribute('aria-checked', String(d === c)); }); }));
-    const set = (v) => { apply(); const cur = state.pantry[x.key] || { name: x.name, cat: x.cat, level: null }; if (v) state.pantry[x.key] = { ...cur, useBy: v, at: now() }; else { const c2 = { ...cur }; delete c2.useBy; state.pantry[x.key] = c2; } save(); closeSheet(); viewPantry(); };
+    const set = (v) => { apply(); const cur = state.pantry[x.key] || { name: x.name, cat: x.cat, level: null }; if (v) state.pantry[x.key] = { ...cur, useBy: v, at: now() }; else { const c2 = { ...cur }; delete c2.useBy; state.pantry[x.key] = c2; } save(); closeSheet(); redrawPantry(); };
     $('#ubSave', b).onclick = () => set($('#ubD', b).value);
     $('#ubClear', b).onclick = () => set('');
     $('#ubFreeze', b).onclick = () => { const id = uid(); state.freezer[id] = { id, name: x.name, portions: 1, date: todayISO(), at: now() }; save(); closeSheet(); toast(`${x.name} added to the freezer`, 'Open', () => go('#/freezer')); };
-    $('#pDel', b) && ($('#pDel', b).onclick = () => { pick = null; closeSheet(); withUndo(`${x.name} removed`, () => { delete state.pantry[x.key]; }, viewPantry); });
+    $('#pDel', b) && ($('#pDel', b).onclick = () => { pick = null; closeSheet(); withUndo(`${x.name} removed`, () => { delete state.pantry[x.key]; }, redrawPantry); });
   });
 }
 function useByTag(p) {
@@ -3174,7 +3189,7 @@ function openCook(r, s, f) {
       ${!sess.showIngs && !last ? `<div class="cnext"><span>NEXT</span><b>${fic(stepKey(rr.steps[nm].title, rr.steps[nm].text), 'fic st')}${esc(rr.steps[nm].title)}</b></div>` : ''}
       ${others.length ? `<div class="ttray">${others.map((t) => `<button data-tgo="${t.id}"><b data-tleft="${t.id}">${fmtSec(t.left)}</b><span>${t.label ? esc(short(t.label)) : esc(short(t.dish)) + ' · step ' + (t.step + 1)}</span></button>`).join('')}</div>` : ''}
       <div class="cnav"><button class="btn" id="cPrev" ${d.i === 0 ? 'disabled style="opacity:.35"' : ''}>Back</button><button class="btn gold" id="cNext">${last ? (more ? 'Next dish' : 'Done ♥') : 'Next step'}</button></div>
-      <div class="cfoot"><span class="cfl"><button class="linkbtn" id="cNight">${nightOn(sess) ? 'Night light off' : 'Night light'}</button>${sess.dishes.length < 2 ? '<button class="linkbtn" id="cAdd">+ Cook a second dish</button>' : ''}${togetherLanes(rr) && !tg ? '<button class="linkbtn" id="cTg">Cook together</button>' : ''}</span><span class="awake">${wakeLock ? 'Screen will stay awake while cooking' : ''}</span></div>`;
+      <div class="cfoot"><span class="cfl"><button class="linkbtn" id="cNight" aria-pressed="${nightOn(sess)}">${svg('moon')}${nightOn(sess) ? 'Night light on' : 'Night light'}</button>${sess.dishes.length < 2 ? `<button class="linkbtn" id="cAdd">${svg('plus')}Second dish</button>` : ''}${togetherLanes(rr) && !tg ? `<button class="linkbtn" id="cTg">${svg('users')}Cook together</button>` : ''}</span><span class="awake">${wakeLock ? 'Screen stays awake' : ''}</span></div>`;
     if (keepY && $('.cbody', el)) $('.cbody', el).scrollTop = keepY;
     $('#cClose', el).onclick = close;
     $('#cIngs', el).onclick = () => { sess.showIngs = !sess.showIngs; draw(); };
@@ -4394,13 +4409,13 @@ function viewGrocery() {
     <div class="addrow"><input id="gNew" placeholder="Add an item…" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="gAdd" aria-label="Add">${svg('plus')}</button>
       <select id="gCat" aria-label="Aisle"><option value="">Aisle: auto</option>${AISLES.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></div>
     ${items.length ? `<p class="small muted swhint">${ui.instore ? 'Tap to tick · hold for recipes and price' : `Swipe → to tick · ← to delete · hold for recipes and price${gd ? ' · tap the hat to say who grabs it' : ''}`}</p>` : ''}
-    ${items.length ? `<div class="notepad">${(AISLES.map(([ak, an]) => {
-      const rows = shown.filter((g) => !g.checked && aisleOf(g) === ak).sort((a, b) => a.name.localeCompare(b.name));
+    ${items.length ? `<div class="notepad">${(((state.settings.grocerySort || 'aisle') === 'aisle' ? AISLES : [['all', state.settings.grocerySort === 'recent' ? 'Newest first' : 'A to Z']]).map(([ak, an]) => {
+      const rows = shown.filter((g) => !g.checked && (ak === 'all' || aisleOf(g) === ak)).sort((a, b) => (ak === 'all' && state.settings.grocerySort === 'recent' ? (b.at || 0) - (a.at || 0) : a.name.localeCompare(b.name)));
       if (!rows.length) return '';
-      return `<div class="pgroup"><div class="gh">${aisleIc(ak)}${esc(an)}<span>${rows.length} left</span></div><ul class="checklist glist">${rows.map((g) => grocRow(g, gd)).join('')}</ul></div>`;
+      return `<div class="pgroup"><div class="gh">${aisleIc(ak === 'all' ? 'other' : ak)}${esc(an)}<span>${rows.length} left</span></div><ul class="checklist glist">${rows.map((g) => grocRow(g, gd)).join('')}</ul></div>`;
     }).join('') + (() => { const ck = shown.filter((g) => g.checked).sort((a, b) => (b.checkedAt || 0) - (a.checkedAt || 0)); return ck.length ? `<details class="pgroup gdone"><summary class="gh">${svg('checks')}<b>In the cart</b><span>${ck.length}</span></summary><ul class="checklist glist">${ck.map((g) => grocRow(g, gd)).join('')}</ul></details>` : ''; })()) || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>'}</div>` : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
     ${items.length ? `<div class="gsummary"><span>${done} checked</span><span style="display:flex;gap:8px"><button class="btn sm ghost" id="gClear" ${done ? '' : 'disabled style="opacity:.4"'}>Clear checked</button><button class="btn sm ghost" id="gAll">Clear all</button></span></div>
-    <p class="small muted" style="margin-top:10px">Checking something off marks it “Have it” in the Pantry. Sorted by aisle.</p>` : ''}
+    <p class="small muted" style="margin-top:10px">Checking something off marks it “Have it” in the Pantry. ${{ az: 'Sorted A to Z', recent: 'Newest first' }[state.settings.grocerySort] || 'Sorted by aisle'}. Change it in Settings.</p>` : ''}
     ${ui.instore ? forgotCard() : dueCard()}${lowJarsCard()}
   </div>`);
   $('#view .wrap').classList.toggle('instore', !!ui.instore);
@@ -7920,6 +7935,11 @@ function settingsExtrasHTML() {
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Timer alarm</b><span>Tap one to hear it. It rings loud until you tap Stop. On iPhone it only sounds while Our Kitchen is open on screen.</span></span></div>
       <div class="chimes" id="chimeSeg">${Object.entries(CHIMES).map(([k, [n]]) => `<button data-ch="${k}" class="${(st.chime || 'bell') === k ? 'on' : ''}">${svg('speaker')}${esc(n)}</button>`).join('')}</div>
     </div>
+    <div class="setgroup"><div class="sec-title">Home &amp; launch</div>
+      <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Open the app on</b><span>Where we land when the app starts from the home screen</span></span></div>
+      <div class="segtext seg4" id="startSeg">${[['home', 'Home'], ['pantry', 'Pantry'], ['grocery', 'Grocery'], ['planner', 'Planner']].map(([k, l]) => `<button data-st="${k}" class="${(st.startTab || 'home') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <label class="setrow"><span class="l"><b>London weather</b><span>The temperature beside the welcome line</span></span><span class="switch"><input type="checkbox" id="wxT" ${st.showWeather !== false ? 'checked' : ''}><i></i></span></label>
+    </div>
     <div class="setgroup"><div class="sec-title">Cooking</div>
       <div class="setrow" style="border:0;padding-bottom:0"><span class="l"><b>Start recipes on</b><span>Until we pick a level on a recipe; it remembers after that</span></span></div>
       <div class="segtext" id="defLvSeg">${RLEVELS.map(([k, l]) => `<button data-dl="${k}" class="${(st.defLevel || 'classic') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -7947,6 +7967,19 @@ function bindSettingsExtras() {
   $$('[data-hand]').forEach((b) => (b.onclick = () => { const [n, k] = b.dataset.hand.split(':'); st.hands = { ...(st.hands || {}), [n]: k }; save(); $$(`[data-hand^="${n}:"]`).forEach((x) => x.classList.toggle('on', x === b)); }));
   $('#dinT').onchange = (e) => { if (e.target.value) { st.dinnerAt = e.target.value; save(); toast('Saved'); } };
   $('#plBtn').onclick = openPlaylist;
+  $$('#startSeg button').forEach((b) => (b.onclick = () => { st.startTab = b.dataset.st; save(); $$('#startSeg button').forEach((x) => x.classList.toggle('on', x === b)); }));
+  $('#wxT').onchange = (e) => { st.showWeather = e.target.checked; save(); };
+}
+// 2.4 settings for the shelves: each choice is saved as a setting AND set as the remembered view, so it takes effect now
+function bindShelfSettings() {
+  const st = state.settings;
+  $$('#gsortSeg button').forEach((b) => (b.onclick = () => { st.grocerySort = b.dataset.gs; save(); $$('#gsortSeg button').forEach((x) => x.classList.toggle('on', x === b)); }));
+  $$('[data-sv]').forEach((b) => (b.onclick = () => {
+    const [k, v] = b.dataset.sv.split(':');
+    if (k === 'pantry') st.pantryView = v; else { st[{ spice: 'spiceView', pspice: 'pantrySpiceView', sauce: 'sauceView' }[k]] = v; setViewPref(k, v); }
+    save(); $$('[data-sv^="' + k + ':"]').forEach((x) => x.classList.toggle('on', x === b));
+  }));
+  $('#lowT').onchange = (e) => { st.lowBadge = e.target.checked; save(); updateBadge(); };
 }
 
 // ---------------------------------------------------------------- the 2.0 update: Spice Rack and Sauce Shelf (#4, #26, #45, #50–52)
@@ -7967,8 +8000,7 @@ function blendJarsAll() { return visibleRecipes().filter((r) => r.category === '
 function blendJars() { return visibleRecipes().filter((r) => r.category === 'spice-blends').sort((a, b) => a.num - b.num).slice(0, 8); }
 function jarBtn(r, i) {
   const n = pad2(r.num);
-  const lv = jarLevelOf(r.title); const low = lv === 'low' || lv === 'out';
-  return `<button class="jar${low ? ' low' + (lv === 'out' ? ' out' : '') : ''}" data-blend="${r.id}" aria-label="${esc(r.title)}${low ? ` (jar ${lv === 'out' ? 'empty' : 'low'})` : ''}" style="left:${pct(RACK_X[i % 4], 366)};top:${pct(RACK_Y[Math.floor(i / 4)], 290)}">
+  return `<button class="jar" data-blend="${r.id}" aria-label="${esc(r.title)}" style="left:${pct(RACK_X[i % 4], 366)};top:${pct(RACK_Y[Math.floor(i / 4)], 290)}">
     <img class="jb" src="${SHELF}jar-${n}.webp" alt="" decoding="async"><img class="jc" src="${SHELF}jarcap-${n}.webp" alt="" decoding="async"></button>`;
 }
 function bottleBtn(s, i) {
@@ -7979,11 +8011,13 @@ function binHTML(list) { return `<div class="bin"><img class="bk" src="${SHELF}b
 // round 2 #1: one spot for the real wooden spice rack and the fridge-door sauces (Spice Blends is no longer also a Categories tile)
 // 2.4 fix: one pair of links to ALL spices and ALL sauces, used wherever they belong (Home, Pantry, a fallback when the
 // Home section is hidden in Arrange Home). Display only — nothing saved changes.
-const shelfNavHTML = () => `<nav class="shelfnav" aria-label="Spices and sauces"><a class="chip" href="#/spices">${svg('jar')}All spices<span>›</span></a><a class="chip" href="#/sauces">${svg('jar')}All sauces<span>›</span></a></nav>`;
+const shelfTiles = () => { const nb = blendJarsAll().length; const ns = Object.values(pantryCatalog()).filter((x) => window.PantryArt.group(x.name, x.cat) === 'spices').length; const nc = SAUCES ? SAUCES.sauces.length : 0;
+  return `<nav class="shelfnav hubtiles" aria-label="Spices and sauces"><a class="hubtile" href="#/spices"><i>${svg('jar')}</i><b>All spices</b><small>${nb} blends · ${ns} spices</small></a><a class="hubtile" href="#/sauces"><i>${svg('jar')}</i><b>All sauces</b><small>${nc} sauces &amp; dips</small></a></nav>`; };
+const shelfNavHTML = (pantry) => `<nav class="shelfnav${pantry ? ' three' : ''}" aria-label="Spices and sauces">${pantry ? `<a class="chip" href="#/pantry/spices">${svg('pantry')}Spice rack<span>›</span></a>` : ''}<a class="chip" href="#/spices">${svg('jar')}All spices<span>›</span></a><a class="chip" href="#/sauces">${svg('jar')}All sauces<span>›</span></a></nav>`;
 function spiceSauceHTML() {
   const jars = blendJars(); const list = SAUCES ? HOME_SAUCES.map(sauceById).filter(Boolean) : []; const som = SAUCES ? sauceOfMonth() : null;
   if (!jars.length && !list.length) return '';
-  return `<div class="sec shelfsec" id="spiceSec"><div class="sec-title">Spice rack &amp; sauces</div>${shelfNavHTML()}
+  return `<div class="sec shelfsec" id="spiceSec"><div class="sec-title">Spice rack &amp; sauces</div>${shelfTiles()}
     ${jars.length ? `<div class="rack"><img class="rk" src="${SHELF}rack-back.webp" alt="" decoding="async">${jars.map(jarBtn).join('')}<img class="rk front" src="${SHELF}rack-front.webp" alt="" decoding="async"></div>` : ''}${list.length ? binHTML(list) : ''}
     <div class="shelflinks">${jars.length ? `<a href="#/c/spice-blends">${blendJarsAll().length} blend recipes ›</a><a href="#/wheel">The spice wheel ›</a>` : ''}${som ? `<a href="#/sauce/${som.id}">Sauce of the month: ${esc(som.name)} ›</a>` : ''}</div></div>`;
 }
@@ -8033,7 +8067,7 @@ function openSauceCard(id) {
 function viewSauces() {
   setTop({ title: 'SAUCE SHELF', back: '#/' });
   if (!SAUCES) { render('<div class="wrap"><div class="empty">The Sauce Shelf could not load. Reopen the app to try again.</div></div>'); return; }
-  const fams = SAUCES.families.map(([k, n]) => [k, n, SAUCES.sauces.filter((s) => s.family === k)]).filter((f) => f[2].length); const mode = viewPref('sauce', 'door');
+  const fams = SAUCES.families.map(([k, n]) => [k, n, SAUCES.sauces.filter((s) => s.family === k)]).filter((f) => f[2].length); const mode = viewPref('sauce', state.settings.sauceView || 'door');
   render(`<div class="wrap sauces"><div class="kicker">From every recipe<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The Sauce Shelf</h1>
     <p class="lead" style="margin-top:6px">Every sauce, gravy, glaze and dip in our book, each one its own little recipe.</p>
     ${sauceMonthHTML()}
@@ -8559,7 +8593,7 @@ function chalkHTML() {
   const planned = days.filter((iso) => plannedFor(iso) && summary(plannedFor(iso))).length;
   return `<div class="chalk"><div class="ch-in"><div class="ch-h">This week's menu<small class="ch-n">${planned} of 7 planned</small></div><ul>${days.map((iso, i) => {
     const pid = plannedFor(iso); const r = pid && summary(pid); const d = dateOf(iso);
-    return `${i > 0 && d.getDay() === 1 ? '<li class="ch-wk">Next week</li>' : ''}<li><span class="ch-d">${i === 0 ? 'Tonight' : esc(d.toLocaleDateString('en-CA', { weekday: 'short' })) + ' ' + d.getDate()}</span>${r ? `<a href="#/r/${r.id}">${esc(r.title)}</a>` : '<span class="ch-e">—</span>'}</li>`; }).join('')}</ul>
+    return `${i > 0 && d.getDay() === 1 ? '<li class="ch-wk">Next week</li>' : ''}<li><span class="ch-d">${i === 0 ? 'Tonight' : esc(d.toLocaleDateString('en-CA', { weekday: 'short' })) + ' ' + d.getDate()}</span>${r ? `<a href="#/r/${r.id}">${esc(r.title)}</a>` : '<button class="ch-e ch-add" type="button" aria-label="Plan a dinner for this day">+ plan</button>'}</li>`; }).join('')}</ul>
     <div class="ch-f">♥ Corey &amp; Faith</div></div></div>`;
 }
 async function countdownSteps(hm) {
@@ -8580,6 +8614,7 @@ async function viewPlanner() {
     ${chalkHTML()}<button class="btn ghost block" id="plWeek" style="margin-top:12px">${svg('calendar')}Plan the week</button>
     <div class="sec" id="plCount">${hm ? '<div class="sec-title">Countdown</div>' : `<div class="sec-title">Big meal countdown</div><div class="card"><p class="small">Planning a holiday dinner? Build the menu on the ${xmasOn() ? 'Christmas tab' : 'Holidays page'}, then tap “Put the countdown on the planner”. It works back from dinner time: thawing, make-ahead desserts and when each dish goes in.</p></div>`}</div></div>`, 'planner');
   $('#plWeek').onclick = () => openWeekPlan();
+  $$('.ch-add').forEach((b) => (b.onclick = () => openWeekPlan()));
   if (!hm) return;
   const steps = await countdownSteps(hm); const box = $('#plCount'); if (!box || location.hash !== '#/planner') return;
   let last = ''; box.innerHTML = `<div class="sec-title">${esc(hm.name)} countdown<button class="act" id="plClear">Clear</button></div><ol class="cdown">${steps.map((x) => { const day = x.at.toDateString(); const head = day !== last ? `<li class="cd-day">${esc(x.at.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' }))}</li>` : ''; last = day;
@@ -8676,8 +8711,8 @@ function pantrySetLevel(x, l) {
   setLevel(x.key, x.name, x.cat, l);
   let added = false;
   if (levelOf(x.key) === 'out' && state.settings.autoRestock !== false && !onList(x.key)) { addGrocery(x.name, x.cat, x.key, 'Restock'); save(); added = true; }
-  if (/^#\/pantry/.test(location.hash)) viewPantry(); else if (location.hash === '#/spices') viewSpices();
-  if (added) toast(`${x.name} is out — added to the grocery list`, 'Undo', () => { Object.values(state.grocery).forEach((g) => { if (g.key === x.key && !g.checked && g.from === 'Restock') delete state.grocery[g.id]; }); save(); if (/^#\/pantry/.test(location.hash)) viewPantry(); });
+  if (location.hash === '#/pantry/spices') viewPantrySpices(); else if (/^#\/pantry/.test(location.hash)) viewPantry();
+  if (added) toast(`${x.name} is out — added to the grocery list`, 'Undo', () => { Object.values(state.grocery).forEach((g) => { if (g.key === x.key && !g.checked && g.from === 'Restock') delete state.grocery[g.id]; }); save(); if (location.hash === '#/pantry/spices') viewPantrySpices(); else if (/^#\/pantry/.test(location.hash)) viewPantry(); });
 }
 // #70: what's closest to its date, in a little basket, each with a dinner that uses it
 function eatFirstHTML(cat) {
@@ -8717,28 +8752,71 @@ function bindViewBits(redraw) {
 }
 // 2.3: the full spice rack — every spice from our recipes and every blend, on wooden rack rows by kind
 const SPICE_KINDS = [['basics', 'Everyday basics', /^(salt|black pepper|garlic powder|onion powder|sesame seeds)$/i], ['herbs', 'Dried herbs', /dried|bay leaves|italian/i], ['warm', 'Warm & sweet', /cinnamon|nutmeg|cloves|allspice|ginger/i], ['smoky', 'Smoky & savoury', /paprika|chili|cumin|coriander|taco|turmeric|garam|curry|cayenne/i]];
+// 2.4: the SPICE RACK is two places. #/spices is the Home hub (like the Sauce Shelf): browse every blend and every spice,
+// see which dinners use it, open its recipe. No stock anywhere on it. #/pantry/spices is the Pantry's own rack, which
+// tracks how full each jar is. The two share the spice list; only the Pantry one reads or writes state.pantry levels.
+const spiceCatalog = () => { const cat = pantryCatalog(); return { cat, spices: Object.values(cat).filter((x) => window.PantryArt.group(x.name, x.cat) === 'spices' && !(state.pantry[x.key] && state.pantry[x.key].jar)) }; };
+const spiceKinds = (spices) => SPICE_KINDS.map(([k, label]) => [k, label, spices.filter((x) => (SPICE_KINDS.find((q) => q[2].test(x.name)) || SPICE_KINDS[0])[0] === k).sort((a, b) => a.name.localeCompare(b.name))]).filter((g) => g[2].length);
+const spiceUse = (x) => { const n = x.recipes.filter((id) => summary(id) && !state.hidden[id] && !state.deleted[id]).length; return n ? 'In ' + n + ' dinner' + (n === 1 ? '' : 's') : 'Added by us'; };
+function openSpiceCard(x) {
+  const ids = x.recipes.filter((id) => summary(id) && !state.hidden[id] && !state.deleted[id] && summary(id).category !== 'spice-blends');
+  openSheet(`<div class="qcard"><div class="qk">Spice Rack · ${esc(spiceUse(x))}</div><h2 class="qt">${esc(x.name)}</h2>
+    ${ids.length ? `<div class="qsec">Used in</div>${usedRow(ids.slice(0, 24))}` : '<p class="qs">Not in any dinner yet. Add it from the Pantry if it lives in our cupboard.</p>'}
+    <a class="btn ghost block" href="#/pantry/spices" style="margin-top:14px">${svg('pantry')}Is it in our cupboard? Pantry spice rack</a></div>`, (el) => $$('a', el).forEach((a) => a.addEventListener('click', () => closeSheet(true))));
+}
 function viewSpices() {
   setTop({ title: 'SPICE RACK', back: '#/' });
-  const cat = pantryCatalog(); const mode = viewPref('spice', 'rack');
-  const spices = Object.values(cat).filter((x) => window.PantryArt.group(x.name, x.cat) === 'spices');
-  const kinds = SPICE_KINDS.map(([k, label]) => [k, label, spices.filter((x) => (SPICE_KINDS.find((q) => q[2].test(x.name)) || SPICE_KINDS[0])[0] === k).sort((a, b) => a.name.localeCompare(b.name))]);
-  const blends = blendJarsAll().map((r) => ({ key: jarKey(r.title), name: r.title, cat: 'spices', id: r.id }));
-  const all = [...kinds, ['blends', 'Blends', blends]].filter((g) => g[2].length);
-  const lvOf = (x, g) => (g === 'blends' ? jarLevelOf(x.name) : levelOf(x.key));
-  const inStock = (g, its) => its.filter((x) => ['lots', 'have', 'low'].includes(lvOf(x, g))).length;
-  const attr = (x, g) => (g === 'blends' ? `data-blend="${x.id}"` : `data-pk="${x.key}"`);
-  const row = (x, g) => { const l = lvOf(x, g); return `<button class="sprow" ${attr(x, g)}><i class="sp-ic">${window.PantryArt.svg(x.name, 'spices', l || 'have')}</i><span><b>${esc(x.name)}</b><small>${l ? esc((LEVELS.find((v) => v[0] === l) || [])[2]) : g === 'blends' ? 'Our recipe · tap for the mix' : 'Not set'}</small></span>${svg('chevR')}</button>`; };
-  render(`<div class="wrap"><div class="kicker">Dried, ground &amp; blended<span class="rule"></span></div><h1 class="h1">Spice Rack</h1>
-    <p class="lead hand">Every spice in our recipes and every blend we mix, on one rack.</p>
-    ${viewSeg('spice', mode, [['rack', 'Spice rack', 'jar'], ['list', 'List', 'checks']])}
-    ${jumpChips(all.map(([g, label, its]) => [g, label, inStock(g, its), its.length]))}
+  const { spices } = spiceCatalog(); const mode = viewPref('spice', state.settings.spiceView || 'rack');
+  const kinds = spiceKinds(spices); const blends = blendJarsAll();
+  const all = [...(blends.length ? [['blends', 'Our blends', blends]] : []), ...kinds];
+  const tile = (x) => `<button class="pa-tile lv-have" data-sp="${x.key}" aria-label="${esc(x.name)}: ${esc(spiceUse(x))}"><i class="pa-art">${window.PantryArt.svg(x.name, 'spices', 'have')}</i><b>${esc(x.name)}</b><small>${esc(spiceUse(x))}</small></button>`;
+  const row = (x) => `<button class="sprow" data-sp="${x.key}"><i class="sp-ic">${window.PantryArt.svg(x.name, 'spices', 'have')}</i><span><b>${esc(x.name)}</b><small>${esc(spiceUse(x))}</small></span>${svg('chevR')}</button>`;
+  const brow = (r) => `<button class="sprow" data-blend="${r.id}"><i class="sp-ic">${window.PantryArt.svg(r.title, 'spices', 'have')}</i><span><b>${esc(r.title)}</b><small>Our blend · tap for the mix</small></span>${svg('chevR')}</button>`;
+  render(`<div class="wrap spicehub"><div class="kicker">Blends, jars &amp; where they go<span class="rule"></span></div><h1 class="h1">Spice Rack</h1>
+    <p class="lead hand">Every blend we mix and every spice we cook with, and the dinners that use each one.</p>
+    <div class="shelfnav"><a class="chip" href="#/pantry/spices">${svg('pantry')}What’s in our cupboard<span>›</span></a><a class="chip" href="#/sauces">${svg('jar')}All sauces<span>›</span></a><a class="chip" href="#/wheel">${svg('star')}Spice wheel<span>›</span></a></div>
+    ${viewSeg('spice', mode, [['rack', 'Rack', 'jar'], ['list', 'List', 'checks']])}
+    ${jumpChips(all.map(([g, label, its]) => [g, label, its.length]))}
     ${all.map(([g, label, its]) => mode === 'rack'
-      ? `<section class="pzone pz2 z-rack sprack" id="pz-${g}"><div class="pz-k">${esc(label)}<span>${inStock(g, its)} of ${its.length} in stock</span></div><div class="pa-shelf">${its.map((x) => paTile(x, attr(x, g), lvOf(x, g), g === 'blends' ? 'Our recipe' : 'Not set')).join('')}</div></section>`
-      : `<div class="pgroup" id="pz-${g}"><div class="gh">${esc(label)}<span>${inStock(g, its)}/${its.length}</span></div>${its.map((x) => row(x, g)).join('')}</div>`).join('')}
-    <div class="shelflinks" style="margin-top:16px"><a href="#/wheel">The spice wheel ›</a><a href="#/c/spice-blends">Blend recipes ›</a><a href="#/sauces">All sauces ›</a></div></div>`, 'spices');
-  bindViewBits(viewSpices);
-  $$('[data-pk]', $('#view')).forEach((b) => (b.onclick = () => openPantryItem(cat[b.dataset.pk])));
-  $$('[data-blend]', $('#view')).forEach((b) => (b.onclick = () => openBlendCard(b.dataset.blend)));
+      ? (g === 'blends' ? `<section class="sec shelfsec" id="pz-blends"><div class="sec-title">${esc(label)}<span class="act">${its.length}</span></div>
+          <div class="rack"><img class="rk" src="${SHELF}rack-back.webp" alt="" decoding="async">${its.slice(0, 8).map(jarBtn).join('')}<img class="rk front" src="${SHELF}rack-front.webp" alt="" decoding="async"></div>
+          <div class="slist">${its.map((r) => `<a href="#/r/${r.id}">${esc(r.title)}</a>`).join('')}</div></section>`
+        : `<section class="pzone pz2 z-rack sprack" id="pz-${g}"><div class="pz-k">${esc(label)}<span>${its.length} spices</span></div><div class="pa-shelf">${its.map(tile).join('')}</div></section>`)
+      : `<div class="pgroup" id="pz-${g}"><div class="gh">${esc(label)}<span>${its.length}</span></div>${its.map(g === 'blends' ? brow : row).join('')}</div>`).join('')}
+    <div class="shelflinks" style="margin-top:16px"><a href="#/c/spice-blends">${blends.length} blend recipes ›</a><a href="#/library">Kitchen Library ›</a></div></div>`, 'spices');
+  bindViewBits(viewSpices); bindShelves($('#view'));
+  const { cat } = spiceCatalog();
+  $$('[data-sp]', $('#view')).forEach((b) => (b.onclick = () => openSpiceCard(cat[b.dataset.sp])));
+}
+// the Pantry's spice rack: stock (lots / have / low / out) for every spice, plus the homemade blend jars we've made
+function viewPantrySpices() {
+  setTop({ title: 'PANTRY', back: '#/pantry' });
+  const { cat, spices } = spiceCatalog(); const mode = viewPref('pspice', state.settings.pantrySpiceView || 'rack');
+  const jars = blendJarsAll().map((r) => ({ key: jarKey(r.title), name: r.title, cat: 'spices', recipes: [r.id], blend: 1 })).filter((x) => state.pantry[x.key] && state.pantry[x.key].jar);
+  jars.forEach((x) => { cat[x.key] = cat[x.key] || x; });
+  const kinds = spiceKinds(spices); const all = [...kinds, ...(jars.length ? [['jars', 'Homemade blend jars', jars]] : [])];
+  const items = all.flatMap((g) => g[2]); const counts = { lots: 0, have: 0, low: 0, out: 0, none: 0 }; items.forEach((x) => { counts[levelOf(x.key) || 'none']++; });
+  const inStock = (its) => its.filter((x) => ['lots', 'have', 'low'].includes(levelOf(x.key))).length;
+  const needs = items.filter((x) => ['low', 'out'].includes(levelOf(x.key)) && !onList(x.key));
+  const row = (x) => { const l = levelOf(x.key); return `<div class="prow" data-k="${x.key}"><div class="nm"><button class="nmbtn" data-pk="${x.key}"><i class="sp-ic">${window.PantryArt.svg(x.name, 'spices', l || 'have')}</i>${esc(x.name)}</button>${['low', 'out'].includes(l) ? (onList(x.key) ? '<span class="addl onlist">✓ On list</span>' : `<button class="addl" data-add="${x.key}">+ Grocery list</button>`) : ''}</div>
+    <div class="seg">${LEVELS.map(([lk, short, long]) => `<button data-l="${lk}" class="${l === lk ? 'on' : ''}" aria-label="${long}">${short}</button>`).join('')}</div></div>`; };
+  render(`<div class="wrap spicepantry"><div class="kicker">What we have<span class="rule"></span></div><h1 class="h1">Pantry Spice Rack</h1>
+    <p class="lead hand">How full each jar is. Tap a jar to change it.</p>
+    <div class="shelfnav"><a class="chip" href="#/spices">${svg('jar')}All spices<span>›</span></a><a class="chip" href="#/pantry">${svg('pantry')}Whole pantry<span>›</span></a></div>
+    ${viewSeg('pspice', mode, [['rack', 'Rack', 'jar'], ['list', 'List', 'checks']])}
+    ${stockBar(counts)}<div class="legend4"><div><b>${counts.lots}</b>Have lots</div><div><b>${counts.have}</b>Have it</div><div><b>${counts.low}</b>Running low</div><div><b>${counts.out}</b>Out</div></div>
+    ${needs.length ? `<button class="btn plum block" id="addNeeds" style="margin-top:12px">${svg('cart')}Add ${needs.length} low &amp; out to grocery list</button>` : ''}
+    ${jumpChips(all.map(([g, label, its]) => [g, label, inStock(its), its.length]))}
+    ${all.length ? all.map(([g, label, its]) => mode === 'rack'
+      ? `<section class="pzone pz2 z-rack sprack" id="pz-${g}"><div class="pz-k">${esc(label)}<span>${inStock(its)} of ${its.length} in stock</span></div><div class="pa-shelf">${its.map((x) => paTile(x)).join('')}</div></section>`
+      : `<div class="pgroup" id="pz-${g}"><div class="gh">${esc(label)}<span>${inStock(its)}/${its.length}</span></div>${its.map(row).join('')}</div>`).join('')
+      : '<div class="empty" data-art="shelf" style="margin-top:14px">No spices yet. Add one from the Pantry.</div>'}
+    <p class="small muted" style="margin-top:16px;text-align:center">Looking for what goes in a blend or which dinners use a spice? <a href="#/spices">Open the Spice Rack ›</a></p></div>`, 'pspices');
+  bindViewBits(viewPantrySpices);
+  $$('.pa-tile[data-pk]', $('#view')).forEach((b) => (b.onclick = () => openPantryItem(cat[b.dataset.pk])));
+  $$('.prow', $('#view')).forEach((rw) => { const x = cat[rw.dataset.k]; $$('.seg button', rw).forEach((b) => (b.onclick = () => pantrySetLevel(x, b.dataset.l))); $('.nmbtn', rw).onclick = () => openPantryItem(x); });
+  $$('[data-add]', $('#view')).forEach((b) => (b.onclick = () => { const x = cat[b.dataset.add]; addGrocery(x.name, x.cat, x.key, 'Pantry'); save(); viewPantrySpices(); toast(`${x.name} added to the list`); }));
+  $('#addNeeds') && ($('#addNeeds').onclick = () => { needs.forEach((x) => addGrocery(x.name, x.cat, x.key, 'Pantry')); save(); viewPantrySpices(); toast(`Added ${needs.length} to the grocery list`, 'View', () => go('#/grocery')); });
 }
 function pantryShelvesHTML(shown) {
   const A = window.PantryArt; const tok = (x) => paTile(x);
@@ -8885,7 +8963,7 @@ function openArrange() {
 }
 // #14: pull down on the header (or tap its little grip) for every tucked-away spot, as small drawn cards
 function drawerItems() {
-  return [['#/spices', 'jar', 'All spices'], ['#/sauces', 'jar', 'All sauces'], ['#/library', 'book', 'Kitchen Library'], ['#/found', 'clock', 'Lost & found'], ['#/box', 'book', 'Family recipe box'], ['#/planner', 'calendar', 'The planner'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
+  return [['#/spices', 'jar', 'All spices'], ['#/pantry/spices', 'pantry', 'Pantry spice rack'], ['#/sauces', 'jar', 'All sauces'], ['#/library', 'book', 'Kitchen Library'], ['#/found', 'clock', 'Lost & found'], ['#/box', 'book', 'Family recipe box'], ['#/planner', 'calendar', 'The planner'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
     ['#/scan', 'camera', 'Scan a receipt'], ['#/add', 'plus', 'Add a recipe'], ...(holidayRecipes().length ? [['#/holidays', 'calendar', 'Holiday recipes']] : []), ['#/settings', 'gear', 'Settings']];
 }
 function openDrawer() {
@@ -8994,6 +9072,8 @@ async function boot() {
   if (INDEX) markBookSeen(); // 2.0 #12
   checkMilestones(true); syncXmasTab();
   setTimeout(() => takeSnapshot('auto'), 4000); // a safety snapshot shortly after opening (skipped if a recent one matches)
+  const stT = { pantry: '#/pantry', grocery: '#/grocery', planner: '#/planner' }[state.settings.startTab];
+  if (stT && (!location.hash || location.hash === '#/')) location.replace(stT);
   await router();
   if (!state.settings.welcomed) showWelcome();
   setTimeout(loadWeather, 1500);
