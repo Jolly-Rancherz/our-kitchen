@@ -8939,15 +8939,32 @@ async function viewPlanner() {
 }
 // #117: the family recipe box — heirlooms (family recipes, plus any we add) as handwritten index cards in a wooden box
 const inBox = (r) => !!r && (r.family || !!(state.familyBox || {})[r.id]);
+// 2.4 part 3: the recipe box gets a head (cards, made, the most-loved card) and an A–Z tab row that jumps to a card;
+// when it's empty it suggests the dinners we've made most, the likeliest family keepers
+function boxHead(list) {
+  if (!list.length) return '';
+  const cc = cookCounts(); const made = list.filter((r) => cc[r.id]).length; const top = list.slice().sort((a, b) => (cc[b.id] || 0) - (cc[a.id] || 0))[0];
+  const letters = [...new Set(list.map((r) => r.title.charAt(0).toUpperCase()))];
+  return `<div class="bxhead24"><div><b>${list.length}</b><span>card${list.length === 1 ? '' : 's'}</span></div><div><b>${made}</b><span>made</span></div>${top && cc[top.id] ? `<div class="bx-top"><span>Most loved</span><b>${esc(top.title)}</b></div>` : ''}</div>
+    ${letters.length > 1 ? `<div class="bxaz24" role="group" aria-label="Jump to a letter">${letters.map((L) => `<button data-ibj="${esc(L)}">${esc(L)}</button>`).join('')}</div>` : ''}`;
+}
+function boxEmpty() {
+  const cc = cookCounts(); const ideas = visibleRecipes().filter((r) => cc[r.id] && !inBox(r)).sort((a, b) => cc[b.id] - cc[a.id]).slice(0, 3);
+  return `<div class="bxempty24"><b class="hw-kalam">The box is waiting for its first card</b><span>On any recipe, tap “Keep in the family box” under our notes.</span>
+    ${ideas.length ? `<div class="bx-k">Keepers, maybe?</div>${ideas.map((r) => `<a href="#/r/${r.id}">${esc(r.title)}<small>made ${cc[r.id]}×</small></a>`).join('')}` : ''}</div>`;
+}
 function viewBox() {
   setTop({ title: 'FAMILY RECIPE BOX', back: '#/' });
   const list = visibleRecipes().filter(inBox).sort((a, b) => (a.family === b.family ? a.title.localeCompare(b.title) : a.family ? -1 : 1));
   render(`<div class="wrap boxpg"><div class="kicker">Handed down<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The family recipe box</h1>
     <p class="lead" style="margin-top:6px">The recipes that came from someone we love, kept apart from the rest of the book.</p>
+    ${boxHead(list)}
     <div class="rbox"><div class="rbox-lid" aria-hidden="true"></div><div class="rbox-in">${list.length ? list.map((r, i) => { const st = state.stories[r.id] != null ? state.stories[r.id] : ''; const ph = (state.photos[r.id] || [])[0]; const n = realDinners().filter((c) => c.recipeId === r.id).length;
-      return `<a class="icard" href="#/r/${r.id}" style="--r:${(i % 2 ? 0.6 : -0.5)}deg"><span class="itab">${esc(r.title.charAt(0))}</span>${ph ? `<img src="${ph.data}" alt="">` : r.image ? img(thumb(r.image), '') : ''}<span class="itx"><b class="hw-kalam">${esc(r.title)}</b>${st ? `<small>${esc(st.split(/(?<=[.!?])\s/)[0])}</small>` : r.subtitle ? `<small>${esc(r.subtitle)}</small>` : ''}<em>${n ? `made ${n} time${n === 1 ? '' : 's'}` : 'not made yet'}</em></span></a>`; }).join('')
-      : '<div class="empty">No family recipes yet. On any recipe, tap “Keep in the family box”.</div>'}</div><div class="rbox-front" aria-hidden="true"></div></div>
+      const L = r.title.charAt(0).toUpperCase(); const first = list.findIndex((x) => x.title.charAt(0).toUpperCase() === L) === i;
+      return `<a class="icard" ${first ? `id="ib-${esc(L)}"` : ''} href="#/r/${r.id}" style="--r:${(i % 2 ? 0.6 : -0.5)}deg"><span class="itab">${esc(r.title.charAt(0))}</span>${ph ? `<img src="${ph.data}" alt="">` : r.image ? img(thumb(r.image), '') : ''}<span class="itx"><b class="hw-kalam">${esc(r.title)}</b>${st ? `<small>${esc(st.split(/(?<=[.!?])\s/)[0])}</small>` : r.subtitle ? `<small>${esc(r.subtitle)}</small>` : ''}<em>${n ? `made ${n} time${n === 1 ? '' : 's'}` : 'not made yet'}</em></span></a>`; }).join('')
+      : boxEmpty()}</div><div class="rbox-front" aria-hidden="true"></div></div>
     <p class="small muted" style="margin-top:10px">Add any recipe from its page: “Keep in the family box”, under our notes.</p></div>`, 'box');
+  $$('[data-ibj]').forEach((b) => (b.onclick = () => { const t = document.getElementById('ib-' + b.dataset.ibj); if (t) t.scrollIntoView({ block: 'center' }); }));
 }
 // #118: the dinner passport — a stamp for each cuisine we've cooked
 const CUISINES = [['italian', 'Italian', /lasagna|ziti|parm|alfredo|bolognese|pizza|risotto|carbonara|tortellini|marsala|piccata|spaghetti|rigatoni|penne|garlic bread|minestrone/i, 'pasta-italian'],
