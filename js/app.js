@@ -5635,16 +5635,30 @@ function closestRecipe(dish) {
   });
   return best && best.r;
 }
+// 2.4 part 3: places get a head card (how many, how many we can cook at home, how long we've been going out),
+// a date stamp on every card, and an empty page that shows how it works with a real match from our book
+function placesHead(list) {
+  const home = list.filter((p) => p.dish && closestRecipe(p.dish)).length; const first = list.map((p) => p.date).sort()[0];
+  return `<div class="plhead24"><div><b>${list.length}</b><span>place${list.length === 1 ? '' : 's'}</span></div><div><b>${home}</b><span>we can make at home</span></div><div><b>${first ? first.slice(0, 4) : '—'}</b><span>since</span></div></div>`;
+}
+function placesEmpty() {
+  const ex = closestRecipe('garlic butter steak with mashed potatoes');
+  return `<div class="plempty24"><div class="pe-k">How it works</div><ol>
+    <li><b>Where &amp; when</b><span>The restaurant and the night we went.</span></li>
+    <li><b>What we had</b><span>The dish we still talk about.</span></li>
+    <li><b>Make it at home</b><span>We find the closest recipe in our book.</span></li></ol>
+    ${ex ? `<div class="pe-ex"><span class="pe-l">For example</span><div class="pe-row"><span class="pe-out">“Garlic butter steak with mashed potatoes”</span>${svg('chevR')}<a href="#/r/${ex.id}">${esc(ex.title)}</a></div></div>` : ''}</div>`;
+}
 function viewPlaces() {
   setTop({ title: 'PLACES WE LOVE', back: '#/us' });
   const list = Object.values(state.places).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at));
   render(`<div class="wrap"><div class="kicker">Corey ♥ Faith<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Places we love</h1>
     <p class="lead hand">Memorable meals out — and the closest one we can make at home.</p>
     <button class="btn primary block" id="plAdd" style="margin-top:14px">${svg('plus')}Add a place</button>
-    ${list.length ? `<div class="places">${list.map((p) => { const m = p.dish ? closestRecipe(p.dish) : null; return `<div class="card place" data-pl="${p.id}"><div class="pl-top"><b>${esc(p.name)}</b><button class="del" data-pldel="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></div>
+    ${list.length ? placesHead(list) + `<div class="places pl24">${list.map((p) => { const m = p.dish ? closestRecipe(p.dish) : null; const d = new Date(p.date + 'T12:00'); return `<div class="card place" data-pl="${p.id}"><div class="pl-stamp" aria-hidden="true"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-CA', { month: 'short' })}</span><small>${d.getFullYear()}</small></div><div class="pl-main"><div class="pl-top"><b>${esc(p.name)}</b><button class="del" data-pldel="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></div>
       <div class="pl-d">${esc(longDate(p.date))}${p.by ? ' · ' + esc(p.by) : ''}</div>${p.dish ? `<p class="pl-dish">${esc(p.dish)}</p>` : ''}${p.note ? `<p class="pl-note">${esc(p.note)}</p>` : ''}
-      ${p.dish ? m ? `<a class="pl-home" href="#/r/${m.id}">${svg('pot')}<span>Make it at home: <b>${esc(m.title)}</b></span>${svg('chevR')}</a>` : `<button class="linkbtn" data-plwish="${p.id}">${svg('star')}No close match yet — add “${esc(p.dish)}” to the wish list</button>` : ''}</div>`; }).join('')}</div>`
-      : '<div class="empty" data-art="note" style="margin-top:16px">Add the restaurant, the date and what you had. If it\'s something we can cook, the closest recipe in our book shows up.</div>'}</div>`);
+      ${p.dish ? m ? `<a class="pl-home" href="#/r/${m.id}">${svg('pot')}<span>Make it at home: <b>${esc(m.title)}</b></span>${svg('chevR')}</a>` : `<button class="linkbtn" data-plwish="${p.id}">${svg('star')}No close match yet — add “${esc(p.dish)}” to the wish list</button>` : ''}</div></div>`; }).join('')}</div>`
+      : placesEmpty()}</div>`);
   $('#plAdd').onclick = openPlace;
   $$('[data-pldel]').forEach((b) => (b.onclick = () => withUndo('Place removed', () => { delete state.places[b.dataset.pldel]; }, viewPlaces)));
   $$('[data-plwish]').forEach((b) => (b.onclick = () => { const p = state.places[b.dataset.plwish]; const id = uid(); state.wish[id] = { id, text: p.dish, by: state.profile.me, date: todayISO(), at: now() }; save(); b.outerHTML = '<p class="small muted">On the wish list ♥</p>'; }));

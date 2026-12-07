@@ -3472,3 +3472,28 @@ html[data-theme="dark"] .srh24 .sr-n span{opacity:1}
 .wish24 .wn{display:block;border:0;padding:0;background:none;min-height:0;margin-top:8px;font-size:.74rem;color:#4A3A8C;text-decoration:none;overflow-wrap:anywhere}
 .wish24 .wn svg{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:1.8}
 .wish24 .del{position:absolute;top:4px;right:4px;color:#6B5A3A}
+/* 2.4 part 3: places head card, date stamps, how-it-works empty page */
+.plhead24{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px;padding:12px;border-radius:16px;background:var(--tile1);color:#F6F0E4}
+.plhead24 div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.plhead24 b{font-family:var(--fd);font-size:1.4rem;line-height:1;color:#E3C77E}
+.plhead24 span{font-size:.66rem;margin-top:3px;overflow-wrap:anywhere}
+.pl24 .place{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:start;border-radius:14px}
+.pl24 .pl-main{min-width:0}
+.pl24 .pl-stamp{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border:1.5px dashed var(--gold);border-radius:10px;transform:rotate(-3deg);color:var(--ink)}
+.pl24 .pl-stamp b{font-family:var(--fd);font-size:1.4rem;line-height:1}
+.pl24 .pl-stamp span{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--kicker)}
+.pl24 .pl-stamp small{font-size:.62rem;color:var(--muted)}
+.plempty24{margin-top:16px;padding:16px;border-radius:18px;background:var(--card);border:1.25px solid var(--line-gold)}
+.plempty24 .pe-k{font-family:var(--fd);font-weight:600;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.plempty24 ol{list-style:none;margin:10px 0 0;padding:0;counter-reset:pe;display:flex;flex-direction:column;gap:10px}
+.plempty24 li{counter-increment:pe;display:grid;grid-template-columns:32px 1fr;column-gap:10px}
+.plempty24 li::before{content:counter(pe);grid-row:span 2;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-family:var(--fd);font-weight:700}
+html[data-theme="dark"] .plempty24 li::before{background:var(--gold);color:var(--navy)}
+.plempty24 li b{color:var(--ink)}
+.plempty24 li span{font-size:.82rem;color:var(--muted)}
+.plempty24 .pe-ex{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line-gold)}
+.plempty24 .pe-l{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.plempty24 .pe-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.plempty24 .pe-out{font-family:var(--fn);font-size:1.15rem;color:var(--ink);overflow-wrap:anywhere}
+.plempty24 .pe-row svg{width:16px;height:16px;fill:none;stroke:var(--kicker);stroke-width:2;flex:none}
+.plempty24 .pe-row a{font-weight:600;color:var(--group);overflow-wrap:anywhere}
