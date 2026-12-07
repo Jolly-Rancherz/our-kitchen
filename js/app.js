@@ -2159,24 +2159,39 @@ function bindDislikeCheck(sels) {
   $('#view .wrap').oninput = check; return check; // on the form itself, so it goes when the page does
 }
 // add a recipe of our own (#/add). Editing any recipe is viewEditRecipe (#/add/<id>).
+// 2.4 part 3: Add and Edit recipe are five numbered cards (basics, time & cost, ingredients, steps, tags & tips) with
+// a live line that sums up the time and cost per serving; Add also shows how the new card will look in the book
+function addPreview() {
+  return `<div class="addpv24" aria-hidden="true"><span class="ap-k">How it'll look in the book</span><div class="ap-card"><div class="ap-ph">${svg('pot')}</div><div><b id="apT">Our new recipe</b><small id="apS">A short description</small><em id="apM">45 min · 4 servings</em></div></div></div>`;
+}
+function bindAddLive() {
+  const v = (x) => ($(x) ? $(x).value : ''); const upd = () => {
+    const tot = (+v('#aP') || 0) + (+v('#aK') || 0); const sv = +v('#aV') || 0; const m = parseFloat(v('#aM')) || 0;
+    const line = `${tot ? `Ready in ${tot} min` : 'Add the times'}${sv ? ` · ${sv} serving${sv === 1 ? '' : 's'}` : ''}${m && sv ? ` · about ${money(m / sv)} each` : ''}`;
+    if ($('#aSum')) $('#aSum').textContent = line;
+    if ($('#apT')) { $('#apT').textContent = v('#aT').trim() || 'Our new recipe'; $('#apS').textContent = v('#aS').trim() || 'A short description'; $('#apM').textContent = `${tot || 0} min · ${sv || 0} servings`; }
+  };
+  ['#aT', '#aS', '#aP', '#aK', '#aV', '#aM'].forEach((x) => $(x) && $(x).addEventListener('input', upd)); upd();
+}
 async function viewAdd(editId) {
   if (editId) return viewEditRecipe(editId);
   setTop({ title: 'ADD A RECIPE', back: '#/' });
   render(`<div class="wrap"><div class="kicker">Our own<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Add a recipe</h1>
     <p class="lead hand">It goes into the book with the next number in its category.</p>
     <div id="dislike"></div>
-    <div class="field"><label>Name</label><input id="aT" placeholder="e.g. Garlic Butter Steak Bites"></div>
+    ${addPreview()}
+    <div class="fcard24"><div class="fc-h"><span>1</span>The basics</div><div class="field"><label>Name</label><input id="aT" placeholder="e.g. Garlic Butter Steak Bites"></div>
     <div class="field"><label>Short description</label><input id="aS" placeholder="with cheesy mashed potatoes"></div>
-    <div class="field"><label>Category</label><select id="aC">${INDEX.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select></div>
-    <div class="grid3"><div class="field"><label>Prep min</label><input id="aP" type="number" inputmode="numeric" value="15"></div><div class="field"><label>Cook min</label><input id="aK" type="number" inputmode="numeric" value="30"></div><div class="field"><label>Servings</label><input id="aV" type="number" inputmode="numeric" value="4"></div></div>
-    <div class="field"><label>Estimated total cost ($)</label><input id="aM" type="number" inputmode="decimal" placeholder="e.g. 22"></div>
-    ${tagChips({})}
-    <div class="field"><label>Ingredients — one per line</label><textarea id="aI" placeholder="Sauce:\n2 tbsp butter\n4 cloves garlic, minced\n1 cup cream"></textarea></div>
-    <div class="field"><label>Steps — one per line</label><textarea id="aSt" placeholder="Sear the steak: Pat dry, season, and…"></textarea></div>
-    <div class="field"><label>Tips / leftovers (optional)</label><input id="aL"></div>
+    <div class="field"><label>Category</label><select id="aC">${INDEX.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select></div></div>
+    <div class="fcard24"><div class="fc-h"><span>2</span>Time &amp; cost</div><div class="grid3"><div class="field"><label>Prep min</label><input id="aP" type="number" inputmode="numeric" value="15"></div><div class="field"><label>Cook min</label><input id="aK" type="number" inputmode="numeric" value="30"></div><div class="field"><label>Servings</label><input id="aV" type="number" inputmode="numeric" value="4"></div></div>
+    <div class="field"><label>Estimated total cost ($)</label><input id="aM" type="number" inputmode="decimal" placeholder="e.g. 22"></div><p class="fc-sum" id="aSum" aria-live="polite"></p></div>
+    <div class="fcard24"><div class="fc-h"><span>3</span>Ingredients</div><div class="field"><label>Ingredients — one per line</label><textarea id="aI" placeholder="Sauce:\n2 tbsp butter\n4 cloves garlic, minced\n1 cup cream"></textarea></div><p class="small muted">A line ending in a colon starts a group, like “Sauce:”.</p></div>
+    <div class="fcard24"><div class="fc-h"><span>4</span>Steps</div><div class="field"><label>Steps — one per line</label><textarea id="aSt" placeholder="Sear the steak: Pat dry, season, and…"></textarea></div></div>
+    <div class="fcard24"><div class="fc-h"><span>5</span>Tags &amp; tips</div>${tagChips({})}
+    <div class="field"><label>Tips / leftovers (optional)</label><input id="aL"></div></div>
     <div class="btnrow" style="margin-top:16px"><a class="btn" href="#/">Cancel</a><button class="btn primary" id="aSave">Save recipe</button></div>
   </div>`);
-  const t = {}; bindTagChips(t);
+  const t = {}; bindTagChips(t); bindAddLive();
   const check = bindDislikeCheck(() => ['#aT', '#aS', '#aI', '#aSt', '#aL'].map((x) => $(x).value));
   $('#aSave').onclick = () => {
     const title = $('#aT').value.trim(); if (!title) { toast('Give it a name'); return; }
@@ -2232,23 +2247,23 @@ async function viewEditRecipe(id) {
   render(`<div class="wrap editr"><div class="kicker">${own ? 'Our own' : esc(recipeLabel(summary(id) || r))}<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Edit recipe</h1>
     <p class="lead hand">${own ? 'The version before this edit is kept — switch back any time from the recipe page.' : 'Saved on this phone as your version of the recipe. The original stays in the book, so you can reset to it any time.'}</p>
     <div id="dislike"></div>
-    <div class="field"><label>Name</label><input id="aT" value="${esc(r.title)}"></div>
+    <div class="fcard24"><div class="fc-h"><span>1</span>The basics</div><div class="field"><label>Name</label><input id="aT" value="${esc(r.title)}"></div>
     <div class="field"><label>Short description</label><input id="aS" value="${esc(r.subtitle || '')}"></div>
-    ${own ? `<div class="field"><label>Category</label><select id="aC">${INDEX.categories.map((c) => `<option value="${c.slug}" ${r.category === c.slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>` : ''}
-    <div class="grid3"><div class="field"><label>Prep min</label><input id="aP" type="number" inputmode="numeric" value="${r.prep}"></div><div class="field"><label>Cook min</label><input id="aK" type="number" inputmode="numeric" value="${r.cook}"></div><div class="field"><label>Servings</label><input id="aV" type="number" inputmode="numeric" value="${r.servings}"></div></div>
-    <div class="field"><label>Estimated total cost ($)</label><input id="aM" type="number" inputmode="decimal" value="${r.cost.total || ''}"></div>
-    <div class="sec"><div class="sec-title">Ingredients</div><div id="eIng">${r.groups.map((g, gi) => ingBlock(g, gi, keyOf)).join('')}</div>
+    ${own ? `<div class="field"><label>Category</label><select id="aC">${INDEX.categories.map((c) => `<option value="${c.slug}" ${r.category === c.slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>` : ''}</div>
+    <div class="fcard24"><div class="fc-h"><span>2</span>Time &amp; cost</div><div class="grid3"><div class="field"><label>Prep min</label><input id="aP" type="number" inputmode="numeric" value="${r.prep}"></div><div class="field"><label>Cook min</label><input id="aK" type="number" inputmode="numeric" value="${r.cook}"></div><div class="field"><label>Servings</label><input id="aV" type="number" inputmode="numeric" value="${r.servings}"></div></div>
+    <div class="field"><label>Estimated total cost ($)</label><input id="aM" type="number" inputmode="decimal" value="${r.cost.total || ''}"></div><p class="fc-sum" id="aSum" aria-live="polite"></p></div>
+    <div class="fcard24"><div class="fc-h"><span>3</span>Ingredients</div><div id="eIng">${r.groups.map((g, gi) => ingBlock(g, gi, keyOf)).join('')}</div>
       <button type="button" class="linkbtn" id="eGroup">${svg('plus')}Add a group</button></div>
     ${lvs.map((lv) => `<div class="sec"><div class="sec-title">${LEVEL_NAME[lv]} extras</div><p class="small muted">${esc(r.levels[lv].note)}</p><div class="elv" data-lv="${lv}">${(r.levels[lv].add || []).map((g, gi) => ingBlock(g, gi, (it, a, b) => keyOf(it, a, b, lv), lv)).join('') || ingBlock({ group: LEVEL_NAME[lv] + ' extras', items: [] }, 0, keyOf, lv)}</div></div>`).join('')}
-    <div class="sec"><div class="sec-title">Steps</div><div id="eSteps">${r.steps.map((st, i) => stepRow(st, skeyOf(st, i))).join('')}</div>
+    <div class="fcard24"><div class="fc-h"><span>4</span>Steps</div><div id="eSteps">${r.steps.map((st, i) => stepRow(st, skeyOf(st, i))).join('')}</div>
       <button type="button" class="linkbtn" id="eStep">${svg('plus')}Add a step</button></div>
-    ${tagChips(tags)}
-    <div class="field"><label>Tips / leftovers (optional)</label><input id="aL" value="${esc(r.leftovers || '')}"></div>
+    <div class="fcard24"><div class="fc-h"><span>5</span>Tags &amp; tips</div>${tagChips(tags)}
+    <div class="field"><label>Tips / leftovers (optional)</label><input id="aL" value="${esc(r.leftovers || '')}"></div></div>
     <datalist id="unitList">${UNIT_OPTS.map((u) => `<option value="${u}">`).join('')}</datalist>
     <div class="btnrow" style="margin-top:16px"><a class="btn" href="#/r/${id}">Cancel</a><button class="btn primary" id="aSave">Save changes</button></div>
     ${!own && state.edits[id] ? '<p class="eReset"><button class="linkbtn" id="eReset">Reset to original</button></p>' : ''}
   </div>`);
-  const t = tags; bindTagChips(t);
+  const t = tags; bindTagChips(t); bindAddLive();
   const check = bindDislikeCheck(() => [...$$('#view input:not([type=number]), #view textarea')].map((x) => x.value));
   const number = () => $$('#eSteps .srow .sn').forEach((b, i) => (b.textContent = i + 1));
   number();
