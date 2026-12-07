@@ -3543,3 +3543,22 @@ a.stamp2{text-decoration:none;color:inherit}
 .mnpast24 span{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:#856722;font-weight:700}
 .mnpast24 b{font-family:var(--fd);font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
 .mnpast24 small{font-size:.74rem;color:#5E5470}
+/* 2.4 part 3: spice wheel centre label, legend, richer info card */
+.swcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34%;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
+.swcenter b{font-family:var(--fd);font-size:1rem;line-height:1.1;color:var(--ink);overflow-wrap:anywhere}
+.swcenter span{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--kicker);margin-top:2px}
+.swlegend24{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:2px 0 10px;font-size:.72rem;color:var(--ink2)}
+.swlegend24 span{display:flex;align-items:center;gap:5px}
+.swlegend24 i{width:12px;height:12px;border-radius:50%;border:2px solid}
+.swlegend24 .k-h i,.sw-pill.k-h{border-color:#3E5A9E}.swlegend24 .k-s i,.sw-pill.k-s{border-color:#7A4A96}.swlegend24 .k-a i,.sw-pill.k-a{border-color:#4A3A8C}.swlegend24 .k-w i,.sw-pill.k-w{border-color:#C9A24A}
+html[data-theme="dark"] .swlegend24 .k-h i,html[data-theme="dark"] .sw-pill.k-h{border-color:#8FA6DC}html[data-theme="dark"] .swlegend24 .k-s i,html[data-theme="dark"] .sw-pill.k-s{border-color:#C9B8E8}html[data-theme="dark"] .swlegend24 .k-a i,html[data-theme="dark"] .sw-pill.k-a{border-color:#A99BE0}
+.sw24 .sw-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sw24 .sw-pill{font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1.5px solid;color:var(--ink);flex:none}
+.sw24 .sw-lv{font-weight:600}.sw24 .sw-lv.lv-low,.sw24 .sw-lv.lv-out{color:var(--kicker)}
+.sw24 .sw-k{margin-top:12px;font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--kicker)}
+.sw24 .sw-pals{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sw24 .sw-pals button{min-height:36px;padding:4px 12px;border-radius:999px;background:rgba(201,162,74,.16);border:1px solid var(--line-gold);color:var(--ink);font-size:.82rem;font-weight:600}
+.sw24 .sw-uses{display:flex;flex-direction:column;margin-top:4px}
+.sw24 .sw-uses a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;border-top:1px solid var(--line);color:var(--group);font-weight:600;text-decoration:none}
+.sw24 .sw-uses a:first-child{border-top:0}
+.sw24 .sw-uses svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}

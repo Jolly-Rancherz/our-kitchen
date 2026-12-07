@@ -8830,6 +8830,8 @@ const SPICE_WHEEL = [
   ['cinnamon', 'Cinnamon', 'w', 3, ['cumin'], 'Baking, oatmeal, and a pinch in chili or shawarma'],
 ];
 const SW_KIND = { h: 'Herb', s: 'Warm spice', a: 'Allium', w: 'Sweet spice' };
+// 2.4 part 3: the jar each wheel spice is in our recipes and pantry, so the wheel can show stock and where it's used
+const SW_PANTRY = { oregano: 'Dried oregano', basil: 'Dried basil', thyme: 'Dried thyme', rosemary: 'Dried rosemary', parsley: 'Dried parsley', dill: 'Dried dill', paprika: 'Paprika', cumin: 'Ground cumin', chili: 'Chili powder (mild)', garlic: 'Garlic powder', onion: 'Onion powder', cinnamon: 'Ground cinnamon' };
 function viewWheel() {
   setTop({ title: 'SPICE WHEEL', back: '#/' });
   const N = SPICE_WHEEL.length; const pos = (i) => { const a = (i / N) * Math.PI * 2 - Math.PI / 2; return [50 + Math.cos(a) * 40, 50 + Math.sin(a) * 40]; };
@@ -8839,14 +8841,22 @@ function viewWheel() {
     const c = SPICE_WHEEL[idx[cur]]; const [cx, cy] = pos(idx[cur]);
     $('#swLines').innerHTML = c[4].map((k) => { const [x, y] = pos(idx[k]); return `<path d="M${cx} ${cy}Q50 50 ${x} ${y}"/>`; }).join('');
     $$('.swn').forEach((b) => { const k = b.dataset.sw; b.classList.toggle('on', k === cur); b.classList.toggle('pal', c[4].includes(k)); b.setAttribute('aria-pressed', String(k === cur)); });
-    $('#swInfo').innerHTML = `<h3>${esc(c[1])}</h3><p class="swk">${SW_KIND[c[2]]} · <span class="swdots" aria-label="Strength ${c[3]} of 3">${[1, 2, 3].map((n) => `<i class="${n <= c[3] ? 'on' : ''}"></i>`).join('')}</span>${c[3] === 3 ? ' strong — use a light hand' : c[3] === 2 ? ' medium' : ' gentle'}</p>
-      <p><b>Goes with</b> ${c[4].map((k) => esc(SPICE_WHEEL[idx[k]][1].toLowerCase())).join(', ')}</p><p><b>Great in</b> ${esc(c[5])}</p>`;
+    const pn = SW_PANTRY[cur]; const lv = levelOf(pantryKey(pn)); const uses = dinnerPool(visibleRecipes()).filter((r) => (r.pantry || []).some((x) => x.name === pn)); const cc = cookCounts();
+    uses.sort((x, y) => (cc[y.id] || 0) - (cc[x.id] || 0) || x.total - y.total);
+    $('#swCenter').innerHTML = `<b>${esc(c[1])}</b><span>${SW_KIND[c[2]]}</span>`;
+    $('#swInfo').innerHTML = `<div class="sw-top"><h3>${esc(c[1])}</h3><span class="sw-pill k-${c[2]}">${SW_KIND[c[2]]}</span></div>
+      <p class="swk"><span class="swdots" aria-label="Strength ${c[3]} of 3">${[1, 2, 3].map((n) => `<i class="${n <= c[3] ? 'on' : ''}"></i>`).join('')}</span>${c[3] === 3 ? ' Strong — use a light hand' : c[3] === 2 ? ' Medium' : ' Gentle'}${lv ? ` · <span class="sw-lv lv-${lv}">${esc((LEVELS.find((l) => l[0] === lv) || [])[2] || '')}</span>` : ''}</p>
+      <p><b>Great in</b> ${esc(c[5])}</p>
+      <div class="sw-k">Goes with</div><div class="sw-pals">${c[4].map((k) => `<button data-swp="${k}">${esc(SPICE_WHEEL[idx[k]][1])}</button>`).join('')}</div>
+      ${uses.length ? `<div class="sw-k">In ${uses.length} of our dinners</div><div class="sw-uses">${uses.slice(0, 3).map((r) => `<a href="#/r/${r.id}">${esc(r.title)}${svg('chevR')}</a>`).join('')}</div>` : ''}`;
+    $$('[data-swp]', $('#swInfo')).forEach((x) => (x.onclick = () => { cur = ui.wheel = x.dataset.swp; draw(); }));
   };
   render(`<div class="wrap wheelpg"><div class="kicker">Season with confidence<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The spice wheel</h1>
     <p class="lead" style="margin-top:6px">Our dried herbs and mild spices. Tap one to see what it goes with. None of these bring heat.</p>
-    <div class="swheel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="ring"/><g id="swLines"></g></svg>
+    <div class="swheel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="ring"/><g id="swLines"></g></svg><div class="swcenter" id="swCenter" aria-hidden="true"></div>
       ${SPICE_WHEEL.map((x, i) => { const [l, t] = pos(i); return `<button class="swn k-${x[2]}" data-sw="${x[0]}" style="left:${l}%;top:${t}%">${esc(x[1])}</button>`; }).join('')}</div>
-    <div class="card swinfo" id="swInfo" aria-live="polite"></div>
+    <div class="swlegend24" aria-hidden="true">${Object.entries(SW_KIND).map(([k, n]) => `<span class="k-${k}"><i></i>${n}</span>`).join('')}</div>
+    <div class="card swinfo sw24" id="swInfo" aria-live="polite"></div>
     <p class="small muted" style="margin-top:10px">Dried herbs are stronger than fresh, so the recipes use less. Crumble them between your fingers to wake them up.</p></div>`, 'wheel');
   $$('.swn').forEach((b) => (b.onclick = () => { cur = ui.wheel = b.dataset.sw; draw(); }));
   draw();
