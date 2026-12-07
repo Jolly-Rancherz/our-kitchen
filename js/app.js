@@ -6737,6 +6737,46 @@ const UPDATES = /* UPDATES:BEGIN */ [
   [
    "Planner week summary",
    "Under the chalkboard: how many nights are planned, roughly what the plan costs and how long we'll be at the stove. A Fill tonight list offers three quick dinners that drop straight into the next open night."
+  ],
+  [
+   "One head for every pop-up",
+   "Every sheet now opens with the same sticky title bar and a round close button, so it's always clear what you're looking at and how to get out."
+  ],
+  [
+   "The menu on three shelves",
+   "The side menu is grouped into Shelves, Plan & cook and Our book, with Our calendar and Our year added and Settings on its own row."
+  ],
+  [
+   "A friendlier guide",
+   "Safe temperatures show as little thermometers, and thawing is a set of numbered cards with the never-on-the-counter warning set apart."
+  ],
+  [
+   "Seasonal pages, redrawn",
+   "Holiday recipes sit in a two-across photo grid. In December the Christmas tab has a row of advent doors, each holiday tab counts down to its day, and the Holidays page has a strip of the year's holidays to jump between."
+  ],
+  [
+   "Search that reads like a contents page",
+   "Results open with a card showing how many we found and a tally by chapter. Tap a chapter to jump to it. In book order, results sit under chapter headings."
+  ],
+  [
+   "Chapters at a glance",
+   "Each chapter opens with a card: how many we've cooked (a ring), the usual time, the price range, our most-made dish there, and All, Tried and Not yet buttons to narrow the list."
+  ],
+  [
+   "A fuller Library",
+   "The Kitchen Library adds a quick look at safe temps, an Our own shelf (cookbook, year in review, wish list, lost & found), a live freezer count and a nudge when something's been frozen over 3 months."
+  ],
+  [
+   "Acura's page, redrawn",
+   "A row of counts and jump buttons up top, a treat of the week, and every treat in a two-across photo grid."
+  ],
+  [
+   "Grocery, tidier",
+   "The trip card shows to grab, in the cart and priced at a glance, with the fine print on one line. Shop together, In the store, Plan the week and Staples are four tiles in one row."
+  ],
+  [
+   "Pantry stock card",
+   "The stock bar and counts sit in one card, each count with a colour key that matches the bar, on both the Pantry and the spice rack."
   ]
  ]
 },
