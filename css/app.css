@@ -3562,3 +3562,21 @@ html[data-theme="dark"] .swlegend24 .k-h i,html[data-theme="dark"] .sw-pill.k-h{
 .sw24 .sw-uses a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;border-top:1px solid var(--line);color:var(--group);font-weight:600;text-decoration:none}
 .sw24 .sw-uses a:first-child{border-top:0}
 .sw24 .sw-uses svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+/* 2.4 part 3: year in review wrapped hero, month chart, year chips */
+.yrchips24{margin-top:10px}
+.yrchips24 .chip{text-decoration:none}
+.yrhero24{margin-top:14px;padding:18px 16px;border-radius:20px;background:linear-gradient(150deg,#2A3470,#1A2050);color:#F6F0E4;border:1.25px solid rgba(227,199,126,.45)}
+.yrhero24 .yh-k{font-family:var(--fd);font-weight:600;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:#E3C77E}
+.yrhero24 .yh-n{display:flex;align-items:center;gap:12px;margin-top:6px}
+.yrhero24 .yh-n b{font-family:var(--fd);font-size:3.4rem;line-height:1;color:#E3C77E}
+.yrhero24 .yh-n span{font-size:.9rem;line-height:1.2}
+.yrhero24 .yh-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(227,199,126,.3)}
+.yrhero24 .yh-row div{display:flex;flex-direction:column;min-width:0}
+.yrhero24 .yh-row b{font-family:var(--fd);font-size:1.2rem;color:#fff;overflow-wrap:anywhere}
+.yrhero24 .yh-row span{font-size:.68rem;opacity:.9}
+.yrmon24{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:130px;padding:10px;border-radius:16px;background:var(--card);border:1.25px solid var(--line-gold)}
+.yrmon24 a{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;text-decoration:none;height:100%}
+.yrmon24 i{display:block;width:100%;max-width:18px;min-height:3px;border-radius:5px 5px 2px 2px;background:var(--line-gold)}
+.yrmon24 a.top i{background:var(--gold)}
+.yrmon24 em{font-style:normal;font-size:.62rem;font-weight:700;color:var(--ink2);margin-bottom:2px}
+.yrmon24 span{font-size:.62rem;font-weight:600;color:var(--muted);margin-top:4px}

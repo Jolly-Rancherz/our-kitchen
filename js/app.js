@@ -4931,13 +4931,26 @@ function yearStats(y) {
   const hearts = es.filter((c) => c.hearts).map((c) => ({ c, v: ((c.hearts.Corey || 0) + (c.hearts.Faith || 0)) / ((c.hearts.Corey ? 1 : 0) + (c.hearts.Faith ? 1 : 0) || 1) })).sort((a, b) => b.v - a.v)[0];
   return { y, n: es.length, distinct: Object.keys(by).length, top, fresh, spent, saved, bestM, photos, corey: cnt('Corey'), faith: cnt('Faith'), both: es.filter((c) => c.by === 'Both').length, first: es[0], badges, loved: hearts, dishes: Object.values(state.dishes).filter((d) => d.date.startsWith(ys)).length };
 }
+// 2.4 part 3: year in review opens on a "wrapped" hero card, a dinners-by-month chart, and chips for other years
+function yearChips(y) {
+  const ys = [...new Set(realDinners().map((c) => +c.date.slice(0, 4)))].sort(); if (!ys.includes(y)) ys.push(y);
+  return ys.length > 1 ? `<div class="chips yrchips24">${ys.sort((a, b) => b - a).map((v) => `<a class="chip${v === y ? ' on' : ''}" href="#/year/${v}"${v === y ? ' aria-current="page"' : ''}>${v}</a>`).join('')}</div>` : '';
+}
+function yearMonths(y) {
+  const m = Array(12).fill(0); realDinners().forEach((c) => { if (c.date.startsWith(y + '-')) m[+c.date.slice(5, 7) - 1]++; });
+  const mx = Math.max(...m, 1); const L = 'JFMAMJJASOND';
+  return `<div class="sec"><div class="sec-title">Month by month</div><div class="yrmon24" role="img" aria-label="Dinners by month: ${m.map((n, i) => `${new Date(2000, i, 1).toLocaleDateString('en-CA', { month: 'short' })} ${n}`).join(', ')}">${m.map((n, i) => `<a href="#/calendar/${y}-${pad2(i + 1)}" tabindex="-1" class="${n === mx && n ? 'top' : ''}"><em>${n || ''}</em><i style="height:${Math.round((n / mx) * 100)}%"></i><span>${L[i]}</span></a>`).join('')}</div></div>`;
+}
 function viewYear(yy) {
   const y = +yy || yearInReviewDue() || new Date().getFullYear();
   setTop({ title: 'YEAR IN REVIEW', back: '#/us' });
   const s = yearStats(y);
   render(`<div class="wrap yir"><div class="kicker">Corey ♥ Faith<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Our ${y}</h1>
     <p class="lead hand">${s.n ? `A year of cooking together, one dinner at a time.` : 'No dinners logged this year yet.'}</p>
-    ${s.n ? `<div class="sec"><div class="statgrid"><div class="s"><b>${s.n}</b><span>Dinners</span></div><div class="s"><b>${s.distinct}</b><span>Different recipes</span></div><div class="s"><b>${money(s.saved)}</b><span>Saved vs takeout</span></div><div class="s"><b>${s.fresh}</b><span>First-time recipes</span></div></div></div>
+    ${yearChips(y)}
+    ${s.n ? `<div class="yrhero24"><div class="yh-k">${y} · wrapped</div><div class="yh-n"><b>${s.n}</b><span>dinners<br>made at home</span></div>
+      <div class="yh-row"><div><b>${s.distinct}</b><span>different recipes</span></div><div><b>${s.fresh}</b><span>first-timers</span></div><div><b>${money(s.saved)}</b><span>saved vs takeout</span></div></div></div>
+    ${yearMonths(y)}
     <div class="sec"><div class="sec-title">Most made</div><ol class="yrtop">${s.top.map((t, i) => `<li><span class="yn">${i + 1}</span>${t.s && t.s.image ? img(thumb(t.s.image), '') : '<i></i>'}<div><b>${esc(t.title)}</b><small>${t.n} time${t.n === 1 ? '' : 's'}</small></div></li>`).join('')}</ol></div>
     <div class="sec card yrfacts"><ul class="tips">
       ${s.first ? `<li>First dinner of the year: <b>${esc(s.first.title)}</b> on ${esc(shortDate(s.first.date))}.</li>` : ''}
