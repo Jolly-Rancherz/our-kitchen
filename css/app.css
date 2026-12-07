@@ -3312,3 +3312,25 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .thaw24 li::before{content:counter(th);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--tile1);color:#F6F0E4;font-family:var(--fd);font-size:.8rem;display:flex;align-items:center;justify-content:center}
 .thaw24 li.warn{border-color:#B5574A;background:rgba(181,87,74,.08)}
 .thaw24 li.warn::before{content:"!";background:#B5574A}
+
+/* ================================================================ 2.4 part 2: seasonal pages */
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.htile{display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--ink);text-decoration:none}
+.htile .im{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border:4px solid var(--card);box-shadow:0 0 0 1.25px var(--line-gold),0 3px 8px rgba(30,20,10,.12)}
+.htile .im img,.htile .im svg{width:100%;height:100%;object-fit:cover;display:block}
+.htile b{font-family:var(--fd);font-weight:700;font-size:.92rem;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
+.htile small{font-size:.74rem;color:var(--muted)}
+.advent{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:14px 0 4px}
+.advent i{font-style:normal;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border:1px solid var(--line-gold);border-radius:4px;font-family:var(--fd);font-size:.72rem;color:var(--muted);background:var(--card)}
+.advent i.past{background:rgba(31,59,45,.12);color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(160,40,40,.5)}
+.advent i.now{background:#A6312F;border-color:#A6312F;color:#fff;font-weight:700}
+.advent i.xd{grid-column:span 2;aspect-ratio:auto;background:#1F3B2D;color:#E8C66A;border-color:#1F3B2D;font-size:.9rem}
+html[data-theme="dark"] .advent i.past{background:rgba(255,255,255,.06)}
+.holcount{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:12px auto 0;padding:8px 18px;width:max-content;max-width:100%;border:1.25px solid var(--line-gold);border-radius:999px;background:var(--card)}
+.holcount b{font-family:var(--fd);font-size:1.6rem;line-height:1}
+.holcount span{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.holyear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.hy{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 12px;min-width:0;border:1.25px solid var(--line-gold);background:var(--card);color:var(--ink);text-align:left;text-decoration:none}
+.hy b{font-family:var(--fd);font-size:.92rem;line-height:1.15}
+.hy small{font-size:.76rem;color:var(--muted)}
+.hy em{font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}

@@ -1601,7 +1601,7 @@ function viewSummer() {
   if (!summerOn()) { go('#/'); return; }
   setTop({ title: 'SUMMER' });
   const rs = summerRecipes().sort((a, b) => a.total - b.total); const quick = rs.filter((r) => r.total <= 30), rest = rs.filter((r) => r.total > 30);
-  const sec = (t, list, note) => (list.length ? `<div class="sec"><div class="sec-title">${t}<span class="act">${list.length}</span></div><p class="small muted">${note}</p><div class="rlist" style="margin-top:10px">${list.map(rcard).join('')}</div></div>` : '');
+  const sec = (t, list, note) => (list.length ? `<div class="sec"><div class="sec-title">${t}<span class="act">${list.length}</span></div><p class="small muted">${note}</p><div class="hgrid">${list.map(holTile).join('')}</div></div>` : '');
   render(`<div class="wrap summer"><div class="kicker">The summer kitchen<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Summer</h1>
     <p class="lead hand">Dinners that keep the house cool — stovetop or air fryer, no oven.</p>
     ${sec('Quick', quick, 'Thirty minutes or less.')}${sec('A little longer', rest, 'Still no oven.')}
@@ -1637,6 +1637,20 @@ const seasonCheck = () => { const d = new Date().toDateString(); if (d === seaso
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { const d = new Date().toDateString(); if (d !== seasonDay) { seasonDay = d; syncXmasTab(false); } } });
 setInterval(seasonCheck, 60e3);
 function daysToChristmas() { const d = new Date(); const y = d.getMonth() === 11 && d.getDate() > 25 ? d.getFullYear() + 1 : d.getFullYear(); return Math.round((new Date(y, 11, 25) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); }
+// 2.4 part 2: the seasonal pages: recipes as a two-across photo grid, an advent row of doors in December on the
+// Christmas tab, a countdown on a holiday's own tab, and a row of the year's holidays on the Holidays page
+const holTile = (r) => `<a class="htile" href="#/r/${r.id}"><span class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}${isNewInBook(r) ? NEW_STAMP : ''}</span><b>${esc(r.title)}</b><small>${esc(r.price || '')} · ${r.total} min</small></a>`;
+function adventHTML() {
+  const t = new Date().getDate();
+  return `<div class="advent" role="img" aria-label="Advent: day ${Math.min(t, 25)} of 25">${Array.from({ length: 25 }, (_, i) => `<i class="${i + 1 < t ? 'past' : i + 1 === t ? 'now' : ''}${i === 24 ? ' xd' : ''}">${i === 24 ? '★' : i + 1}</i>`).join('')}</div>`;
+}
+function holYearHTML() {
+  const L = HOLIDAYS.map(([k, name]) => { const y = new Date().getFullYear(); let d = HOLIDAY_DAY[k](y); if (daysTo(d) < 0) d = HOLIDAY_DAY[k](y + 1); return [k, name, d]; })
+    .concat([['christmas', 'Christmas', (() => { const y = new Date().getFullYear(); const d = new Date(y, 11, 25); return daysTo(d) < 0 ? new Date(y + 1, 11, 25) : d; })()]]).sort((a, b) => a[2] - b[2]);
+  return `<div class="holyear">${L.map(([k, name, d]) => { const n = daysTo(d); const has = k === 'christmas' ? xmasOn() : holidayRecipes(k).length;
+    const inner = `<b>${esc(name)}</b><small>${esc(d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }))}</small><em>${n === 0 ? 'today' : `in ${n} day${n === 1 ? '' : 's'}`}</em>`;
+    return k === 'christmas' ? (has ? `<a class="hy" href="#/christmas">${inner}</a>` : `<span class="hy">${inner}</span>`) : `<button class="hy" data-hgo="${esc(name)}">${inner}</button>`; }).join('')}</div>`;
+}
 function viewChristmas() {
   if (!xmasOn()) { go('#/'); return; }
   setTop({ title: 'CHRISTMAS' });
@@ -1645,12 +1659,13 @@ function viewChristmas() {
   const foods = rs.filter((r) => !isDessert(r)), sweets = rs.filter(isDessert);
   const dd = daysToChristmas(); const mo = new Date().getMonth();
   const count = mo === 11 && dd > 0 ? `${dd} sleep${dd === 1 ? '' : 's'} until Christmas` : dd === 0 ? 'Merry Christmas ♥' : mo === 10 ? 'The cozy season starts here' : 'Still cozy season — Christmas favourites, all winter';
-  const sec = (t, list, note) => (list.length ? `<div class="sec"><div class="sec-title">${t}<span class="act">${list.length}</span></div><p class="small muted xm-note">${note}</p><div class="rlist" style="margin-top:10px">${list.map(rcard).join('')}</div></div>` : '');
+  const sec = (t, list, note) => (list.length ? `<div class="sec"><div class="sec-title">${t}<span class="act">${list.length}</span></div><p class="small muted xm-note">${note}</p><div class="hgrid">${list.map(holTile).join('')}</div></div>` : '');
   render(`<div class="wrap xm">
     <div class="xm-band" aria-hidden="true"></div>
     <div class="kicker">${svg('star')}Our Christmas kitchen<span class="rule"></span></div>
     <h1 class="h1" style="margin-top:6px">Christmas</h1>
     <p class="lead hand">${esc(count)}</p>
+    ${mo === 11 ? adventHTML() : ''}
     <button class="btn ghost block hm-btn" id="xmMenu">${svg('calendar')}Build our Christmas menu</button>
     ${sec('Foods', foods, 'Mains and sides for the holidays.')}
     ${sec('Desserts', sweets, 'Cookies, treats and something for Santa.')}
@@ -1668,12 +1683,13 @@ function viewHoliday() {
   const mains = rs.filter((r) => courseOf(r).includes('main')), rest = rs.filter((r) => !courseOf(r).includes('main'));
   const dd = daysTo(HOLIDAY_DAY[k](new Date().getFullYear()));
   const count = dd > 0 ? `${dd} sleep${dd === 1 ? '' : 's'} until ${name}` : dd === 0 ? `Happy ${name} ♥` : `Still ${name} weekend`;
-  const sec = (t, list, n) => (list.length ? `<div class="sec"><div class="sec-title">${t}<span class="act">${list.length}</span></div><p class="small muted xm-note">${n}</p><div class="rlist" style="margin-top:10px">${list.map(rcard).join('')}</div></div>` : '');
+  const sec = (t, list, n) => (list.length ? `<div class="sec"><div class="sec-title">${t}<span class="act">${list.length}</span></div><p class="small muted xm-note">${n}</p><div class="hgrid">${list.map(holTile).join('')}</div></div>` : '');
   render(`<div class="wrap hol hol-${k}">
     <div class="hol-band" aria-hidden="true"></div>
     <div class="kicker">${svg('star')}Our ${esc(name)} kitchen<span class="rule"></span></div>
     <h1 class="h1" style="margin-top:6px">${esc(name)}</h1>
     <p class="lead hand">${esc(count)}</p>
+    ${dd > 0 ? `<div class="holcount"><b>${dd}</b><span>sleep${dd === 1 ? '' : 's'} to go</span></div>` : ''}
     ${sec('The main event', mains, note)}
     ${sec(k === 'valentines' ? 'Something sweet' : 'Sides and sweets', rest, 'Make-ahead friendly, so the day stays easy.')}
   </div>`);
@@ -1685,7 +1701,9 @@ function viewHolidays() {
   render(`<div class="wrap hols"><div class="kicker">${svg('star')}Holiday recipes<span class="rule"></span></div>
     <h1 class="h1" style="margin-top:6px">Holidays</h1>
     <p class="lead">Each holiday gets its own tab in its season. They're here, and in search, all year.</p>
+    ${holYearHTML()}
     ${holidaySections(items)}</div>`);
+  $$('[data-hgo]').forEach((b) => (b.onclick = () => { const t = $$('#view .sec').find((g) => (($('.sec-title', g) || {}).firstChild || {}).textContent === b.dataset.hgo); if (t) t.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); }));
   $$('[data-hmenu]').forEach((b) => (b.onclick = () => { const k = b.dataset.hmenu; openHolidayMenu(holidayRecipes(k), HOLIDAYS.find((h) => h[0] === k)[1]); })); // 2.0 #93
 }
 function viewBudget() {
@@ -3781,7 +3799,7 @@ function viewCategory(slugName) {
 function holidaySections(items) {
   const fmt = (d) => d.toLocaleDateString('en-CA', { month: 'long', day: 'numeric' }); const on = holidaysOn();
   return HOLIDAYS.map(([k, name, note]) => [k, name, note, holidayStart(k)]).sort((a, b) => a[3] - b[3]).map(([k, name, note, st]) => { const list = items.filter((r) => holidayOf(r) === k);
-    return list.length ? `<div class="sec"><div class="sec-title">${name}<span class="act">${list.length}</span></div><p class="small muted xm-note">${note} ${on.includes(k) ? 'In season now.' : `Its tab opens ${fmt(st)}.`}</p>${list.some((r) => courseOf(r).includes('main')) && list.length > 2 ? `<button class="btn sm ghost hm-btn" data-hmenu="${k}">${svg('calendar')}Build a ${esc(name)} menu</button>` : ''}<div class="rlist" style="margin-top:10px">${list.map(rcard).join('')}</div></div>` : ''; }).join('');
+    return list.length ? `<div class="sec"><div class="sec-title">${name}<span class="act">${list.length}</span></div><p class="small muted xm-note">${note} ${on.includes(k) ? 'In season now.' : `Its tab opens ${fmt(st)}.`}</p>${list.some((r) => courseOf(r).includes('main')) && list.length > 2 ? `<button class="btn sm ghost hm-btn" data-hmenu="${k}">${svg('calendar')}Build a ${esc(name)} menu</button>` : ''}<div class="hgrid">${list.map(holTile).join('')}</div></div>` : ''; }).join('');
 }
 // ---------------------------------------------------------------- tonight's plan (#31)
 function tonightPlan() { const t = state.tonight; return t && t.date === todayISO() && summary(t.recipeId) && !state.hidden[t.recipeId] ? t : null; }
