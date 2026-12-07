@@ -3461,3 +3461,4 @@ html[data-theme="dark"] .pstock24 .legend4 div:first-child::before{box-shadow:0 
 .fz24 .fzm i{display:block;height:100%;background:#5B8DB8;border-radius:3px}
 .fz24.old .fzm i{background:#B5476B}
 .fz24 .fz-a{display:flex;gap:6px;align-items:center;flex:none}
+html[data-theme="dark"] .srh24 .sr-n span{opacity:1}
