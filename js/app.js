@@ -6541,6 +6541,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
    "Section headings get a gold bookmark, chips are pills, buttons sit raised, sheets are rounded with a grip and a heading rule, and the last button in every sheet is gold."
   ],
   [
+   "A shorter Home",
+   "The recipe chapters sit three across on one shelf (same pictures), and each By the mood tile shows a different dinner, so Home is quicker to scroll."
+  ],
+  [
+   "Spice jars you can see",
+   "On both spice racks the jars stand tall on the shelf instead of tiny ones floating above it, so you can read how full each one is."
+  ],
+  [
    "Friendlier empty pages",
    "Empty pages (grocery, pantry, favourites, freezer, budget, photos, our story) now share one shape: a drawing, a short title, one line, and the next step."
   ],

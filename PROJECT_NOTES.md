@@ -719,5 +719,7 @@ Batch 2 begins (IDEAS_redesign #116, 11, 78, 8, 19, 76, 90, 84, 87, 91, 22, 2). 
 - Settings sections (jump grid, `.setjump`): Look & feel, Seasonal touches, Sounds, Home & launch, Cooking, Measurements, Shelves & lists, Us & this phone, Budget, Recipes (own/hidden/deleted as `.setsub`), Backup & more. `.setgroup` is a framed card.
 - `emptyCard(art, title, text, cta, style)` is the one empty-state shape (title in --fd caps, one line, optional next step).
 - Look layer: last block of css/app.css ("2.4 — Organized"): bookmark section heads, pill chips, raised buttons, rounded sheets with grip + gold last action, solid empty cards, hub tiles, `.stockbar`, cook-mode `.cfl` pills.
+- Home chapters: `.cats` is three across (last tile spans the rest of the row); tile images, edge mask and frames unchanged. moodsHTML picks a different picture per mood (`used` set).
+- pantry-art svg(): cat 'spices' uses viewBox "21 26 36 45" with `<use width="80" height="72">` (symbol at its own size, cropped to the jar), so jars fill the 64px art box and stand on the plank. Other items keep "6 12 68 60" exactly.
 - What's new id for this update: `u240-2026-12` (the pass-1 `u240-2026-11` was already live, so the card shows again with the full list). The name may be renumbered later.
 - Tests live in /workspace/pwtest (copy in /workspace/cookbook/tools/v24): `EXTRA=t21a.mjs WN=u240-2026-12 bash fullpass.sh TAG`, `bash fonts22.sh` (needs port 8771 → serve2), `live_tmp.mjs`, `snap24.mjs` (screenshots).
