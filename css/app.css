@@ -3144,3 +3144,12 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 #toast{border-radius:14px;border-left:4px solid var(--gold)}
 .addrow input,.field input,.field textarea,.field select,.numin,.addrow select{border-radius:8px}
 .addrow input:focus-visible,.field input:focus-visible,.field textarea:focus-visible,.field select:focus-visible,.numin:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+/* 2.4 — Home chapters as a compact three-across shelf (same tile pictures, edges and frames; Home is much shorter) */
+.cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.cat-tile{aspect-ratio:1/1.1;padding:6px}
+.cat-tile .lbl{padding:4px 6px 3px}
+.cat-tile .lbl b{font-size:.64rem;letter-spacing:.05em;overflow-wrap:anywhere}
+.cat-tile .lbl span{font-size:.6rem}
+.cats .cat-tile:last-child:nth-child(odd){grid-column:auto;aspect-ratio:1/1.1}
+.cats .cat-tile:last-child:nth-child(3n+1){grid-column:1/-1;aspect-ratio:3.3/1}
+.cats .cat-tile:last-child:nth-child(3n+2){grid-column:span 2;aspect-ratio:2.15/1}

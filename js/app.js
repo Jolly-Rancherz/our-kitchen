@@ -8213,7 +8213,8 @@ function moodList(key) {
 function moodsHTML() {
   const tiles = MOODS.map(([k, n, sub]) => { const l = moodList(k); return l.length ? [k, n, sub, l] : null; }).filter(Boolean);
   if (!tiles.length) return '';
-  return `<div class="sec"><div class="sec-title">By the mood</div><div class="moodgrid">${tiles.map(([k, n, sub, l]) => { const p = l.find((r) => r.image); return `<a class="mtile" href="#/set/${k}">${p ? img(thumb(p.image), '') : ''}<span><b>${esc(n)}</b><small>${esc(sub)} · ${l.length}</small></span></a>`; }).join('')}</div></div>`;
+  const used = new Set(); // 2.4: each mood shows a different dish, not the same picture six times
+  return `<div class="sec"><div class="sec-title">By the mood</div><div class="moodgrid">${tiles.map(([k, n, sub, l]) => { const p = l.find((r) => r.image && !used.has(r.image)) || l.find((r) => r.image); if (p) used.add(p.image); return `<a class="mtile" href="#/set/${k}">${p ? img(thumb(p.image), '') : ''}<span><b>${esc(n)}</b><small>${esc(sub)} · ${l.length}</small></span></a>`; }).join('')}</div></div>`;
 }
 function viewSet(key) {
   const m = MOODS.find((x) => x[0] === key); if (!m) { go('#/'); return; }
