@@ -3472,3 +3472,179 @@ html[data-theme="dark"] .srh24 .sr-n span{opacity:1}
 .wish24 .wn{display:block;border:0;padding:0;background:none;min-height:0;margin-top:8px;font-size:.74rem;color:#4A3A8C;text-decoration:none;overflow-wrap:anywhere}
 .wish24 .wn svg{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:1.8}
 .wish24 .del{position:absolute;top:4px;right:4px;color:#6B5A3A}
+/* 2.4 part 3: places head card, date stamps, how-it-works empty page */
+.plhead24{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px;padding:12px;border-radius:16px;background:var(--tile1);color:#F6F0E4}
+.plhead24 div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.plhead24 b{font-family:var(--fd);font-size:1.4rem;line-height:1;color:#E3C77E}
+.plhead24 span{font-size:.66rem;margin-top:3px;overflow-wrap:anywhere}
+.pl24 .place{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:start;border-radius:14px}
+.pl24 .pl-main{min-width:0}
+.pl24 .pl-stamp{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border:1.5px dashed var(--gold);border-radius:10px;transform:rotate(-3deg);color:var(--ink)}
+.pl24 .pl-stamp b{font-family:var(--fd);font-size:1.4rem;line-height:1}
+.pl24 .pl-stamp span{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--kicker)}
+.pl24 .pl-stamp small{font-size:.62rem;color:var(--muted)}
+.plempty24{margin-top:16px;padding:16px;border-radius:18px;background:var(--card);border:1.25px solid var(--line-gold)}
+.plempty24 .pe-k{font-family:var(--fd);font-weight:600;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.plempty24 ol{list-style:none;margin:10px 0 0;padding:0;counter-reset:pe;display:flex;flex-direction:column;gap:10px}
+.plempty24 li{counter-increment:pe;display:grid;grid-template-columns:32px 1fr;column-gap:10px}
+.plempty24 li::before{content:counter(pe);grid-row:span 2;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-family:var(--fd);font-weight:700}
+html[data-theme="dark"] .plempty24 li::before{background:var(--gold);color:var(--navy)}
+.plempty24 li b{color:var(--ink)}
+.plempty24 li span{font-size:.82rem;color:var(--muted)}
+.plempty24 .pe-ex{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line-gold)}
+.plempty24 .pe-l{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.plempty24 .pe-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.plempty24 .pe-out{font-family:var(--fn);font-size:1.15rem;color:var(--ink);overflow-wrap:anywhere}
+.plempty24 .pe-row svg{width:16px;height:16px;fill:none;stroke:var(--kicker);stroke-width:2;flex:none}
+.plempty24 .pe-row a{font-weight:600;color:var(--group);overflow-wrap:anywhere}
+/* 2.4 part 3: passport cover + next stamp */
+.ppcover24{margin-top:14px;padding:16px;border-radius:14px 14px 14px 4px;background:linear-gradient(160deg,#5A2A44,#3A1B30);color:#F6F0E4;border:1.5px solid rgba(227,199,126,.5);box-shadow:inset 0 0 0 5px rgba(0,0,0,.08)}
+.ppcover24 .pc-k{display:flex;align-items:center;gap:6px;font-family:var(--fd);font-weight:600;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:#E3C77E}
+.ppcover24 .pc-k svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.ppcover24 .pc-n{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.ppcover24 .pc-n b{font-family:var(--fd);font-size:2.4rem;line-height:1;color:#E3C77E}
+.ppcover24 .pc-dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.ppcover24 .pc-dots i{width:14px;height:14px;border-radius:50%;border:1.5px dashed rgba(227,199,126,.6)}
+.ppcover24 .pc-dots i.on{background:#E3C77E;border-style:solid;border-color:#E3C77E}
+.ppcover24 p{font-size:.86rem;margin-top:10px;line-height:1.3}
+.ppnext24{position:relative;display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:12px 40px 12px 14px;border-radius:14px;background:var(--card);border:1.25px solid var(--gold);color:var(--ink);text-decoration:none}
+.ppnext24 .pn-k{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--kicker);font-weight:600}
+.ppnext24 b{font-family:var(--fd);font-size:1.05rem;overflow-wrap:anywhere}
+.ppnext24 small{font-size:.76rem;color:var(--muted)}
+.ppnext24>svg{position:absolute;right:14px;top:50%;width:18px;height:18px;margin-top:-9px;fill:none;stroke:var(--kicker);stroke-width:2}
+a.stamp2{text-decoration:none;color:inherit}
+/* 2.4 part 3: recipe box head, A-Z tabs, empty card */
+.bxhead24{display:flex;gap:6px;margin-top:14px}
+.bxhead24>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:10px 8px;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold)}
+.bxhead24 b{font-family:var(--fd);font-size:1.3rem;line-height:1;color:var(--ink)}
+.bxhead24 span{font-size:.66rem;color:var(--muted);margin-top:3px}
+.bxhead24 .bx-top{flex:1;align-items:flex-start;min-width:0}
+.bxhead24 .bx-top b{font-family:var(--fn);font-size:1.15rem;line-height:1.15;overflow-wrap:anywhere}
+.bxhead24 .bx-top span{margin:0 0 3px;text-transform:uppercase;letter-spacing:.1em;color:var(--kicker);font-weight:600}
+.bxaz24{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.bxaz24 button{min-width:34px;height:34px;padding:0 6px;border-radius:6px 6px 0 0;background:#E9D9B4;color:#4A3526;font-family:var(--fd);font-weight:700;font-size:.82rem;border:1px solid rgba(74,53,38,.25);border-bottom:0}
+.bxempty24{display:flex;flex-direction:column;gap:4px;padding:16px;margin:4px;background:#FBF6EA;color:#2B2433;border-radius:4px;box-shadow:0 1px 2px rgba(40,24,10,.16)}
+.bxempty24>b{font-size:1.35rem;line-height:1.15}
+.bxempty24>span{font-size:.84rem;color:#5E5470}
+.bxempty24 .bx-k{margin-top:10px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#856722}
+.bxempty24 a{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px dashed rgba(133,103,34,.35);color:#2B2433;text-decoration:none;font-weight:600}
+.bxempty24 a small{color:#5E5470;font-weight:500;flex:none}
+/* 2.4 part 3: date-in menu evening timeline + past menus */
+.mnev24{list-style:none;margin:0;padding:0;position:relative}
+.mnev24::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;border-left:2px dotted var(--line-gold)}
+.mnev24 li{position:relative;padding:6px 0 6px 26px}
+.mnev24 li::after{content:"";position:absolute;left:1px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.mnev24 b{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--kicker)}
+.mnev24 em{display:block;font-style:normal;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.mnev24 small{display:block;font-size:.76rem;color:var(--muted);margin-top:1px}
+.mnpast24{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gutter));padding:2px var(--gutter) 4px}
+.mnpast24::-webkit-scrollbar{display:none}
+.mnpast24 a{flex:none;width:170px;display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:4px;background:#FBF6EA;color:#2B2433;text-decoration:none;border:1px solid rgba(133,103,34,.35);box-shadow:0 1px 2px rgba(40,24,10,.12)}
+.mnpast24 span{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:#856722;font-weight:700}
+.mnpast24 b{font-family:var(--fd);font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
+.mnpast24 small{font-size:.74rem;color:#5E5470}
+/* 2.4 part 3: spice wheel centre label, legend, richer info card */
+.swcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34%;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
+.swcenter b{font-family:var(--fd);font-size:1rem;line-height:1.1;color:var(--ink);overflow-wrap:anywhere}
+.swcenter span{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--kicker);margin-top:2px}
+.swlegend24{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:2px 0 10px;font-size:.72rem;color:var(--ink2)}
+.swlegend24 span{display:flex;align-items:center;gap:5px}
+.swlegend24 i{width:12px;height:12px;border-radius:50%;border:2px solid}
+.swlegend24 .k-h i,.sw-pill.k-h{border-color:#3E5A9E}.swlegend24 .k-s i,.sw-pill.k-s{border-color:#7A4A96}.swlegend24 .k-a i,.sw-pill.k-a{border-color:#4A3A8C}.swlegend24 .k-w i,.sw-pill.k-w{border-color:#C9A24A}
+html[data-theme="dark"] .swlegend24 .k-h i,html[data-theme="dark"] .sw-pill.k-h{border-color:#8FA6DC}html[data-theme="dark"] .swlegend24 .k-s i,html[data-theme="dark"] .sw-pill.k-s{border-color:#C9B8E8}html[data-theme="dark"] .swlegend24 .k-a i,html[data-theme="dark"] .sw-pill.k-a{border-color:#A99BE0}
+.sw24 .sw-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sw24 .sw-pill{font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1.5px solid;color:var(--ink);flex:none}
+.sw24 .sw-lv{font-weight:600}.sw24 .sw-lv.lv-low,.sw24 .sw-lv.lv-out{color:var(--kicker)}
+.sw24 .sw-k{margin-top:12px;font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--kicker)}
+.sw24 .sw-pals{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sw24 .sw-pals button{min-height:36px;padding:4px 12px;border-radius:999px;background:rgba(201,162,74,.16);border:1px solid var(--line-gold);color:var(--ink);font-size:.82rem;font-weight:600}
+.sw24 .sw-uses{display:flex;flex-direction:column;margin-top:4px}
+.sw24 .sw-uses a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;border-top:1px solid var(--line);color:var(--group);font-weight:600;text-decoration:none}
+.sw24 .sw-uses a:first-child{border-top:0}
+.sw24 .sw-uses svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+/* 2.4 part 3: year in review wrapped hero, month chart, year chips */
+.yrchips24{margin-top:10px}
+.yrchips24 .chip{text-decoration:none}
+.yrhero24{margin-top:14px;padding:18px 16px;border-radius:20px;background:linear-gradient(150deg,#2A3470,#1A2050);color:#F6F0E4;border:1.25px solid rgba(227,199,126,.45)}
+.yrhero24 .yh-k{font-family:var(--fd);font-weight:600;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:#E3C77E}
+.yrhero24 .yh-n{display:flex;align-items:center;gap:12px;margin-top:6px}
+.yrhero24 .yh-n b{font-family:var(--fd);font-size:3.4rem;line-height:1;color:#E3C77E}
+.yrhero24 .yh-n span{font-size:.9rem;line-height:1.2}
+.yrhero24 .yh-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(227,199,126,.3)}
+.yrhero24 .yh-row div{display:flex;flex-direction:column;min-width:0}
+.yrhero24 .yh-row b{font-family:var(--fd);font-size:1.2rem;color:#fff;overflow-wrap:anywhere}
+.yrhero24 .yh-row span{font-size:.68rem;opacity:.9}
+.yrmon24{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:130px;padding:10px;border-radius:16px;background:var(--card);border:1.25px solid var(--line-gold)}
+.yrmon24 a{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;text-decoration:none;height:100%}
+.yrmon24 i{display:block;width:100%;max-width:18px;min-height:3px;border-radius:5px 5px 2px 2px;background:var(--line-gold)}
+.yrmon24 a.top i{background:var(--gold)}
+.yrmon24 em{font-style:normal;font-size:.62rem;font-weight:700;color:var(--ink2);margin-bottom:2px}
+.yrmon24 span{font-size:.62rem;font-weight:600;color:var(--muted);margin-top:4px}
+/* 2.4 part 3: calendar month strip, weekend shading, today filled, month list */
+.calstrip24{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.calstrip24>*{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:12px;background:var(--card);border:1.25px solid var(--line-gold);text-decoration:none;min-width:0}
+.calstrip24 b{font-family:var(--fd);font-size:1.25rem;line-height:1;color:var(--ink)}
+.calstrip24 span{font-size:.68rem;color:var(--muted);margin-top:3px;text-align:center}
+.calstrip24 a span{color:var(--group);font-weight:600}
+.cal .cdays .cday:nth-child(7n+1):not(.out),.cal .cdays .cday:nth-child(7n):not(.out){background:rgba(201,162,74,.10)}
+.cal .cday.today{background:var(--navy)!important;color:#fff;border-color:var(--navy)}
+.cal .cday.today .n{color:#fff}
+html[data-theme="dark"] .cal .cday.today{background:var(--gold)!important;color:#222A5C;border-color:var(--gold)}
+html[data-theme="dark"] .cal .cday.today .n{color:#222A5C}
+.calml24{display:flex;flex-direction:column;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold);overflow:hidden}
+.calml24 a{display:grid;grid-template-columns:44px 1fr 12px;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.calml24 a:first-child{border-top:0}
+.calml24 .cl-d{display:flex;flex-direction:column;align-items:center;font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.calml24 .cl-d b{font-family:var(--fd);font-size:1.1rem;line-height:1;color:var(--ink);letter-spacing:0}
+.calml24 .cl-t{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.calml24 .cl-t small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}
+.calml24 i{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.calml24 a.p i{background:none;border:2px solid var(--gold)}
+html[data-theme="dark"] .cal .cday.today .dot{background:#222A5C}html[data-theme="dark"] .cal .cday.today .ring{border-color:#222A5C}
+/* 2.4 part 3: our story chapter card, month counts, milestone ribbons */
+.sthead24{margin-top:14px;padding:16px;border-radius:4px 18px 18px 4px;background:var(--card);border:1.25px solid var(--line-gold);border-left:6px solid var(--gold)}
+.sthead24 .sh-k{font-family:var(--fd);font-weight:600;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--kicker)}
+.sthead24 .sh-t{font-family:var(--fn);font-size:1.45rem;line-height:1.15;color:var(--ink);margin-top:2px}
+.sthead24 .sh-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.sthead24 .sh-row div{display:flex;flex-direction:column;min-width:0}
+.sthead24 .sh-row b{font-family:var(--fd);font-size:1.3rem;line-height:1;color:var(--ink)}
+.sthead24 .sh-row span{font-size:.7rem;color:var(--muted);margin-top:3px}
+.sec-title .st-n{margin-left:8px;font-family:var(--fb,inherit);font-size:.7rem;letter-spacing:.02em;text-transform:none;color:var(--muted);font-weight:500}
+.timeline li.ms .dot{background:var(--gold);box-shadow:0 0 0 4px rgba(201,162,74,.25)}
+.tl-ms{display:inline-block;margin-bottom:4px;padding:2px 10px;border-radius:999px;background:var(--gold);color:#222A5C;font-size:.72rem;font-weight:700}
+/* 2.4 part 3: add / edit recipe numbered form cards, live summary, add preview */
+.fcard24{margin-top:14px;padding:14px;border-radius:16px;background:var(--card);border:1.25px solid var(--line-gold)}
+.fcard24 .fc-h{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:600;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker);margin-bottom:4px}
+.fcard24 .fc-h span{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-size:.8rem;letter-spacing:0;flex:none}
+html[data-theme="dark"] .fcard24 .fc-h span{background:var(--gold);color:#222A5C}
+.fcard24 .field:first-of-type{margin-top:8px}
+.fcard24 .fc-sum{margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(201,162,74,.14);font-size:.84rem;font-weight:600;color:var(--ink)}
+.addpv24{margin-top:14px}
+.addpv24 .ap-k{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.addpv24 .ap-card{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;margin-top:6px;padding:10px;border-radius:14px;background:var(--card);border:1.5px dashed var(--line-gold)}
+.addpv24 .ap-ph{width:64px;height:64px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--tile1)}
+.addpv24 .ap-ph svg{width:28px;height:28px;fill:none;stroke:#E3C77E;stroke-width:1.6}
+.addpv24 b{display:block;font-family:var(--fd);font-size:1rem;color:var(--ink);overflow-wrap:anywhere}
+.addpv24 small{display:block;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.addpv24 em{display:block;font-style:normal;font-size:.72rem;font-weight:600;color:var(--kicker);margin-top:2px}
+/* 2.4 part 3: hold-a-tab menu header, hints, pointer; calm entrance (no bounce) */
+.tmenu.tm24{border-radius:16px;padding:6px;animation:tmIn24 .18s ease-out}
+@keyframes tmIn24{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tmenu.tm24{animation:none}}
+html.calm .tmenu.tm24{animation:none}
+.tm24::after{content:"";position:absolute;bottom:-8px;left:calc(var(--cx) - 8px);width:14px;height:14px;background:var(--card);border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(45deg)}
+.tm24 .tm-h{display:flex;flex-direction:column;padding:8px 10px 10px;margin:-6px -6px 4px;border-radius:15px 15px 0 0;background:var(--tile1);color:#F6F0E4}
+.tm24 .tm-h b{font-family:var(--fd);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:#E3C77E}
+.tm24 .tm-h span{font-size:.84rem;margin-top:1px}
+.tm24 button{border-radius:10px}
+.tm24 button svg{flex:0 0 32px;width:32px;height:32px;padding:6px;border-radius:9px;background:rgba(201,162,74,.16)}
+.tm24 button span{display:flex;flex-direction:column;font-weight:600}
+.tm24 button small{font-size:.74rem;font-weight:400;color:var(--muted);margin-top:1px}
+/* 2.4 part 3: wish list empty note */
+.wishempty24{position:relative;display:flex;flex-direction:column;gap:4px;padding:22px 16px 16px;border-radius:4px;background:#FBF3C9;color:#2B2433;transform:rotate(-.6deg);box-shadow:0 2px 6px rgba(40,24,10,.18)}
+.wishempty24 .we-pin{position:absolute;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#B2443A;box-shadow:inset -2px -2px 0 rgba(0,0,0,.2)}
+.wishempty24>b{font-size:1.35rem;line-height:1.15}
+.wishempty24>span{font-size:.84rem;color:#5E5470}
+.wishempty24 .we-k{margin-top:10px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#7A5E1F}
+.wishempty24 .chip{background:#fff;color:#2B2433;border-color:rgba(122,94,31,.35)}
+.wishempty24{margin-top:18px}
