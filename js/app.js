@@ -797,6 +797,25 @@ const PLACES = [
   ['Acura', '#/acura', 'acura dog treats pup'], ['Our cookbook', '#/book/title', 'cookbook book print pages'], ['Add a recipe', '#/add', 'add new recipe'],
   ['Settings', '#/settings', 'settings theme dark light mode font text size bigger calm backup restore anniversary'],
 ];
+// 2.4 part 2: search results get a head card (count, what we looked for, a chapter-by-chapter tally that jumps)
+// and, in book order, a small heading per chapter so a long list reads like the book's contents
+function searchGroups(res) {
+  const g = new Map(); res.forEach((r) => { if (!g.has(r.category)) g.set(r.category, { slug: r.category, items: [] }); g.get(r.category).items.push(r); });
+  return [...g.values()];
+}
+function searchHeadHTML(res) {
+  const what = ui.q ? `for “${esc(ui.q)}”` : 'with these filters';
+  const tally = {}; res.forEach((r) => (tally[r.category] = (tally[r.category] || 0) + 1));
+  const grouped = (ui.sort || 'book') === 'book' && res.length > 4;
+  const tl = Object.entries(tally);
+  return `<div class="srh24"><div class="sr-n"><b>${res.length}</b><span>recipe${res.length === 1 ? '' : 's'}</span></div><div class="sr-t"><span class="sr-w">${what}</span>${grouped ? '<span class="sr-h">Tap a chapter to jump to it</span>' : ''}</div>
+    <button class="act" id="clearAll">Clear</button>
+    ${tl.length > 1 ? `<div class="sr-tally">${tl.map(([k, n]) => `${grouped ? `<button data-sjump="${esc(k)}"` : '<span'} class="sr-c" style="--cc:${catOf(k).colour}"><i></i>${esc(catOf(k).name)} <b>${n}</b>${grouped ? '</button>' : '</span>'}`).join('')}</div>` : ''}</div>`;
+}
+function searchResultsHTML(res) {
+  if ((ui.sort || 'book') !== 'book' || res.length <= 4) return `<div class="rlist" style="margin-top:12px">${res.map(rcard).join('')}</div>`;
+  return searchGroups(res).map((g) => `<div class="sgh24" id="sg-${esc(g.slug)}" style="--cc:${catOf(g.slug).colour}"><span>${esc(catOf(g.slug).name)}</span><em>${g.items.length}</em></div><div class="rlist">${g.items.map(rcard).join('')}</div>`).join('');
+}
 function placeHitsHTML(q) {
   q = (q || '').trim().toLowerCase(); if (q.length < 3 || /[+,]/.test(q)) return '';
   const hits = PLACES.filter(([n, , k]) => q.split(/\s+/).every((w) => (n.toLowerCase() + ' ' + k).split(/\s+/).some((t) => t.startsWith(w)))).slice(0, 4);
@@ -3989,9 +4008,9 @@ function viewHome(partial) {
   let body = '';
   if (searching) {
     const res = sortRecipes(recipes.filter(matchesFilters));
-    body = placeHitsHTML(ui.q) + `<div class="sec"><div class="sec-title">${res.length} recipe${res.length === 1 ? '' : 's'}<button class="act" id="clearAll">Clear</button></div>${/[+,]/.test(ui.q) ? `<p class="small muted" style="margin:-4px 0 10px">Recipes that use ${esc(ui.q.split(/\s*[+,]\s*/).filter(Boolean).join(' + '))}</p>` : ''}
+    body = placeHitsHTML(ui.q) + `<div class="sec">${searchHeadHTML(res)}${/[+,]/.test(ui.q) ? `<p class="small muted" style="margin:-4px 0 10px">Recipes that use ${esc(ui.q.split(/\s*[+,]\s*/).filter(Boolean).join(' + '))}</p>` : ''}
       ${res.length > 1 ? sortChips() : ''}
-      ${res.length ? `<div class="rlist" style="margin-top:12px">${res.map(rcard).join('')}</div>` : `${emptyCard('plate', 'Nothing matches', 'Try fewer filters. More recipes are on the way.')}`}
+      ${res.length ? searchResultsHTML(res) : `${emptyCard('plate', 'Nothing matches', 'Try fewer filters. More recipes are on the way.')}`}
       ${res.length > 1 ? '<button class="btn ghost block" id="spinRes" style="margin-top:14px">' + svg('dice') + 'Spin the wheel on these</button>' : ''}</div>`;
   } else {
     const favs = favOrder(recipes);
@@ -4088,6 +4107,7 @@ function viewHome(partial) {
   const redraw = () => viewHome();
   $('#clearAll') && ($('#clearAll').onclick = () => { ui.q = ''; ui.filters = {}; viewHome(); });
   bindSort(viewHome);
+  $$('[data-sjump]').forEach((b) => (b.onclick = () => { const t = document.getElementById('sg-' + b.dataset.sjump); if (t) t.scrollIntoView({ block: 'start' }); }));
   $('#spinRes') && ($('#spinRes').onclick = openRandom);
   $('#pickYes') && ($('#pickYes').onclick = (e) => { const t = whoseTurn(); const pid = uid(); state.picks[pid] = { id: pid, recipeId: ui.pick, ok: true, date: todayISO(), by: t }; state.turn = other(t); setTonight(ui.pick, true); state.tonight.by = t; save(); toast(`✓ Tonight: ${summary(ui.pick).title}`); go('#/r/' + ui.pick); }); // update 10.5: straight to the recipe
   // update 11.0: Tonight's pick changes in place. The next pick is chosen and its photo decoded ahead of time, so a

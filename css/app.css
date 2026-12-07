@@ -3334,3 +3334,24 @@ html[data-theme="dark"] .advent i.past{background:rgba(255,255,255,.06)}
 .hy b{font-family:var(--fd);font-size:.92rem;line-height:1.15}
 .hy small{font-size:.76rem;color:var(--muted)}
 .hy em{font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+
+/* 2.4 part 2: search head card + chapter headings */
+.srh24{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px;border-radius:18px;background:var(--card,#fff);border:1.25px solid var(--line-gold);margin-bottom:6px}
+.srh24 .sr-n{display:flex;flex-direction:column;align-items:center;min-width:54px;padding:6px 8px;border-radius:14px;background:var(--navy);color:#fff}
+.srh24 .sr-n b{font-family:var(--fd);font-size:1.7rem;line-height:1}
+.srh24 .sr-n span{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.srh24 .sr-t{min-width:0}
+.srh24 .sr-w{display:block;font-weight:600;color:var(--ink);overflow-wrap:anywhere;margin-top:4px}
+.srh24 .sr-tally{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}
+.srh24 .sr-h{display:block;font-size:.72rem;color:var(--muted);margin-top:2px}
+.srh24 .sr-tally .sr-c{display:inline-flex;width:auto;flex:0 1 auto}
+html.dark .srh24 .sr-n,[data-theme=dark] .srh24 .sr-n{background:var(--gold);color:var(--navy)}
+.srh24 .sr-c{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line-gold);background:none;font-size:.74rem;color:var(--ink2);max-width:100%}
+.srh24 .sr-c i{width:8px;height:8px;border-radius:50%;background:var(--cc);flex:none}
+.srh24 .sr-c b{color:var(--ink)}
+.srh24 .act{margin-top:2px}
+.sgh24{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-family:var(--fd);font-weight:600;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker);scroll-margin-top:80px}
+.sgh24::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--cc);flex:none}
+.sgh24 span{min-width:0;overflow-wrap:anywhere}
+.sgh24 em{font-style:normal;margin-left:auto;padding:2px 9px;border-radius:10px;background:var(--line-gold);color:var(--ink);letter-spacing:0}
+html[data-theme="dark"] .srh24 .sr-c i,html[data-theme="dark"] .sgh24::before{box-shadow:0 0 0 1.5px rgba(246,240,228,.55)}
