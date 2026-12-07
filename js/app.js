@@ -8963,12 +8963,21 @@ function passport() {
   realDinners().forEach((c) => cuisinesOf(summary(c.recipeId)).forEach((k) => { const g = got[k] || (got[k] = { n: 0, first: c.date }); g.n++; if (c.date < g.first) g.first = c.date; }));
   return CUISINES.filter(([k]) => book[k]).map(([k, n]) => ({ k, n, book: book[k], got: got[k] || null }));
 }
+// 2.4 part 3: the passport opens on a cover with our progress and the next stamp to earn (the quickest dinner from
+// a place we haven't cooked yet); every stamp opens a dinner from that place
 function viewPassport() {
   setTop({ title: 'DINNER PASSPORT', back: '#/us' });
   const l = passport(); const n = l.filter((x) => x.got).length;
+  const recs = (k) => dinnerPool(visibleRecipes()).filter((r) => cuisinesOf(r).includes(k)).sort((a, b) => a.total - b.total);
+  const todo = l.filter((x) => !x.got).map((x) => ({ x, r: recs(x.k)[0] })).filter((y) => y.r);
+  const nx = todo.length ? todo[Math.floor(Date.now() / 6048e5) % todo.length] : null;
   render(`<div class="wrap passpg"><div class="kicker">Corey ♥ Faith<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Our dinner passport</h1>
-    <p class="lead" style="margin-top:6px">${n} of ${l.length} stamps. Cook a dinner from a new place and it gets stamped.</p>
-    <div class="ppgrid">${l.map((x, i) => `<div class="stamp2 ${x.got ? 'got' : ''}" style="--r:${((i * 37) % 13) - 6}deg"><b>${esc(x.n)}</b>${x.got ? `<span>${x.got.n}× · since ${esc(dateOf(x.got.first).toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }))}</span>` : `<span>not yet · ${x.book} in the book</span>`}</div>`).join('')}</div></div>`, 'passport');
+    <div class="ppcover24"><div class="pc-k">${svg('star')}Passport of Corey &amp; Faith</div><div class="pc-n"><b>${n}</b><span>of ${l.length} stamps</span></div>
+      <div class="pc-dots" aria-hidden="true">${l.map((x) => `<i class="${x.got ? 'on' : ''}"></i>`).join('')}</div>
+      <p>${n === l.length ? 'Every stamp collected. World travellers, at our own table ♥' : 'Cook a dinner from a new place and it gets stamped.'}</p></div>
+    ${nx ? `<a class="ppnext24" href="#/r/${nx.r.id}"><span class="pn-k">Next stamp to earn · ${esc(nx.x.n)}</span><b>${esc(nx.r.title)}</b><small>${nx.r.total} min · ${esc(nx.r.price || '')}</small>${svg('chevR')}</a>` : ''}
+    <div class="ppgrid">${l.map((x, i) => { const r = recs(x.k)[0]; const inner = `<b>${esc(x.n)}</b>${x.got ? `<span>${x.got.n}× · since ${esc(dateOf(x.got.first).toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }))}</span>` : `<span>not yet · ${x.book} in the book</span>`}`;
+      return r ? `<a class="stamp2 ${x.got ? 'got' : ''}" href="#/r/${r.id}" style="--r:${((i * 37) % 13) - 6}deg" aria-label="${esc(x.n)}: ${x.got ? 'stamped' : 'not yet'}, open ${esc(r.title)}">${inner}</a>` : `<div class="stamp2 ${x.got ? 'got' : ''}" style="--r:${((i * 37) % 13) - 6}deg">${inner}</div>`; }).join('')}</div></div>`, 'passport');
 }
 // ---------------------------------------------------------------- the 2.0 update: holiday menus and surprises (#93, #81)
 // #93: pick a main, sides and a dessert from a holiday's recipes, then get one merged grocery list and one timeline

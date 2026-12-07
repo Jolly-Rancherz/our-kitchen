@@ -3497,3 +3497,19 @@ html[data-theme="dark"] .plempty24 li::before{background:var(--gold);color:var(-
 .plempty24 .pe-out{font-family:var(--fn);font-size:1.15rem;color:var(--ink);overflow-wrap:anywhere}
 .plempty24 .pe-row svg{width:16px;height:16px;fill:none;stroke:var(--kicker);stroke-width:2;flex:none}
 .plempty24 .pe-row a{font-weight:600;color:var(--group);overflow-wrap:anywhere}
+/* 2.4 part 3: passport cover + next stamp */
+.ppcover24{margin-top:14px;padding:16px;border-radius:14px 14px 14px 4px;background:linear-gradient(160deg,#5A2A44,#3A1B30);color:#F6F0E4;border:1.5px solid rgba(227,199,126,.5);box-shadow:inset 0 0 0 5px rgba(0,0,0,.08)}
+.ppcover24 .pc-k{display:flex;align-items:center;gap:6px;font-family:var(--fd);font-weight:600;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:#E3C77E}
+.ppcover24 .pc-k svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.ppcover24 .pc-n{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.ppcover24 .pc-n b{font-family:var(--fd);font-size:2.4rem;line-height:1;color:#E3C77E}
+.ppcover24 .pc-dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.ppcover24 .pc-dots i{width:14px;height:14px;border-radius:50%;border:1.5px dashed rgba(227,199,126,.6)}
+.ppcover24 .pc-dots i.on{background:#E3C77E;border-style:solid;border-color:#E3C77E}
+.ppcover24 p{font-size:.86rem;margin-top:10px;line-height:1.3}
+.ppnext24{position:relative;display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:12px 40px 12px 14px;border-radius:14px;background:var(--card);border:1.25px solid var(--gold);color:var(--ink);text-decoration:none}
+.ppnext24 .pn-k{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--kicker);font-weight:600}
+.ppnext24 b{font-family:var(--fd);font-size:1.05rem;overflow-wrap:anywhere}
+.ppnext24 small{font-size:.76rem;color:var(--muted)}
+.ppnext24>svg{position:absolute;right:14px;top:50%;width:18px;height:18px;margin-top:-9px;fill:none;stroke:var(--kicker);stroke-width:2}
+a.stamp2{text-decoration:none;color:inherit}
