@@ -3580,3 +3580,24 @@ html[data-theme="dark"] .swlegend24 .k-h i,html[data-theme="dark"] .sw-pill.k-h{
 .yrmon24 a.top i{background:var(--gold)}
 .yrmon24 em{font-style:normal;font-size:.62rem;font-weight:700;color:var(--ink2);margin-bottom:2px}
 .yrmon24 span{font-size:.62rem;font-weight:600;color:var(--muted);margin-top:4px}
+/* 2.4 part 3: calendar month strip, weekend shading, today filled, month list */
+.calstrip24{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.calstrip24>*{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:12px;background:var(--card);border:1.25px solid var(--line-gold);text-decoration:none;min-width:0}
+.calstrip24 b{font-family:var(--fd);font-size:1.25rem;line-height:1;color:var(--ink)}
+.calstrip24 span{font-size:.68rem;color:var(--muted);margin-top:3px;text-align:center}
+.calstrip24 a span{color:var(--group);font-weight:600}
+.cal .cdays .cday:nth-child(7n+1):not(.out),.cal .cdays .cday:nth-child(7n):not(.out){background:rgba(201,162,74,.10)}
+.cal .cday.today{background:var(--navy)!important;color:#fff;border-color:var(--navy)}
+.cal .cday.today .n{color:#fff}
+html[data-theme="dark"] .cal .cday.today{background:var(--gold)!important;color:#222A5C;border-color:var(--gold)}
+html[data-theme="dark"] .cal .cday.today .n{color:#222A5C}
+.calml24{display:flex;flex-direction:column;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold);overflow:hidden}
+.calml24 a{display:grid;grid-template-columns:44px 1fr 12px;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.calml24 a:first-child{border-top:0}
+.calml24 .cl-d{display:flex;flex-direction:column;align-items:center;font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.calml24 .cl-d b{font-family:var(--fd);font-size:1.1rem;line-height:1;color:var(--ink);letter-spacing:0}
+.calml24 .cl-t{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.calml24 .cl-t small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}
+.calml24 i{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.calml24 a.p i{background:none;border:2px solid var(--gold)}
+html[data-theme="dark"] .cal .cday.today .dot{background:#222A5C}html[data-theme="dark"] .cal .cday.today .ring{border-color:#222A5C}

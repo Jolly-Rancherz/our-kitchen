@@ -4980,6 +4980,20 @@ function calCell(iso, inMonth) {
   const c = cookedOn(iso); const p = c.length ? null : planOn(iso); const t = iso === todayISO();
   return `<button class="cday${inMonth ? '' : ' out'}${t ? ' today' : ''}${c.length ? ' cooked' : ''}${p ? ' planned' : ''}" data-day="${iso}" aria-label="${esc(shortDate(iso))}${c.length ? `, ${c.length} cooked` : ''}${p ? ', planned' : ''}"><span class="n">${+iso.slice(8)}</span><span class="dots">${c.length ? `<i class="dot"></i>${c.length > 1 ? '<i class="dot"></i>' : ''}` : p ? '<i class="ring"></i>' : ''}</span></button>`;
 }
+// 2.4 part 3: the month view gets a strip (cooked, planned, open nights left) and a list of the month's dinners under
+// the grid, so the calendar reads at a glance without tapping every day
+function calStrip(ym, days, cooked, planned) {
+  const today = todayISO(); const left = Array.from({ length: days }, (_, i) => `${ym}-${pad2(i + 1)}`).filter((iso) => iso >= today).length;
+  const open = Math.max(0, left - planned);
+  return `<div class="calstrip24"><div><b>${cooked}</b><span>cooked</span></div><div><b>${planned}</b><span>planned</span></div>${left ? `<a href="#/planner"><b>${open}</b><span>open night${open === 1 ? '' : 's'} ›</span></a>` : `<div><b>${days}</b><span>days</span></div>`}</div>`;
+}
+function calMonthList(ym, days) {
+  const today = todayISO(); const rows = [];
+  for (let i = 1; i <= days; i++) { const iso = `${ym}-${pad2(i)}`; const c = cookedOn(iso);
+    c.forEach((x) => rows.push({ iso, t: x.title || (summary(x.recipeId) || {}).title || 'Dinner', id: x.recipeId, k: 'c', by: x.by }));
+    if (!c.length) { const p = planOn(iso); const ps = p && summary(p); if (ps && iso >= today) rows.push({ iso, t: ps.title, id: ps.id, k: 'p' }); } }
+  return rows.length ? `<div class="sec"><div class="sec-title">This month's dinners</div><div class="calml24">${rows.map((r) => `<a href="${r.id && summary(r.id) ? `#/r/${r.id}` : '#/calendar'}" class="${r.k}"><span class="cl-d"><b>${+r.iso.slice(8)}</b>${esc(dateOf(r.iso).toLocaleDateString('en-CA', { weekday: 'short' }))}</span><span class="cl-t">${esc(r.t)}<small>${r.k === 'c' ? `cooked${r.by === 'Both' ? ' together' : r.by ? ' by ' + esc(r.by) : ''}` : 'planned'}</small></span><i aria-hidden="true"></i></a>`).join('')}</div></div>` : '';
+}
 function viewCalendar(arg) {
   setTop({ title: 'CALENDAR', back: '#/us' });
   const today = todayISO();
@@ -4998,7 +5012,7 @@ function viewCalendar(arg) {
     const weeks = Math.ceil((first.getDay() + days) / 7);
     for (let i = 0; i < weeks * 7; i++) { const d = new Date(start); d.setDate(start.getDate() + i); cells.push(calCell(isoOf(d), d.getMonth() === M - 1)); }
     body = `<div class="calgrid" id="calSwipe"><div class="cwk">${WKD.map((w) => `<span>${w}</span>`).join('')}</div><div class="cdays">${cells.join('')}</div></div>
-      <p class="small muted calkey"><i class="dot"></i>cooked <i class="ring"></i>planned · tap a day for details</p>`;
+      <p class="small muted calkey"><i class="dot"></i>cooked <i class="ring"></i>planned · tap a day for details</p>${calMonthList(ym, days)}`;
   } else {
     body = `<div class="calweek" id="calSwipe">${wdays.map((iso) => {
       const c = cookedOn(iso); const p = planOn(iso); const ps = p && summary(p);
@@ -5017,6 +5031,7 @@ function viewCalendar(arg) {
       <div class="segtext calseg"><button data-cm="month" class="${mode === 'month' ? 'on' : ''}">Month</button><button data-cm="week" class="${mode === 'week' ? 'on' : ''}">Week</button></div>
       <button class="calbtn" id="calNext" aria-label="Next ${mode}">${svg('chevR')}</button></div>
     ${onNow ? '' : `<button class="chip caltoday" id="calToday">Back to today</button>`}
+    ${mode === 'month' ? calStrip(ym, days, monthDinners.length, monthPlans) : ''}
     ${body}
     ${yrN ? `<a class="nudge yr" href="#/year/${Y}" style="margin-top:14px"><span>${svg('star')}</span><span style="flex:1"><b>Our ${Y} in review</b> — ${yrN} dinner${yrN === 1 ? '' : 's'} so far.</span><span>${svg('chevR')}</span></a>` : ''}
   </div>`);
