@@ -6894,6 +6894,50 @@ const UPDATES = /* UPDATES:BEGIN */ [
   [
    "Wish list, pinned up",
    "Wishes are pinned request cards that show who asked and when. If a wish is close to something already in the book, the card links straight to it."
+  ],
+  [
+   "Places we love",
+   "A head card counts our places and how many we can make at home, every visit gets a date stamp, and the empty page shows how it works with a real match from our book."
+  ],
+  [
+   "Dinner passport",
+   "Opens on a passport cover with a dot for every stamp, suggests the next stamp to earn, and every stamp opens a dinner from that place."
+  ],
+  [
+   "Family recipe box",
+   "Shows how many cards and how many we've made, the most-loved card, and A\u2013Z tabs that jump to a card. When it's empty it suggests our most-made dinners."
+  ],
+  [
+   "Date-in menu",
+   "Under the menu, the evening as a timeline (when to start each course for our usual dinner time) and the menus we've had in past months."
+  ],
+  [
+   "Spice wheel",
+   "The chosen spice sits in the middle of the wheel, a colour key explains the rings, and the card shows if it's in the pantry, what it pairs with, and our dinners that use it."
+  ],
+  [
+   "Year in review",
+   "Opens on a wrapped-style card, then a month-by-month chart and chips for other years."
+  ],
+  [
+   "Our story",
+   "Opens on a chapter card (since when, dinners, together, photos), months show their count, and milestone dinners get a ribbon."
+  ],
+  [
+   "Calendar",
+   "The month shows cooked, planned and open nights, weekends are shaded, today is filled in, and the month's dinners are listed under the grid."
+  ],
+  [
+   "Add and edit a recipe",
+   "Five numbered cards (basics, time and cost, ingredients, steps, tags and tips) with a live line for time and cost per serving. Add also shows how the card will look in the book."
+  ],
+  [
+   "Hold-a-tab menus",
+   "Holding a tab opens a menu with a live line for that tab (like things to grab), a hint under each shortcut, and a pointer to the tab. The Christmas and holiday tabs have shortcuts too."
+  ],
+  [
+   "Wish list, empty",
+   "An empty wish list is a pinned note with ideas that fill the box."
   ]
  ]
 },
