@@ -4405,12 +4405,12 @@ function viewGrocery() {
     ${meals.length > 1 ? `<div class="riblegend">${meals.map((f) => `<span><i style="--rb:${RIB[f]}"></i>${esc(f)}</span>`).join('')}</div>` : ''}
     <div class="storebar"><label class="storesel">${svg('pin')}<select id="gStore" aria-label="Store">${STORES.map(([k, n]) => `<option value="${k}" ${k === curStore() ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <a class="chip" id="gFlyer" href="${flippLink(storeName())}" target="_blank" rel="noopener">${svg('tag')}Flyer</a><button class="chip" id="scanG">${svg('camera')}Receipt</button></div>
+    <div class="addrow"><input id="gNew" placeholder="Add an item…" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="gAdd" aria-label="Add">${svg('plus')}</button>
+      <select id="gCat" aria-label="Aisle"><option value="">Aisle: auto</option>${AISLES.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></div>
     ${fridgeHTML()}
     ${gd ? dateModeCard(items) : (() => { const t = tripEstimate(); return t.n && t.priced ? `<div class="trip"><span>Estimated trip</span><b>~${money(t.total + t.tax)}</b><small>${t.priced === t.n ? 'all' : t.priced + ' of ' + t.n} items priced · ${t.here ? `${t.here} at ${esc(storeName())} prices we've paid, the rest ` : ''}typical No Frills packs</small><small>${t.taxN ? `incl. ~${money(t.tax, true)} HST on ${t.taxN} taxable item${t.taxN === 1 ? '' : 's'}` : t.taxOpen ? '' : 'no HST — groceries are zero-rated'}${t.taxOpen ? `${t.taxN ? ' · ' : ''}+13% HST on ${t.taxOpen} unpriced taxable item${t.taxOpen === 1 ? '' : 's'}` : ''} · an estimate</small>${(() => { const dn = items.filter((g) => g.checked).length; return dn ? `<span class="tprog" aria-label="${dn} of ${items.length} in the cart"><i style="transform:scaleX(${(dn / items.length).toFixed(3)})"></i></span><small class="tdone">${dn} of ${items.length} in the cart</small>` : ''; })()}</div>` : ''; })()}
     <div class="btnrow" style="margin-top:10px">${gd ? '' : `<button class="btn ghost" id="gdStart" ${left ? '' : 'disabled style="opacity:.4"'}>${svg('heart')}Shop together</button>`}<button class="btn ${ui.instore ? 'gold' : 'ghost'}" id="gStoreMode" ${gd ? 'style="grid-column:1/-1"' : ''}>${svg('cart')}${ui.instore ? 'Done shopping' : 'In the store'}</button></div>
     ${gd || ui.instore ? '' : `<div class="btnrow" style="margin-top:8px"><button class="btn ghost" id="wkBtn">${svg('calendar')}Plan the week</button><button class="btn ghost" id="stBtn">${svg('plus')}Staples</button></div>`}
-    <div class="addrow"><input id="gNew" placeholder="Add an item…" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="gAdd" aria-label="Add">${svg('plus')}</button>
-      <select id="gCat" aria-label="Aisle"><option value="">Aisle: auto</option>${AISLES.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></div>
     ${items.length ? `<p class="small muted swhint">${ui.instore ? 'Tap to tick · hold for recipes and price' : `Swipe → to tick · ← to delete · hold for recipes and price${gd ? ' · tap the hat to say who grabs it' : ''}`}</p>` : ''}
     ${items.length ? `<div class="notepad">${(((state.settings.grocerySort || 'aisle') === 'aisle' ? AISLES : [['all', state.settings.grocerySort === 'recent' ? 'Newest first' : 'A to Z']]).map(([ak, an]) => {
       const rows = shown.filter((g) => !g.checked && (ak === 'all' || aisleOf(g) === ak)).sort((a, b) => (ak === 'all' && state.settings.grocerySort === 'recent' ? (b.at || 0) - (a.at || 0) : a.name.localeCompare(b.name)));
@@ -6526,7 +6526,7 @@ const UPDATES = /* UPDATES:BEGIN */ [
   ],
   [
    "A tidier grocery list",
-   "Ticked items leave their aisle and gather in one folded In the cart group at the bottom, newest first, so the aisles only show what\u2019s left."
+   "Ticked items leave their aisle and gather in one folded In the cart group at the bottom, newest first, so the aisles only show what\u2019s left. The Add an item box now sits right under the store, at the top."
   ],
   [
    "The week at a glance",
