@@ -3153,3 +3153,312 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .cats .cat-tile:last-child:nth-child(odd){grid-column:auto;aspect-ratio:1/1.1}
 .cats .cat-tile:last-child:nth-child(3n+1){grid-column:1/-1;aspect-ratio:3.3/1}
 .cats .cat-tile:last-child:nth-child(3n+2){grid-column:span 2;aspect-ratio:2.15/1}
+
+/* ================================================================ 2.4 part 2: Budget redrawn */
+.bt24 .btrow{display:flex;align-items:center;gap:14px;margin-top:8px}
+.bring{width:96px;height:96px;flex:none;transform:rotate(-90deg)}
+.bring circle{fill:none;stroke-width:9}
+.bring .tr{stroke:rgba(255,255,255,.12)}
+.bring .bd{stroke:rgba(222,200,150,.38);stroke-width:13}
+.bring .fl{stroke:var(--gold-soft);stroke-linecap:round}
+.bring .fl.over{stroke:#E58A7A}
+.bring text{transform:rotate(90deg);transform-origin:50px 50px;fill:#F6F0E4;font-family:var(--fd);font-weight:700;font-size:19px}
+.bring text.s{font-family:var(--fb);font-weight:500;font-size:9.5px;fill:var(--gold-soft);letter-spacing:.06em}
+.bttxt{min-width:0}
+.bt24 .amt{margin-top:0}
+.btof{font-size:.9rem;color:var(--gold-soft)}
+.btleft{display:inline-block;margin-top:6px;padding:3px 10px;border:1px solid rgba(222,200,150,.5);border-radius:999px;font-size:.8rem;font-weight:600}
+.btleft.over{border-color:#E58A7A;color:#F3B5A9}
+.sixm h3,.where h3{margin-bottom:10px}
+.sxrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end}
+.sxm{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 4px;border-radius:8px;min-width:0;min-height:44px}
+.sxm.on{background:rgba(201,162,74,.16);box-shadow:inset 0 0 0 1.25px var(--line-gold)}
+.sxv{font-family:var(--fd);font-size:.7rem;font-weight:700;color:var(--ink);white-space:nowrap}
+.sxb{position:relative;display:block;width:60%;height:74px;border-bottom:1.5px solid var(--line-gold)}
+.sxb i{position:absolute;left:0;right:0;bottom:0;background:var(--tile1);border-radius:4px 4px 0 0}
+.sxm.over .sxb i{background:#B5574A}
+.sxb em{position:absolute;left:-12%;right:-12%;border-top:1.5px dashed var(--gold)}
+.sxl{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sixm p{margin-top:8px}
+.wbar{display:flex;height:16px;border-radius:999px;overflow:hidden;gap:2px}
+.wbar i{min-width:4px}
+.wleg{margin-top:10px;display:grid;gap:6px;padding:0}
+.wleg li{list-style:none;display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:.9rem}
+.wleg li i{width:12px;height:12px;border-radius:3px}
+.wleg li span{min-width:0;overflow-wrap:anywhere}
+.wleg li b{font-family:var(--fd)}
+.cooked li.wkh{display:flex;justify-content:space-between;padding:12px 0 4px;border-bottom:1.25px solid var(--line-gold);font-family:var(--fd);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.cooked li.wkh b{font-size:.8rem;color:var(--ink);letter-spacing:.04em}
+.wbar i,.wleg li i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+
+/* ================================================================ 2.4 part 2: Us */
+.ushero{position:relative;margin-top:16px;background:var(--tile1);color:#F6F0E4;padding:18px 16px 14px;border:1.25px solid rgba(222,200,150,.4)}
+.ushero::after{content:"";position:absolute;inset:5px;border:1px solid rgba(222,200,150,.28);pointer-events:none}
+.uh-hats{display:flex;align-items:center;justify-content:center;gap:10px}
+.uh-hats .hats svg{color:#F6F0E4}
+.uh-heart svg{width:20px;height:20px;fill:#E58A9A;stroke:none}
+.uh-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.uh-days .lbl{display:block;font-family:var(--fd);font-size:.66rem;letter-spacing:.16em;color:var(--gold-soft)}
+.uh-days b{font-family:var(--fd);font-weight:700;font-size:2.4rem;line-height:1.05}
+.uh-days small{margin-left:6px;font-size:.9rem;color:var(--gold-soft)}
+.uh-ann{position:relative;width:64px;height:64px;flex:none}
+.uh-ann svg{width:64px;height:64px;transform:rotate(-90deg)}
+.uh-ann circle{fill:none;stroke-width:4}
+.uh-ann .tr{stroke:rgba(255,255,255,.14)}
+.uh-ann .fl{stroke:#E58A9A;stroke-linecap:round}
+.uh-ann span{position:absolute;inset:5px;border-radius:50%;background:var(--tile1);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.uh-ann b{font-family:var(--fd);font-size:1.05rem}
+.uh-ann small{font-size:.6rem;color:var(--gold-soft);margin-top:2px}
+.ushero p{font-size:.92rem;line-height:1.3;margin-top:8px}
+.ushero p .linkbtn{color:var(--gold-soft)}
+.uh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px;border-top:1px solid rgba(222,200,150,.3);padding-top:10px}
+.uh-stats div{text-align:center;min-width:0}
+.uh-stats div+div{border-left:1px solid rgba(222,200,150,.22)}
+.uh-stats b{display:block;font-family:var(--fd);font-size:1.25rem;line-height:1.1}
+.uh-stats b i{font-style:normal;color:var(--gold-soft);margin:0 3px}
+.uh-stats span{display:block;font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-soft);margin-top:3px;overflow-wrap:anywhere}
+.tools.us24 .tooltile{align-items:center;text-align:center;justify-content:center;min-height:118px}
+.tools.us24 .tooltile>svg{width:40px;height:40px;padding:9px;border-radius:50%;background:rgba(201,162,74,.16);box-shadow:inset 0 0 0 1.25px var(--line-gold);box-sizing:border-box}
+.tools.us24 .tooltile b{font-family:var(--fd);letter-spacing:.02em}
+.usjump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;margin:12px 0 0;padding:0}
+.usjump .chip{min-width:0;height:auto;min-height:36px;padding:4px 6px;justify-content:center;text-align:center;line-height:1.1;font-size:.74rem;white-space:normal;border-radius:10px}
+.uh-stats span{font-size:.6rem;letter-spacing:.01em;overflow-wrap:normal;word-break:normal}
+.uh-stats div{padding:0 2px}
+
+/* ================================================================ 2.4 part 2: recipe page */
+.stats.tr24{display:flex;align-items:stretch;gap:8px;grid-template-columns:none}
+.trbar{flex:1;display:flex;min-width:0;border:1.25px solid var(--line-gold);border-radius:999px;overflow:hidden}
+.trbar span{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:10px 6px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#F6F0E4;background:var(--tile1);white-space:nowrap}
+.trbar span.c{background:var(--tile2)}
+.trbar span b{font-family:var(--fd);font-size:1.1rem;letter-spacing:0}
+.trtot{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:70px;border-radius:999px;background:var(--tile3);color:#F6F0E4;line-height:1}
+.trtot b{font-family:var(--fd);font-size:1.25rem}
+.trtot span{font-size:.54rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:2px;color:var(--on-tile)}
+.tonight24{margin:12px var(--gutter) 0;padding:10px 12px 12px;border:1.25px solid var(--line-gold);background:var(--card)}
+.tonight24 .serves,.tonight24 .plan{margin-left:0;margin-right:0}
+.tonight24 .serves{margin-top:0}
+.tprog{margin-left:8px;font-family:var(--fb);font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:none;color:var(--muted)}
+.pbar24{height:5px;border-radius:999px;background:rgba(201,162,74,.2);overflow:hidden;margin:0 0 10px}
+.pbar24 i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s ease}
+.trtot span{white-space:nowrap;font-size:.5rem;letter-spacing:.06em}
+.trtot{width:74px}
+
+/* ================================================================ 2.4 part 2: cook mode */
+#cook .chead24{display:flex;align-items:stretch;gap:14px;margin-top:10px}
+#cook .cfolio{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;padding:4px 12px 4px 0;border-right:1.5px solid var(--gold-soft);line-height:1}
+#cook .cfolio b{font-family:var(--fd);font-weight:700;font-size:3rem;color:var(--gold-soft)}
+#cook .cfolio span{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(246,240,228,.6);margin-top:4px;white-space:nowrap}
+#cook .chead24 h2{margin-top:0;align-self:center;min-width:0;overflow-wrap:anywhere}
+#cook .ck24{margin-top:14px;font-family:var(--fd);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-soft)}
+#cook .ck24+.cuses{margin-top:6px}
+#cook .cnext{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:1px solid rgba(246,240,228,.2);border-radius:12px;background:rgba(246,240,228,.05)}
+#cook .cnext span{flex:none;margin-right:0;white-space:nowrap}
+
+/* ================================================================ 2.4 part 2: planner */
+.plstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;border:1.25px solid var(--line-gold);background:var(--card)}
+.plstats>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px 4px;text-align:center;min-width:0}
+.plstats>div+div{border-left:1px solid var(--line)}
+.plstats b{font-family:var(--fd);font-size:1.3rem;line-height:1.1}
+.plstats b small{font-size:.7em;color:var(--muted)}
+.plstats span{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.pldots{display:flex;gap:3px;margin:0 0 6px!important}
+.pldots i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.25px var(--gold)}
+.pldots i.on{background:var(--gold)}
+.gaprow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.gaprow .gi{flex:1;display:flex;align-items:center;gap:10px;min-width:0;color:var(--ink);text-decoration:none}
+.gaprow .im{flex:none;width:52px;height:52px;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line-gold)}
+.gaprow .im img,.gaprow .im svg{width:100%;height:100%;object-fit:cover;display:block}
+.gaprow .gt{min-width:0}
+.gaprow .gt b{display:block;font-weight:650;font-size:.95rem;line-height:1.2}
+.gaprow .gt small{display:block;font-size:.76rem;color:var(--muted);margin-top:2px}
+.gaprow .btn{flex:none}
+
+/* ================================================================ 2.4 part 2: one head for every sheet */
+.shead24{position:relative;padding:6px 44px 12px 0;margin-bottom:12px;border-bottom:1.25px solid var(--line-gold)}
+.shead24::after{content:"";position:absolute;left:0;bottom:-4px;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.shead24 .sub{margin-top:6px}
+.sx24{position:absolute;top:2px;right:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.25px solid var(--line-gold);background:var(--card);color:var(--ink)}
+.sx24 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sheet .foot{border-top:1px solid var(--line)}
+.shead24{position:sticky;top:-8px;z-index:3;background:var(--bg);padding-top:10px}
+
+/* ================================================================ 2.4 part 2: the drawer, in three shelves */
+.dr-g{display:flex;align-items:center;gap:8px;margin:12px 2px 6px;font-family:var(--fd);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dr-g::after{content:"";flex:1;height:1px;background:var(--line-gold)}
+.dr-k+.dr-g{margin-top:0}
+.dr-card{padding:9px 4px 8px}
+.dr-ic{width:34px;height:34px}
+.dr-ic svg{width:18px;height:18px}
+.dr-grid .dr-card .dr-ic{background:var(--tile1)}
+.dr-grid.dg1 .dr-card .dr-ic{background:var(--tile2)}
+.dr-grid.dg2 .dr-card .dr-ic{background:#3E5A9E}
+.dr-wide .dr-ic{background:var(--tile1)!important}
+.dr-card.dr-wide{flex-direction:row;justify-content:center;gap:10px;margin-top:12px;padding:8px}
+.dr-panel{max-height:calc(100% - 70px);overflow-y:auto;overscroll-behavior:contain}
+
+/* ================================================================ 2.4 part 2: guide */
+.tmps24{padding:6px 12px}
+.tmp24{display:grid;grid-template-columns:12px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.tmp24:last-child{border-bottom:0}
+.tmp24 .tg{position:relative;width:8px;height:30px;margin-left:2px;border-radius:999px;box-shadow:inset 0 0 0 1.25px var(--line-gold);overflow:hidden}
+.tmp24 .tg::after{content:"";position:absolute;left:-2px;bottom:-4px;width:12px;height:12px;border-radius:50%;background:#B5574A}
+.tmp24 .tg i{position:absolute;left:0;right:0;bottom:0;background:#B5574A;border-radius:999px}
+.tmp24 .l{font-size:.95rem;min-width:0}
+.tmp24 .v{text-align:right;line-height:1.05}
+.tmp24 .v b{display:block;font-family:var(--fd);font-size:1.15rem}
+.tmp24 .v small{font-size:.72rem;color:var(--muted)}
+.thaw24{list-style:none;padding:0;display:grid;grid-template-columns:1fr;gap:8px;counter-reset:th}
+.thaw24 li{counter-increment:th;position:relative;padding:10px 12px 10px 46px;border:1.25px solid var(--line-gold);background:var(--card);font-size:.95rem;line-height:1.35}
+.thaw24 li::before{content:counter(th);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--tile1);color:#F6F0E4;font-family:var(--fd);font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.thaw24 li.warn{border-color:#B5574A;background:rgba(181,87,74,.08)}
+.thaw24 li.warn::before{content:"!";background:#B5574A}
+
+/* ================================================================ 2.4 part 2: seasonal pages */
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.htile{display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--ink);text-decoration:none}
+.htile .im{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border:4px solid var(--card);box-shadow:0 0 0 1.25px var(--line-gold),0 3px 8px rgba(30,20,10,.12)}
+.htile .im img,.htile .im svg{width:100%;height:100%;object-fit:cover;display:block}
+.htile b{font-family:var(--fd);font-weight:700;font-size:.92rem;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
+.htile small{font-size:.74rem;color:var(--muted)}
+.advent{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:14px 0 4px}
+.advent i{font-style:normal;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border:1px solid var(--line-gold);border-radius:4px;font-family:var(--fd);font-size:.72rem;color:var(--muted);background:var(--card)}
+.advent i.past{background:rgba(31,59,45,.12);color:var(--ink2);text-decoration:line-through;text-decoration-color:rgba(160,40,40,.5)}
+.advent i.now{background:#A6312F;border-color:#A6312F;color:#fff;font-weight:700}
+.advent i.xd{grid-column:span 2;aspect-ratio:auto;background:#1F3B2D;color:#E8C66A;border-color:#1F3B2D;font-size:.9rem}
+html[data-theme="dark"] .advent i.past{background:rgba(255,255,255,.06)}
+.holcount{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:12px auto 0;padding:8px 18px;width:max-content;max-width:100%;border:1.25px solid var(--line-gold);border-radius:999px;background:var(--card)}
+.holcount b{font-family:var(--fd);font-size:1.6rem;line-height:1}
+.holcount span{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.holyear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.hy{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 12px;min-width:0;border:1.25px solid var(--line-gold);background:var(--card);color:var(--ink);text-align:left;text-decoration:none}
+.hy b{font-family:var(--fd);font-size:.92rem;line-height:1.15}
+.hy small{font-size:.76rem;color:var(--muted)}
+.hy em{font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--kicker)}
+
+/* 2.4 part 2: search head card + chapter headings */
+.srh24{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px;border-radius:18px;background:var(--card,#fff);border:1.25px solid var(--line-gold);margin-bottom:6px}
+.srh24 .sr-n{display:flex;flex-direction:column;align-items:center;min-width:54px;padding:6px 8px;border-radius:14px;background:var(--navy);color:#fff}
+.srh24 .sr-n b{font-family:var(--fd);font-size:1.7rem;line-height:1}
+.srh24 .sr-n span{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.srh24 .sr-t{min-width:0}
+.srh24 .sr-w{display:block;font-weight:600;color:var(--ink);overflow-wrap:anywhere;margin-top:4px}
+.srh24 .sr-tally{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}
+.srh24 .sr-h{display:block;font-size:.72rem;color:var(--muted);margin-top:2px}
+.srh24 .sr-tally .sr-c{display:inline-flex;width:auto;flex:0 1 auto}
+html.dark .srh24 .sr-n,[data-theme=dark] .srh24 .sr-n{background:var(--gold);color:var(--navy)}
+.srh24 .sr-c{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line-gold);background:none;font-size:.74rem;color:var(--ink2);max-width:100%}
+.srh24 .sr-c i{width:8px;height:8px;border-radius:50%;background:var(--cc);flex:none}
+.srh24 .sr-c b{color:var(--ink)}
+.srh24 .act{margin-top:2px}
+.sgh24{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-family:var(--fd);font-weight:600;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker);scroll-margin-top:80px}
+.sgh24::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--cc);flex:none}
+.sgh24 span{min-width:0;overflow-wrap:anywhere}
+.sgh24 em{font-style:normal;margin-left:auto;padding:2px 9px;border-radius:10px;background:var(--line-gold);color:var(--ink);letter-spacing:0}
+html[data-theme="dark"] .srh24 .sr-c i,html[data-theme="dark"] .sgh24::before{box-shadow:0 0 0 1.5px rgba(246,240,228,.55)}
+
+/* 2.4 part 2: chapter at a glance */
+.chg24{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin-top:14px;padding:14px;border-radius:18px;background:var(--card);border:1.25px solid var(--line-gold)}
+.chg24 .cg-ring{position:relative;width:64px;height:64px}
+.chg24 .cg-ring svg{width:64px;height:64px}
+.chg24 .cg-bg{fill:none;stroke:var(--line-gold);stroke-width:6}
+.chg24 .cg-fg{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round}
+.chg24 .cg-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.05rem;color:var(--ink)}
+.chg24 .cg-ring small{font-size:.7rem;color:var(--muted)}
+.chg24 .cg-facts{min-width:0}
+.chg24 .cg-k{font-family:var(--fd);font-weight:600;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.chg24 .cg-l{font-weight:600;color:var(--ink);margin-top:2px}
+.chg24 .cg-row{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:.8rem;color:var(--ink2)}
+.chg24 .cg-row span{display:inline-flex;align-items:center;gap:4px}
+.chg24 .cg-row svg,.chg24 .cg-top svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chg24 .cg-top{display:block;margin-top:6px;font-size:.8rem;color:var(--ink2);text-decoration:none;overflow-wrap:anywhere}
+.chg24 .cg-top b{color:var(--ink)}
+.chg24 .cg-top svg{display:inline-block;vertical-align:-2px;margin-right:4px;color:var(--rose,#b5476b)}
+.chg24 .cg-tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border-radius:14px;background:var(--bg2)}
+.chg24 .cg-tabs button{min-height:34px;border-radius:11px;font-size:.78rem;font-weight:600;color:var(--ink2)}
+.chg24 .cg-tabs button.on{background:var(--navy);color:#fff}
+html[data-theme="dark"] .chg24 .cg-tabs button.on{background:var(--gold);color:var(--navy)}
+/* 2.4 part 2: library quick look, our own shelf, freezer warning */
+.lib24 .lb-warn{display:flex;align-items:center;gap:10px;margin-top:18px;padding:10px 12px;border-radius:14px;background:rgba(181,71,107,.1);border:1px solid rgba(181,71,107,.35);color:var(--ink);text-decoration:none;font-size:.86rem}
+.lib24 .lb-warn span{flex:1;min-width:0}
+.lib24 .lb-warn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.lib24 .lb-quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gutter));padding:2px var(--gutter) 4px}
+.lib24 .lb-quick::-webkit-scrollbar{display:none}
+.lib24 .lq{flex:none;width:118px;display:flex;flex-direction:column;padding:12px;border-radius:16px;background:var(--navy);color:#F6F0E4}
+.lib24 .lq b{font-family:var(--fd);font-size:1.45rem;line-height:1;color:#E3C77E}
+.lib24 .lq small{font-size:.72rem;opacity:.8;margin-top:2px}
+.lib24 .lq span{font-size:.76rem;line-height:1.25;margin-top:8px;overflow-wrap:anywhere}
+html[data-theme="dark"] .lib24 .lq{background:var(--bg2);border:1px solid var(--line-gold)}
+.lib24 .lb-ours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lib24 .lb-ours a{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:16px;background:var(--card);border:1.25px solid var(--line-gold);color:var(--ink);text-decoration:none;min-width:0}
+.lib24 .lb-ours .lo-ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg2);margin-bottom:6px}
+.lib24 .lb-ours .lo-ic svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lib24 .lb-ours b{font-weight:600;overflow-wrap:anywhere}
+.lib24 .lb-ours small{font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+/* 2.4 part 2: Acura stat strip, jump row, treat of the week, treats as a two-across grid */
+.acst24{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 10px}
+.acst24 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold);color:var(--ink);min-width:0}
+.acst24 b{font-family:var(--fd);font-size:1.3rem;line-height:1;color:var(--kicker)}
+.acst24 span{font-size:.62rem;line-height:1.15;text-align:center;color:var(--ink2);overflow-wrap:anywhere}
+.acjump24{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gutter)) 12px;padding:0 var(--gutter)}
+.acjump24::-webkit-scrollbar{display:none}
+.acjump24 button{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:17px;border:1.25px solid var(--line-gold);font-size:.78rem;font-weight:600;color:var(--ink2)}
+.acjump24 .paw{width:12px;height:12px}
+#acJarSec,#acTreats,#acSafeSec,#acWallSec{scroll-margin-top:80px}
+.acwk24{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center;margin:18px 0 6px;padding:10px;border-radius:18px;background:var(--card);border:1.25px solid var(--gold);color:var(--ink);text-decoration:none}
+.acwk24 .im{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--tile2)}
+.acwk24 .im img{width:100%;height:100%;object-fit:cover}
+.acwk24 .b{display:flex;flex-direction:column;gap:3px;min-width:0}
+.acwk24 .k{display:inline-flex;align-items:center;gap:5px;font-family:var(--fd);font-weight:600;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.acwk24 .k .paw{width:12px;height:12px}
+.acwk24 b{font-family:var(--fd);font-size:1.05rem;line-height:1.2;overflow-wrap:anywhere}
+.acwk24 .m{font-size:.76rem;color:var(--muted)}
+.acwk24 .go{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font-size:.8rem;font-weight:600;color:var(--kicker)}
+.acwk24 .go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.ac-list.ac24{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.ac-list.ac24>.empty{grid-column:1/-1}
+.ac24 .ac-card{grid-template-columns:1fr;gap:8px;padding:0 0 10px;border-bottom:0;min-width:0}
+.ac24 .ac-card .im{border-radius:12px;aspect-ratio:1}
+.ac24 .ac-card .ac-b{min-width:0}
+.ac24 .ac-card .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ac24 .ac-card .tagrow i:nth-child(2):not(.bk){display:none}
+/* 2.4 part 2: grocery trip card with three counts, four action tiles */
+.trip.trip24{padding:14px 14px 12px;border-radius:16px}
+.trip24 .tcells{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.trip24 .tcells div{display:flex;flex-direction:column;align-items:center;padding:7px 4px;border-radius:10px;background:rgba(246,240,228,.08);border:1px solid rgba(227,199,126,.25)}
+.trip24 .tcells b{font-size:1.1rem;line-height:1}
+.trip24 .tcells small{grid-column:auto;margin-top:3px;font-size:.66rem;color:var(--gold-soft)}
+.trip24 .tfine{margin-top:8px;line-height:1.3}
+.gacts24{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.gacts24.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gacts24 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;padding:8px 4px;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold);color:var(--ink);font-size:.72rem;font-weight:600;line-height:1.15;text-align:center;min-width:0}
+.gacts24 button span{overflow-wrap:anywhere}
+.gacts24 button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gacts24 button.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.gacts24 button:disabled{opacity:.45}
+/* 2.4 part 2: pantry stock card, legend with colour keys */
+.pstock24{margin-top:14px;padding:12px 14px 14px;border-radius:16px;background:var(--card);border:1.25px solid var(--line-gold)}
+.pstock24 .ps-k{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--fd);font-weight:600;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.pstock24 .ps-k span{font-family:var(--fb,inherit);font-size:.74rem;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:500}
+.pstock24 .stockbar{margin-top:10px;height:12px;border-radius:6px}
+.pstock24 .legend4 div{border:0;border-radius:10px;background:var(--bg2);padding:7px 2px 6px;position:relative}
+.pstock24 .legend4 div::before{content:"";display:block;width:16px;height:4px;border-radius:2px;margin:0 auto 4px;background:var(--tile1)}
+.pstock24 .legend4 div:nth-child(2)::before{background:var(--tile3)}
+.pstock24 .legend4 div:nth-child(3)::before{background:var(--gold)}
+.pstock24 .legend4 div:nth-child(4)::before{background:var(--tile2)}
+html[data-theme="dark"] .pstock24 .legend4 div:first-child::before{box-shadow:0 0 0 1px rgba(246,240,228,.5)}
+/* 2.4 part 2: freezer summary + tubs with an age meter */
+.fzsum24{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px;padding:12px;border-radius:16px;background:linear-gradient(160deg,#2B4F6E,#1E3550);color:#EAF2F8}
+.fzsum24 div{display:flex;flex-direction:column;align-items:center;min-width:0}
+.fzsum24 b{font-family:var(--fd);font-size:1.5rem;line-height:1}
+.fzsum24 span{font-size:.68rem;opacity:.9;margin-top:3px;text-align:center}
+.fzl24{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fz24{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold);border-left:5px solid #5B8DB8}
+.fz24.old{border-left-color:#B5476B}
+.fz24 .fz-b{flex:1;min-width:0}
+.fz24 .t{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.fz24 .d{font-size:.76rem;color:var(--muted);margin-top:2px}
+.fz24 .fzm{display:block;height:5px;margin-top:8px;border-radius:3px;background:var(--bg2);overflow:hidden}
+.fz24 .fzm i{display:block;height:100%;background:#5B8DB8;border-radius:3px}
+.fz24.old .fzm i{background:#B5476B}
+.fz24 .fz-a{display:flex;gap:6px;align-items:center;flex:none}
+html[data-theme="dark"] .srh24 .sr-n span{opacity:1}
