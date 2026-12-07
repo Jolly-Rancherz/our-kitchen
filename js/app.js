@@ -4971,18 +4971,25 @@ async function exportIcs(isos) {
   toast(`${n} dinner${n === 1 ? '' : 's'} ready for your calendar`);
 }
 
-function viewUs() {
-  setTop({ title: 'US' });
-  const a = state.settings.anniversary;
-  let together = '';
+// 2.4 part 2: Us opens on one hero card: our two hats, the days together and the anniversary countdown, with
+// the four counts underneath (they used to be three separate blocks)
+function usHero(a, all, favs, photos, hc) {
+  let top;
   if (a) {
     const [y, m, d] = a.split('-').map(Number); const start = new Date(y, m - 1, d); const today = new Date(); today.setHours(0, 0, 0, 0);
     const days = Math.floor((today - start) / 864e5);
     let next = new Date(today.getFullYear(), m - 1, d); if (next < today) next = new Date(today.getFullYear() + 1, m - 1, d);
-    const to = Math.round((next - today) / 864e5); const yrs = next.getFullYear() - y;
-    together = `<div class="bigtotal"><div class="lbl">TOGETHER</div><div class="amt">${days.toLocaleString('en-CA')}<small>days</small></div>
-      <p>${to === 0 ? `Happy ${yrs}-year anniversary! ♥ Make it a Date Night.` : `${to} day${to === 1 ? '' : 's'} until your ${yrs}-year anniversary.`}</p></div>`;
-  } else together = `<div class="card"><p>Add your anniversary in <a href="#/settings" class="linkbtn">Settings</a> and this page will count the days together.</p></div>`;
+    const to = Math.round((next - today) / 864e5); const yrs = next.getFullYear() - y; const C = 2 * Math.PI * 22; const done = Math.max(0, Math.min(1, 1 - to / 365));
+    top = `<div class="uh-row"><div class="uh-days"><span class="lbl">TOGETHER</span><b>${days.toLocaleString('en-CA')}</b><small>days</small></div>
+      <div class="uh-ann"><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="tr" cx="25" cy="25" r="22"/><circle class="fl" cx="25" cy="25" r="22" stroke-dasharray="${(C * done).toFixed(1)} ${C.toFixed(1)}"/></svg><span><b>${to}</b><small>${to === 1 ? 'day' : 'days'}</small></span></div></div>
+      <p>${to === 0 ? `Happy ${yrs}-year anniversary! ♥ Make it a Date Night.` : `${to} day${to === 1 ? '' : 's'} until our ${yrs}-year anniversary.`}</p>`;
+  } else top = `<p>Add our anniversary in <a href="#/settings" class="linkbtn">Settings</a> and this card will count the days together.</p>`;
+  return `<div class="ushero"><div class="uh-hats">${hat('Corey', 30)}<span class="uh-heart">${svg('heart')}</span>${hat('Faith', 30)}</div>${top}
+    <div class="uh-stats"><div><b>${all.length}</b><span>Dinners</span></div><div><b>${favs.length}</b><span>Loved</span></div><div><b>${photos.length}</b><span>Photos</span></div><div><b>${hc.Corey}<i>·</i>${hc.Faith}</b><span>Corey · Faith</span></div></div></div>`;
+}
+function viewUs() {
+  setTop({ title: 'US' });
+  const a = state.settings.anniversary;
   const all = realDinners();
   const favs = Object.keys(state.favourites).map(summary).filter(Boolean).sort((x, y) => isCoupleFav(y.id) - isCoupleFav(x.id));
   const photos = Object.entries(state.photos).flatMap(([rid, ps]) => ps.map((p) => ({ ...p, rid }))).sort((x, y) => (x.date < y.date ? 1 : -1));
@@ -4996,22 +5003,20 @@ function viewUs() {
   const hatsCount = { Corey: all.filter((c) => c.by === 'Corey' || c.by === 'Both').length, Faith: all.filter((c) => c.by === 'Faith' || c.by === 'Both').length };
   render(`<div class="wrap"><div class="kicker">Corey ♥ Faith<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Us</h1>
     <p class="lead hand">Every dinner, every memory, all in one place.</p>
-    <div class="sec">${together}</div>
+    ${usHero(a, all, favs, photos, hatsCount)}
     <div class="sec">${streakHTML(si)}</div>
-    <div class="sec"><div class="statgrid"><div class="s"><b>${all.length}</b><span>Dinners together</span></div><div class="s"><b>${favs.length}</b><span>Favourites</span></div>
-      <div class="s"><b>${photos.length}</b><span>Photo memories</span></div><div class="s hatstat"><b>${hat('Corey', 16)}${hatsCount.Corey}<i></i>${hat('Faith', 16)}${hatsCount.Faith}</b><span>Who's cooked</span></div></div></div>
     <div class="sec">${dateNightCard()}</div>
     ${sig ? `<div class="sec"><div class="sec-title">Our signature dish</div><a class="sigcard" href="#/r/${sig.id}">${sig.image ? img(sig.image, sig.title) : placeholderArt(sig)}<div class="sg-b"><span class="sg-badge">★ SIGNATURE</span><b>${esc(sig.title)}</b><small>${sigN ? `Made ${sigN} time${sigN === 1 ? '' : 's'}` : 'Not made yet'}${state.nicknames[sig.id] ? ' · aka “' + esc(state.nicknames[sig.id]) + '”' : ''}</small></div></a><button class="linkbtn" id="sigPick">Change</button></div>` : ''}
     ${specialMemory() ? `<div class="sec">${specialCard(specialMemory(), false)}</div>` : fb ? `<div class="sec">${flashCard(fb, false)}</div>` : ''}
     ${ny ? `<a class="nudge yr" href="#/year/${ny}"><span>${svg('star')}</span><span style="flex:1"><b>Our ${ny} in review</b> — dinners, favourites and firsts.</span><span>${svg('chevR')}</span></a>` : ''}
     ${rc ? `<div class="sec">${recapCard(rc, false)}</div>` : ''}
-    <div class="sec"><div class="sec-title">Just for us</div><div class="tools">
-      <div class="tools-k">Plan &amp; remember</div>
+    <div class="sec"><div class="sec-title">Plan &amp; remember</div><div class="tools us24">
       <a class="tooltile" href="#/calendar">${svg('calendar')}<span><b>Our calendar</b><small>${(() => { const n = realDinners().filter((c) => c.date.startsWith(monthKey())).length; return n ? `${n} dinner${n === 1 ? '' : 's'} this month` : 'Cooked and planned, by day'; })()}</small></span></a>
       <a class="tooltile" href="#/story">${svg('book')}<span><b>Our story</b><small>Every dinner, with photos</small></span></a>
       <a class="tooltile" href="#/menu">${svg('candle')}<span><b>Date-in menu</b><small>${esc(new Date().toLocaleDateString('en-CA', { month: 'long' }))}'s three courses</small></span></a>
       <a class="tooltile" href="#/places">${svg('star')}<span><b>Places we love</b><small>${Object.keys(state.places).length ? `${Object.keys(state.places).length} remembered` : 'Meals out to remember'}</small></span></a>
-      <div class="tools-k">Little games &amp; jars</div>
+    </div></div>
+    <div class="sec"><div class="sec-title">Games &amp; jars</div><div class="tools us24">
       <button class="tooltile" id="tFlip">${svg('coin')}<span><b>Who's on dishes?</b><small>${dishT.Corey + dishT.Faith ? `Corey ${dishT.Corey} · Faith ${dishT.Faith}` : 'Flip a coin'}</small></span></button>
       <button class="tooltile" id="tTaste">${svg('thumbUp')}<span><b>Taste test</b><small>${ts.n ? `Corey ${ts.Corey} · Faith ${ts.Faith}` : 'Guess hit or miss'}</small></span></button>
       <button class="tooltile" id="tJar">${svg('jar')}<span><b>Dessert jar</b><small>${jarN ? `${jarN} wish${jarN === 1 ? '' : 'es'} inside` : 'Add a sweet wish'}</small></span></button>
@@ -5027,6 +5032,8 @@ function viewUs() {
     <div class="sec"><div class="sec-title">Photo memories</div>${photos.length ? `<div class="photos">${photos.map((p) => `<a class="ph" href="#/r/${p.rid}"><img src="${p.data}" alt="">${stampHTML(p, true)}<span>${esc(shortDate(p.date))}</span></a>`).join('')}</div>` : emptyCard('note', 'No photos yet', 'Add a photo from any recipe page after you cook it.')}</div>
   </div>`);
   $('#tFlip').onclick = openCoinFlip; bindComfort();
+  const UJ = ['Plan & remember', 'Games & jars', 'Badges', 'Our taste map', 'Our favourites', 'Photo memories'];
+  pageJump($('#view .ushero'), $$('#view .sec').filter((g) => { const t = $('.sec-title', g); return t && t.parentNode === g && UJ.includes(((t.firstChild || {}).textContent || '').trim()); }), 'us', 'Jump to a part of Us');
   $('#tTaste').onclick = () => { const p = Object.values(state.tasteTests).find((t) => !t.result && summary(t.recipeId)); if (p) openTasteTest(p.recipeId); else openTastePick(); };
   $('#tJar').onclick = openDessertJar;
   $('#tMusic').onclick = openPlaylist;
