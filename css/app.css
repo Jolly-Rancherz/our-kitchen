@@ -3206,7 +3206,7 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .uh-ann circle{fill:none;stroke-width:4}
 .uh-ann .tr{stroke:rgba(255,255,255,.14)}
 .uh-ann .fl{stroke:#E58A9A;stroke-linecap:round}
-.uh-ann span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.uh-ann span{position:absolute;inset:5px;border-radius:50%;background:var(--tile1);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .uh-ann b{font-family:var(--fd);font-size:1.05rem}
 .uh-ann small{font-size:.6rem;color:var(--gold-soft);margin-top:2px}
 .ushero p{font-size:.92rem;line-height:1.3;margin-top:8px}
@@ -3322,7 +3322,7 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .htile small{font-size:.74rem;color:var(--muted)}
 .advent{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:14px 0 4px}
 .advent i{font-style:normal;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border:1px solid var(--line-gold);border-radius:4px;font-family:var(--fd);font-size:.72rem;color:var(--muted);background:var(--card)}
-.advent i.past{background:rgba(31,59,45,.12);color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(160,40,40,.5)}
+.advent i.past{background:rgba(31,59,45,.12);color:var(--ink2);text-decoration:line-through;text-decoration-color:rgba(160,40,40,.5)}
 .advent i.now{background:#A6312F;border-color:#A6312F;color:#fff;font-weight:700}
 .advent i.xd{grid-column:span 2;aspect-ratio:auto;background:#1F3B2D;color:#E8C66A;border-color:#1F3B2D;font-size:.9rem}
 html[data-theme="dark"] .advent i.past{background:rgba(255,255,255,.06)}
@@ -3333,7 +3333,7 @@ html[data-theme="dark"] .advent i.past{background:rgba(255,255,255,.06)}
 .hy{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 12px;min-width:0;border:1.25px solid var(--line-gold);background:var(--card);color:var(--ink);text-align:left;text-decoration:none}
 .hy b{font-family:var(--fd);font-size:.92rem;line-height:1.15}
 .hy small{font-size:.76rem;color:var(--muted)}
-.hy em{font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.hy em{font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--kicker)}
 
 /* 2.4 part 2: search head card + chapter headings */
 .srh24{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px;border-radius:18px;background:var(--card,#fff);border:1.25px solid var(--line-gold);margin-bottom:6px}
@@ -3397,7 +3397,7 @@ html[data-theme="dark"] .lib24 .lq{background:var(--bg2);border:1px solid var(--
 /* 2.4 part 2: Acura stat strip, jump row, treat of the week, treats as a two-across grid */
 .acst24{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 10px}
 .acst24 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold);color:var(--ink);min-width:0}
-.acst24 b{font-family:var(--fd);font-size:1.3rem;line-height:1;color:var(--gold-deep,var(--gold))}
+.acst24 b{font-family:var(--fd);font-size:1.3rem;line-height:1;color:var(--kicker)}
 .acst24 span{font-size:.62rem;line-height:1.15;text-align:center;color:var(--ink2);overflow-wrap:anywhere}
 .acjump24{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gutter)) 12px;padding:0 var(--gutter)}
 .acjump24::-webkit-scrollbar{display:none}
@@ -3412,7 +3412,7 @@ html[data-theme="dark"] .lib24 .lq{background:var(--bg2);border:1px solid var(--
 .acwk24 .k .paw{width:12px;height:12px}
 .acwk24 b{font-family:var(--fd);font-size:1.05rem;line-height:1.2;overflow-wrap:anywhere}
 .acwk24 .m{font-size:.76rem;color:var(--muted)}
-.acwk24 .go{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font-size:.8rem;font-weight:600;color:var(--gold-deep,var(--gold))}
+.acwk24 .go{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font-size:.8rem;font-weight:600;color:var(--kicker)}
 .acwk24 .go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .ac-list.ac24{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
 .ac-list.ac24>.empty{grid-column:1/-1}
@@ -3427,7 +3427,7 @@ html[data-theme="dark"] .lib24 .lq{background:var(--bg2);border:1px solid var(--
 .trip24 .tcells div{display:flex;flex-direction:column;align-items:center;padding:7px 4px;border-radius:10px;background:rgba(246,240,228,.08);border:1px solid rgba(227,199,126,.25)}
 .trip24 .tcells b{font-size:1.1rem;line-height:1}
 .trip24 .tcells small{grid-column:auto;margin-top:3px;font-size:.66rem;color:var(--gold-soft)}
-.trip24 .tfine{margin-top:8px;opacity:.85;line-height:1.3}
+.trip24 .tfine{margin-top:8px;line-height:1.3}
 .gacts24{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .gacts24.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .gacts24 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;padding:8px 4px;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold);color:var(--ink);font-size:.72rem;font-weight:600;line-height:1.15;text-align:center;min-width:0}
