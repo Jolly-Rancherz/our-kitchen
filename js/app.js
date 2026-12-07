@@ -5754,6 +5754,24 @@ function menuFor(key) { // the month's own menu until we choose another
   const seed = Number(key.replace('-', ''));
   return makeMenu((l, k) => (l.length ? l[(seed * 31 + k * 17) % l.length] : null));
 }
+// 2.4 part 3: under the menu card, the evening as a timeline (when to start each course for our usual dinner time)
+// and the menus of past months, so a good one can be made again
+function menuEvening(st, mn, dessert) {
+  if (!mn) return '';
+  const eat = eatTime(null); const mainStart = new Date(eat - ((mn.total || 45) + 5) * 6e4);
+  const rows = [[mainStart, `Start ${mn.title}`, 'The main takes the longest, so it goes first.']];
+  if (st) rows.push([new Date(Math.max(+mainStart, eat - ((st.total || 30) + 15) * 6e4)), `Start ${st.title}`, 'Soup first, while the main finishes.']);
+  rows.push([new Date(eat - 15 * 6e4), 'Set the table', 'Candles, the good plates, music on.']);
+  rows.push([eat, 'Dinner for two ♥', '']);
+  rows.push([new Date(+eat + 60 * 6e4), dessert ? String(dessert) : 'Something sweet', 'After a little pause.']);
+  rows.sort((a, b) => a[0] - b[0]);
+  return `<div class="sec"><div class="sec-title">The evening</div><ol class="mnev24">${rows.map(([t, n, d]) => `<li><span><b>${esc(fmtTime(t))}</b><em>${esc(n)}</em>${d ? `<small>${esc(d)}</small>` : ''}</span></li>`).join('')}</ol>
+    <p class="small muted" style="margin-top:6px">Timed for dinner at ${esc(fmtTime(eat))}. Change it in Settings.</p></div>`;
+}
+function menuPast(key) {
+  const past = Object.entries(state.dateMenus || {}).filter(([k, v]) => k !== key && v && v.main && summary(v.main)).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 6);
+  return past.length ? `<div class="sec"><div class="sec-title">Menus we've had</div><div class="mnpast24">${past.map(([k, v]) => `<a href="#/r/${v.main}"><span>${esc(monthName(k))}</span><b>${esc(summary(v.main).title)}</b>${v.starter && summary(v.starter) ? `<small>with ${esc(summary(v.starter).title)}</small>` : ''}</a>`).join('')}</div></div>` : '';
+}
 function viewMenu() {
   setTop({ title: 'DATE-IN MENU', back: '#/us' });
   const key = monthKey(); const m = menuFor(key); const st = m.starter && summary(m.starter); const mn = m.main && summary(m.main);
@@ -5763,7 +5781,8 @@ function viewMenu() {
       <div class="mc-rule"></div>${course('TO START', st, st ? '' : 'A little soup')}<div class="mc-dot">✦</div>${course('THE MAIN', mn)}<div class="mc-dot">✦</div>${course('SOMETHING SWEET', null, m.dessert)}
       <div class="mc-rule"></div><div class="mc-foot">Our Kitchen · made at home with love</div></div></div>
     <p class="small muted" style="text-align:center;margin-top:10px">Screenshot it to send — a new menu each month.</p>
-    <div class="btnrow" style="margin-top:12px"><button class="btn ghost" id="mnShuffle">${svg('dice')}Another menu</button><button class="btn gold" id="mnPlan" ${mn ? '' : 'disabled'}>${svg('heart')}Plan the date</button></div></div>`);
+    <div class="btnrow" style="margin-top:12px"><button class="btn ghost" id="mnShuffle">${svg('dice')}Another menu</button><button class="btn gold" id="mnPlan" ${mn ? '' : 'disabled'}>${svg('heart')}Plan the date</button></div>
+    ${menuEvening(st, mn, m.dessert)}${menuPast(key)}</div>`);
   const keep = (menu) => { state.dateMenus[key] = { ...menu, at: now() }; save(); checkMilestones(); };
   $('#mnShuffle').onclick = () => { keep(makeMenu((l) => (l.length ? l[Math.floor(Math.random() * l.length)] : null))); viewMenu(); };
   $('#mnPlan').onclick = () => { if (!state.dateMenus[key]) keep(m); openDateNight({ recipeId: m.main }); };
