@@ -1707,14 +1707,16 @@ function viewBudget() {
     <div class="kicker">Dinner money<span class="rule"></span></div>
     <p class="lead hand">Good dinners that are kind to our wallet.</p>
     <div class="monthnav"><button id="mPrev" aria-label="Previous month">${svg('chevL')}</button><div class="m">${esc(monthName(key).toUpperCase())}</div><button id="mNext" aria-label="Next month" ${isNow ? 'disabled style="opacity:.3"' : ''}>${svg('chevR')}</button></div>
-    <div class="bigtotal">${entries.length ? wxHTML(budgetWeather(total, wxProj, lo, hi)) : ''}<div class="lbl">SPENT ON DINNERS</div><div class="amt">${money(total, total % 1 !== 0)}<small>of ${money(lo)}–${money(hi)}</small></div>
-      <div class="bar"><div class="fill ${total > hi ? 'over' : ''}" style="width:${pct(total)}%"></div><div class="band" style="left:${pct(lo)}%;width:${pct(hi) - pct(lo)}%"></div></div>
-      <div class="barlbl"><span>$0</span><span>target ${money(lo)}–${money(hi)}</span></div>
+    <div class="bigtotal bt24">${entries.length ? wxHTML(budgetWeather(total, wxProj, lo, hi)) : ''}<div class="lbl">SPENT ON DINNERS</div>
+      <div class="btrow">${budgetRing(total, lo, hi)}<div class="bttxt"><div class="amt">${money(total, total % 1 !== 0)}</div><div class="btof">of ${money(lo)}–${money(hi)}</div>
+        <div class="btleft ${total > hi ? 'over' : ''}">${total > hi ? `${money(total - hi)} over` : `${money(hi - total)} to the top`}</div></div></div>
       <p>${esc(msg)}</p>${pace ? `<p class="pace">${esc(pace)}</p>` : ''}</div>
+    ${sixMonthsHTML(key)}
+    ${whereWentHTML(entries)}
     ${platesHTML(entries, takeoutCost)}
     ${isNow ? fundCard(total) : ''}
     <div class="sec"><div class="sec-title">Cooked this month<button class="act" id="addOther">+ Add</button><button class="act" id="scanB">Scan receipt</button></div>
-      ${entries.length ? `${inkGraph(entries, key, lo, hi)}<ul class="cooked ledger">${entries.map((c) => `<li><div><div class="t">${esc(c.title)}</div><div class="d">${esc(shortDate(c.date))}${c.receipt ? '<span class="est">grocery receipt</span>' : c.inReceipts ? '<span class="est">counted in receipts</span>' : c.estimate ? '<span class="est">estimate</span>' : '<span class="est">receipt</span>'}${c.by ? ' · ' + esc(c.by === 'Both' ? 'both' : c.by) : ''}</div></div><div class="lr"><button class="a" data-e="${c.id}">${c.inReceipts ? '—' : money(c.amount, true)}</button><span class="run">${money(runs[c.id], runs[c.id] % 1 !== 0)}</span></div></li>`).join('')}</ul>` : emptyCard('plate', 'No dinners logged yet', 'Cook something and it shows up here with what it cost.', '<a class="btn ghost sm" href="#/">Pick a dinner</a>')}
+      ${entries.length ? `${inkGraph(entries, key, lo, hi)}<ul class="cooked ledger">${entries.map((c, i) => `${weekHead(entries, i)}<li><div><div class="t">${esc(c.title)}</div><div class="d">${esc(shortDate(c.date))}${c.receipt ? '<span class="est">grocery receipt</span>' : c.inReceipts ? '<span class="est">counted in receipts</span>' : c.estimate ? '<span class="est">estimate</span>' : '<span class="est">receipt</span>'}${c.by ? ' · ' + esc(c.by === 'Both' ? 'both' : c.by) : ''}</div></div><div class="lr"><button class="a" data-e="${c.id}">${c.inReceipts ? '—' : money(c.amount, true)}</button><span class="run">${money(runs[c.id], runs[c.id] % 1 !== 0)}</span></div></li>`).join('')}</ul>` : emptyCard('plate', 'No dinners logged yet', 'Cook something and it shows up here with what it cost.', '<a class="btn ghost sm" href="#/">Pick a dinner</a>')}
     </div>
     <div class="sec"><div class="sec-title">Us, so far</div>
       <div class="statgrid"><div class="s"><b>${all.length}</b><span>Meals cooked</span></div><div class="s"><b>${entries.length}</b><span>This month</span></div>
@@ -1728,6 +1730,7 @@ function viewBudget() {
   $$('[data-e]').forEach((b) => (b.onclick = () => editEntry(state.cooked[b.dataset.e])));
   $('#addOther').onclick = () => editEntry(null);
   $('#scanB').onclick = openScan;
+  $$('[data-bm]').forEach((b) => (b.onclick = () => { ui.budgetMonth = b.dataset.bm; viewBudget(); }));
   bindFund(viewBudget);
 }
 // ---------------------------------------------------------------- the 2.0 update: the budget as a ledger (#73, #74, #75, #77)
@@ -1756,6 +1759,39 @@ function inkGraph(entries, key, lo, hi) {
   const top = Math.max(hi * 1.1, run * 1.05); const X = (d) => (8 + (d / dim) * 284).toFixed(1); const Y = (v) => (70 - (v / top) * 62).toFixed(1);
   return `<svg class="inkg" viewBox="0 0 300 78" role="img" aria-label="Running total this month, ${money(run)}"><rect x="8" y="${Y(hi)}" width="284" height="${(Y(lo) - Y(hi)).toFixed(1)}" class="band"/><text x="290" y="${(+Y(hi) + 7).toFixed(1)}" text-anchor="end">target</text><path class="base" d="M8 70h284"/>
     <polyline points="${pts.map(([d, v]) => X(d) + ',' + Y(v)).join(' ')}"/><circle cx="${X(pts[pts.length - 1][0])}" cy="${Y(run)}" r="3"/></svg>`;
+}
+// 2.4 part 2: the Budget page redrawn: a ring for the month, six months side by side, where the money went,
+// and the ledger split into weeks. All read-only views of state.cooked; nothing saved changes shape.
+function budgetRing(total, lo, hi) {
+  const scale = Math.max(hi * 1.15, total * 1.02) || 1; const C = 2 * Math.PI * 40; const f = (v) => Math.min(1, Math.max(0, v / scale));
+  const pct = hi ? Math.round((total / hi) * 100) : 0;
+  return `<svg class="bring" viewBox="0 0 100 100" role="img" aria-label="${pct}% of ${money(hi)}"><circle class="tr" cx="50" cy="50" r="40"/>
+    <circle class="bd" cx="50" cy="50" r="40" stroke-dasharray="${(C * (f(hi) - f(lo))).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-C * f(lo)).toFixed(1)}"/>
+    <circle class="fl ${total > hi ? 'over' : ''}" cx="50" cy="50" r="40" stroke-dasharray="${(C * f(total)).toFixed(1)} ${C.toFixed(1)}"/>
+    <text x="50" y="49" text-anchor="middle">${pct}%</text><text class="s" x="50" y="63" text-anchor="middle">of ${money(hi)}</text></svg>`;
+}
+function sixMonthsHTML(cur) {
+  const d = new Date(); const keys = []; for (let i = 5; i >= 0; i--) keys.push(monthKey(new Date(d.getFullYear(), d.getMonth() - i, 1)));
+  const tot = {}; Object.values(state.cooked).forEach((c) => { const k = (c.date || '').slice(0, 7); if (keys.includes(k)) tot[k] = (tot[k] || 0) + Number(c.amount || 0); });
+  if (!Object.keys(tot).length) return '';
+  const { budgetMax: hi } = state.settings; const top = Math.max(hi, ...Object.values(tot)) || 1;
+  const short = (k) => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-CA', { month: 'short' }).replace('.', ''); };
+  return `<div class="card sixm"><h3>Six months</h3><div class="sxrow">${keys.map((k) => { const v = tot[k] || 0;
+    return `<button class="sxm ${k === cur ? 'on' : ''} ${v > hi ? 'over' : ''}" data-bm="${k}" aria-label="${esc(monthName(k))}, ${money(v)}"><span class="sxv">${v ? money(v) : '–'}</span><span class="sxb"><i style="height:${Math.max(v ? 6 : 0, Math.round((v / top) * 100))}%"></i><em style="bottom:${Math.round((hi / top) * 100)}%"></em></span><span class="sxl">${esc(short(k))}</span></button>`; }).join('')}</div><p class="small muted">The line is our ${money(hi)} top. Tap a month to open it.</p></div>`;
+}
+function whereWentHTML(entries) {
+  const g = {}; let t = 0;
+  entries.forEach((c) => { const a = Number(c.amount || 0); if (!(a > 0)) return; const r = summary(c.recipeId); const cat = r ? catOf(r.category) : c.receipt ? { name: 'Grocery receipts', colour: '#8A7A5A' } : { name: 'Other dinners', colour: '#6B6F8A' };
+    (g[cat.name] = g[cat.name] || { n: cat.name, c: cat.colour, v: 0 }).v += a; t += a; });
+  const L = Object.values(g).sort((a, b) => b.v - a.v); if (L.length < 2 || !t) return '';
+  return `<div class="card where"><h3>Where it went</h3><div class="wbar">${L.map((x) => `<i style="flex:${x.v.toFixed(2)};background:${esc(x.c)}"></i>`).join('')}</div>
+    <ul class="wleg">${L.slice(0, 6).map((x) => `<li><i style="background:${esc(x.c)}"></i><span>${esc(x.n)}</span><b>${money(x.v)}</b></li>`).join('')}</ul></div>`;
+}
+function weekHead(entries, i) {
+  const wk = (iso) => { const [y, m, dd] = iso.split('-').map(Number); const dt = new Date(y, m - 1, dd); dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); return dt; };
+  const w = wk(entries[i].date); if (i && +wk(entries[i - 1].date) === +w) return '';
+  const sum = entries.filter((c) => +wk(c.date) === +w).reduce((a, c) => a + Number(c.amount || 0), 0);
+  return `<li class="wkh"><span>Week of ${esc(w.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }))}</span><b>${money(sum, sum % 1 !== 0)}</b></li>`;
 }
 function runningTotals(entries) { const asc = entries.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0))); const m = {}; let t = 0; asc.forEach((c) => { t += Number(c.amount || 0); m[c.id] = t; }); return m; }
 // #75: a tiny line of what we've paid for an item (receipts), newest on the right
