@@ -6802,6 +6802,10 @@ const UPDATES = /* UPDATES:BEGIN */ [
   [
    "Freezer, at a glance",
    "The freezer opens with portions, things and the oldest in days, then each tub with an age bar that fills toward 3 months. Anything older moves to its own Use soon group."
+  ],
+  [
+   "Wish list, pinned up",
+   "Wishes are pinned request cards that show who asked and when. If a wish is close to something already in the book, the card links straight to it."
   ]
  ]
 },
