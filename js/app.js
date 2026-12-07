@@ -8711,13 +8711,32 @@ async function countdownSteps(hm) {
   }
   steps.push({ at: eat, t: 'Dinner ♥' }); return steps.sort((a, b) => a.at - b.at);
 }
+// 2.4 part 2: the planner gets a week summary under the chalkboard (planned nights, rough cost, time at the stove)
+// and three quick dinner ideas that drop straight into the next open night
+function planStatsHTML() {
+  const days = Array.from({ length: 7 }, (_, i) => isoPlus(i)); const ids = days.map(plannedFor);
+  const got = ids.filter(Boolean).map(summary).filter(Boolean); const cost = got.reduce((a, r) => a + Number(r.cost || 0), 0); const mins = got.reduce((a, r) => a + Number(r.total || 0), 0);
+  return `<div class="plstats"><div><span class="pldots">${ids.map((x) => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span><b>${got.length}<small>/7</small></b><span>nights planned</span></div>
+    <div><b>${got.length ? '~' + money(cost) : '—'}</b><span>for the plan</span></div><div><b>${got.length ? (mins >= 120 ? (mins / 60).toFixed(1).replace('.0', '') + ' h' : mins + ' min') : '—'}</b><span>at the stove</span></div></div>`;
+}
+function gapIdeasHTML() {
+  const open = Array.from({ length: 7 }, (_, i) => isoPlus(i)).find((iso) => !plannedFor(iso)); if (!open) return '';
+  const week = new Set(Array.from({ length: 7 }, (_, i) => plannedFor(isoPlus(i))).filter(Boolean)); const cc = cookCounts();
+  const skip = /dessert|side|breakfast|blend/; const L = visibleRecipes().filter((r) => !week.has(r.id) && !['christmas', 'holidays', 'spice-blends'].includes(r.category) && !((r.tags || {}).course || []).some((c) => skip.test(c)) && Number(r.total || 99) <= 45)
+    .sort((a, b) => (cc[a.id] || 0) - (cc[b.id] || 0) || a.total - b.total || (a.id < b.id ? -1 : 1));
+  const day = new Date().getDate(); const pick = L.length > 3 ? [0, 1, 2].map((k) => L[(day * 3 + k * 5) % L.length]).filter((x, i, a) => a.indexOf(x) === i) : L;
+  if (!pick.length) return '';
+  return `<div class="sec gapideas"><div class="sec-title">Fill ${open === todayISO() ? 'tonight' : esc(dayWord(open))}</div>${pick.map((r) => `<div class="gaprow"><a class="gi" href="#/r/${r.id}"><span class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}</span><span class="gt"><b>${esc(r.title)}</b><small>${r.total} min · ${esc(r.price || '')}</small></span></a><button class="btn sm gold" data-gap="${r.id}|${open}" aria-label="Plan ${esc(r.title)} for ${esc(dayWord(open))}">Plan</button></div>`).join('')}</div>`;
+}
 async function viewPlanner() {
   setTop({ title: 'THE PLANNER', back: '#/' });
   const hm = state.hmenu && state.hmenu.date >= todayISO() ? state.hmenu : null;
   render(`<div class="wrap plannerpg"><div class="kicker">The week ahead<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">The planner</h1>
-    ${chalkHTML()}<button class="btn ghost block" id="plWeek" style="margin-top:12px">${svg('calendar')}Plan the week</button>
+    ${chalkHTML()}${planStatsHTML()}<button class="btn ghost block" id="plWeek" style="margin-top:12px">${svg('calendar')}Plan the week</button>
+    ${gapIdeasHTML()}
     <div class="sec" id="plCount">${hm ? '<div class="sec-title">Countdown</div>' : `<div class="sec-title">Big meal countdown</div><div class="card"><p class="small">Planning a holiday dinner? Build the menu on the ${xmasOn() ? 'Christmas tab' : 'Holidays page'}, then tap “Put the countdown on the planner”. It works back from dinner time: thawing, make-ahead desserts and when each dish goes in.</p></div>`}</div></div>`, 'planner');
   $('#plWeek').onclick = () => openWeekPlan();
+  $$('[data-gap]').forEach((b) => (b.onclick = () => { const [rid, iso] = b.dataset.gap.split('|'); if (!summary(rid) || plannedFor(iso)) return; state.plan[iso] = { recipeId: rid, by: state.profile.me || null, at: now(), ...(iso === todayISO() ? { synced: 1 } : {}) }; save(); toast(`${summary(rid).title} · ${dayWord(iso)} ♥`); viewPlanner(); }));
   $$('.ch-add').forEach((b) => (b.onclick = () => openWeekPlan()));
   if (!hm) return;
   const steps = await countdownSteps(hm); const box = $('#plCount'); if (!box || location.hash !== '#/planner') return;
