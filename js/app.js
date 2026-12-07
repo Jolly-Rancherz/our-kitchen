@@ -2344,9 +2344,10 @@ function exportRecipeFile(r) {
 }
 
 // ---------------------------------------------------------------- views: guide
+const GUIDE_TEMPS = [['Chicken & turkey (any cut)', '74°C', '165°F'], ['Ground beef, pork, sausage', '71°C', '160°F'], ['Ground chicken / turkey', '74°C', '165°F'], ['Pork chops & roasts', '71°C', '160°F'], ['Steak — medium-rare', '63°C', '145°F'], ['Steak — medium', '71°C', '160°F'], ['Fish & seafood', '70°C', '158°F'], ['Reheated leftovers', '74°C', '165°F']];
 function viewGuide(sec) {
   setTop({ title: 'KITCHEN GUIDE', back: /^#\/library/.test(lastRoute || '') ? '#/library' : '#/' });
-  const temps = [['Chicken & turkey (any cut)', '74°C', '165°F'], ['Ground beef, pork, sausage', '71°C', '160°F'], ['Ground chicken / turkey', '74°C', '165°F'], ['Pork chops & roasts', '71°C', '160°F'], ['Steak — medium-rare', '63°C', '145°F'], ['Steak — medium', '71°C', '160°F'], ['Fish & seafood', '70°C', '158°F'], ['Reheated leftovers', '74°C', '165°F']];
+  const temps = GUIDE_TEMPS;
   render(`<div class="wrap"><div class="kicker">Kitchen basics<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Guide</h1>
     <div class="sec" id="g-temps"><div class="sec-title">Safe internal temps</div><div class="card tmps24">${temps.map(([a, c, f]) => `<div class="tmp24"><span class="tg" aria-hidden="true"><i style="height:${Math.round(((parseInt(c, 10) - 55) / 22) * 100)}%"></i></span><span class="l">${a}</span><span class="v"><b>${c}</b><small>${f}</small></span></div>`).join('')}</div>
       <p class="small muted" style="margin-top:6px">Health Canada guidelines. Measure in the thickest part, away from bone.</p></div>
@@ -3798,20 +3799,39 @@ function sortChips() { return `<div class="sortrow" role="group" aria-label="Sor
 function bindSort(redraw) { $$('[data-sort]').forEach((b) => (b.onclick = () => { ui.sort = b.dataset.sort; ui.sorted = true; redraw(); })); }
 // 2.0 #101: each chapter's hero ingredient, drawn close up (assets/hero/<slug>.webp), under the chapter divider
 const HERO_ART = ['chicken', 'pasta-italian', 'beef-turkey', 'steak-pork', 'seafood', 'takeout-at-home', 'comfort-soups', 'breakfast', 'spice-blends'];
+// 2.4 part 2: a chapter "at a glance" card under the opener: how many we've cooked (a ring), typical time, price
+// range, our most-made dish here, and All / Tried / Not yet chips that filter the list (display only)
+function chapterGlance(all, cc, tf) {
+  if (all.length < 2) return '';
+  const tried = all.filter((r) => cc[r.id]).length; const pct = Math.round((tried / all.length) * 100);
+  const mins = all.map((r) => r.total).filter(Boolean).sort((a, b) => a - b); const mid = mins.length ? mins[Math.floor(mins.length / 2)] : 0;
+  const costs = all.map((r) => r.cost).filter((x) => x > 0); const lo = costs.length ? Math.min(...costs) : 0, hi = costs.length ? Math.max(...costs) : 0;
+  const top = all.filter((r) => cc[r.id]).sort((a, b) => cc[b.id] - cc[a.id])[0];
+  const R = 22, C = 2 * Math.PI * R;
+  return `<div class="chg24"><div class="cg-ring"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="${R}" class="cg-bg"/><circle cx="27" cy="27" r="${R}" class="cg-fg" stroke-dasharray="${((pct / 100) * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/></svg><b>${tried}<small>/${all.length}</small></b></div>
+    <div class="cg-facts"><div class="cg-k">This chapter at a glance</div><div class="cg-l">${tried ? `${tried} cooked · ${all.length - tried} still to try` : 'Nothing cooked here yet'}</div>
+      <div class="cg-row">${mid ? `<span>${svg('clock')}~${mid} min</span>` : ''}${costs.length ? `<span>${svg('coin')}${money(lo)}${hi > lo ? '–' + money(hi) : ''}</span>` : ''}</div>
+      ${top ? `<a class="cg-top" href="#/r/${top.id}">${svg('heart')}Our most made: <b>${esc(top.title)}</b> ×${cc[top.id]}</a>` : ''}</div>
+    <div class="cg-tabs" role="group" aria-label="Show">${[['all', 'All'], ['yes', 'Tried'], ['no', 'Not yet']].map(([k, n]) => `<button class="${tf === k ? 'on' : ''}" data-ctry="${k}" aria-pressed="${tf === k}">${n}</button>`).join('')}</div></div>`;
+}
 function viewCategory(slugName) {
   if (slugName === HOLIDAY_CAT) { go('#/holidays'); return; }
   const c = catOf(slugName);
   setTop({ title: esc(c.name.toUpperCase()), back: '#/' });
-  const items = sortRecipes(visibleRecipes().filter((r) => r.category === slugName).sort((a, b) => a.num - b.num));
+  const all = sortRecipes(visibleRecipes().filter((r) => r.category === slugName).sort((a, b) => a.num - b.num));
+  const cc = cookCounts(); const tf = ui.catTry && ui.catTry[0] === slugName ? ui.catTry[1] : 'all';
+  const items = tf === 'all' ? all : all.filter((r) => (tf === 'yes') === !!cc[r.id]);
   // update 10: each category opens on a chapter divider (the first page of its flip order, see turnList)
   const ci = bookCats().findIndex((x) => x.slug === slugName) + 1;
   render(`<div class="wrap"><div class="chapter">${openerArt(slugName)}<div class="ch-k">Chapter ${roman(ci || 1)}</div>${ORN}
     <h1 class="ch-t">${esc(c.name)}</h1>
     <p class="ch-s">${catNoun(c, items.length)}</p>${ORN}</div>
     ${HERO_ART.includes(slugName) ? `<figure class="herox">${img('assets/hero/' + slugName + '.webp', '')}</figure>` : ''}
-    ${items.length > 1 ? sortChips() : ''}
-    <div class="rlist" style="margin-top:14px">${items.map(rcard).join('') || '<div class="empty">No recipes here yet.</div>'}</div></div>`);
-  bindSort(() => viewCategory(slugName)); setInk(slugName); if (!ui.sorted) kSound('page'); ui.sorted = false;
+    ${chapterGlance(all, cc, tf)}
+    ${all.length > 1 ? sortChips() : ''}
+    <div class="rlist" style="margin-top:14px">${items.map(rcard).join('') || (all.length ? emptyCard('plate', tf === 'no' ? 'We’ve cooked them all' : 'Nothing cooked here yet', tf === 'no' ? 'Every recipe in this chapter has been made at least once ♥' : 'Pick one and make it the first.') : '<div class="empty">No recipes here yet.</div>')}</div></div>`);
+  bindSort(() => viewCategory(slugName));
+  $$('[data-ctry]').forEach((b) => (b.onclick = () => { ui.catTry = [slugName, b.dataset.ctry]; ui.sorted = true; viewCategory(slugName); })); setInk(slugName); if (!ui.sorted) kSound('page'); ui.sorted = false;
 }
 
 // update 14.0: the holiday recipes page lists every holiday, the one in season (or coming next) first
@@ -9188,17 +9208,25 @@ function openDrawer() {
 function viewLibrary() {
   setTop({ title: 'KITCHEN LIBRARY', back: '#/' });
   const nb = visibleRecipes().filter((r) => r.category === 'spice-blends').length;
+  const fz = Object.values(state.freezer || {}); const fzN = fz.reduce((a, x) => a + (x.portions || 0), 0);
+  const fzOld = fz.filter((x) => daysSince(x.date) > 90).length;
   const books = [
     ['#/spices', 'Spices', `Every spice + ${nb} blends`, 'b1', '<img src="assets/shelf/jar-03.webp" alt="" class="lb-jar"><img src="assets/shelf/jarcap-03.webp" alt="" class="lb-jar">'],
     ['#/sauces', 'Sauces', `${SAUCES ? SAUCES.sauces.length : 33} sauces & dips`, 'b2', '<img src="assets/shelf/bottle-ranch.webp" alt="" class="lb-btl"><img src="assets/shelf/cap-ranch.webp" alt="" class="lb-btl">'],
     ['#/guide/temps', 'Safe temps', 'Done, every time', 'b3', svg('thermo')],
     ['#/guide/thaw', 'Thawing', 'Fridge, water, microwave', 'b4', svg('thaw')],
     ['#/guide/leftovers', 'Leftovers', 'Keep, freeze, reheat', 'b5', svg('bowl')],
-    ['#/freezer', 'Freezer', 'What we have frozen', 'b6', svg('snow')]];
-  render(`<div class="wrap library"><div class="kicker">The reference shelf<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Kitchen Library</h1>
+    ['#/freezer', 'Freezer', fzN ? `${fzN} portion${fzN === 1 ? '' : 's'} frozen` : 'Nothing frozen yet', 'b6', svg('snow')]];
+  const ours = [['#/book/title', 'book', 'Our cookbook', `${visibleRecipes().length} recipes, page by page`], ['#/year', 'star', 'Year in review', 'What we cooked this year'], ['#/wish', 'heart', 'Wish list', (Object.keys(state.wish || {}).length ? `${Object.keys(state.wish).length} to try one day` : 'Nothing on it yet')], ['#/found', 'clock', 'Lost & found', 'Hidden recipes and old copies']];
+  const quick = GUIDE_TEMPS.slice(0, 5);
+  render(`<div class="wrap library lib24"><div class="kicker">The reference shelf<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Kitchen Library</h1>
     <p class="lead" style="margin-top:6px">Spices, sauces and the kitchen basics, all on one shelf.</p>
     <div class="lb-shelf">${books.map(([h, t, sub, c, art]) => `<a class="lb-book ${c}" href="${h}"><span class="lb-art">${art}</span><b>${t}</b><small>${sub}</small></a>`).join('')}</div>
-    <a class="librow" href="#/guide" style="margin-top:18px"><span class="lb-ic">${svg('coin')}</span><span><b>The $350 month</b><small>How the budget works, in the guide</small></span>${svg('chevR')}</a></div>`);
+    ${fzOld ? `<a class="lb-warn" href="#/freezer">${svg('snow')}<span><b>${fzOld} thing${fzOld === 1 ? '' : 's'}</b> in the freezer for over 3 months — use soon</span>${svg('chevR')}</a>` : ''}
+    <div class="sec"><div class="sec-title">Quick look · safe temps<a class="act" href="#/guide/temps">All</a></div>
+      <div class="lb-quick">${quick.map(([a, c, f]) => `<div class="lq"><b>${esc(c)}</b><small>${esc(f)}</small><span>${esc(a)}</span></div>`).join('')}</div></div>
+    <div class="sec"><div class="sec-title">Our own shelf</div><div class="lb-ours">${ours.map(([h, ic, t, sub]) => `<a href="${h}"><span class="lo-ic">${svg(ic)}</span><b>${t}</b><small>${esc(String(sub))}</small></a>`).join('')}</div></div>
+    <a class="librow" href="#/guide/money" style="margin-top:18px"><span class="lb-ic">${svg('coin')}</span><span><b>The $350 month</b><small>How the budget works, in the guide</small></span>${svg('chevR')}</a></div>`);
 }
 // ---------------------------------------------------------------- cook mode: finish two dishes together (#37)
 function remainingMin(d) { return d.r.steps.slice(d.i).reduce((a, st) => a + (st.timer ? Math.min(st.timer, 240) : 3), 0); }

@@ -3355,3 +3355,42 @@ html.dark .srh24 .sr-n,[data-theme=dark] .srh24 .sr-n{background:var(--gold);col
 .sgh24 span{min-width:0;overflow-wrap:anywhere}
 .sgh24 em{font-style:normal;margin-left:auto;padding:2px 9px;border-radius:10px;background:var(--line-gold);color:var(--ink);letter-spacing:0}
 html[data-theme="dark"] .srh24 .sr-c i,html[data-theme="dark"] .sgh24::before{box-shadow:0 0 0 1.5px rgba(246,240,228,.55)}
+
+/* 2.4 part 2: chapter at a glance */
+.chg24{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin-top:14px;padding:14px;border-radius:18px;background:var(--card);border:1.25px solid var(--line-gold)}
+.chg24 .cg-ring{position:relative;width:64px;height:64px}
+.chg24 .cg-ring svg{width:64px;height:64px}
+.chg24 .cg-bg{fill:none;stroke:var(--line-gold);stroke-width:6}
+.chg24 .cg-fg{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round}
+.chg24 .cg-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.05rem;color:var(--ink)}
+.chg24 .cg-ring small{font-size:.7rem;color:var(--muted)}
+.chg24 .cg-facts{min-width:0}
+.chg24 .cg-k{font-family:var(--fd);font-weight:600;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.chg24 .cg-l{font-weight:600;color:var(--ink);margin-top:2px}
+.chg24 .cg-row{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:.8rem;color:var(--ink2)}
+.chg24 .cg-row span{display:inline-flex;align-items:center;gap:4px}
+.chg24 .cg-row svg,.chg24 .cg-top svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chg24 .cg-top{display:block;margin-top:6px;font-size:.8rem;color:var(--ink2);text-decoration:none;overflow-wrap:anywhere}
+.chg24 .cg-top b{color:var(--ink)}
+.chg24 .cg-top svg{display:inline-block;vertical-align:-2px;margin-right:4px;color:var(--rose,#b5476b)}
+.chg24 .cg-tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border-radius:14px;background:var(--bg2)}
+.chg24 .cg-tabs button{min-height:34px;border-radius:11px;font-size:.78rem;font-weight:600;color:var(--ink2)}
+.chg24 .cg-tabs button.on{background:var(--navy);color:#fff}
+html[data-theme="dark"] .chg24 .cg-tabs button.on{background:var(--gold);color:var(--navy)}
+/* 2.4 part 2: library quick look, our own shelf, freezer warning */
+.lib24 .lb-warn{display:flex;align-items:center;gap:10px;margin-top:18px;padding:10px 12px;border-radius:14px;background:rgba(181,71,107,.1);border:1px solid rgba(181,71,107,.35);color:var(--ink);text-decoration:none;font-size:.86rem}
+.lib24 .lb-warn span{flex:1;min-width:0}
+.lib24 .lb-warn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.lib24 .lb-quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gutter));padding:2px var(--gutter) 4px}
+.lib24 .lb-quick::-webkit-scrollbar{display:none}
+.lib24 .lq{flex:none;width:118px;display:flex;flex-direction:column;padding:12px;border-radius:16px;background:var(--navy);color:#F6F0E4}
+.lib24 .lq b{font-family:var(--fd);font-size:1.45rem;line-height:1;color:#E3C77E}
+.lib24 .lq small{font-size:.72rem;opacity:.8;margin-top:2px}
+.lib24 .lq span{font-size:.76rem;line-height:1.25;margin-top:8px;overflow-wrap:anywhere}
+html[data-theme="dark"] .lib24 .lq{background:var(--bg2);border:1px solid var(--line-gold)}
+.lib24 .lb-ours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lib24 .lb-ours a{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:16px;background:var(--card);border:1.25px solid var(--line-gold);color:var(--ink);text-decoration:none;min-width:0}
+.lib24 .lb-ours .lo-ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg2);margin-bottom:6px}
+.lib24 .lb-ours .lo-ic svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lib24 .lb-ours b{font-weight:600;overflow-wrap:anywhere}
+.lib24 .lb-ours small{font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
