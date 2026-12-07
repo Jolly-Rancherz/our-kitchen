@@ -2806,16 +2806,27 @@ function checkMilestones(silent) {
 const REACT = [['love', 'Loved it'], ['like', 'Good'], ['meh', 'Meh']];
 const reactWord = (r) => ({ love: 'loved it', like: 'liked it', meh: 'thought it was meh' }[r] || '');
 function reactLine(c) { return Object.entries(c.reactions || {}).filter(([, v]) => v).map(([n, v]) => `${n} ${reactWord(v)}`).join(' · '); }
+// 2.4 part 3: our story opens on a chapter card (since when, how many dinners, together, photos), months show their
+// count, and milestone dinners (our 1st, 10th, 25th, 50th…) get a ribbon in the timeline
+function ordinal(n) { const v = n % 100; return n + (v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
+function storyHead(all) {
+  const first = all[all.length - 1]; const together = all.filter((c) => c.by === 'Both').length;
+  const ph = Object.values(state.photos || {}).reduce((t, l) => t + (l || []).length, 0);
+  return `<div class="sthead24"><div class="sh-k">Chapter one</div><div class="sh-t">Since ${esc(longDate(first.date))}</div>
+    <div class="sh-row"><div><b>${all.length}</b><span>dinner${all.length === 1 ? '' : 's'}</span></div><div><b>${together}</b><span>cooked together</span></div><div><b>${ph}</b><span>photo${ph === 1 ? '' : 's'}</span></div></div></div>`;
+}
 function viewStory() {
   setTop({ title: 'OUR STORY', back: '#/us' });
   const all = realDinners().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at));
   const months = []; all.forEach((c) => { const k = c.date.slice(0, 7); let m = months.find((x) => x.k === k); if (!m) months.push(m = { k, items: [] }); m.items.push(c); });
+  const ord = {}; all.slice().reverse().forEach((c, i) => { ord[c.id] = i + 1; }); const MS = [1, 10, 25, 50, 75, 100, 150, 200, 250, 300, 365, 400, 500];
   const photoFor = (c) => (state.photos[c.recipeId] || []).filter((p) => p.date === c.date);
   render(`<div class="wrap"><div class="kicker">Corey ♥ Faith<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Our story</h1>
     <p class="lead hand">Every dinner we've made together, newest first.</p>
+    ${all.length ? storyHead(all) : ''}
     ${all.length ? `<a class="nudge ks" href="#/keepsake"><span>${svg('print')}</span><span><b>Our cookbook keepsake</b> — every recipe we've cooked, with photos and love stamps, ready to print or save as a PDF.</span><span>${svg('chevR')}</span></a>` : ''}
-    ${months.length ? months.map((m) => { const rc = monthRecap(m.k); return `<div class="sec"><div class="sec-title">${esc(monthName(m.k))}</div>${rc && m.k !== monthKey() ? recapCard(rc) : ''}
-      <ul class="timeline">${m.items.map((c) => { const ph = photoFor(c); return `<li><span class="dot"></span><div class="tl-body"><div class="tl-d">${esc(shortDate(c.date))}${c.by ? ' · ' + esc(c.by === 'Both' ? 'cooked together' : c.by + ' cooked') : ''}</div>
+    ${months.length ? months.map((m) => { const rc = monthRecap(m.k); return `<div class="sec"><div class="sec-title">${esc(monthName(m.k))}<span class="st-n">${m.items.length} dinner${m.items.length === 1 ? '' : 's'}</span></div>${rc && m.k !== monthKey() ? recapCard(rc) : ''}
+      <ul class="timeline">${m.items.map((c) => { const ph = photoFor(c); return `<li class="${MS.includes(ord[c.id]) ? 'ms' : ''}"><span class="dot"></span><div class="tl-body">${MS.includes(ord[c.id]) ? `<div class="tl-ms">${ord[c.id] === 1 ? 'Where it all began ♥ our first dinner' : `Our ${ordinal(ord[c.id])} dinner together ♥`}</div>` : ''}<div class="tl-d">${esc(shortDate(c.date))}${c.by ? ' · ' + esc(c.by === 'Both' ? 'cooked together' : c.by + ' cooked') : ''}</div>
         <div class="tl-t">${c.recipeId !== 'other' && summary(c.recipeId) ? `<a href="#/r/${c.recipeId}">${esc(c.title)}</a>` : esc(c.title)}</div>
         <div class="tl-acts">${reactLine(c) ? `<button class="tl-r" data-react="${c.id}">${esc(reactLine(c))}</button>` : `<button class="linkbtn" data-react="${c.id}">How was it?</button>`}<button class="linkbtn" data-pc="${c.id}">Postcard</button></div>
         ${ph.length ? `<div class="tl-ph">${ph.slice(0, 3).map((p) => `<img src="${p.data}" alt="" loading="lazy">`).join('')}</div>` : ''}</div></li>`; }).join('')}</ul></div>`; }).join('')
