@@ -379,6 +379,7 @@ function toast(msg, action, fn) {
   toastTimer = setTimeout(() => t.classList.remove('show'), action ? 5000 : 2600);
 }
 $('#sheetWrap').addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeSheet(); });
+{ const sb = $('#sheetBody'); if (sb && window.MutationObserver) new MutationObserver(() => sheetHead(sb)).observe(sb, { childList: true }); } // 2.4 part 2: one head for every sheet, also when a sheet redraws itself
 function confirmSheet(title, text, okLabel, fn, danger) {
   openSheet(`<h2>${esc(title)}</h2><p class="sub">${esc(text)}</p>
     <div class="btnrow" style="margin-top:18px"><button class="btn" data-close>Cancel</button><button class="btn ${danger ? 'danger' : 'primary'}" id="okBtn">${esc(okLabel)}</button></div>`,
@@ -3331,6 +3332,14 @@ function vTo(y) { const v = $('#view'); if (v) v.scrollTop = y || 0; }
 // ---------------------------------------------------------------- sheets (#1): locked background, inner scroll, drag to dismiss
 let sheetCloseT = null, sheetOpenT = null;
 const SHEET_IN = 'transform .44s cubic-bezier(.25,1.1,.4,1)' /* 2.0 #48: lands like paper, with the smallest settle */, SHEET_OUT = 'transform .24s cubic-bezier(.4,0,.9,.6)';
+// 2.4 part 2: every sheet gets the same head: the title and its line under it framed together, a small ornament,
+// and a round × in the corner (sheets always closed by Cancel/Close or a tap outside; now there's one obvious way)
+function sheetHead(b) {
+  const h = b.firstElementChild; if (!h || h.tagName !== 'H2' || $('.shead24', b)) return;
+  const hd = document.createElement('header'); hd.className = 'shead24'; b.insertBefore(hd, h); hd.appendChild(h);
+  const sub = hd.nextElementSibling; if (sub && sub.classList.contains('sub')) hd.appendChild(sub);
+  if (!$('[data-close].sx24', b)) hd.insertAdjacentHTML('afterbegin', `<button class="sx24" type="button" data-close aria-label="Close">${svg('close')}</button>`);
+}
 function openSheet(html, mount) {
   const w = $('#sheetWrap'); const sh = $('.sheet', w); const scrim = $('.sheet-scrim', w);
   const fresh = w.hidden; clearTimeout(sheetCloseT); sheetCloseT = null; w.classList.remove('closing');
