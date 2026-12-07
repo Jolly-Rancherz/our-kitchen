@@ -1477,7 +1477,7 @@ function viewPantry() {
     <div class="pantrylinks"><a class="chip" href="#/freezer">${svg('snow')}Freezer${Object.keys(state.freezer).length ? ' · ' + Object.values(state.freezer).reduce((a, x) => a + x.portions, 0) : ''}</a><button class="chip" id="scanP">${svg('camera')}Scan receipt</button>${(() => { const n = Object.values(state.pantry).filter((p) => { const d = useByDays(p); return d != null && d <= 2; }).length; return n ? `<span class="ub warn">${n} to use soon</span>` : ''; })()}</div>
     ${eatFirstHTML(cat)}
     <div class="seg pvseg" role="group" aria-label="Pantry view"><button data-pv="shelves" aria-pressed="${pview === 'shelves'}" class="${pview === 'shelves' ? 'on' : ''}">${svg('pantry')}Shelves</button><button data-pv="list" aria-pressed="${pview === 'list'}" class="${pview === 'list' ? 'on' : ''}">${svg('checks')}List</button></div>
-    ${stockBar(counts)}<div class="legend4"><div><b>${counts.lots}</b>Have lots</div><div><b>${counts.have}</b>Have it</div><div><b>${counts.low}</b>Running low</div><div><b>${counts.out}</b>Out</div></div>
+    <div class="pstock24"><div class="ps-k">Our stock<span>${counts.lots + counts.have} stocked${counts.none ? ` · ${counts.none} not set yet` : ''}</span></div>${stockBar(counts)}<div class="legend4"><div><b>${counts.lots}</b>Have lots</div><div><b>${counts.have}</b>Have it</div><div><b>${counts.low}</b>Running low</div><div><b>${counts.out}</b>Out</div></div></div>
     <div class="chips" style="margin-top:12px">
       <button class="chip ${pf === 'all' ? 'on' : ''}" data-pf="all">All ${items.length}</button>
       <button class="chip ${pf === 'need' ? 'on' : ''}" data-pf="need">Low & out ${counts.low + counts.out}</button>
@@ -9037,7 +9037,7 @@ function viewPantrySpices() {
     <p class="lead hand">How full each jar is. Tap a jar to change it.</p>
     <div class="shelfnav"><a class="chip" href="#/spices">${svg('jar')}All spices<span>›</span></a><a class="chip" href="#/pantry">${svg('pantry')}Whole pantry<span>›</span></a></div>
     ${viewSeg('pspice', mode, [['rack', 'Rack', 'jar'], ['list', 'List', 'checks']])}
-    ${stockBar(counts)}<div class="legend4"><div><b>${counts.lots}</b>Have lots</div><div><b>${counts.have}</b>Have it</div><div><b>${counts.low}</b>Running low</div><div><b>${counts.out}</b>Out</div></div>
+    <div class="pstock24"><div class="ps-k">Our stock<span>${counts.lots + counts.have} stocked${counts.none ? ` · ${counts.none} not set yet` : ''}</span></div>${stockBar(counts)}<div class="legend4"><div><b>${counts.lots}</b>Have lots</div><div><b>${counts.have}</b>Have it</div><div><b>${counts.low}</b>Running low</div><div><b>${counts.out}</b>Out</div></div></div>
     ${needs.length ? `<button class="btn plum block" id="addNeeds" style="margin-top:12px">${svg('cart')}Add ${needs.length} low &amp; out to grocery list</button>` : ''}
     ${jumpChips(all.map(([g, label, its]) => [g, label, inStock(its), its.length]))}
     ${all.length ? all.map(([g, label, its]) => mode === 'rack'

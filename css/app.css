@@ -3435,3 +3435,14 @@ html[data-theme="dark"] .lib24 .lq{background:var(--bg2);border:1px solid var(--
 .gacts24 button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gacts24 button.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
 .gacts24 button:disabled{opacity:.45}
+/* 2.4 part 2: pantry stock card, legend with colour keys */
+.pstock24{margin-top:14px;padding:12px 14px 14px;border-radius:16px;background:var(--card);border:1.25px solid var(--line-gold)}
+.pstock24 .ps-k{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--fd);font-weight:600;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.pstock24 .ps-k span{font-family:var(--fb,inherit);font-size:.74rem;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:500}
+.pstock24 .stockbar{margin-top:10px;height:12px;border-radius:6px}
+.pstock24 .legend4 div{border:0;border-radius:10px;background:var(--bg2);padding:7px 2px 6px;position:relative}
+.pstock24 .legend4 div::before{content:"";display:block;width:16px;height:4px;border-radius:2px;margin:0 auto 4px;background:var(--tile1)}
+.pstock24 .legend4 div:nth-child(2)::before{background:var(--tile3)}
+.pstock24 .legend4 div:nth-child(3)::before{background:var(--gold)}
+.pstock24 .legend4 div:nth-child(4)::before{background:var(--tile2)}
+html[data-theme="dark"] .pstock24 .legend4 div:first-child::before{box-shadow:0 0 0 1px rgba(246,240,228,.5)}
