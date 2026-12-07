@@ -2701,10 +2701,6 @@ html[data-theme="dark"] .inkg polyline{stroke:#C9B8E8}
 .cooked.prices .pr{display:flex;align-items:center;gap:6px}
 .bigtotal:has(.bwx) .lbl{padding-right:46%}
 /* ---- the 2.0 update: shelf extras ---- */
-/* #55 a low jar shows glass where the spice was (beside and below the label) */
-.jar.low::after{content:"";position:absolute;left:7%;right:7%;top:33%;bottom:6%;pointer-events:none;--gl:linear-gradient(rgba(236,239,246,.93),rgba(236,239,246,.93));
-  background:var(--gl) 0 0/5% 62.3% no-repeat,var(--gl) 100% 0/5% 62.3% no-repeat,var(--gl) 0 79.2%/100% 21.3% no-repeat}
-.jar.low.out::after{background:var(--gl) 0 0/5% 62.3% no-repeat,var(--gl) 100% 0/5% 62.3% no-repeat,var(--gl) 0 96.9%/100% 35.7% no-repeat}
 .lowjars .chip{text-decoration:none}
 /* #56 sauce of the month */
 .som{margin-top:14px}
@@ -3023,7 +3019,7 @@ html[data-theme="dark"] .steps .stepnum,html[data-theme="dark"] .steps li:nth-ch
 /* ================================================================ 2.3 — the pantry, drawn
    Every item on its shelf (js/pantry-art.js). Planks run under each row; the art cross-fades when a level changes. */
 .pvseg button{display:flex;align-items:center;justify-content:center;gap:7px}
-.pvseg button svg{width:17px;height:17px;flex:none}
+.pvseg button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pjump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:2px 16px 4px;scroll-snap-type:x proximity}
 .pjump::-webkit-scrollbar{display:none}
 .pjump .chip{flex:none;scroll-snap-align:start;gap:6px}
@@ -3071,3 +3067,89 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .shelfnav .chip{color:var(--ink);text-decoration:none;gap:6px}
 .shelfnav .chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .shelfnav .chip span{opacity:.6}
+.pjt{scroll-margin-top:72px}
+.setjump{margin-bottom:6px}
+.gdone{opacity:.85}
+.gdone>summary{list-style:none;cursor:pointer}
+.gdone>summary::-webkit-details-marker{display:none}
+.gdone>summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 4px 3px 8px;transition:transform .2s}
+.gdone[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.calm .gdone>summary::after{transition:none}
+.chalk .ch-n{display:block;font-size:.62em;letter-spacing:.08em;opacity:.7;margin-top:2px}
+.chalk li.ch-wk{display:block;padding:8px 0 2px;border:0;font-family:inherit;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#C9A24A}
+.gdone>summary{align-items:center}
+.gdone>summary>svg{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.gdone>summary>b{flex:1;text-align:center;font-weight:inherit}
+.rjjump{flex-wrap:wrap;overflow:visible;margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+
+/* ================================================================ 2.4 — Organized: the final-edition look
+   One more layer, same palette and textures. Bookmarked section heads, framed Settings cards with a jump grid, raised
+   buttons, pill chips, softer segments, rounded sheets with a grip and one gold final action, solid empty-state cards,
+   the Spice Rack hub tiles, the pantry stock meter, cook-mode tool pills. Never touches the page art, the greeting line,
+   tab sizes or Settings width. */
+.sec-title::before{content:"";width:6px;height:1.25em;flex:none;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);margin-right:-2px;align-self:flex-start;margin-top:-3px}
+.chalk .sec-title::before,.sheet .sec-title::before{display:none}
+.chip{border-radius:999px;background:var(--card)}
+.chip.on{background:var(--tile1)}
+.segtext,.seg{border-radius:12px}
+.btn{border-radius:4px}
+.btn.primary,.btn.plum{box-shadow:inset 0 0 0 2px rgba(246,240,228,.14),inset 0 -2px 0 rgba(12,10,30,.22),0 3px 0 rgba(12,10,30,.26)}
+.btn.gold{box-shadow:inset 0 0 0 2px rgba(255,248,226,.32),inset 0 -2px 0 rgba(90,64,10,.28),0 3px 0 rgba(90,64,10,.34)}
+.btn.primary:active,.btn.gold:active,.btn.plum:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px rgba(246,240,228,.14),0 1px 0 rgba(12,10,30,.26)}
+/* sheets: rounded, a grip, one heading style, the last action always gold */
+.sheet{border-radius:22px 22px 0 0}
+#sheetBody>h2::after{content:"";display:block;height:1px;margin-top:9px;background:linear-gradient(90deg,var(--rule),transparent)}
+.sheet .foot>.btn.primary:last-child{background:var(--gold);border-color:var(--gold);color:var(--navy);box-shadow:inset 0 0 0 2px rgba(255,248,226,.32),inset 0 -2px 0 rgba(90,64,10,.28),0 3px 0 rgba(90,64,10,.34)}
+/* empty states: a solid card with a gold tab instead of a dashed box */
+.empty{border:1px solid var(--rule);border-top:3px solid var(--gold);background:var(--card);border-radius:0 0 6px 6px;color:var(--ink2)}
+.empty::before{width:160px;height:96px}
+/* Settings: framed cards, sub-heads, and a jump grid that shows every section at once */
+.setgroup{background:var(--card);border:1px solid var(--rule);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--rule-soft),var(--lift);padding:16px 14px 8px;margin-top:22px;scroll-margin-top:72px}
+.setgroup>.sec-title{margin-bottom:6px}
+.setgroup .setrow:last-child{border-bottom:0}
+.setsub{font-family:var(--fd);font-weight:700;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--kicker);margin:22px 0 4px;padding-top:14px;border-top:1px solid var(--rule-soft)}
+.setgroup>.sec-title + .setsub{border-top:0;padding-top:0;margin-top:4px}
+.setjump{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible;margin:14px 0 0;padding:0}
+.setjump .chip{flex:none;min-width:0;height:auto;min-height:36px;padding:4px 6px;justify-content:center;text-align:center;line-height:1.1;font-size:.74rem;white-space:normal;border-radius:10px}
+/* Spice Rack / Sauce Shelf hub tiles on Home */
+.hubtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 14px}
+.hubtile{display:flex;flex-direction:column;gap:2px;padding:12px 12px 11px;background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--gold);color:var(--ink);text-decoration:none;box-shadow:var(--lift);min-width:0}
+.hubtile i{width:26px;height:26px;color:var(--kicker);margin-bottom:2px}
+.hubtile svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hubtile b{font-family:var(--fd);font-size:.86rem;letter-spacing:.06em;text-transform:uppercase}
+.hubtile small{font-size:.76rem;color:var(--muted);line-height:1.25}
+/* pantry stock meter */
+.stockbar{display:flex;height:9px;margin-top:14px;border:1px solid var(--rule);background:var(--bg2);overflow:hidden;border-radius:5px}
+.stockbar i{display:block;height:100%}
+.sb-lots{background:var(--tile1)}.sb-have{background:var(--tile3)}.sb-low{background:var(--gold)}.sb-out{background:var(--tile2)}
+.stockbar + .legend4{margin-top:8px}
+/* planner chalk: empty days invite a plan */
+.chalk .ch-add{background:none;border:0;border-bottom:1px dashed rgba(246,240,228,.35);color:inherit;font:inherit;font-size:.82em;opacity:.6;padding:0 2px;cursor:pointer}
+/* cook mode: the little tools along the foot become pills */
+#cook .cfl .linkbtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid rgba(212,181,106,.45);border-radius:999px;text-decoration:none;font-size:.78rem}
+#cook .cfl .linkbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin:0;vertical-align:0}
+#cook .cfl .linkbtn[aria-pressed="true"]{background:rgba(212,181,106,.18)}
+#cook .cfl{gap:6px 8px}
+/* Spice Rack hub */
+.spicehub .shelfnav,.spicepantry .shelfnav{margin-top:12px}
+.shelfnav.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.shelfnav.three .chip{height:auto;min-height:36px;padding:4px 6px;justify-content:center;text-align:center;line-height:1.1;font-size:.76rem;gap:4px;min-width:0}
+.shelfnav.three .chip svg{width:14px;height:14px;flex:none}
+.empty .em-t{display:block;font-family:var(--fd);font-weight:700;font-size:.92rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-bottom:3px}
+.empty .em-s{display:block;margin:0 auto;max-width:30em}
+.empty .btn,.empty .chip{margin-top:12px}
+.rjjump{padding-left:var(--gutter,16px);padding-right:var(--gutter,16px)}
+.rjjump .chip{flex:1 1 auto;justify-content:center}
+/* toasts and fields */
+#toast{border-radius:14px;border-left:4px solid var(--gold)}
+.addrow input,.field input,.field textarea,.field select,.numin,.addrow select{border-radius:8px}
+.addrow input:focus-visible,.field input:focus-visible,.field textarea:focus-visible,.field select:focus-visible,.numin:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+/* 2.4 — Home chapters as a compact three-across shelf (same tile pictures, edges and frames; Home is much shorter) */
+.cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.cat-tile{aspect-ratio:1/1.1;padding:6px}
+.cat-tile .lbl{padding:4px 6px 3px}
+.cat-tile .lbl b{font-size:.64rem;letter-spacing:.05em;overflow-wrap:anywhere}
+.cat-tile .lbl span{font-size:.6rem}
+.cats .cat-tile:last-child:nth-child(odd){grid-column:auto;aspect-ratio:1/1.1}
+.cats .cat-tile:last-child:nth-child(3n+1){grid-column:1/-1;aspect-ratio:3.3/1}
+.cats .cat-tile:last-child:nth-child(3n+2){grid-column:span 2;aspect-ratio:2.15/1}
