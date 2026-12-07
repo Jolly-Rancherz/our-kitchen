@@ -2311,13 +2311,13 @@ function viewGuide(sec) {
   setTop({ title: 'KITCHEN GUIDE', back: /^#\/library/.test(lastRoute || '') ? '#/library' : '#/' });
   const temps = [['Chicken & turkey (any cut)', '74°C', '165°F'], ['Ground beef, pork, sausage', '71°C', '160°F'], ['Ground chicken / turkey', '74°C', '165°F'], ['Pork chops & roasts', '71°C', '160°F'], ['Steak — medium-rare', '63°C', '145°F'], ['Steak — medium', '71°C', '160°F'], ['Fish & seafood', '70°C', '158°F'], ['Reheated leftovers', '74°C', '165°F']];
   render(`<div class="wrap"><div class="kicker">Kitchen basics<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Guide</h1>
-    <div class="sec" id="g-temps"><div class="sec-title">Safe internal temps</div><div class="card" style="padding:4px 14px">${temps.map(([a, c, f]) => `<div class="setrow"><span class="l"><b style="font-weight:500">${a}</b></span><span><b class="amt">${c}</b> <span class="muted small">${f}</span></span></div>`).join('')}</div>
+    <div class="sec" id="g-temps"><div class="sec-title">Safe internal temps</div><div class="card tmps24">${temps.map(([a, c, f]) => `<div class="tmp24"><span class="tg" aria-hidden="true"><i style="height:${Math.round(((parseInt(c, 10) - 55) / 22) * 100)}%"></i></span><span class="l">${a}</span><span class="v"><b>${c}</b><small>${f}</small></span></div>`).join('')}</div>
       <p class="small muted" style="margin-top:6px">Health Canada guidelines. Measure in the thickest part, away from bone.</p></div>
-    <div class="sec" id="g-thaw"><div class="sec-title">Thawing</div><div class="card"><ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:.95rem;line-height:1.35">
+    <div class="sec" id="g-thaw"><div class="sec-title">Thawing</div><ul class="thaw24">
       <li><b>Fridge (best):</b> about 24 h per 1–2 kg. Chicken pieces usually thaw overnight.</li>
       <li><b>Cold water (faster):</b> sealed bag in cold water, change it every 30 min — about 1 h per 500 g.</li>
       <li><b>Microwave:</b> defrost setting, then cook right away.</li>
-      <li><b>Never</b> on the counter.</li></ul></div></div>
+      <li class="warn"><b>Never</b> on the counter.</li></ul></div>
     <div class="sec" id="g-leftovers"><div class="sec-title">Leftovers</div><div class="card"><p style="font-size:.95rem;line-height:1.35">Fridge within 2 hours, eat within 3–4 days. Freeze in flat bags for up to 2–3 months. Reheat until steaming hot (74°C).</p></div></div>
     <div class="sec money" id="g-money"><div class="top"><span>THE $350 MONTH</span><span>~13 dinners</span></div><p>About 3 dinners a week at ~$27–30 average. Mix <strong>$</strong> (under $20), <strong>$$</strong> ($20–30) and the odd <strong>$$$</strong> (over $30) date night.</p></div>
   </div>`);
@@ -9118,14 +9118,17 @@ function openArrange() {
   $('#arrReset').onclick = () => { try { localStorage.removeItem(HOME_KEY); } catch { /* nothing saved */ } off(); closeSheet(); viewHome(); toast('Home is back to the usual order'); };
 }
 // #14: pull down on the header (or tap its little grip) for every tucked-away spot, as small drawn cards
-function drawerItems() {
-  return [['#/spices', 'jar', 'All spices'], ['#/pantry/spices', 'pantry', 'Pantry spice rack'], ['#/sauces', 'jar', 'All sauces'], ['#/library', 'book', 'Kitchen Library'], ['#/found', 'clock', 'Lost & found'], ['#/box', 'book', 'Family recipe box'], ['#/planner', 'calendar', 'The planner'], ['#/guide', 'thermo', 'Safe temps & guide'], ['#/freezer', 'snow', 'Freezer'], ['#/wish', 'star', 'Wish list'], ['#/places', 'pin', 'Places we love'], ['#/story', 'heart', 'Our story'],
-    ['#/scan', 'camera', 'Scan a receipt'], ['#/add', 'plus', 'Add a recipe'], ...(holidayRecipes().length ? [['#/holidays', 'calendar', 'Holiday recipes']] : []), ['#/settings', 'gear', 'Settings']];
+function drawerItems() { // 2.4 part 2: grouped into three shelves, Settings on its own row
+  return [['#/spices', 'jar', 'All spices', 'Shelves'], ['#/pantry/spices', 'pantry', 'Pantry spice rack', 'Shelves'], ['#/sauces', 'jar', 'All sauces', 'Shelves'], ['#/library', 'book', 'Kitchen Library', 'Shelves'], ['#/freezer', 'snow', 'Freezer', 'Shelves'], ['#/wish', 'star', 'Wish list', 'Shelves'],
+    ['#/planner', 'calendar', 'The planner', 'Plan & cook'], ['#/guide', 'thermo', 'Safe temps & guide', 'Plan & cook'], ['#/add', 'plus', 'Add a recipe', 'Plan & cook'], ['#/scan', 'camera', 'Scan a receipt', 'Plan & cook'], ...(holidayRecipes().length ? [['#/holidays', 'calendar', 'Holiday recipes', 'Plan & cook']] : []), ['#/found', 'clock', 'Lost & found', 'Plan & cook'],
+    ['#/story', 'heart', 'Our story', 'Our book'], ['#/calendar', 'calendar', 'Our calendar', 'Our book'], ['#/places', 'pin', 'Places we love', 'Our book'], ['#/box', 'book', 'Family recipe box', 'Our book'], ['#/year', 'star', 'Our year', 'Our book'],
+    ['#/settings', 'gear', 'Settings', '']];
 }
 function openDrawer() {
   if ($('#drawer') || document.body.classList.contains('book') || !$('#sheetWrap').hidden) return;
   const d = document.createElement('div'); d.id = 'drawer';
-  d.innerHTML = `<div class="dr-scrim"></div><div class="dr-panel" role="dialog" aria-label="More places"><div class="dr-k">Around the kitchen</div><div class="dr-grid">${drawerItems().map(([h, ic, t]) => `<a class="dr-card" href="${h}"><span class="dr-ic">${svg(ic)}</span><b>${t}</b></a>`).join('')}</div><button class="dr-grip" aria-label="Close"></button></div>`;
+  d.innerHTML = `<div class="dr-scrim"></div><div class="dr-panel" role="dialog" aria-label="More places"><div class="dr-k">Around the kitchen</div>${(() => { const L = drawerItems(); const card = ([h, ic, t]) => `<a class="dr-card" href="${h}"><span class="dr-ic">${svg(ic)}</span><b>${t}</b></a>`;
+    return [...new Set(L.map((x) => x[3]).filter(Boolean))].map((g, gi) => `<div class="dr-g">${esc(g)}</div><div class="dr-grid dg${gi}">${L.filter((x) => x[3] === g).map(card).join('')}</div>`).join('') + L.filter((x) => !x[3]).map(([h, ic, t]) => `<a class="dr-card dr-wide" href="${h}"><span class="dr-ic">${svg(ic)}</span><b>${t}</b></a>`).join(''); })()}<button class="dr-grip" aria-label="Close"></button></div>`;
   document.body.appendChild(d);
   const close = () => { if (!d.isConnected || d.classList.contains('closing')) return; d.classList.remove('open'); d.classList.add('closing'); setTimeout(() => d.remove(), reducedMotion() ? 0 : 240); window.removeEventListener('hashchange', close); };
   d.querySelector('.dr-scrim').onclick = close; d.querySelector('.dr-grip').onclick = close;

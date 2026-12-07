@@ -3281,3 +3281,34 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .sx24 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .sheet .foot{border-top:1px solid var(--line)}
 .shead24{position:sticky;top:-8px;z-index:3;background:var(--bg);padding-top:10px}
+
+/* ================================================================ 2.4 part 2: the drawer, in three shelves */
+.dr-g{display:flex;align-items:center;gap:8px;margin:12px 2px 6px;font-family:var(--fd);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dr-g::after{content:"";flex:1;height:1px;background:var(--line-gold)}
+.dr-k+.dr-g{margin-top:0}
+.dr-card{padding:9px 4px 8px}
+.dr-ic{width:34px;height:34px}
+.dr-ic svg{width:18px;height:18px}
+.dr-grid .dr-card .dr-ic{background:var(--tile1)}
+.dr-grid.dg1 .dr-card .dr-ic{background:var(--tile2)}
+.dr-grid.dg2 .dr-card .dr-ic{background:#3E5A9E}
+.dr-wide .dr-ic{background:var(--tile1)!important}
+.dr-card.dr-wide{flex-direction:row;justify-content:center;gap:10px;margin-top:12px;padding:8px}
+.dr-panel{max-height:calc(100% - 70px);overflow-y:auto;overscroll-behavior:contain}
+
+/* ================================================================ 2.4 part 2: guide */
+.tmps24{padding:6px 12px}
+.tmp24{display:grid;grid-template-columns:12px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.tmp24:last-child{border-bottom:0}
+.tmp24 .tg{position:relative;width:8px;height:30px;margin-left:2px;border-radius:999px;box-shadow:inset 0 0 0 1.25px var(--line-gold);overflow:hidden}
+.tmp24 .tg::after{content:"";position:absolute;left:-2px;bottom:-4px;width:12px;height:12px;border-radius:50%;background:#B5574A}
+.tmp24 .tg i{position:absolute;left:0;right:0;bottom:0;background:#B5574A;border-radius:999px}
+.tmp24 .l{font-size:.95rem;min-width:0}
+.tmp24 .v{text-align:right;line-height:1.05}
+.tmp24 .v b{display:block;font-family:var(--fd);font-size:1.15rem}
+.tmp24 .v small{font-size:.72rem;color:var(--muted)}
+.thaw24{list-style:none;padding:0;display:grid;grid-template-columns:1fr;gap:8px;counter-reset:th}
+.thaw24 li{counter-increment:th;position:relative;padding:10px 12px 10px 46px;border:1.25px solid var(--line-gold);background:var(--card);font-size:.95rem;line-height:1.35}
+.thaw24 li::before{content:counter(th);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--tile1);color:#F6F0E4;font-family:var(--fd);font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.thaw24 li.warn{border-color:#B5574A;background:rgba(181,87,74,.08)}
+.thaw24 li.warn::before{content:"!";background:#B5574A}
