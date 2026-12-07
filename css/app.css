@@ -3394,3 +3394,30 @@ html[data-theme="dark"] .lib24 .lq{background:var(--bg2);border:1px solid var(--
 .lib24 .lb-ours .lo-ic svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lib24 .lb-ours b{font-weight:600;overflow-wrap:anywhere}
 .lib24 .lb-ours small{font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+/* 2.4 part 2: Acura stat strip, jump row, treat of the week, treats as a two-across grid */
+.acst24{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 10px}
+.acst24 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold);color:var(--ink);min-width:0}
+.acst24 b{font-family:var(--fd);font-size:1.3rem;line-height:1;color:var(--gold-deep,var(--gold))}
+.acst24 span{font-size:.62rem;line-height:1.15;text-align:center;color:var(--ink2);overflow-wrap:anywhere}
+.acjump24{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gutter)) 12px;padding:0 var(--gutter)}
+.acjump24::-webkit-scrollbar{display:none}
+.acjump24 button{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:17px;border:1.25px solid var(--line-gold);font-size:.78rem;font-weight:600;color:var(--ink2)}
+.acjump24 .paw{width:12px;height:12px}
+#acJarSec,#acTreats,#acSafeSec,#acWallSec{scroll-margin-top:80px}
+.acwk24{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center;margin:18px 0 6px;padding:10px;border-radius:18px;background:var(--card);border:1.25px solid var(--gold);color:var(--ink);text-decoration:none}
+.acwk24 .im{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--tile2)}
+.acwk24 .im img{width:100%;height:100%;object-fit:cover}
+.acwk24 .b{display:flex;flex-direction:column;gap:3px;min-width:0}
+.acwk24 .k{display:inline-flex;align-items:center;gap:5px;font-family:var(--fd);font-weight:600;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.acwk24 .k .paw{width:12px;height:12px}
+.acwk24 b{font-family:var(--fd);font-size:1.05rem;line-height:1.2;overflow-wrap:anywhere}
+.acwk24 .m{font-size:.76rem;color:var(--muted)}
+.acwk24 .go{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font-size:.8rem;font-weight:600;color:var(--gold-deep,var(--gold))}
+.acwk24 .go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.ac-list.ac24{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.ac-list.ac24>.empty{grid-column:1/-1}
+.ac24 .ac-card{grid-template-columns:1fr;gap:8px;padding:0 0 10px;border-bottom:0;min-width:0}
+.ac24 .ac-card .im{border-radius:12px;aspect-ratio:1}
+.ac24 .ac-card .ac-b{min-width:0}
+.ac24 .ac-card .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ac24 .ac-card .tagrow i:nth-child(2):not(.bk){display:none}

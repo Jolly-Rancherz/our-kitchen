@@ -5178,6 +5178,18 @@ function pupBirthday() {
 function ajCount(given, tb) {
   return `<div><b>${given}</b><span>${tb ? `treat${given === 1 ? '' : 's'} today · budget ~${tb.treats} kcal` : `treat${given === 1 ? '' : 's'} today`}</span></div><button class="btn sm ghost" id="acMinus" ${given ? '' : 'disabled'} aria-label="One less">−</button><button class="btn sm gold" id="acPlus">${PAW('sm')}Treat given</button>`;
 }
+// 2.4 part 2: Acura's page gets a stat strip with jump links, a treat of the week, and the treats as a photo grid
+function acStatsHTML(D, bakedN) {
+  const a = AC(); const fav = Object.keys(a.favs || {}).length; const ok = Object.keys(a.paws || {}).length;
+  const cells = [['acJarSec', bakedN, 'batch' + (bakedN === 1 ? '' : 'es') + ' baked'], ['acTreats', D.treats.length, 'treats'], ['acTreats', fav, 'favourite' + (fav === 1 ? '' : 's')], ['acTreats', ok, 'she approves']];
+  return `<div class="acst24">${cells.map(([id, n, l]) => `<button data-acj="${id}"><b>${n}</b><span>${l}</span></button>`).join('')}</div>
+    <div class="acjump24" role="group" aria-label="Jump to">${[['acJarSec', 'Treat jar'], ['acTreats', 'Recipes'], ['acSafeSec', 'Safety'], ['acWallSec', 'Photos']].map(([id, n]) => `<button data-acj="${id}">${PAW('sm')}${n}</button>`).join('')}</div>`;
+}
+function acWeekHTML(D) {
+  const a = AC(); const favs = D.treats.filter((t) => a.favs[t.id]); const pool = favs.length >= 3 ? favs : D.treats; if (!pool.length) return '';
+  const wk = Math.floor((Date.now() - new Date(2026, 0, 5)) / 6048e5); const t = pool[((wk % pool.length) + pool.length) % pool.length];
+  return `<a class="acwk24" href="#/acura/t/${t.id}"><div class="im">${img(thumb(t.image), t.title)}</div><div class="b"><span class="k">${PAW('sm')}Treat of the week</span><b>${esc(t.title)}</b><span class="m">${t.prep + (t.cook || 0)} min${t.chill ? ' + freeze' : ''} · ${esc(t.makes)}</span><span class="go">Let’s bake it ${svg('chevR')}</span></div></a>`;
+}
 function acListHTML(D, list, k) {
   const a = AC();
   return list.map((t) => { const n = Object.values(a.baked).filter((b) => b.treatId === t.id).length; const kc = treatKcal(t); return `<a class="ac-card" href="#/acura/t/${t.id}"><div class="im">${img(thumb(t.image), t.title)}${a.favs[t.id] ? `<i class="pf">${PAW()}</i>` : ''}${a.paws[t.id] ? '<i class="pa">Acura approves</i>' : ''}</div>
@@ -5199,7 +5211,8 @@ async function viewAcura() {
     <div class="ac-words" style="background-image:${acPattern()}" aria-hidden="true"><span class="bone w1">Acura</span><span class="bone w2">Good pup</span><span class="bone w3">Treat time</span></div>
     <div class="wrap" style="padding-top:6px">
       ${bd && bd.days <= 14 ? `<a class="ac-bday" href="#/acura/birthday">${PAW()}<span>${bd.days === 0 ? `Happy birthday, Acura! ${bd.age > 0 ? bd.age + ' today' : ''} ♥ Bake something special.` : `Acura’s birthday is in ${bd.days} day${bd.days === 1 ? '' : 's'} — Pupsicles party?`}</span>${svg('chevR')}</a>` : ''}
-      <div class="ac-jar"><div class="aj-k">${BONE('sm')}TREAT JAR</div>
+      ${acStatsHTML(D, bakedN)}
+      <div class="ac-jar" id="acJarSec"><div class="aj-k">${BONE('sm')}TREAT JAR</div>
         ${fresh.length ? `<ul>${fresh.map((x) => `<li><a href="#/acura/t/${x.t.id}"><b>${esc(x.t.title)}</b><span>baked ${esc(dayWord(x.b.date))} · ${x.left === 0 ? '<em class="warnc">use today</em>' : x.left === 1 ? 'good until tomorrow' : 'good until ' + esc(dayWord(x.until))}</span></a><button class="linkbtn" data-gone="${x.b.id}">All gone</button></li>`).join('')}</ul>` : `<p>The jar is empty — treat time? Pick a recipe below.</p>`}
         <div class="aj-count">${ajCount(given, tb)}</div>
 
@@ -5207,16 +5220,18 @@ async function viewAcura() {
       ${vetCardHTML()}
       <button class="btn ghost block acbatch" id="acBatch">${svg('oven')}Bake two at once</button>
       <div class="pupq"><div class="aj-k">${PAW('sm')}CAN ACURA EAT THIS?</div><label class="search">${svg('search')}<input id="pupQ" type="search" placeholder="e.g. carrots, grapes, cheese" autocomplete="off" enterkeyhint="search"></label><div id="pupRes" class="pupresults"></div></div>
-      <div class="bonechips">${AC_CHIPS.map(([v, n]) => `<button class="bone ${k === v ? 'on' : ''}" data-ac="${v}">${v === 'favs' ? PAW('sm') : ''}${esc(n)}</button>`).join('')}</div>
-      <div class="ac-list">${acListHTML(D, list, k)}</div>
+      ${acWeekHTML(D)}
+      <div class="bonechips" id="acTreats">${AC_CHIPS.map(([v, n]) => `<button class="bone ${k === v ? 'on' : ''}" data-ac="${v}">${v === 'favs' ? PAW('sm') : ''}${esc(n)}</button>`).join('')}</div>
+      <div class="ac-list ac24">${acListHTML(D, list, k)}</div>
       <div class="bonediv">${BONE()}</div>
-      <a class="ac-safe" href="#/acura/safety"><div class="as-k">${svg('eyeoff')}NEVER FEED ACURA</div><p>${D.safety.never.slice(0, 6).map((n) => esc(n[0].split(' (')[0])).join(' · ')} <b>+${D.safety.never.length - 6} more</b></p><span class="as-go">Full safety guide &amp; treat calculator ${svg('chevR')}</span></a>
+      <a class="ac-safe" id="acSafeSec" href="#/acura/safety"><div class="as-k">${svg('eyeoff')}NEVER FEED ACURA</div><p>${D.safety.never.slice(0, 6).map((n) => esc(n[0].split(' (')[0])).join(' · ')} <b>+${D.safety.never.length - 6} more</b></p><span class="as-go">Full safety guide &amp; treat calculator ${svg('chevR')}</span></a>
       <div class="sec"><div class="sec-title">${PAW('sm')}Good-pup snacks from our fridge</div><div class="snackchips">${D.safety.safeSnacks.map((x) => `<span>${esc(x)}</span>`).join('')}</div><p class="small muted" style="margin-top:8px">Plain, unseasoned, bite-sized — and still part of the 10% treat budget.</p></div>
-      <div class="sec"><div class="sec-title">${PAW('sm')}Acura's photo wall</div><div id="acWall">${acuraWallHTML()}</div></div>
+      <div class="sec" id="acWallSec"><div class="sec-title">${PAW('sm')}Acura's photo wall</div><div id="acWall">${acuraWallHTML()}</div></div>
       <p class="ac-foot">${PAW('sm')} Treats stay under 10% of Acura’s daily calories · ask your vet about allergies ${PAW('sm')}</p>
       ${bakedN ? `<p class="small muted" style="text-align:center;margin-top:4px">${bakedN} batch${bakedN === 1 ? '' : 'es'} baked for Acura so far</p>` : ''}
     </div></div>`);
   const redraw = () => viewAcura();
+  $$('[data-acj]').forEach((b) => (b.onclick = () => { const t = document.getElementById(b.dataset.acj); if (t) t.scrollIntoView({ block: 'start' }); }));
   $$('[data-ac]').forEach((b) => (b.onclick = () => { if (ui.acChip === b.dataset.ac || (!ui.acChip && b.dataset.ac === 'all')) return; ui.acChip = b.dataset.ac; $$('[data-ac]').forEach((x) => x.classList.toggle('on', x === b)); const l = $('.ac-list'); l.innerHTML = acListHTML(D, acOrder(D.treats.filter((t) => acMatch(t, ui.acChip))), ui.acChip); markLoaded(l); }));
   const bindCount = () => {
     const g0 = () => (a.given || (a.given = {}));
