@@ -4,6 +4,92 @@ A couples cookbook for Corey and Faith: a static, offline iPhone home-screen web
 framework and no build step besides `tools/build_index.py`.
 Live: https://jolly-rancherz.github.io/our-kitchen/ (GitHub Pages, repo `Jolly-Rancherz/our-kitchen`, branch `main`).
 
+## Versions (AK-6, 2026-12-07): real version numbers
+Every update has a semantic version. The number is set by the size of the change:
+- **Major (X.0)**: a drastic, whole-app change. 1.0 (the first opening), 2.0 (the big redesign: 15 parts, 114+ items)
+  and 3.0 (Organized: every screen reworked, spice racks split, Settings in sections).
+- **Feature (X.Y)**: a normal update: new features, a batch of dinners, a look pass. Minor goes up by one.
+- **Fix (X.Y.Z)**: fix-only or polish-only. Adds a third number, nothing new to use.
+Rules: oldest is 1.0 and numbers only go up (checked by `build_index.py`); `name` = "<version> <title>"; `kind` is
+major, feature or fix; `was` is the old name ("Update 9.3", "2.0 update part 4"). **Entry `id`s never change**: the
+"New in Our Kitchen" card shows when the top `id` differs from `state.seenWhatsNew`, so keeping ids keeps every
+seen / unseen state exactly as it was. The Settings footer shows "version <name>"; Past updates shows each entry's
+kind and former name. New entry: pick the next number by that size, add it at the TOP of `UPDATES`.
+The old "2.4 Organized" had been one entry that grew; it is now two: 2.18 Easier to find (`u240-2026-11`, 2026-11-30,
+the small first 2.4 release) and 3.0 Organized (`u240-2026-12`, 2026-12-07, the big rework; its id is unchanged, so
+whoever already read it still has it read). Generated from `/workspace/cookbook/tools/ak6/` (spec.py, copy.py, apply.py).
+Old code comments and the older sections of these notes still use the former names ("Update 9.3", "2.4 update"); use
+the table to translate.
+
+| Version | Date | Kind | Title | Entry id | Earlier called |
+|---|---|---|---|---|---|
+| 3.0 | 2026-12-07 | major | Organized | `u240-2026-12` | 2.4 Organized (the big rework) |
+| 2.18 | 2026-11-30 | feature | Easier to find | `u240-2026-11` | 2.4 Organized (first release) |
+| 2.17 | 2026-11-30 | feature | The pantry, drawn | `u230-2026-11` | 2.3 update |
+| 2.16.1 | 2026-11-30 | fix | Faster updates | `u221-2026-11` | 2.2.1 update |
+| 2.16 | 2026-11-30 | feature | The published-cookbook look | `u220-2026-11` | 2.2 update |
+| 2.15 | 2026-11-30 | feature | A shorter Home, icons and fonts | `u210-2026-11` | 2.1 update |
+| 2.14.1 | 2026-11-30 | fix | Nothing cut short | `u200p-2026-11` | 2.0 update · final touches |
+| 2.14 | 2026-11-30 | feature | Remix and postcards | `u200o-2026-11` | 2.0 update · part 15 |
+| 2.13 | 2026-11-30 | feature | Acura's vet notes and summer | `u200n-2026-11` | 2.0 update · part 14 |
+| 2.12 | 2026-11-30 | feature | Planner, recipe box and taste map | `u200m-2026-11` | 2.0 update · part 13 |
+| 2.11 | 2026-11-30 | feature | The budget ledger | `u200l-2026-11` | 2.0 update · part 12 |
+| 2.10 | 2026-11-30 | feature | More of us on the recipe page | `u200k-2026-11` | 2.0 update · part 11 |
+| 2.9 | 2026-11-30 | feature | Holiday menus | `u200j-2026-11` | 2.0 update · part 10 |
+| 2.8 | 2026-11-30 | feature | Sauce swaps and jar labels | `u200i-2026-11` | 2.0 update · part 9 |
+| 2.7 | 2026-11-30 | feature | Help at the stove | `u200h-2026-11` | 2.0 update · part 8 |
+| 2.6 | 2026-11-30 | feature | You are here | `u200g-2026-11` | 2.0 update · part 7 |
+| 2.5 | 2026-11-30 | feature | More on Home | `u200f-2026-11` | 2.0 update · part 6 |
+| 2.4 | 2026-11-30 | feature | Prep screen, shelves and notepad | `u200e-2026-11` | 2.0 update · part 5 |
+| 2.3 | 2026-11-30 | feature | A calmer Home you can arrange | `u200d-2026-11` | 2.0 update · part 4 |
+| 2.2 | 2026-11-29 | feature | Recipe cards | `u200c-2026-11` | 2.0 update · part 3 |
+| 2.1 | 2026-11-29 | feature | Spice Rack and Sauce Shelf | `u200b-2026-11` | 2.0 update · part 2 |
+| 2.0 | 2026-11-29 | major | The big redesign | `u200a-2026-11` | 2.0 update · part 1 |
+| 1.30 | 2026-11-25 | feature | The Kitchen Table | `u143-2026-11` | Update 14.3 |
+| 1.29 | 2026-11-25 | feature | Crispy Fish Tacos | `u142-2026-11` | Update 14.2 |
+| 1.28 | 2026-11-23 | feature | Holiday recipes | `u141-2026-11` | Update 14.1 |
+| 1.27 | 2026-11-23 | feature | Breakfast and Spice Blends | `u140-2026-11` | Update 14.0 |
+| 1.26 | 2026-11-23 | feature | Acura's twenty treats | `u137-2026-11` | Update 13.7 |
+| 1.25 | 2026-11-23 | feature | The last twenty dinners | `u136-2026-11` | Update 13.6 |
+| 1.24 | 2026-11-23 | feature | Another twenty dinners | `u135-2026-11` | Update 13.5 |
+| 1.23 | 2026-11-23 | feature | Twenty more dinners | `u134-2026-11` | Update 13.4 |
+| 1.22 | 2026-11-23 | feature | Twenty new dinners | `u133-2026-11` | Update 13.3 |
+| 1.21 | 2026-11-23 | feature | More Christmas | `u132-2026-11` | Update 13.2 |
+| 1.20 | 2026-11-23 | feature | Christmas arrives | `u131-2026-11` | Update 13.1 |
+| 1.19 | 2026-11-23 | feature | Challenges and the date-night jar | `u127-2026-11` | Update 12.7 |
+| 1.18 | 2026-11-23 | feature | Cooking together | `u126-2026-11` | Update 12.6 |
+| 1.17 | 2026-11-23 | feature | Cooking, a little easier | `u125-2026-11` | Update 12.5 |
+| 1.16 | 2026-11-23 | feature | The book closes | `u124-2026-11` | Update 12.4 |
+| 1.15 | 2026-11-23 | feature | Our cooking calendar | `u123-2026-11` | Update 12.3 |
+| 1.14 | 2026-11-23 | feature | Groceries by store | `u122-2026-11` | Update 12.2 |
+| 1.13 | 2026-11-23 | feature | Search that forgives typos | `u121-2026-11` | Update 12.1 |
+| 1.12 | 2026-11-23 | feature | A tidier Home | `u120-2026-11` | Update 12.0 |
+| 1.11.5 | 2026-11-23 | fix | Every recipe, checked | `u112-2026-11` | Update 11.2 |
+| 1.11.4 | 2026-11-22 | fix | A full check of every tab | `u111-2026-11` | Update 11.1 |
+| 1.11.3 | 2026-11-22 | fix | Smoother Tonight's pick | `u110-2026-11` | Update 11.0 |
+| 1.11.2 | 2026-11-16 | fix | A quick tidy-up | `u106-2026-11` | Update 10.6 |
+| 1.11.1 | 2026-11-16 | fix | Little touches | `u105-2026-11` | Update 10.5 |
+| 1.11 | 2026-11-16 | feature | Bookmarks | `u104-2026-11` | Update 10.4 |
+| 1.10 | 2026-11-16 | feature | The scrapbook cookbook | `u103-2026-11` | Update 10.3 |
+| 1.9 | 2026-11-16 | feature | The cookbook you can hold | `u102-2026-11` | Update 10.2 |
+| 1.8.1 | 2026-11-16 | fix | Small fixes | `u101-2026-11` | Update 10.1 |
+| 1.8 | 2026-11-16 | feature | A real cookbook | `u10-2026-11` | Update 10 |
+| 1.7 | 2026-11-16 | feature | Edit and delete recipes | `u93-2026-11` | Update 9.3 |
+| 1.6.1 | 2026-11-16 | fix | Pantry buttons fixed | `u92-2026-11` | Update 9.2 |
+| 1.6 | 2026-11-16 | feature | Past updates and scratch cards | `u91-2026-11` | Update 9.1 |
+| 1.5 | 2026-11-16 | feature | Basic, Classic and Fancy | `u9-2026-11` | Update 9 |
+| 1.4.2 | 2026-11-16 | fix | Quiet updates | `u82` | Update 8.2 |
+| 1.4.1 | 2026-11-16 | fix | A steadier launch screen | `u81` | Update 8.1 |
+| 1.4 | 2026-11-16 | feature | Backup and a solid status bar | `u8` | Update 8 |
+| 1.3 | 2026-11-16 | feature | Plan the week | `u7-2026-11` | Update 7 |
+| 1.2.4 | 2026-11-16 | fix | Tabs that answer the first tap | `u61` | Update 6.1 |
+| 1.2.3 | 2026-11-16 | fix | A better iPhone fit | `u6` | Update 6 |
+| 1.2.2 | 2026-11-16 | fix | A taller tab bar | `u5` | Update 5 |
+| 1.2.1 | 2026-11-16 | fix | Gliding sheets | `u4` | Update 4 |
+| 1.2 | 2026-11-16 | feature | The Us tab and Acura's Kitchen | `u3-2026-11` | Update 3 |
+| 1.1 | 2026-11-16 | feature | Cooking help and a smarter list | `u2-2026-11` | Update 2 |
+| 1.0 | 2026-11-16 | major | Our Kitchen opens | `u1` | Update 1 |
+
 ## ABSOLUTE RULE: never reset or alter saved data
 All personal data lives on each phone. An update must **never** wipe, reset, rename or rewrite it. Migrations are
 add-only (new keys with defaults; never delete or change existing values). Change only what was asked.
@@ -163,8 +249,8 @@ exactly 812pt although the image continues.
 
 ## Update 9.1: patch notes history, scratch card, no doubles
 - **Patch notes** (rule): `UPDATES` in `js/app.js` is THE one list of patch notes, newest first, strict JSON between
-  `/* UPDATES:BEGIN */` and `/* UPDATES:END */`. Each entry: `{ name, id, date: "YYYY-MM-DD", intro, notes: [[heading,
-  text], ...] }`, written in friendly plain words. Every future update adds ONE entry at the top; nothing else to bump
+  `/* UPDATES:BEGIN */` and `/* UPDATES:END */`. Each entry: `{ name, version, title, id, date: "YYYY-MM-DD", kind, was, intro, notes: [[heading,
+  text], ...] }` (see "Versions" at the top), written in friendly plain words. Every future update adds ONE entry at the top; nothing else to bump
   (`APP_UPDATE` and `WHATSNEW_ID` come from the top entry; a new `id` shows the Home card again). `build_index.py`
   checks it is valid, complete, unique and newest first. "See what's new" opens the top entry, with a small "Past
   updates" link under it: one-line rows (name + date, all updates so far shipped on 2026-11-16) that open in place.

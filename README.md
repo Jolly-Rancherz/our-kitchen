@@ -5,6 +5,11 @@ All personal data (favourites, ticks, pantry, grocery list, budget log, own reci
 on the phone in localStorage under one state object (`ourkitchen.v1`). Use Settings → Backup
 to export/restore.
 
+## Versions
+Updates have real version numbers (1.0 to 3.0 so far): a new major (X.0) for a drastic change, X.Y for a normal
+feature update, X.Y.Z for a fix-only update. The full list and the rules are in `PROJECT_NOTES.md` ("Versions");
+the patch notes are the `UPDATES` list in `js/app.js` (Settings shows the current version; "Past updates" shows all).
+
 ## Folder
 - `index.html`, `css/app.css`, `js/app.js` — the app
 - `sw.js` — service worker (offline). Version + file list are rewritten by `tools/build_index.py`
