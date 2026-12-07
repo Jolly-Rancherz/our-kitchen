@@ -3462,3 +3462,13 @@ html[data-theme="dark"] .pstock24 .legend4 div:first-child::before{box-shadow:0 
 .fz24.old .fzm i{background:#B5476B}
 .fz24 .fz-a{display:flex;gap:6px;align-items:center;flex:none}
 html[data-theme="dark"] .srh24 .sr-n span{opacity:1}
+/* 2.4 part 2: wish list request cards */
+.wish24{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wish24 li{position:relative;padding:16px 12px 12px;background:#FCF4D8;color:#2B2433;border-radius:3px;box-shadow:0 1px 2px rgba(40,24,10,.16),0 8px 12px -8px rgba(40,24,10,.35);min-width:0}
+.wish24 li.wc1{background:#F3E6F0}.wish24 li.wc2{background:#E5EEF3}
+.wish24 li::before{content:"";position:absolute;top:-5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#B5476B;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.wish24 .wk{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:#6B5A3A;padding-right:18px}
+.wish24 .t{font-family:var(--fn);font-size:1.3rem;line-height:1.15;margin-top:6px;overflow-wrap:anywhere}
+.wish24 .wn{display:block;border:0;padding:0;background:none;min-height:0;margin-top:8px;font-size:.74rem;color:#4A3A8C;text-decoration:none;overflow-wrap:anywhere}
+.wish24 .wn svg{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:1.8}
+.wish24 .del{position:absolute;top:4px;right:4px;color:#6B5A3A}

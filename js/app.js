@@ -2705,10 +2705,18 @@ function openIdeas(tab) {
 }
 
 // ---------------------------------------------------------------- wish list (#48)
+// 2.4 part 2: wish list as pinned request cards; each points to a close match already in the book, if there is one
+function wishNear(text) {
+  const stop = new Set(['with', 'and', 'the', 'a', 'of', 'in', 'on', 'style', 'easy', 'homemade']);
+  const ws = String(text || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !stop.has(w)); if (!ws.length) return null;
+  let best = null, bs = 0;
+  visibleRecipes().forEach((r) => { const t = r.title.toLowerCase(); const sc = ws.filter((w) => t.includes(w)).length; if (sc > bs) { bs = sc; best = r; } });
+  return bs >= Math.min(2, ws.length) ? best : null;
+}
 function wishHTML() {
   const list = Object.values(state.wish).sort((a, b) => b.at - a.at);
   return `<div class="addrow" style="margin-top:4px"><input id="wNew" placeholder="e.g. Butter chicken, lasagna…" enterkeyhint="done"><button class="btn primary" id="wAdd" aria-label="Add">${svg('plus')}</button></div>
-    ${list.length ? `<ul class="cooked">${list.map((w) => `<li><div><div class="t">${esc(w.text)}</div><div class="d">${w.by ? esc(w.by) + ' · ' : ''}${esc(shortDate(w.date))}</div></div><button class="del" data-wdel="${w.id}" aria-label="Remove">×</button></li>`).join('')}</ul>` : '<div class="empty" data-art="note">Meals we want in the book later — they can become real recipes in the next batch.</div>'}`;
+    ${list.length ? `<ul class="wish24">${list.map((w, i) => { const near = wishNear(w.text); return `<li class="wc${i % 3}"><div class="wk">${w.by ? esc(w.by) + ' asked' : 'On the list'} · ${esc(shortDate(w.date))}</div><div class="t">${esc(w.text)}</div>${near ? `<a class="wn" href="#/r/${near.id}">${svg('book')}Close to <b>${esc(near.title)}</b> in our book</a>` : ''}<button class="del" data-wdel="${w.id}" aria-label="Remove">×</button></li>`; }).join('')}</ul>` : '<div class="empty" data-art="note">Meals we want in the book later — they can become real recipes in the next batch.</div>'}`;
 }
 function bindWish(root, redraw) {
   const add = () => { const v = $('#wNew', root).value.trim(); if (!v) return; const id = uid(); state.wish[id] = { id, text: v, by: state.profile.me, date: todayISO(), at: now() }; save(); redraw(); toast('Added to the wish list ♥'); };
@@ -6794,6 +6802,10 @@ const UPDATES = /* UPDATES:BEGIN */ [
   [
    "Freezer, at a glance",
    "The freezer opens with portions, things and the oldest in days, then each tub with an age bar that fills toward 3 months. Anything older moves to its own Use soon group."
+  ],
+  [
+   "Wish list, pinned up",
+   "Wishes are pinned request cards that show who asked and when. If a wish is close to something already in the book, the card links straight to it."
   ]
  ]
 },
