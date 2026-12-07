@@ -6627,6 +6627,30 @@ const UPDATES = /* UPDATES:BEGIN */ [
   [
    "Small fixes",
    "The List and Shelves buttons show their little pictures properly, and a Holidays page has a back arrow to Home."
+  ],
+  [
+   "Budget, redrawn",
+   "The month is now a ring that fills toward our top number, with how much is left beside it. Underneath: six months side by side (tap one to open it), a Where it went bar that splits the month by chapter, and the ledger grouped into weeks with a total for each."
+  ],
+  [
+   "Us, on one card",
+   "Us opens on a single card with our two hats, the days together, a ring counting down to the anniversary and our four counts. A jump grid gets you to any part of the page, and the tools are two sections, Plan & remember and Games & jars, with round icon tiles."
+  ],
+  [
+   "Recipe times as a ribbon",
+   "Prep and cook are one ribbon now, sized to how long each takes, with the total at the end. Servings, Start cooking by, Guests and Fancy night sit together on one card."
+  ],
+  [
+   "See how far along you are",
+   "Ingredients and Method show a live count of what's ticked, and Method has a thin bar that fills as you go."
+  ],
+  [
+   "Cook mode, clearer steps",
+   "Each step opens with a big step number beside its title, the ingredients for that step sit under a You need label, and the next step is on its own little card."
+  ],
+  [
+   "Planner week summary",
+   "Under the chalkboard: how many nights are planned, roughly what the plan costs and how long we'll be at the stove. A Fill tonight list offers three quick dinners that drop straight into the next open night."
   ]
  ]
 },
