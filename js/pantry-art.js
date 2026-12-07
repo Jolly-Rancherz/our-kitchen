@@ -441,6 +441,7 @@
   }
   // items drawn the same way share a symbol (rules with name-dependent colours key on the name)
   function kindKey(name, cat) { const i = kindOf(name, cat); return i >= 0 && RULES[i][1].length > 1 ? 'r' + i + ':' + name.toLowerCase() : i >= 0 ? 'r' + i : 'f:' + group(name, cat) + ':' + cat; }
-  function svg(name, cat, lv, cls = '') { const l = ['lots', 'have', 'low', 'out'].includes(lv) ? lv : 'have'; return `<svg class="pa ${cls}" viewBox="6 12 68 60" aria-hidden="true" focusable="false"><use href="#${symbolFor(name, cat, l)}"/></svg>`; }
+  function svg(name, cat, lv, cls = '') { const l = ['lots', 'have', 'low', 'out'].includes(lv) ? lv : 'have'; return `<svg class="pa ${cls}" viewBox="${cat === 'spices' ? '21 26 36 45' : '6 12 68 60'}" aria-hidden="true" focusable="false"><use href="#${symbolFor(name, cat, l)}"${cat === 'spices' ? ' width="80" height="72"' : ''}/></svg>`; }
+  // 2.4: spice jars are tall and thin, so a spice shelf zooms in on the jar (symbol drawn at its own 80×72 size, cropped to the jar)
   window.PantryArt = { svg, group, GROUPS, draw, drawn: (name, cat) => kindOf(name, cat) >= 0, DEFS };
 })();
