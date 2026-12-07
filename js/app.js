@@ -8679,14 +8679,35 @@ const TAB_SHORTCUTS = {
   pantry: [['All spices', 'jar', '#/spices'], ['All sauces', 'jar', '#/sauces'], ['What can we make?', 'pot', '#/pantry', () => openCanMake()], ['Our staples', 'jar', '#/pantry', () => openStaples()], ['Freezer', 'snow', '#/freezer']],
   grocery: [['Scan a receipt', 'camera', '#/grocery', () => openScan()], ['Plan the week', 'calendar', '#/grocery', () => openWeekPlan()], ['The planner', 'calendar', '#/planner'], ['Price list', 'tag', '#/grocery', () => openPriceList()]],
   budget: [['Price list', 'tag', '#/budget', () => openPriceList()], ['Scan a receipt', 'camera', '#/grocery', () => openScan()]],
-  us: [['Our story', 'heart', '#/story'], ['Calendar', 'calendar', '#/calendar'], ['Our year', 'star', '#/year'], ['Places we love', 'pin', '#/places']],
+  us: [['Our story', 'heart', '#/story'], ['Calendar', 'calendar', '#/calendar'], ['Our year', 'star', '#/year'], ['Places we love', 'pin', '#/places'], ['Date-in menu', 'heart', '#/menu']],
   acura: [['Her profile', 'paw', '#/acura', () => openAcuraProfile()], ['Food safety', 'check', '#/acura/safety']],
+  christmas: [['Christmas recipes', 'star', '#/christmas'], ['All the holidays', 'calendar', '#/holidays']],
+  summer: [['Summer dinners', 'star', '#/summer'], ['All the holidays', 'calendar', '#/holidays']],
+  holiday: [['This holiday', 'star', '#/holiday'], ['All the holidays', 'calendar', '#/holidays']],
 };
+// 2.4 part 3: the hold-a-tab menu has a header with a live line for that tab, a one-line hint under each shortcut,
+// and a little pointer down to the tab it came from
+const TAB_HINT = { 'Spin for dinner': 'A random dinner from the book', Search: 'Find any recipe', 'Kitchen Library': 'Guides, temps and our shelf', 'Lost & found': 'Recipes we haven\'t opened in a while',
+  'All spices': 'Every jar on the rack', 'All sauces': 'Sauces we can make', 'What can we make?': 'Dinners from what we have', 'Our staples': 'Things we always keep', Freezer: 'What\'s frozen and how old',
+  'Scan a receipt': 'Prices from a photo', 'Plan the week': 'Seven dinners, one list', 'The planner': 'The week at a glance', 'Price list': 'What things cost us',
+  'Our story': 'Every dinner, newest first', Calendar: 'Month and week', 'Our year': 'Our year, wrapped', 'Places we love': 'Meals out to make at home', 'Date-in menu': 'Three courses for two',
+  'Her profile': 'Acura\'s details', 'Food safety': 'What she can and can\'t eat', 'Christmas recipes': 'Cookies, dinners and the advent', 'Summer dinners': 'No-oven dinners', 'This holiday': 'The menu for the day', 'All the holidays': 'Every holiday, through the year' };
+function tabHead(tab) {
+  const n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
+  if (tab === 'recipes') return ['Recipes', n(visibleRecipes().length, 'recipe') + ' in our book'];
+  if (tab === 'pantry') { const l = Object.values(state.pantry).filter((p) => p && (p.level === 'low' || p.level === 'out')).length; return ['Pantry', l ? `${l} running low or out` : 'Everything stocked']; }
+  if (tab === 'grocery') { const l = Object.values(state.grocery).filter((g) => !g.checked).length; return ['Grocery', l ? n(l, 'thing') + ' to grab' : 'Nothing to grab']; }
+  if (tab === 'budget') return ['Budget', `${money(monthTotal(monthKey()))} on dinners this month`];
+  if (tab === 'us') { const y = realDinners().filter((c) => c.date.startsWith(String(new Date().getFullYear()))).length; return ['Us', n(y, 'dinner') + ' together this year']; }
+  if (tab === 'acura') return ['Acura', 'Treats for our girl'];
+  return [tab === 'christmas' ? 'Christmas' : tab === 'summer' ? 'Summer' : 'Holidays', 'Seasonal shortcuts'];
+}
 function closeTabMenu() { const m = $('#tabMenu'); if (m) m.remove(); }
 function openTabMenu(a) {
   closeTabMenu(); const list = TAB_SHORTCUTS[a.dataset.tab]; if (!list) return;
-  const r = a.getBoundingClientRect(); const W = Math.min(230, innerWidth - 16); const left = Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2));
-  document.body.insertAdjacentHTML('beforeend', `<div id="tabMenu"><div class="tm-scrim"></div><div class="tmenu" role="menu" style="left:${left}px;width:${W}px;bottom:${innerHeight - r.top + 8}px">${list.map(([n, ic], i) => `<button role="menuitem" data-i="${i}">${svg(ic)}<span>${esc(n)}</span></button>`).join('')}</div></div>`);
+  const r = a.getBoundingClientRect(); const W = Math.min(260, innerWidth - 16); const left = Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2));
+  const cx = Math.max(16, Math.min(W - 16, r.left + r.width / 2 - left)); const [hn, hl] = tabHead(a.dataset.tab);
+  document.body.insertAdjacentHTML('beforeend', `<div id="tabMenu"><div class="tm-scrim"></div><div class="tmenu tm24" role="menu" aria-label="${esc(hn)} shortcuts" style="left:${left}px;width:${W}px;bottom:${innerHeight - r.top + 12}px;--cx:${cx}px"><div class="tm-h"><b>${esc(hn)}</b><span>${esc(hl)}</span></div>${list.map(([n, ic], i) => `<button role="menuitem" data-i="${i}">${svg(ic)}<span>${esc(n)}${TAB_HINT[n] ? `<small>${esc(TAB_HINT[n])}</small>` : ''}</span></button>`).join('')}</div></div>`);
   const m = $('#tabMenu'); $('.tm-scrim', m).onclick = closeTabMenu;
   $$(".tmenu button", m).forEach((b) => { b.onclick = () => { const [, , route, fn] = list[+b.dataset.i]; closeTabMenu(); if ((location.hash || '#/') !== route) go(route); if (fn) setTimeout(fn, (location.hash || '#/') === route ? 0 : 380); }; });
   if (navigator.vibrate && state.settings.haptics !== false) try { navigator.vibrate(8); } catch { /* not allowed */ }
