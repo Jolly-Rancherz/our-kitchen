@@ -1401,8 +1401,8 @@ function openCooked(r, s, est) {
     <div class="rcnote" id="rcNote" hidden><b>Counted in your receipts</b><span>You've scanned a grocery receipt this month, so this dinner is logged without adding its cost again.</span>
       <label class="setrow" style="border:0;padding:8px 0 0"><span class="l"><b>Add the cost anyway</b><span>Only if these groceries weren't on a scanned receipt</span></span><span class="switch"><input type="checkbox" id="cAdd"><i></i></span></label></div>
     <div id="costBox"><div class="chips" style="margin-top:14px"><button class="chip on" data-m="est">Use estimate · ${money(e)}</button><button class="chip" data-m="real">Enter receipt amount</button></div>
-    <div class="field" id="realF" hidden><label>Actual amount (CAD)</label><input id="realAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="${e}"></div></div>
-    <div class="field"><label>Date</label><input id="cDate" type="date" value="${todayISO()}"></div>
+    <div class="field" id="realF" hidden><label for="realAmt">Actual amount (CAD)</label><input id="realAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="${e}"></div></div>
+    <div class="field"><label for="cDate">Date</label><input id="cDate" type="date" value="${todayISO()}"></div>
     <label class="plateph" id="plateL"><span class="pf" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="pt"><b>Snap the finished plate</b><small>Centre it in the frame — it goes in Photo memories</small></span><input type="file" id="cPlate" accept="image/*" capture="environment" hidden></label>
     <div class="field"><label>Who cooked?</label><div class="segtext" id="cWho" style="grid-template-columns:repeat(3,1fr)">${['Corey', 'Faith', 'Both'].map((n) => `<button type="button" data-who="${n}" class="${(state.profile.me || 'Both') === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
     <div class="field"><label>Rate it together <span class="muted small">(optional)</span></label>${heartsPicker({})}</div>
@@ -1550,14 +1550,14 @@ function fundCard(spentNow) {
 function bindFund(redraw) {
   $('#fundStart') && ($('#fundStart').onclick = () => { state.dateFund = { start: monthKey(), goal: 150, at: now(), cashed: [] }; save(); redraw(); toast('Jar started ♥'); });
   $('#fundGoal') && ($('#fundGoal').onclick = () => {
-    openSheet(`<h2>Jar goal</h2><p class="sub">How much for a night out?</p><div class="field"><label>Goal ($)</label><input id="fGoal" type="number" inputmode="numeric" min="20" step="10" value="${state.dateFund.goal || 150}"></div>
+    openSheet(`<h2>Jar goal</h2><p class="sub">How much for a night out?</p><div class="field"><label for="fGoal">Goal ($)</label><input id="fGoal" type="number" inputmode="numeric" min="20" step="10" value="${state.dateFund.goal || 150}"></div>
       <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn gold" id="fGoalOk">Save</button></div>`, (b) => {
       $('#fGoalOk', b).onclick = () => { const v = Math.round(Number($('#fGoal', b).value)); if (!(v >= 20 && v <= 5000)) { toast('Pick a goal between $20 and $5000'); return; } state.dateFund.goal = v; save(); closeSheet(); redraw(); };
     });
   });
   $('#fundOut') && ($('#fundOut').onclick = () => {
     const tot = fundTotal();
-    openSheet(`<h2>A night out ♥</h2><p class="sub">How much came out of the jar? It's ${money(tot)} now.</p><div class="field"><label>Amount ($)</label><input id="fOut" type="number" inputmode="decimal" min="1" step="1" value="${tot}"></div>
+    openSheet(`<h2>A night out ♥</h2><p class="sub">How much came out of the jar? It's ${money(tot)} now.</p><div class="field"><label for="fOut">Amount ($)</label><input id="fOut" type="number" inputmode="decimal" min="1" step="1" value="${tot}"></div>
       <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn gold" id="fOutOk">Take it out</button></div>`, (b) => {
       $('#fOutOk', b).onclick = () => { const v = Math.round(Number($('#fOut', b).value) * 100) / 100; if (!(v > 0 && v <= tot)) { toast(`Between $1 and ${money(tot)}`); return; } state.dateFund.cashed = (state.dateFund.cashed || []).concat([{ date: todayISO(), amount: v, at: now() }]); save(); closeSheet(); redraw(); toast('Enjoy your night out ♥'); };
     });
@@ -1857,9 +1857,9 @@ function editEntry(c) {
   const isNew = !c;
   c = c || { id: uid(), recipeId: 'other', title: '', date: todayISO(), amount: '', estimate: false };
   openSheet(`<h2>${isNew ? 'Add a dinner' : 'Edit amount'}</h2><p class="sub">${isNew ? 'Something not in the book? Log it here.' : esc(c.title)}</p>
-    ${isNew ? `<div class="field"><label>What was it?</label><input id="eT" placeholder="e.g. Pizza night"></div>` : ''}
-    <div class="field"><label>Amount (CAD)</label><input id="eA" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(c.amount)}"></div>
-    <div class="field"><label>Date</label><input id="eD" type="date" value="${esc(c.date)}"></div>
+    ${isNew ? `<div class="field"><label for="eT">What was it?</label><input id="eT" placeholder="e.g. Pizza night"></div>` : ''}
+    <div class="field"><label for="eA">Amount (CAD)</label><input id="eA" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(c.amount)}"></div>
+    <div class="field"><label for="eD">Date</label><input id="eD" type="date" value="${esc(c.date)}"></div>
     <div class="foot" style="grid-template-columns:${isNew ? 'auto 1fr' : 'auto auto 1fr'}"><button class="btn" data-close>Cancel</button>${isNew ? '' : '<button class="btn danger" id="eDel">Delete</button>'}<button class="btn primary" id="eSave">Save</button></div>`, (b) => {
     $('#eSave', b).onclick = () => {
       const a = parseFloat($('#eA', b).value); if (!(a >= 0)) { toast('Enter an amount'); return; }
@@ -2180,15 +2180,15 @@ async function viewAdd(editId) {
     <p class="lead hand">It goes into the book with the next number in its category.</p>
     <div id="dislike"></div>
     ${addPreview()}
-    <div class="fcard24"><div class="fc-h"><span>1</span>The basics</div><div class="field"><label>Name</label><input id="aT" placeholder="e.g. Garlic Butter Steak Bites"></div>
-    <div class="field"><label>Short description</label><input id="aS" placeholder="with cheesy mashed potatoes"></div>
-    <div class="field"><label>Category</label><select id="aC">${INDEX.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select></div></div>
-    <div class="fcard24"><div class="fc-h"><span>2</span>Time &amp; cost</div><div class="grid3"><div class="field"><label>Prep min</label><input id="aP" type="number" inputmode="numeric" value="15"></div><div class="field"><label>Cook min</label><input id="aK" type="number" inputmode="numeric" value="30"></div><div class="field"><label>Servings</label><input id="aV" type="number" inputmode="numeric" value="4"></div></div>
-    <div class="field"><label>Estimated total cost ($)</label><input id="aM" type="number" inputmode="decimal" placeholder="e.g. 22"></div><p class="fc-sum" id="aSum" aria-live="polite"></p></div>
-    <div class="fcard24"><div class="fc-h"><span>3</span>Ingredients</div><div class="field"><label>Ingredients — one per line</label><textarea id="aI" placeholder="Sauce:\n2 tbsp butter\n4 cloves garlic, minced\n1 cup cream"></textarea></div><p class="small muted">A line ending in a colon starts a group, like “Sauce:”.</p></div>
-    <div class="fcard24"><div class="fc-h"><span>4</span>Steps</div><div class="field"><label>Steps — one per line</label><textarea id="aSt" placeholder="Sear the steak: Pat dry, season, and…"></textarea></div></div>
+    <div class="fcard24"><div class="fc-h"><span>1</span>The basics</div><div class="field"><label for="aT">Name</label><input id="aT" placeholder="e.g. Garlic Butter Steak Bites"></div>
+    <div class="field"><label for="aS">Short description</label><input id="aS" placeholder="with cheesy mashed potatoes"></div>
+    <div class="field"><label for="aC">Category</label><select id="aC">${INDEX.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select></div></div>
+    <div class="fcard24"><div class="fc-h"><span>2</span>Time &amp; cost</div><div class="grid3"><div class="field"><label for="aP">Prep min</label><input id="aP" type="number" inputmode="numeric" value="15"></div><div class="field"><label for="aK">Cook min</label><input id="aK" type="number" inputmode="numeric" value="30"></div><div class="field"><label for="aV">Servings</label><input id="aV" type="number" inputmode="numeric" value="4"></div></div>
+    <div class="field"><label for="aM">Estimated total cost ($)</label><input id="aM" type="number" inputmode="decimal" placeholder="e.g. 22"></div><p class="fc-sum" id="aSum" aria-live="polite"></p></div>
+    <div class="fcard24"><div class="fc-h"><span>3</span>Ingredients</div><div class="field"><label for="aI">Ingredients — one per line</label><textarea id="aI" placeholder="Sauce:\n2 tbsp butter\n4 cloves garlic, minced\n1 cup cream"></textarea></div><p class="small muted">A line ending in a colon starts a group, like “Sauce:”.</p></div>
+    <div class="fcard24"><div class="fc-h"><span>4</span>Steps</div><div class="field"><label for="aSt">Steps — one per line</label><textarea id="aSt" placeholder="Sear the steak: Pat dry, season, and…"></textarea></div></div>
     <div class="fcard24"><div class="fc-h"><span>5</span>Tags &amp; tips</div>${tagChips({})}
-    <div class="field"><label>Tips / leftovers (optional)</label><input id="aL"></div></div>
+    <div class="field"><label for="aL">Tips / leftovers (optional)</label><input id="aL"></div></div>
     <div class="btnrow" style="margin-top:16px"><a class="btn" href="#/">Cancel</a><button class="btn primary" id="aSave">Save recipe</button></div>
   </div>`);
   const t = {}; bindTagChips(t); bindAddLive();
@@ -2247,18 +2247,18 @@ async function viewEditRecipe(id) {
   render(`<div class="wrap editr"><div class="kicker">${own ? 'Our own' : esc(recipeLabel(summary(id) || r))}<span class="rule"></span></div><h1 class="h1" style="margin-top:6px">Edit recipe</h1>
     <p class="lead hand">${own ? 'The version before this edit is kept — switch back any time from the recipe page.' : 'Saved on this phone as your version of the recipe. The original stays in the book, so you can reset to it any time.'}</p>
     <div id="dislike"></div>
-    <div class="fcard24"><div class="fc-h"><span>1</span>The basics</div><div class="field"><label>Name</label><input id="aT" value="${esc(r.title)}"></div>
-    <div class="field"><label>Short description</label><input id="aS" value="${esc(r.subtitle || '')}"></div>
-    ${own ? `<div class="field"><label>Category</label><select id="aC">${INDEX.categories.map((c) => `<option value="${c.slug}" ${r.category === c.slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>` : ''}</div>
-    <div class="fcard24"><div class="fc-h"><span>2</span>Time &amp; cost</div><div class="grid3"><div class="field"><label>Prep min</label><input id="aP" type="number" inputmode="numeric" value="${r.prep}"></div><div class="field"><label>Cook min</label><input id="aK" type="number" inputmode="numeric" value="${r.cook}"></div><div class="field"><label>Servings</label><input id="aV" type="number" inputmode="numeric" value="${r.servings}"></div></div>
-    <div class="field"><label>Estimated total cost ($)</label><input id="aM" type="number" inputmode="decimal" value="${r.cost.total || ''}"></div><p class="fc-sum" id="aSum" aria-live="polite"></p></div>
+    <div class="fcard24"><div class="fc-h"><span>1</span>The basics</div><div class="field"><label for="aT">Name</label><input id="aT" value="${esc(r.title)}"></div>
+    <div class="field"><label for="aS">Short description</label><input id="aS" value="${esc(r.subtitle || '')}"></div>
+    ${own ? `<div class="field"><label for="aC">Category</label><select id="aC">${INDEX.categories.map((c) => `<option value="${c.slug}" ${r.category === c.slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>` : ''}</div>
+    <div class="fcard24"><div class="fc-h"><span>2</span>Time &amp; cost</div><div class="grid3"><div class="field"><label for="aP">Prep min</label><input id="aP" type="number" inputmode="numeric" value="${r.prep}"></div><div class="field"><label for="aK">Cook min</label><input id="aK" type="number" inputmode="numeric" value="${r.cook}"></div><div class="field"><label for="aV">Servings</label><input id="aV" type="number" inputmode="numeric" value="${r.servings}"></div></div>
+    <div class="field"><label for="aM">Estimated total cost ($)</label><input id="aM" type="number" inputmode="decimal" value="${r.cost.total || ''}"></div><p class="fc-sum" id="aSum" aria-live="polite"></p></div>
     <div class="fcard24"><div class="fc-h"><span>3</span>Ingredients</div><div id="eIng">${r.groups.map((g, gi) => ingBlock(g, gi, keyOf)).join('')}</div>
       <button type="button" class="linkbtn" id="eGroup">${svg('plus')}Add a group</button></div>
     ${lvs.map((lv) => `<div class="sec"><div class="sec-title">${LEVEL_NAME[lv]} extras</div><p class="small muted">${esc(r.levels[lv].note)}</p><div class="elv" data-lv="${lv}">${(r.levels[lv].add || []).map((g, gi) => ingBlock(g, gi, (it, a, b) => keyOf(it, a, b, lv), lv)).join('') || ingBlock({ group: LEVEL_NAME[lv] + ' extras', items: [] }, 0, keyOf, lv)}</div></div>`).join('')}
     <div class="fcard24"><div class="fc-h"><span>4</span>Steps</div><div id="eSteps">${r.steps.map((st, i) => stepRow(st, skeyOf(st, i))).join('')}</div>
       <button type="button" class="linkbtn" id="eStep">${svg('plus')}Add a step</button></div>
     <div class="fcard24"><div class="fc-h"><span>5</span>Tags &amp; tips</div>${tagChips(tags)}
-    <div class="field"><label>Tips / leftovers (optional)</label><input id="aL" value="${esc(r.leftovers || '')}"></div></div>
+    <div class="field"><label for="aL">Tips / leftovers (optional)</label><input id="aL" value="${esc(r.leftovers || '')}"></div></div>
     <datalist id="unitList">${UNIT_OPTS.map((u) => `<option value="${u}">`).join('')}</datalist>
     <div class="btnrow" style="margin-top:16px"><a class="btn" href="#/r/${id}">Cancel</a><button class="btn primary" id="aSave">Save changes</button></div>
     ${!own && state.edits[id] ? '<p class="eReset"><button class="linkbtn" id="eReset">Reset to original</button></p>' : ''}
@@ -2784,7 +2784,7 @@ function openPantryItem(x) {
   const p = state.pantry[x.key] || {};
   openSheet(`<h2>${esc(x.name)}</h2><p class="sub">${esc(PCAT[x.cat] || 'Other')}${x.recipes.length ? ' · in ' + x.recipes.length + ' recipe' + (x.recipes.length === 1 ? '' : 's') : ''}</p>
     <div class="seg pseg" role="radiogroup" aria-label="How much we have" style="margin-top:12px">${LEVELS.map(([lk, , long]) => `<button role="radio" aria-checked="${p.level === lk}" data-sl="${lk}" class="${p.level === lk ? 'on' : ''}">${long}</button>`).join('')}</div>
-    <div class="field"><label>Use by</label><input id="ubD" type="date" value="${esc(p.useBy || '')}"></div>
+    <div class="field"><label for="ubD">Use by</label><input id="ubD" type="date" value="${esc(p.useBy || '')}"></div>
     <div class="chips" style="margin-top:8px">${[[2, 'In 2 days'], [4, '4 days'], [7, '1 week'], [14, '2 weeks']].map(([n, l]) => `<button class="chip" data-ub="${n}">${l}</button>`).join('')}</div>
     ${SUBS[x.key] ? `<div class="card subcard" style="margin-top:14px"><h3>SWAP IDEA</h3><p>${tx(SUBS[x.key])}</p></div>` : ''}
     <div class="foot" style="grid-template-columns:auto auto 1fr"><button class="btn" id="ubClear">Clear</button><button class="btn" id="ubFreeze">${svg('snow')}Freezer</button><button class="btn primary" id="ubSave">Save</button></div>
@@ -2971,7 +2971,7 @@ function openStartBy(r) {
   const total = r.prep + r.cook; const buffer = 5;
   const def = ui.eatAt || '18:30';
   openSheet(`<h2>Start cooking by</h2><p class="sub">When do you want to eat? ${esc(r.title)} takes about ${total} min, plus ${buffer} min to plate up.</p>
-    <div class="field"><label>We want to eat at</label><input id="eatAt" type="time" value="${def}"></div>
+    <div class="field"><label for="eatAt">We want to eat at</label><input id="eatAt" type="time" value="${def}"></div>
     <div class="startby" id="sbOut"></div>
     ${r.thaw ? `<p class="small muted" style="margin-top:8px">${tx(r.thaw)}</p>` : ''}
     <div class="foot"><button class="btn primary" data-close>Done</button></div>`, (b) => {
@@ -3903,7 +3903,7 @@ function openEatAt() {
   const t = tonightPlan(); const s = t && summary(t.recipeId); if (!s) return;
   const v = t.eatAt || state.settings.dinnerAt || '18:30';
   openSheet(`<h2>When do we eat?</h2><p class="sub">${esc(s.title)} takes about ${s.total} minutes — we'll tell you when to start.</p>
-    <div class="field"><label>Dinner time</label><input id="eatIn" type="time" value="${v}"></div>
+    <div class="field"><label for="eatIn">Dinner time</label><input id="eatIn" type="time" value="${v}"></div>
     <div class="chips" style="margin-top:4px">${['17:30', '18:00', '18:30', '19:00', '19:30'].map((x) => `<button class="chip ${x === v ? 'on' : ''}" data-eat="${x}">${fmtTime(eatTime({ eatAt: x }))}</button>`).join('')}</div>
     <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn primary" id="eatOk">Save</button></div>`, (b) => {
     $$('[data-eat]', b).forEach((c) => (c.onclick = () => { $('#eatIn', b).value = c.dataset.eat; $$('[data-eat]', b).forEach((x) => x.classList.toggle('on', x === c)); }));
@@ -4308,7 +4308,7 @@ function toggleLove(id, who) {
 function nickLine(id) { const n = state.nicknames[id]; return n ? `<p class="nick">aka “${esc(n)}”</p>` : ''; }
 function openNickname(id, r) {
   openSheet(`<h2>Our name for it</h2><p class="sub">A nickname shows under the real name — “${esc(r.title)}” stays searchable.</p>
-    <div class="field"><label>Nickname</label><input id="nkIn" maxlength="40" value="${esc(state.nicknames[id] || '')}" placeholder="e.g. Sunday Night Special" autocomplete="off"></div>
+    <div class="field"><label for="nkIn">Nickname</label><input id="nkIn" maxlength="40" value="${esc(state.nicknames[id] || '')}" placeholder="e.g. Sunday Night Special" autocomplete="off"></div>
     <div class="foot"><button class="btn" id="nkDel">${state.nicknames[id] ? 'Remove' : 'Cancel'}</button><button class="btn primary" id="nkOk">Save</button></div>`, (b) => {
     $('#nkOk', b).onclick = () => { const v = $('#nkIn', b).value.trim(); if (v) state.nicknames[id] = v; else delete state.nicknames[id]; save(); closeSheet(); rerenderRecipe(id); };
     $('#nkDel', b).onclick = () => { delete state.nicknames[id]; save(); closeSheet(); rerenderRecipe(id); };
@@ -4895,7 +4895,7 @@ function openPlaylist() {
   ];
   openSheet(`<h2>Kitchen playlist</h2><p class="sub">Music while you cook — opens in Spotify or Apple Music.</p>
     <div class="menu">${mine ? `<a href="${esc(mine)}" target="_blank" rel="noopener">${svg('heart')}<span><b>Our playlist</b></span></a>` : ''}${links.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${svg('music')}<span>${esc(n)}</span></a>`).join('')}</div>
-    <div class="field"><label>Our own playlist link</label><input id="plIn" type="url" inputmode="url" placeholder="Paste a Spotify or Apple Music link" value="${esc(mine || '')}" autocomplete="off"></div>
+    <div class="field"><label for="plIn">Our own playlist link</label><input id="plIn" type="url" inputmode="url" placeholder="Paste a Spotify or Apple Music link" value="${esc(mine || '')}" autocomplete="off"></div>
     <div class="foot"><button class="btn" data-close>Close</button><button class="btn primary" id="plSave">Save link</button></div>`, (b) => {
     $('#plSave', b).onclick = () => { const v = $('#plIn', b).value.trim(); if (v && !/^https?:\/\//i.test(v)) { toast('Paste a full link starting with https://'); return; } state.settings.playlist = v; save(); closeSheet(); toast(v ? 'Saved our playlist ♥' : 'Playlist link removed'); };
   });
@@ -4907,9 +4907,9 @@ function openDateNight(pre = {}) {
   const cur = { date: pre.date || (dn && dn.date) || isoPlus(((6 - new Date().getDay()) + 7) % 7 || 7), time: (dn && dn.time) || '19:00', recipeId: pre.recipeId || (dn && dn.recipeId) || '', note: (dn && dn.note) || '' };
   const list = visibleRecipes().slice().sort((a, b) => (((b.tags || {}).occasion || []).includes('date-night') - ((a.tags || {}).occasion || []).includes('date-night')) || a.title.localeCompare(b.title));
   openSheet(`<h2>Date night in</h2><p class="sub">Pick the night and the dinner — Home will count down to it.</p>
-    <div class="btnrow" style="margin-top:6px"><div class="field"><label>Date</label><input id="dnD" type="date" value="${cur.date}" min="${todayISO()}"></div><div class="field"><label>Time</label><input id="dnT" type="time" value="${cur.time}"></div></div>
-    <div class="field"><label>What we're cooking</label><select id="dnR"><option value="">Decide later</option>${list.map((r) => `<option value="${r.id}" ${r.id === cur.recipeId ? 'selected' : ''}>${esc(r.title)}${((r.tags || {}).occasion || []).includes('date-night') ? ' ♥' : ''}</option>`).join('')}</select></div>
-    <div class="field"><label>A little note (optional)</label><input id="dnN" maxlength="80" value="${esc(cur.note)}" placeholder="e.g. candles + our song" autocomplete="off"></div>
+    <div class="btnrow" style="margin-top:6px"><div class="field"><label for="dnD">Date</label><input id="dnD" type="date" value="${cur.date}" min="${todayISO()}"></div><div class="field"><label for="dnT">Time</label><input id="dnT" type="time" value="${cur.time}"></div></div>
+    <div class="field"><label for="dnR">What we're cooking</label><select id="dnR"><option value="">Decide later</option>${list.map((r) => `<option value="${r.id}" ${r.id === cur.recipeId ? 'selected' : ''}>${esc(r.title)}${((r.tags || {}).occasion || []).includes('date-night') ? ' ♥' : ''}</option>`).join('')}</select></div>
+    <div class="field"><label for="dnN">A little note (optional)</label><input id="dnN" maxlength="80" value="${esc(cur.note)}" placeholder="e.g. candles + our song" autocomplete="off"></div>
     <div class="foot"><button class="btn" id="dnDel">${dn ? 'Cancel date' : 'Close'}</button><button class="btn gold" id="dnOk">Save date night</button></div>`, (b) => {
     $('#dnOk', b).onclick = () => { const d = $('#dnD', b).value; if (!d) { toast('Pick a date'); return; } state.dateNight = { date: d, time: $('#dnT', b).value || '19:00', recipeId: $('#dnR', b).value || null, note: $('#dnN', b).value.trim(), by: state.profile.me || null, at: now() }; save(); closeSheet(); toast('Date night saved ♥'); router(); };
     $('#dnDel', b).onclick = () => { if (dn) { const prev = state.dateNight; state.dateNight = null; save(); closeSheet(); router(); toast('Date night cancelled', 'Undo', () => { state.dateNight = prev; save(); router(); }); } else closeSheet(); };
@@ -5451,7 +5451,7 @@ async function viewAcuraSafety() {
     <div class="sec"><div class="sec-title">Never feed</div><ul class="neverlist">${D.safety.never.map(([n, w]) => `<li><b>${esc(n)}</b><span>${esc(w)}</span></li>`).join('')}</ul></div>
     <div class="sec"><div class="sec-title">${PAW('sm')}Treat rules</div><ul class="pawbul">${D.safety.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
     <div class="sec"><div class="sec-title">${PAW('sm')}Daily treat calculator</div><div class="card calc">
-      <div class="btnrow"><div class="field" style="margin:0"><label>Acura’s weight</label><input id="cW" type="number" inputmode="decimal" min="0.5" max="100" step="0.1" value="${esc(p.weight || '')}" placeholder="e.g. 12"></div>
+      <div class="btnrow"><div class="field" style="margin:0"><label for="cW">Acura’s weight</label><input id="cW" type="number" inputmode="decimal" min="0.5" max="100" step="0.1" value="${esc(p.weight || '')}" placeholder="e.g. 12"></div>
       <div class="field" style="margin:0"><label>Units</label><div class="segtext" id="cU" style="grid-template-columns:1fr 1fr"><button data-u="kg" class="${p.unit !== 'lb' ? 'on' : ''}">kg</button><button data-u="lb" class="${p.unit === 'lb' ? 'on' : ''}">lb</button></div></div></div>
       <div id="cOut" class="calcout">${tb ? calcOut(tb, D) : '<p class="small muted">Enter a weight to see a daily treat guide.</p>'}</div>
       <p class="small muted" style="margin-top:8px">Estimate for a typical adult, spayed/neutered dog (RER × 1.6). Puppies, seniors, very active or overweight dogs differ — ask your vet.</p></div></div>
@@ -5467,11 +5467,11 @@ function calcOut(tb, D) {
 function openAcuraProfile() {
   const p = AC().profile || {};
   openSheet(`<h2>${PAW('sm')} Acura’s profile</h2><p class="sub">Used for the treat calculator and a birthday reminder. Stays on this phone.</p>
-    <div class="btnrow"><div class="field"><label>Weight</label><input id="apW" type="number" inputmode="decimal" min="0.5" max="100" step="0.1" value="${esc(p.weight || '')}" placeholder="e.g. 12"></div>
+    <div class="btnrow"><div class="field"><label for="apW">Weight</label><input id="apW" type="number" inputmode="decimal" min="0.5" max="100" step="0.1" value="${esc(p.weight || '')}" placeholder="e.g. 12"></div>
     <div class="field"><label>Units</label><div class="segtext" id="apU" style="grid-template-columns:1fr 1fr"><button data-u="kg" class="${p.unit !== 'lb' ? 'on' : ''}">kg</button><button data-u="lb" class="${p.unit === 'lb' ? 'on' : ''}">lb</button></div></div></div>
-    <div class="field"><label>Birthday or gotcha day (optional)</label><input id="apB" type="date" value="${esc(p.birthday || '')}"></div>
-    <div class="field"><label>Allergies or vet notes (optional)</label><input id="apA" maxlength="80" value="${esc(p.allergies || '')}" placeholder="e.g. no chicken — itchy skin" autocomplete="off"></div>
-    <div class="field"><label>Her food (optional)</label><input id="apF" maxlength="60" value="${esc(p.food || '')}" placeholder="e.g. Acana Puppy, 1 cup twice a day" autocomplete="off"></div>
+    <div class="field"><label for="apB">Birthday or gotcha day (optional)</label><input id="apB" type="date" value="${esc(p.birthday || '')}"></div>
+    <div class="field"><label for="apA">Allergies or vet notes (optional)</label><input id="apA" maxlength="80" value="${esc(p.allergies || '')}" placeholder="e.g. no chicken — itchy skin" autocomplete="off"></div>
+    <div class="field"><label for="apF">Her food (optional)</label><input id="apF" maxlength="60" value="${esc(p.food || '')}" placeholder="e.g. Acana Puppy, 1 cup twice a day" autocomplete="off"></div>
     <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn primary" id="apOk">Save</button></div>`, (b) => {
     let unit = p.unit || 'kg';
     $$('#apU button', b).forEach((x) => (x.onclick = () => { unit = x.dataset.u; $$('#apU button', b).forEach((y) => y.classList.toggle('on', y === x)); }));
@@ -5720,10 +5720,10 @@ function viewPlaces() {
 }
 function openPlace() {
   openSheet(`<h2>Add a place</h2><p class="sub">A restaurant night worth remembering.</p>
-    <div class="field"><label>Where</label><input id="plName" placeholder="e.g. The Keg, Joe Kool's" autocomplete="off"></div>
-    <div class="field"><label>When</label><input id="plDate" type="date" value="${todayISO()}"></div>
-    <div class="field"><label>What we had <span class="muted small">(we'll find the closest home recipe)</span></label><input id="plDish" placeholder="e.g. Garlic butter steak with mashed potatoes" autocomplete="off"></div>
-    <div class="field"><label>A note</label><input id="plNote" placeholder="e.g. Our first date ♥" autocomplete="off"></div>
+    <div class="field"><label for="plName">Where</label><input id="plName" placeholder="e.g. The Keg, Joe Kool's" autocomplete="off"></div>
+    <div class="field"><label for="plDate">When</label><input id="plDate" type="date" value="${todayISO()}"></div>
+    <div class="field"><label for="plDish">What we had <span class="muted small">(we'll find the closest home recipe)</span></label><input id="plDish" placeholder="e.g. Garlic butter steak with mashed potatoes" autocomplete="off"></div>
+    <div class="field"><label for="plNote">A note</label><input id="plNote" placeholder="e.g. Our first date ♥" autocomplete="off"></div>
     <p class="small muted" id="plMatch">&nbsp;</p>
     <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn primary" id="plSave">Save</button></div>`, (b) => {
     const match = () => { const m = closestRecipe($('#plDish', b).value); $('#plMatch', b).innerHTML = m ? `Closest at home: <b>${esc(m.title)}</b>` : '&nbsp;'; };
