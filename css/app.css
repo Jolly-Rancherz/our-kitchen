@@ -3136,3 +3136,12 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .shelfnav.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .shelfnav.three .chip{height:auto;min-height:36px;padding:4px 6px;justify-content:center;text-align:center;line-height:1.1;font-size:.76rem;gap:4px;min-width:0}
 .shelfnav.three .chip svg{width:14px;height:14px;flex:none}
+.empty .em-t{display:block;font-family:var(--fd);font-weight:700;font-size:.92rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-bottom:3px}
+.empty .em-s{display:block;margin:0 auto;max-width:30em}
+.empty .btn,.empty .chip{margin-top:12px}
+.rjjump{padding-left:var(--gutter,16px);padding-right:var(--gutter,16px)}
+.rjjump .chip{flex:1 1 auto;justify-content:center}
+/* toasts and fields */
+#toast{border-radius:14px;border-left:4px solid var(--gold)}
+.addrow input,.field input,.field textarea,.field select,.numin,.addrow select{border-radius:8px}
+.addrow input:focus-visible,.field input:focus-visible,.field textarea:focus-visible,.field select:focus-visible,.numin:focus-visible{outline:2px solid var(--gold);outline-offset:1px}

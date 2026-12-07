@@ -1425,6 +1425,8 @@ async function lockScreen() {
 }
 document.addEventListener('visibilitychange', () => { if (!$('#cook').hidden && document.visibilityState === 'visible' && state.settings.awake !== false) lockScreen(); });
 // ---------------------------------------------------------------- views: pantry
+// 2.4: one empty-state shape everywhere: a drawing, a short title, one helpful line, and (when there is one) the next step
+const emptyCard = (art, title, text, cta = '', style = '') => `<div class="empty" data-art="${art}"${style ? ` style="${style}"` : ''}><b class="em-t">${title}</b><span class="em-s">${text}</span>${cta}</div>`;
 function viewPantry() {
   setTop({ title: 'PANTRY' });
   const cat = pantryCatalog();
@@ -1454,7 +1456,7 @@ function viewPantry() {
         return `<div class="prow" data-k="${x.key}"><div class="nm"><button class="nmbtn" data-pk="${x.key}">${foodIc(x.name, x.cat)}${esc(x.name)}</button><small>${used}</small>${useByTag(state.pantry[x.key])}${['low', 'out'].includes(l) ? (onList(x.key) ? '<span class="addl onlist">✓ On list</span>' : `<button class="addl" data-add="${x.key}">+ Grocery list</button>`) : ''}</div>
           <div class="seg">${LEVELS.map(([lk, short, long]) => `<button data-l="${lk}" class="${l === lk ? 'on' : ''}" aria-label="${long}">${short}</button>`).join('')}</div></div>`;
       }).join('')}</div>`;
-    }).join('') || `<div class="empty" data-art="shelf" style="margin-top:14px">${pf === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : pf === 'unset' ? 'Every item has a stock level.' : 'Nothing here yet.'}</div>`}
+    }).join('') || emptyCard('shelf', pf === 'need' ? 'All stocked up' : pf === 'unset' ? 'Everything is set' : 'Nothing here yet', pf === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : pf === 'unset' ? 'Every item has a stock level.' : 'Add an item below, or scan a receipt.', pf === 'all' ? '' : '<button class="chip" data-pf="all">Show everything</button>', 'margin-top:14px')}
     <div class="sec"><div class="sec-title">Add a pantry item</div>
       <div class="addrow"><input id="pNew" placeholder="e.g. Paper towel, ketchup…" enterkeyhint="done"><button class="btn primary" id="pAdd" aria-label="Add">${svg('plus')}</button></div></div>
   </div>`);
@@ -1711,7 +1713,7 @@ function viewBudget() {
     ${platesHTML(entries, takeoutCost)}
     ${isNow ? fundCard(total) : ''}
     <div class="sec"><div class="sec-title">Cooked this month<button class="act" id="addOther">+ Add</button><button class="act" id="scanB">Scan receipt</button></div>
-      ${entries.length ? `${inkGraph(entries, key, lo, hi)}<ul class="cooked ledger">${entries.map((c) => `<li><div><div class="t">${esc(c.title)}</div><div class="d">${esc(shortDate(c.date))}${c.receipt ? '<span class="est">grocery receipt</span>' : c.inReceipts ? '<span class="est">counted in receipts</span>' : c.estimate ? '<span class="est">estimate</span>' : '<span class="est">receipt</span>'}${c.by ? ' · ' + esc(c.by === 'Both' ? 'both' : c.by) : ''}</div></div><div class="lr"><button class="a" data-e="${c.id}">${c.inReceipts ? '—' : money(c.amount, true)}</button><span class="run">${money(runs[c.id], runs[c.id] % 1 !== 0)}</span></div></li>`).join('')}</ul>` : '<div class="empty">No dinners logged this month yet. Cook something and it shows up here with what it cost.</div>'}
+      ${entries.length ? `${inkGraph(entries, key, lo, hi)}<ul class="cooked ledger">${entries.map((c) => `<li><div><div class="t">${esc(c.title)}</div><div class="d">${esc(shortDate(c.date))}${c.receipt ? '<span class="est">grocery receipt</span>' : c.inReceipts ? '<span class="est">counted in receipts</span>' : c.estimate ? '<span class="est">estimate</span>' : '<span class="est">receipt</span>'}${c.by ? ' · ' + esc(c.by === 'Both' ? 'both' : c.by) : ''}</div></div><div class="lr"><button class="a" data-e="${c.id}">${c.inReceipts ? '—' : money(c.amount, true)}</button><span class="run">${money(runs[c.id], runs[c.id] % 1 !== 0)}</span></div></li>`).join('')}</ul>` : emptyCard('plate', 'No dinners logged yet', 'Cook something and it shows up here with what it cost.', '<a class="btn ghost sm" href="#/">Pick a dinner</a>')}
     </div>
     <div class="sec"><div class="sec-title">Us, so far</div>
       <div class="statgrid"><div class="s"><b>${all.length}</b><span>Meals cooked</span></div><div class="s"><b>${entries.length}</b><span>This month</span></div>
@@ -2640,7 +2642,7 @@ function viewFreezer() {
     <p class="lead hand">What's frozen and how long it's been in there.</p>
     <div class="sec"><div class="addrow fz"><input id="fzNew" placeholder="e.g. Taco beef" enterkeyhint="done"><input id="fzN" class="numin" type="number" inputmode="numeric" min="1" value="2" aria-label="Portions"><button class="btn primary" id="fzAdd" aria-label="Add">${svg('plus')}</button></div>
       <p class="small muted" style="margin-top:6px">Name · portions</p></div>
-    ${list.length ? `<ul class="cooked" style="margin-top:12px">${list.map((x) => { const d = daysSince(x.date); const warn = d > 90; return `<li><div><div class="t">${esc(x.name)}</div><div class="d">${x.portions} portion${x.portions === 1 ? '' : 's'} · frozen ${esc(shortDate(x.date))}${warn ? ' · <b style="color:var(--gold-deep)">over 3 months — use soon</b>' : ''}</div></div><span style="display:flex;gap:6px;align-items:center"><button class="btn sm ghost" data-fzuse="${x.id}">Used one</button><button class="del" data-fzdel="${x.id}" aria-label="Remove">×</button></span></li>`; }).join('')}</ul>` : '<div class="empty" data-art="shelf" style="margin-top:12px">Nothing in the freezer list yet. Soups, taco beef and breaded cutlets freeze well for 2–3 months.</div>'}
+    ${list.length ? `<ul class="cooked" style="margin-top:12px">${list.map((x) => { const d = daysSince(x.date); const warn = d > 90; return `<li><div><div class="t">${esc(x.name)}</div><div class="d">${x.portions} portion${x.portions === 1 ? '' : 's'} · frozen ${esc(shortDate(x.date))}${warn ? ' · <b style="color:var(--gold-deep)">over 3 months — use soon</b>' : ''}</div></div><span style="display:flex;gap:6px;align-items:center"><button class="btn sm ghost" data-fzuse="${x.id}">Used one</button><button class="del" data-fzdel="${x.id}" aria-label="Remove">×</button></span></li>`; }).join('')}</ul>` : emptyCard('shelf', 'The freezer is empty', 'Soups, taco beef and breaded cutlets freeze well for 2–3 months.', '', 'margin-top:12px')}
     ${lefts.length ? `<div class="sec"><div class="sec-title">Move from the fridge</div><ul class="cooked">${lefts.map((l) => `<li><div><div class="t">${esc(l.title)}</div><div class="d">${l.portions} portion${l.portions === 1 ? '' : 's'} in the fridge</div></div><button class="btn sm ghost" data-fzmove="${l.id}">${svg('snow')}Freeze</button></li>`).join('')}</ul></div>` : ''}
   </div>`);
   const add = () => { const v = $('#fzNew').value.trim(); if (!v) return; const id = uid(); state.freezer[id] = { id, name: v, portions: Math.max(1, parseInt($('#fzN').value, 10) || 1), date: todayISO(), at: now() }; save(); viewFreezer(); toast('Added to the freezer'); };
@@ -2707,7 +2709,7 @@ function viewStory() {
         <div class="tl-t">${c.recipeId !== 'other' && summary(c.recipeId) ? `<a href="#/r/${c.recipeId}">${esc(c.title)}</a>` : esc(c.title)}</div>
         <div class="tl-acts">${reactLine(c) ? `<button class="tl-r" data-react="${c.id}">${esc(reactLine(c))}</button>` : `<button class="linkbtn" data-react="${c.id}">How was it?</button>`}<button class="linkbtn" data-pc="${c.id}">Postcard</button></div>
         ${ph.length ? `<div class="tl-ph">${ph.slice(0, 3).map((p) => `<img src="${p.data}" alt="" loading="lazy">`).join('')}</div>` : ''}</div></li>`; }).join('')}</ul></div>`; }).join('')
-      : '<div class="empty" style="margin-top:16px">Tap “Mark as cooked” after dinner and it becomes part of our story — with photos and dates.</div>'}
+      : emptyCard('plate', 'Our story starts tonight', 'Tap “Mark as cooked” after dinner and it becomes part of our story — with photos and dates.', '<a class="btn ghost sm" href="#/">Pick a dinner</a>', 'margin-top:16px')}
   </div>`);
   $$('[data-react]').forEach((b) => (b.onclick = () => openReact(state.cooked[b.dataset.react], viewStory)));
   $$('[data-pc]').forEach((b) => (b.onclick = () => openPostcard(state.cooked[b.dataset.pc])));
@@ -3912,7 +3914,7 @@ function viewHome(partial) {
     const res = sortRecipes(recipes.filter(matchesFilters));
     body = placeHitsHTML(ui.q) + `<div class="sec"><div class="sec-title">${res.length} recipe${res.length === 1 ? '' : 's'}<button class="act" id="clearAll">Clear</button></div>${/[+,]/.test(ui.q) ? `<p class="small muted" style="margin:-4px 0 10px">Recipes that use ${esc(ui.q.split(/\s*[+,]\s*/).filter(Boolean).join(' + '))}</p>` : ''}
       ${res.length > 1 ? sortChips() : ''}
-      ${res.length ? `<div class="rlist" style="margin-top:12px">${res.map(rcard).join('')}</div>` : `<div class="empty">Nothing matches yet — try fewer filters. More recipes are on the way.</div>`}
+      ${res.length ? `<div class="rlist" style="margin-top:12px">${res.map(rcard).join('')}</div>` : `${emptyCard('plate', 'Nothing matches', 'Try fewer filters. More recipes are on the way.')}`}
       ${res.length > 1 ? '<button class="btn ghost block" id="spinRes" style="margin-top:14px">' + svg('dice') + 'Spin the wheel on these</button>' : ''}</div>`;
   } else {
     const favs = favOrder(recipes);
@@ -4413,7 +4415,7 @@ function viewGrocery() {
       const rows = shown.filter((g) => !g.checked && (ak === 'all' || aisleOf(g) === ak)).sort((a, b) => (ak === 'all' && state.settings.grocerySort === 'recent' ? (b.at || 0) - (a.at || 0) : a.name.localeCompare(b.name)));
       if (!rows.length) return '';
       return `<div class="pgroup"><div class="gh">${aisleIc(ak === 'all' ? 'other' : ak)}${esc(an)}<span>${rows.length} left</span></div><ul class="checklist glist">${rows.map((g) => grocRow(g, gd)).join('')}</ul></div>`;
-    }).join('') + (() => { const ck = shown.filter((g) => g.checked).sort((a, b) => (b.checkedAt || 0) - (a.checkedAt || 0)); return ck.length ? `<details class="pgroup gdone"><summary class="gh">${svg('checks')}<b>In the cart</b><span>${ck.length}</span></summary><ul class="checklist glist">${ck.map((g) => grocRow(g, gd)).join('')}</ul></details>` : ''; })()) || '<div class="empty" data-art="note" style="margin-top:14px">Nothing on this list yet — tap a hat on “Everything” to split it.</div>'}</div>` : `<div class="empty" data-art="note" style="margin-top:16px">Add things here, or tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.</div>`}
+    }).join('') + (() => { const ck = shown.filter((g) => g.checked).sort((a, b) => (b.checkedAt || 0) - (a.checkedAt || 0)); return ck.length ? `<details class="pgroup gdone"><summary class="gh">${svg('checks')}<b>In the cart</b><span>${ck.length}</span></summary><ul class="checklist glist">${ck.map((g) => grocRow(g, gd)).join('')}</ul></details>` : ''; })()) || emptyCard('note', 'Nothing here', 'Nothing on this list yet — tap a hat on “Everything” to split it.', '', 'margin-top:14px')}</div>` : emptyCard('note', 'The list is empty', 'Add things above, tap “Add to grocery list” on a recipe, or “+ Grocery list” on anything running low in the Pantry.', '<a class="btn ghost sm" href="#/pantry">Open the Pantry</a>', 'margin-top:16px')}
     ${items.length ? `<div class="gsummary"><span>${done} checked</span><span style="display:flex;gap:8px"><button class="btn sm ghost" id="gClear" ${done ? '' : 'disabled style="opacity:.4"'}>Clear checked</button><button class="btn sm ghost" id="gAll">Clear all</button></span></div>
     <p class="small muted" style="margin-top:10px">Checking something off marks it “Have it” in the Pantry. ${{ az: 'Sorted A to Z', recent: 'Newest first' }[state.settings.grocerySort] || 'Sorted by aisle'}. Change it in Settings.</p>` : ''}
     ${ui.instore ? forgotCard() : dueCard()}${lowJarsCard()}
@@ -4985,7 +4987,7 @@ function viewUs() {
     ${badgeGrid()}
     ${comfortHTML()}${tasteMapHTML()}${(() => { const l = passport(); const n = l.filter((x) => x.got).length; return l.length ? `<div class="sec"><a class="passlink" href="#/passport"><span class="pp">${svg('book')}</span><span><b>Our dinner passport</b><small>${n} of ${l.length} stamps</small></span>${svg('chevR')}</a></div>` : ''; })()}
     <div class="sec"><div class="sec-title">Our favourites</div>${favs.length ? `<div class="hrow">${favs.map((r) => `<a class="mini-card" href="#/r/${r.id}"><div class="im">${r.image ? img(thumb(r.image), r.title) : placeholderArt(r)}${isCoupleFav(r.id) ? `<i class="gh">${svg('heart')}</i>` : ''}</div><div class="t">${esc(r.title)}</div><div class="m">${isCoupleFav(r.id) ? 'Both of you ♥' : (() => { const w = Object.keys(favWho(r.id)); return w.length ? esc(w[0]) + '’s favourite' : r.price + ' · ' + r.total + ' min'; })()}</div></a>`).join('')}</div><p class="small muted" style="margin-top:6px">Gold heart = you both love it. Tap the hats under “Who loves it” on a recipe.</p>` : '<div class="empty" data-art="heart">Heart a recipe and it shows up here.</div>'}</div>
-    <div class="sec"><div class="sec-title">Photo memories</div>${photos.length ? `<div class="photos">${photos.map((p) => `<a class="ph" href="#/r/${p.rid}"><img src="${p.data}" alt="">${stampHTML(p, true)}<span>${esc(shortDate(p.date))}</span></a>`).join('')}</div>` : '<div class="empty">Add a photo from any recipe page after you cook it.</div>'}</div>
+    <div class="sec"><div class="sec-title">Photo memories</div>${photos.length ? `<div class="photos">${photos.map((p) => `<a class="ph" href="#/r/${p.rid}"><img src="${p.data}" alt="">${stampHTML(p, true)}<span>${esc(shortDate(p.date))}</span></a>`).join('')}</div>` : emptyCard('note', 'No photos yet', 'Add a photo from any recipe page after you cook it.')}</div>
   </div>`);
   $('#tFlip').onclick = openCoinFlip; bindComfort();
   $('#tTaste').onclick = () => { const p = Object.values(state.tasteTests).find((t) => !t.result && summary(t.recipeId)); if (p) openTasteTest(p.recipeId); else openTastePick(); };
@@ -6485,13 +6487,61 @@ function recapCard(rc, dismiss) {
 const UPDATES = /* UPDATES:BEGIN */ [
 {
  "name": "2.4 Organized",
- "id": "u240-2026-11",
- "date": "2026-11-30",
- "intro": "Easier to find your way around, and a few drawings put right.",
+ "id": "u240-2026-12",
+ "date": "2026-12-06",
+ "intro": "Everything is easier to find, the spice racks are split in two, and Settings is in sections.",
  "notes": [
   [
-   "Search finds pages too",
+   "Two spice racks",
+   "The Spice Rack on Home is now a place to browse: every blend we mix and every spice we cook with, and the dinners that use each one. It shows no stock. The Pantry has its own Pantry Spice Rack that tracks how full each jar is (lots, have, low, out)."
+  ],
+  [
+   "Spices and sauces, one tap away",
+   "All spices and All sauces are now two big tiles on Home, a row of links at the top of the Pantry, in the pull-down drawer, in the Library and in search."
+  ],
+  [
+   "Tap a spice, see its dinners",
+   "On the Spice Rack, tap any spice to see every dinner that uses it, or any blend to see what goes in it and how to make it."
+  ],
+  [
+   "Pantry stock meter",
+   "The Pantry and the Pantry Spice Rack open with a bar that shows lots, have, low and out at a glance, and low and out can go straight onto the grocery list."
+  ],
+  [
+   "Settings, in sections",
+   "Settings is now framed cards in 11 sections with a jump grid at the top that shows every section at once: Look & feel, Seasonal touches, Sounds, Home & launch, Cooking, Measurements, Shelves & lists, Us & this phone, Budget, Recipes, Backup & more."
+  ],
+  [
+   "New settings",
+   "Open the app on Home, Pantry, Grocery or Planner. Show or hide the London weather beside the welcome line. Grocery list order (by aisle, A to Z or newest). Which view the Pantry, Spice Rack, Pantry Spice Rack and Sauce Shelf open in. A low-stock count on the Pantry tab."
+  ],
+  [
+   "Search jumps to pages",
    "Type \u201cfreezer\u201d, \u201cbudget\u201d, \u201cspices\u201d or \u201cdark mode\u201d in the Home search and a Go to row jumps straight to that page, above the recipes."
+  ],
+  [
+   "Jump straight to it",
+   "Long pages open with a row of jump chips: every Settings section, and on a recipe Ingredients, Method, Fix it, Good to know and Our notes."
+  ],
+  [
+   "A tidier grocery list",
+   "Ticked items leave their aisle and gather in one folded In the cart group at the bottom, newest first, so the aisles only show what\u2019s left."
+  ],
+  [
+   "The week at a glance",
+   "The planner chalkboard shows the date beside each day, how many nights are planned, and where next week starts. An empty day says + plan and opens the week planner."
+  ],
+  [
+   "Cook mode, tidier",
+   "The tools along the bottom of cook mode (night light, a second dish, cook together) are now small pills in one row, so the step text gets more room."
+  ],
+  [
+   "Same look everywhere",
+   "Section headings get a gold bookmark, chips are pills, buttons sit raised, sheets are rounded with a grip and a heading rule, and the last button in every sheet is gold."
+  ],
+  [
+   "Friendlier empty pages",
+   "Empty pages (grocery, pantry, favourites, freezer, budget, photos, our story) now share one shape: a drawing, a short title, one line, and the next step."
   ],
   [
    "Us, sorted",
@@ -6506,24 +6556,12 @@ const UPDATES = /* UPDATES:BEGIN */ [
    "Salmon fillets are fillets on a tray, grated parmesan is a green shaker, and the last couple of eggs are easy to spot in the carton."
   ],
   [
-   "All spices, all sauces — always one tap away",
-   "All spices and All sauces sit right under the Spice rack & sauces title on Home, at the top of the Pantry, in the pull-down drawer, on the Kitchen Library shelf and in search. If the Home section is hidden in Arrange Home, the two links still show on Home."
-  ],
-  [
-   "Jump straight to it",
-   "Long pages open with a row of jump chips: every Settings group, and on a recipe Ingredients, Method, Fix it, Good to know and Our notes."
-  ],
-  [
-   "A tidier grocery list",
-   "Ticked items leave their aisle and gather in one folded In the cart group at the bottom, newest first, so the aisles only show what's left."
-  ],
-  [
-   "The week at a glance",
-   "The planner chalkboard shows the date beside each day, how many nights are planned, and where next week starts."
-  ],
-  [
    "Turkey gravy in three steps",
    "On the Christmas herb-butter turkey, the long gravy step is now three short ones: strain the juices, cook the flour, simmer the gravy. Same words, same amounts."
+  ],
+  [
+   "Small fixes",
+   "The List and Shelves buttons show their little pictures properly, and a Holidays page has a back arrow to Home."
   ]
  ]
 },
@@ -8822,7 +8860,7 @@ function pantryShelvesHTML(shown) {
   const A = window.PantryArt; const tok = (x) => paTile(x);
   const frz = Object.values(state.freezer); const portions = frz.reduce((a, x) => a + x.portions, 0);
   const groups = paGroups(shown);
-  if (!groups.length) return `<div class="empty" data-art="shelf" style="margin-top:14px">${ui.pantryFilter === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : ui.pantryFilter === 'unset' ? 'Every item has a stock level.' : 'Nothing here yet.'}</div>`;
+  if (!groups.length) return emptyCard('shelf', ui.pantryFilter === 'need' ? 'All stocked up' : ui.pantryFilter === 'unset' ? 'Everything is set' : 'Nothing here yet', ui.pantryFilter === 'need' ? 'Nothing is low or out. The pantry is stocked ♥' : ui.pantryFilter === 'unset' ? 'Every item has a stock level.' : 'Add an item below, or scan a receipt.', ui.pantryFilter === 'all' ? '' : '<button class="chip" data-pf="all">Show everything</button>', 'margin-top:14px');
   const inStock = (its) => its.filter((x) => ['lots', 'have', 'low'].includes(levelOf(x.key))).length;
   return `<div class="pjump" role="navigation" aria-label="Jump to a shelf">${groups.map(([g, label, its]) => `<button class="chip" data-pj="${g}">${esc(label)}<span>${inStock(its)}/${its.length}</span></button>`).join('')}</div>
     ${groups.map(([g, label, its]) => `<section class="pzone pz2 z-${PA_ZONE[g] || 'cupboard'}" id="pz-${g}"><div class="pz-k">${esc(label)}<span>${inStock(its)} of ${its.length} in stock</span></div>
@@ -8895,7 +8933,7 @@ function favOrder(recipes) {
 function favShelfHTML(favs) {
   return `<div class="sec" id="favSec"><div class="sec-title">Favourites${favs.length > 1 ? '<span class="act fhint">Hold one to move it</span>' : ''}</div>
     ${favs.length ? `<div class="favshelf"><div class="fs-row" id="favRow">${favs.map((r) => `<a class="fs-card" href="#/r/${r.id}" data-id="${r.id}"><span class="im">${r.image ? img(thumb(r.image), '') : placeholderArt(r)}</span><b>${esc(r.title)}</b>${isCoupleFav(r.id) ? `<i class="gh" title="Both of you love this">${svg('heart')}</i>` : ''}${state.signature === r.id ? '<i class="sg">★</i>' : ''}</a>`).join('')}</div></div>`
-      : `<div class="empty" data-art="heart">Tap the ♡ on a recipe and it'll live here, on our shelf.</div>`}</div>`;
+      : emptyCard('heart', 'No favourites yet', 'Tap the ♡ on a recipe and it\'ll live here, on our shelf.', '<a class="btn ghost sm" href="#/">Browse recipes</a>')}</div>`;
 }
 // #3 and #95: press-and-drag to reorder a row or a list. The lifted item follows the finger; the others step aside.
 // hold > 0 = long press first (so a sideways swipe still scrolls the shelf); handle = only that part starts a drag.
