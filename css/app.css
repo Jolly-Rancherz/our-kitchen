@@ -3648,3 +3648,7 @@ html.calm .tmenu.tm24{animation:none}
 .wishempty24 .we-k{margin-top:10px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#7A5E1F}
 .wishempty24 .chip{background:#fff;color:#2B2433;border-color:rgba(122,94,31,.35)}
 .wishempty24{margin-top:18px}
+/* AK-6: version numbers in Past updates */
+.pu summary b{min-width:0;overflow-wrap:anywhere}
+.pu .pu-meta{margin:2px 0 0;font-size:.74rem;letter-spacing:.04em;color:var(--ink2)}
+.wn .wn-k{overflow-wrap:anywhere}

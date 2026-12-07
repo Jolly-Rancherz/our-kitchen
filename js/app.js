@@ -1959,7 +1959,7 @@ function viewSettings() {
       <div class="setrow"><span class="l"><b>What's new</b><span>The latest update, in one place</span></span><button class="btn sm ghost" id="showWN">Show</button></div>
       <div class="setrow"><span class="l"><b>Show the welcome screen</b></span><button class="btn sm ghost" id="showW">Show</button></div>
       <div class="setrow"><span class="l"><b>Reset everything</b><span>Favourites, pantry, list, budget, ticks — all of it</span></span><button class="btn sm danger" id="resetAll">Reset</button></div>
-      <p class="small muted" style="margin-top:14px">Our Kitchen · ${APP_UPDATE} · Corey ♥ Faith · ${INDEX.recipes.length} recipes · works offline. Shared sync between our phones is planned for later.</p>
+      <p class="small muted" style="margin-top:14px">Our Kitchen · version ${APP_UPDATE} · Corey ♥ Faith · ${INDEX.recipes.length} recipes · works offline. Shared sync between our phones is planned for later.</p>
       <p class="small muted fitinfo">Screen ${FIT.w || ''}×${FIT.screen || ''} · view ${FIT.view || ''} · safe areas ${Math.round(FIT.sat || 0)}/${Math.round(FIT.sab || 0)} · ${FIT.sa ? 'home-screen app' : 'browser'}${FIT.strip ? ` · bottom strip ${FIT.strip}` : ''}</p>
     </div></div>`);
   $$('#themeSeg button').forEach((b) => (b.onclick = () => { st.theme = b.dataset.t; save(); applyTheme(); viewSettings(); }));
@@ -6738,10 +6738,14 @@ function recapCard(rc, dismiss) {
 // the "New in Our Kitchen" card (seenWhatsNew), and the sheet opens on it, with every entry under "Past updates".
 const UPDATES = /* UPDATES:BEGIN */ [
 {
- "name": "2.4 Organized",
+ "name": "3.0 Organized",
+ "version": "3.0",
+ "title": "Organized",
  "id": "u240-2026-12",
- "date": "2026-12-06",
- "intro": "Everything is easier to find, the spice racks are split in two, and Settings is in sections.",
+ "date": "2026-12-07",
+ "kind": "major",
+ "was": "2.4 Organized (the big rework)",
+ "intro": "The biggest rework since the redesign: every screen has a clearer, fresher layout, the spice racks are split in two, and Settings is in sections. Everything we saved is exactly as it was.",
  "notes": [
   [
    "Two spice racks",
@@ -6756,112 +6760,8 @@ const UPDATES = /* UPDATES:BEGIN */ [
    "On the Spice Rack, tap any spice to see every dinner that uses it, or any blend to see what goes in it and how to make it."
   ],
   [
-   "Pantry stock meter",
-   "The Pantry and the Pantry Spice Rack open with a bar that shows lots, have, low and out at a glance, and low and out can go straight onto the grocery list."
-  ],
-  [
-   "Settings, in sections",
-   "Settings is now framed cards in 11 sections with a jump grid at the top that shows every section at once: Look & feel, Seasonal touches, Sounds, Home & launch, Cooking, Measurements, Shelves & lists, Us & this phone, Budget, Recipes, Backup & more."
-  ],
-  [
-   "New settings",
-   "Open the app on Home, Pantry, Grocery or Planner. Show or hide the London weather beside the welcome line. Grocery list order (by aisle, A to Z or newest). Which view the Pantry, Spice Rack, Pantry Spice Rack and Sauce Shelf open in. A low-stock count on the Pantry tab."
-  ],
-  [
-   "Search jumps to pages",
-   "Type \u201cfreezer\u201d, \u201cbudget\u201d, \u201cspices\u201d or \u201cdark mode\u201d in the Home search and a Go to row jumps straight to that page, above the recipes."
-  ],
-  [
    "Jump straight to it",
    "Long pages open with a row of jump chips: every Settings section, and on a recipe Ingredients, Method, Fix it, Good to know and Our notes."
-  ],
-  [
-   "A tidier grocery list",
-   "Ticked items leave their aisle and gather in one folded In the cart group at the bottom, newest first, so the aisles only show what\u2019s left. The Add an item box now sits right under the store, at the top."
-  ],
-  [
-   "The week at a glance",
-   "The planner chalkboard shows the date beside each day, how many nights are planned, and where next week starts. An empty day says + plan and opens the week planner."
-  ],
-  [
-   "Cook mode, tidier",
-   "The tools along the bottom of cook mode (night light, a second dish, cook together) are now small pills in one row, so the step text gets more room."
-  ],
-  [
-   "Same look everywhere",
-   "Section headings get a gold bookmark, chips are pills, buttons sit raised, sheets are rounded with a grip and a heading rule, and the last button in every sheet is gold."
-  ],
-  [
-   "A shorter Home",
-   "The recipe chapters sit three across on one shelf (same pictures), and each By the mood tile shows a different dinner, so Home is quicker to scroll."
-  ],
-  [
-   "Spice jars you can see",
-   "On both spice racks the jars stand tall on the shelf instead of tiny ones floating above it, so you can read how full each one is."
-  ],
-  [
-   "Friendlier empty pages",
-   "Empty pages (grocery, pantry, favourites, freezer, budget, photos, our story) now share one shape: a drawing, a short title, one line, and the next step."
-  ],
-  [
-   "Us, sorted",
-   "The Just for us tools are in two groups: Plan & remember (calendar, story, date-in menu, places) and Little games & jars."
-  ],
-  [
-   "Homemade jars stay where we put them",
-   "A jar we made goes back on its own Homemade shelf in the fridge, cupboard or freezer, the spot we picked when we jarred it."
-  ],
-  [
-   "Drawings put right",
-   "Salmon fillets are fillets on a tray, grated parmesan is a green shaker, and the last couple of eggs are easy to spot in the carton."
-  ],
-  [
-   "Turkey gravy in three steps",
-   "On the Christmas herb-butter turkey, the long gravy step is now three short ones: strain the juices, cook the flour, simmer the gravy. Same words, same amounts."
-  ],
-  [
-   "Small fixes",
-   "The List and Shelves buttons show their little pictures properly, and a Holidays page has a back arrow to Home."
-  ],
-  [
-   "Budget, redrawn",
-   "The month is now a ring that fills toward our top number, with how much is left beside it. Underneath: six months side by side (tap one to open it), a Where it went bar that splits the month by chapter, and the ledger grouped into weeks with a total for each."
-  ],
-  [
-   "Us, on one card",
-   "Us opens on a single card with our two hats, the days together, a ring counting down to the anniversary and our four counts. A jump grid gets you to any part of the page, and the tools are two sections, Plan & remember and Games & jars, with round icon tiles."
-  ],
-  [
-   "Recipe times as a ribbon",
-   "Prep and cook are one ribbon now, sized to how long each takes, with the total at the end. Servings, Start cooking by, Guests and Fancy night sit together on one card."
-  ],
-  [
-   "See how far along you are",
-   "Ingredients and Method show a live count of what's ticked, and Method has a thin bar that fills as you go."
-  ],
-  [
-   "Cook mode, clearer steps",
-   "Each step opens with a big step number beside its title, the ingredients for that step sit under a You need label, and the next step is on its own little card."
-  ],
-  [
-   "Planner week summary",
-   "Under the chalkboard: how many nights are planned, roughly what the plan costs and how long we'll be at the stove. A Fill tonight list offers three quick dinners that drop straight into the next open night."
-  ],
-  [
-   "One head for every pop-up",
-   "Every sheet now opens with the same sticky title bar and a round close button, so it's always clear what you're looking at and how to get out."
-  ],
-  [
-   "The menu on three shelves",
-   "The side menu is grouped into Shelves, Plan & cook and Our book, with Our calendar and Our year added and Settings on its own row."
-  ],
-  [
-   "A friendlier guide",
-   "Safe temperatures show as little thermometers, and thawing is a set of numbered cards with the never-on-the-counter warning set apart."
-  ],
-  [
-   "Seasonal pages, redrawn",
-   "Holiday recipes sit in a two-across photo grid. In December the Christmas tab has a row of advent doors, each holiday tab counts down to its day, and the Holidays page has a strip of the year's holidays to jump between."
   ],
   [
    "Search that reads like a contents page",
@@ -6876,12 +6776,72 @@ const UPDATES = /* UPDATES:BEGIN */ [
    "The Kitchen Library adds a quick look at safe temps, an Our own shelf (cookbook, year in review, wish list, lost & found), a live freezer count and a nudge when something's been frozen over 3 months."
   ],
   [
-   "Acura's page, redrawn",
-   "A row of counts and jump buttons up top, a treat of the week, and every treat in a two-across photo grid."
+   "The menu on three shelves",
+   "The side menu is grouped into Shelves, Plan & cook and Our book, with Our calendar and Our year added and Settings on its own row."
+  ],
+  [
+   "Settings, in sections",
+   "Settings is now framed cards in 11 sections with a jump grid at the top that shows every section at once: Look & feel, Seasonal touches, Sounds, Home & launch, Cooking, Measurements, Shelves & lists, Us & this phone, Budget, Recipes, Backup & more."
+  ],
+  [
+   "New settings",
+   "Open the app on Home, Pantry, Grocery or Planner. Show or hide the London weather beside the welcome line. Grocery list order (by aisle, A to Z or newest). Which view the Pantry, Spice Rack, Pantry Spice Rack and Sauce Shelf open in. A low-stock count on the Pantry tab."
+  ],
+  [
+   "A shorter Home",
+   "The recipe chapters sit three across on one shelf (same pictures), and each By the mood tile shows a different dinner, so Home is quicker to scroll."
+  ],
+  [
+   "Same look everywhere",
+   "Section headings get a gold bookmark, chips are pills, buttons sit raised, sheets are rounded with a grip and a heading rule, and the last button in every sheet is gold."
+  ],
+  [
+   "Friendlier empty pages",
+   "Empty pages (grocery, pantry, favourites, freezer, budget, photos, our story) now share one shape: a drawing, a short title, one line, and the next step."
+  ],
+  [
+   "Spice jars you can see",
+   "On both spice racks the jars stand tall on the shelf instead of tiny ones floating above it, so you can read how full each one is."
+  ],
+  [
+   "Recipe times as a ribbon",
+   "Prep and cook are one ribbon now, sized to how long each takes, with the total at the end. Servings, Start cooking by, Guests and Fancy night sit together on one card."
+  ],
+  [
+   "See how far along you are",
+   "Ingredients and Method show a live count of what's ticked, and Method has a thin bar that fills as you go."
+  ],
+  [
+   "Cook mode, tidier",
+   "The tools along the bottom of cook mode (night light, a second dish, cook together) are now small pills in one row, so the step text gets more room."
+  ],
+  [
+   "Cook mode, clearer steps",
+   "Each step opens with a big step number beside its title, the ingredients for that step sit under a You need label, and the next step is on its own little card."
+  ],
+  [
+   "A friendlier guide",
+   "Safe temperatures show as little thermometers, and thawing is a set of numbered cards with the never-on-the-counter warning set apart."
+  ],
+  [
+   "Turkey gravy in three steps",
+   "On the Christmas herb-butter turkey, the long gravy step is now three short ones: strain the juices, cook the flour, simmer the gravy. Same words, same amounts."
+  ],
+  [
+   "Add and edit a recipe",
+   "Five numbered cards (basics, time and cost, ingredients, steps, tags and tips) with a live line for time and cost per serving. Add also shows how the card will look in the book."
+  ],
+  [
+   "A tidier grocery list",
+   "Ticked items leave their aisle and gather in one folded In the cart group at the bottom, newest first, so the aisles only show what’s left. The Add an item box now sits right under the store, at the top."
   ],
   [
    "Grocery, tidier",
    "The trip card shows to grab, in the cart and priced at a glance, with the fine print on one line. Shop together, In the store, Plan the week and Staples are four tiles in one row."
+  ],
+  [
+   "Pantry stock meter",
+   "The Pantry and the Pantry Spice Rack open with a bar that shows lots, have, low and out at a glance, and low and out can go straight onto the grocery list."
   ],
   [
    "Pantry stock card",
@@ -6892,8 +6852,20 @@ const UPDATES = /* UPDATES:BEGIN */ [
    "The freezer opens with portions, things and the oldest in days, then each tub with an age bar that fills toward 3 months. Anything older moves to its own Use soon group."
   ],
   [
-   "Wish list, pinned up",
-   "Wishes are pinned request cards that show who asked and when. If a wish is close to something already in the book, the card links straight to it."
+   "The week at a glance",
+   "The planner chalkboard shows the date beside each day, how many nights are planned, and where next week starts. An empty day says + plan and opens the week planner."
+  ],
+  [
+   "Planner week summary",
+   "Under the chalkboard: how many nights are planned, roughly what the plan costs and how long we'll be at the stove. A Fill tonight list offers three quick dinners that drop straight into the next open night."
+  ],
+  [
+   "Budget, redrawn",
+   "The month is now a ring that fills toward our top number, with how much is left beside it. Underneath: six months side by side (tap one to open it), a Where it went bar that splits the month by chapter, and the ledger grouped into weeks with a total for each."
+  ],
+  [
+   "Us, on one card",
+   "Us opens on a single card with our two hats, the days together, a ring counting down to the anniversary and our four counts. A jump grid gets you to any part of the page, and the tools are two sections, Plan & remember and Games & jars, with round icon tiles."
   ],
   [
    "Places we love",
@@ -6905,7 +6877,7 @@ const UPDATES = /* UPDATES:BEGIN */ [
   ],
   [
    "Family recipe box",
-   "Shows how many cards and how many we've made, the most-loved card, and A\u2013Z tabs that jump to a card. When it's empty it suggests our most-made dinners."
+   "Shows how many cards and how many we've made, the most-loved card, and A–Z tabs that jump to a card. When it's empty it suggests our most-made dinners."
   ],
   [
    "Date-in menu",
@@ -6928,23 +6900,75 @@ const UPDATES = /* UPDATES:BEGIN */ [
    "The month shows cooked, planned and open nights, weekends are shaded, today is filled in, and the month's dinners are listed under the grid."
   ],
   [
-   "Add and edit a recipe",
-   "Five numbered cards (basics, time and cost, ingredients, steps, tags and tips) with a live line for time and cost per serving. Add also shows how the card will look in the book."
+   "Wish list, pinned up",
+   "Wishes are pinned request cards that show who asked and when. If a wish is close to something already in the book, the card links straight to it."
+  ],
+  [
+   "Wish list, empty",
+   "An empty wish list is a pinned note with ideas that fill the box."
+  ],
+  [
+   "Acura's page, redrawn",
+   "A row of counts and jump buttons up top, a treat of the week, and every treat in a two-across photo grid."
+  ],
+  [
+   "Seasonal pages, redrawn",
+   "Holiday recipes sit in a two-across photo grid. In December the Christmas tab has a row of advent doors, each holiday tab counts down to its day, and the Holidays page has a strip of the year's holidays to jump between."
   ],
   [
    "Hold-a-tab menus",
    "Holding a tab opens a menu with a live line for that tab (like things to grab), a hint under each shortcut, and a pointer to the tab. The Christmas and holiday tabs have shortcuts too."
   ],
   [
-   "Wish list, empty",
-   "An empty wish list is a pinned note with ideas that fill the box."
+   "One head for every pop-up",
+   "Every sheet now opens with the same sticky title bar and a round close button, so it's always clear what you're looking at and how to get out."
+  ],
+  [
+   "Small fixes",
+   "The List and Shelves buttons show their little pictures properly, and a Holidays page has a back arrow to Home."
   ]
  ]
 },
 {
- "name": "2.3 update",
+ "name": "2.18 Easier to find",
+ "version": "2.18",
+ "title": "Easier to find",
+ "id": "u240-2026-11",
+ "date": "2026-11-30",
+ "kind": "feature",
+ "was": "2.4 Organized (first release)",
+ "intro": "Easier to find your way around, and a few drawings put right.",
+ "notes": [
+  [
+   "Search finds pages too",
+   "Type “freezer”, “budget”, “spices” or “dark mode” in the Home search and a Go to row jumps straight to that page, above the recipes."
+  ],
+  [
+   "Us, sorted",
+   "The Just for us tools are in two groups: Plan & remember (calendar, story, date-in menu, places) and Little games & jars."
+  ],
+  [
+   "Homemade jars stay where we put them",
+   "A jar we made goes back on its own Homemade shelf in the fridge, cupboard or freezer, the spot we picked when we jarred it."
+  ],
+  [
+   "Drawings put right",
+   "Salmon fillets are fillets on a tray, grated parmesan is a green shaker, and the last couple of eggs are easy to spot in the carton."
+  ],
+  [
+   "All spices, all sauces — always one tap away",
+   "All spices and All sauces sit right under the Spice rack & sauces title on Home, at the top of the Pantry, in the pull-down drawer, on the Kitchen Library shelf and in search. If the Home section is hidden in Arrange Home, the two links still show on Home."
+  ]
+ ]
+},
+{
+ "name": "2.17 The pantry, drawn",
+ "version": "2.17",
+ "title": "The pantry, drawn",
  "id": "u230-2026-11",
  "date": "2026-11-30",
+ "kind": "feature",
+ "was": "2.3 update",
  "intro": "The pantry, drawn: every ingredient on real shelves, showing how much is left.",
  "notes": [
   [
@@ -6961,14 +6985,18 @@ const UPDATES = /* UPDATES:BEGIN */ [
   ],
   [
    "The whole spice rack, and a sauce list",
-   "\u201cThe whole spice rack\u201d on Home opens every spice and blend on a wooden rack (Everyday basics, Dried herbs, Warm & sweet, Smoky & savoury, Blends), with a Spice rack | List switch. The Sauce Shelf has a Fridge door | List switch too."
+   "“The whole spice rack” on Home opens every spice and blend on a wooden rack (Everyday basics, Dried herbs, Warm & sweet, Smoky & savoury, Blends), with a Spice rack | List switch. The Sauce Shelf has a Fridge door | List switch too."
   ]
  ]
 },
 {
- "name": "2.2.1 update",
+ "name": "2.16.1 Faster updates",
+ "version": "2.16.1",
+ "title": "Faster updates",
  "id": "u221-2026-11",
  "date": "2026-11-30",
+ "kind": "fix",
+ "was": "2.2.1 update",
  "intro": "Faster updates and a lighter first load.",
  "notes": [
   [
@@ -6982,9 +7010,13 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "2.2 update",
+ "name": "2.16 The published-cookbook look",
+ "version": "2.16",
+ "title": "The published-cookbook look",
  "id": "u220-2026-11",
  "date": "2026-11-30",
+ "kind": "feature",
+ "was": "2.2 update",
  "intro": "A more grown-up, published-cookbook look across every tab, page and sheet. Same purple, same greeting, same food pictures.",
  "notes": [
   [
@@ -7006,9 +7038,13 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "2.1 update",
+ "name": "2.15 A shorter Home, icons and fonts",
+ "version": "2.15",
+ "title": "A shorter Home, icons and fonts",
  "id": "u210-2026-11",
  "date": "2026-11-30",
+ "kind": "feature",
+ "was": "2.1 update",
  "intro": "A shorter Home, icons on everything, six font styles and a rougher, more hand-printed feel.",
  "notes": [
   [
@@ -7046,166 +7082,418 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "2.0 update · final touches",
+ "name": "2.14.1 Nothing cut short",
+ "version": "2.14.1",
+ "title": "Nothing cut short",
  "id": "u200p-2026-11",
  "date": "2026-11-30",
- "intro": "A last pass over the whole app so every word shows in full.",
+ "kind": "fix",
+ "was": "2.0 update · final touches",
+ "intro": "The last touches on the big redesign: a pass over the whole app so every word shows in full.",
  "notes": [
-  ["Nothing cut short", "Long names now wrap instead of trailing off with dots: the top bar, the spin wheel, Recently cooked, favourites, pantry jars, the level cards, the cover and the alarm"],
-  ["Spin the wheel", "Long dinner names fit their slice on two, three or four lines"],
-  ["Shared recipe cards", "Every ingredient on a shared image is written in full, with the type sized to fit"],
-  ["Cook mode", "The next-step line shows the step's name, clear and short"]
+  [
+   "Nothing cut short",
+   "Long names now wrap instead of trailing off with dots: the top bar, the spin wheel, Recently cooked, favourites, pantry jars, the level cards, the cover and the alarm"
+  ],
+  [
+   "Spin the wheel",
+   "Long dinner names fit their slice on two, three or four lines"
+  ],
+  [
+   "Shared recipe cards",
+   "Every ingredient on a shared image is written in full, with the type sized to fit"
+  ],
+  [
+   "Cook mode",
+   "The next-step line shows the step's name, clear and short"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 15",
+ "name": "2.14 Remix and postcards",
+ "version": "2.14",
+ "title": "Remix and postcards",
  "id": "u200o-2026-11",
  "date": "2026-11-30",
- "intro": "A kitchen radio, postcards from dinners, and three ways to remix any recipe.",
+ "kind": "feature",
+ "was": "2.0 update · part 15",
+ "intro": "Part 15 of the big redesign: a kitchen radio, postcards from dinners, and three ways to remix any recipe.",
  "notes": [
-  ["Kitchen radio", "Turn the knob on Home and it tunes into a station (Weeknight, Rainy day, Date night and more) and lands on a dinner, with a little soft static"],
-  ["Remix it", "On any dinner, tap Remix for three twists using what we have, like rice instead of pasta or shrimp instead of chicken"],
-  ["Postcards from dinners", "In Our story, tap Postcard on any dinner to send family a card with the photo, the date and a note"],
-  ["This week we're feeling", "On the Us tab, each of us picks old favourites, a bit of both or something new, and Tonight's pick leans that way"],
-  ["Search as a notepad", "Tap search and it opens like a notepad page with our recent searches and a few ideas"],
-  ["NEW stamps", "Recipes that arrive in an update get a little NEW postage stamp for two weeks"],
-  ["Close-ups for each chapter", "Every chapter now opens with a drawing of its hero ingredient"]
+  [
+   "Kitchen radio",
+   "Turn the knob on Home and it tunes into a station (Weeknight, Rainy day, Date night and more) and lands on a dinner, with a little soft static"
+  ],
+  [
+   "Remix it",
+   "On any dinner, tap Remix for three twists using what we have, like rice instead of pasta or shrimp instead of chicken"
+  ],
+  [
+   "Postcards from dinners",
+   "In Our story, tap Postcard on any dinner to send family a card with the photo, the date and a note"
+  ],
+  [
+   "This week we're feeling",
+   "On the Us tab, each of us picks old favourites, a bit of both or something new, and Tonight's pick leans that way"
+  ],
+  [
+   "Search as a notepad",
+   "Tap search and it opens like a notepad page with our recent searches and a few ideas"
+  ],
+  [
+   "NEW stamps",
+   "Recipes that arrive in an update get a little NEW postage stamp for two weeks"
+  ],
+  [
+   "Close-ups for each chapter",
+   "Every chapter now opens with a drawing of its hero ingredient"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 14",
+ "name": "2.13 Acura's vet notes and summer",
+ "version": "2.13",
+ "title": "Acura's vet notes and summer",
  "id": "u200n-2026-11",
  "date": "2026-11-30",
- "intro": "Acura gets vet notes and a birthday page, summer gets its own tab, and the grocery list remembers the fridge.",
+ "kind": "feature",
+ "was": "2.0 update · part 14",
+ "intro": "Part 14 of the big redesign: Acura gets vet notes and a birthday page, summer gets its own tab, and the grocery list remembers the fridge.",
  "notes": [
-  ["Acura's vet notes", "Her weight, food and allergies on one card. A treat with something on her allergy list gets a gentle heads-up"],
-  ["Her birthday page", "Years old, days with us, a birthday treat and her photos from the past year. Tap the birthday banner"],
-  ["Bake two at once", "Pick two treats that bake at the same temperature and get one oven plan for both"],
-  ["The summer kitchen", "In July and August the seasonal tab becomes Summer: dinners that keep the house cool, with no oven"],
-  ["A photo of the fridge", "Snap the fridge before you go, and it sits at the top of the grocery list for the trip"],
-  ["Offline tag", "A small paper tag shows when there's no signal. Everything still works"],
-  ["Easier to read", "Gold labels and a few tiles are a touch darker so small text stays clear, in light and dark"]
+  [
+   "Acura's vet notes",
+   "Her weight, food and allergies on one card. A treat with something on her allergy list gets a gentle heads-up"
+  ],
+  [
+   "Her birthday page",
+   "Years old, days with us, a birthday treat and her photos from the past year. Tap the birthday banner"
+  ],
+  [
+   "Bake two at once",
+   "Pick two treats that bake at the same temperature and get one oven plan for both"
+  ],
+  [
+   "The summer kitchen",
+   "In July and August the seasonal tab becomes Summer: dinners that keep the house cool, with no oven"
+  ],
+  [
+   "A photo of the fridge",
+   "Snap the fridge before you go, and it sits at the top of the grocery list for the trip"
+  ],
+  [
+   "Offline tag",
+   "A small paper tag shows when there's no signal. Everything still works"
+  ],
+  [
+   "Easier to read",
+   "Gold labels and a few tiles are a touch darker so small text stays clear, in light and dark"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 13",
+ "name": "2.12 Planner, recipe box and taste map",
+ "version": "2.12",
+ "title": "Planner, recipe box and taste map",
  "id": "u200m-2026-11",
  "date": "2026-11-30",
- "intro": "A planner page, a family recipe box, and the app gets to know our tastes.",
+ "kind": "feature",
+ "was": "2.0 update · part 13",
+ "intro": "Part 13 of the big redesign: a planner page, a family recipe box, and the app gets to know our tastes.",
  "notes": [
-  ["Not tonight, and why", "Tap Not tonight and you can say why: too long, had it lately or missing stuff. Tonight's pick and Spin the wheel remember"],
-  ["On our special days", "On our anniversary, Valentine's, Easter, Thanksgiving and Christmas, Home shows what we cooked that day in past years"],
-  ["Our taste map", "On the Us tab, a little map of what each of us loves (creamy, crispy, sweet, savoury, fresh, cosy), drawn from our hearts and loves"],
-  ["Dinner passport", "A stamp for every cuisine we've cooked, from Italian to Chinese takeout. Find it on the Us tab"],
-  ["The family recipe box", "Mom's Famous Potato Soup and any recipe we add live in a wooden box of handwritten cards. Tap “Keep in the family box” on a recipe"],
-  ["The planner", "The week's dinners on a café chalkboard (pull down from the top, or hold the Grocery tab). Build a holiday menu and tap “Put the countdown on the planner” for a timeline that works back from dinner"]
+  [
+   "Not tonight, and why",
+   "Tap Not tonight and you can say why: too long, had it lately or missing stuff. Tonight's pick and Spin the wheel remember"
+  ],
+  [
+   "On our special days",
+   "On our anniversary, Valentine's, Easter, Thanksgiving and Christmas, Home shows what we cooked that day in past years"
+  ],
+  [
+   "Our taste map",
+   "On the Us tab, a little map of what each of us loves (creamy, crispy, sweet, savoury, fresh, cosy), drawn from our hearts and loves"
+  ],
+  [
+   "Dinner passport",
+   "A stamp for every cuisine we've cooked, from Italian to Chinese takeout. Find it on the Us tab"
+  ],
+  [
+   "The family recipe box",
+   "Mom's Famous Potato Soup and any recipe we add live in a wooden box of handwritten cards. Tap “Keep in the family box” on a recipe"
+  ],
+  [
+   "The planner",
+   "The week's dinners on a café chalkboard (pull down from the top, or hold the Grocery tab). Build a holiday menu and tap “Put the countdown on the planner” for a timeline that works back from dinner"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 12",
+ "name": "2.11 The budget ledger",
+ "version": "2.11",
+ "title": "The budget ledger",
  "id": "u200l-2026-11",
  "date": "2026-11-30",
- "intro": "The budget becomes a ledger, and the shelves learn a few tricks.",
+ "kind": "feature",
+ "was": "2.0 update · part 12",
+ "intro": "Part 12 of the big redesign: the budget becomes a ledger, and the shelves learn a few tricks.",
  "notes": [
-  ["A ledger for dinner money", "Each dinner is written in by hand with a running total beside it, and a little ink line shows the month against our target"],
-  ["Cooking vs takeout", "Two plates of coins show what this month's dinners cost us and what the same nights would have cost as takeout"],
-  ["Budget weather", "Sunny when we're comfortably under, cloudy near the top of the range, rain if it's running over"],
-  ["Price lines", "Items we've scanned on a few receipts show a tiny line of what we've paid, with “low” when it's the best price yet. They're in Prices we've paid too"],
-  ["Jars running low", "A homemade blend or sauce jar steps down each time we cook with it. A low jar looks emptier on the Spice Rack, and the grocery list suggests making more"],
-  ["Sauce of the month", "One sauce a month on the Sauce Shelf, with a tip and dinners to try it in"],
-  ["Fill a jar", "On a sauce, pick 125, 250 or 500 ml and the amounts change to fill that jar"],
-  ["The spice wheel", "Under the Spice Rack: our dried herbs and mild spices round a wheel. Tap one to see what goes with it and how strong it is"]
+  [
+   "A ledger for dinner money",
+   "Each dinner is written in by hand with a running total beside it, and a little ink line shows the month against our target"
+  ],
+  [
+   "Cooking vs takeout",
+   "Two plates of coins show what this month's dinners cost us and what the same nights would have cost as takeout"
+  ],
+  [
+   "Budget weather",
+   "Sunny when we're comfortably under, cloudy near the top of the range, rain if it's running over"
+  ],
+  [
+   "Price lines",
+   "Items we've scanned on a few receipts show a tiny line of what we've paid, with “low” when it's the best price yet. They're in Prices we've paid too"
+  ],
+  [
+   "Jars running low",
+   "A homemade blend or sauce jar steps down each time we cook with it. A low jar looks emptier on the Spice Rack, and the grocery list suggests making more"
+  ],
+  [
+   "Sauce of the month",
+   "One sauce a month on the Sauce Shelf, with a tip and dinners to try it in"
+  ],
+  [
+   "Fill a jar",
+   "On a sauce, pick 125, 250 or 500 ml and the amounts change to fill that jar"
+  ],
+  [
+   "The spice wheel",
+   "Under the Spice Rack: our dried herbs and mild spices round a wheel. Tap one to see what goes with it and how strong it is"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 11",
+ "name": "2.10 More of us on the recipe page",
+ "version": "2.10",
+ "title": "More of us on the recipe page",
  "id": "u200k-2026-11",
  "date": "2026-11-30",
- "intro": "The recipe page gets more of us in it.",
+ "kind": "feature",
+ "was": "2.0 update · part 11",
+ "intro": "Part 11 of the big redesign: the recipe page gets more of us in it.",
  "notes": [
-  ["Gear, drawn", "“Gear you'll need” shows a little sketch of each thing. Tap them off as you pull them out"],
-  ["Pin it to the top", "Pin a Fix-it tip or our own note, and it sits under the title next time. Tap × to unpin"],
-  ["What this step needs", "Scroll down to the method and the bar at the top shows the ingredients for the step you're on"],
-  ["The family tree", "Recipes that share one of our spice blends or sauces show how they're related, with a tap to each"],
-  ["Ours or the book's", "Once we've added a photo, tap the button on the big photo: the book's, a split you can drag, then ours"],
-  ["Snap the plate, snap a step", "Marking a dinner cooked offers a framed plate photo. In cook mode, snap any step to see how it should look next time"],
-  ["A well-loved page", "After a few cooks, a page picks up a faint coffee ring and a dust of flour (off with Kitchen textures)"],
-  ["Small touches", "Hand-drawn dividers on Home, old-style numbers on the time tiles, a warm tint on our own photos, and the top photo drifts gently as you scroll (off in Calm mode)"]
+  [
+   "Gear, drawn",
+   "“Gear you'll need” shows a little sketch of each thing. Tap them off as you pull them out"
+  ],
+  [
+   "Pin it to the top",
+   "Pin a Fix-it tip or our own note, and it sits under the title next time. Tap × to unpin"
+  ],
+  [
+   "What this step needs",
+   "Scroll down to the method and the bar at the top shows the ingredients for the step you're on"
+  ],
+  [
+   "The family tree",
+   "Recipes that share one of our spice blends or sauces show how they're related, with a tap to each"
+  ],
+  [
+   "Ours or the book's",
+   "Once we've added a photo, tap the button on the big photo: the book's, a split you can drag, then ours"
+  ],
+  [
+   "Snap the plate, snap a step",
+   "Marking a dinner cooked offers a framed plate photo. In cook mode, snap any step to see how it should look next time"
+  ],
+  [
+   "A well-loved page",
+   "After a few cooks, a page picks up a faint coffee ring and a dust of flour (off with Kitchen textures)"
+  ],
+  [
+   "Small touches",
+   "Hand-drawn dividers on Home, old-style numbers on the time tiles, a warm tint on our own photos, and the top photo drifts gently as you scroll (off in Calm mode)"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 10",
+ "name": "2.9 Holiday menus",
+ "version": "2.9",
+ "title": "Holiday menus",
  "id": "u200j-2026-11",
  "date": "2026-11-30",
- "intro": "Holiday menus, and surprise dinners stay wrapped.",
+ "kind": "feature",
+ "was": "2.0 update · part 10",
+ "intro": "Part 10 of the big redesign: holiday menus, and surprise dinners that stay wrapped.",
  "notes": [
-  ["Build a holiday menu", "On the Christmas tab and the Holidays page, pick a main, sides and something sweet. You get one timeline for when to start each dish, and one tap adds everything we don't have to the list"],
-  ["A wrapped surprise", "When one of us plans a mystery meal, Home shows a wrapped present until it's time to cook"]
+  [
+   "Build a holiday menu",
+   "On the Christmas tab and the Holidays page, pick a main, sides and something sweet. You get one timeline for when to start each dish, and one tap adds everything we don't have to the list"
+  ],
+  [
+   "A wrapped surprise",
+   "When one of us plans a mystery meal, Home shows a wrapped present until it's time to cook"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 9",
+ "name": "2.8 Sauce swaps and jar labels",
+ "version": "2.8",
+ "title": "Sauce swaps and jar labels",
  "id": "u200i-2026-11",
  "date": "2026-11-30",
- "intro": "Sauces, jars, the grocery list and a few small touches.",
+ "kind": "feature",
+ "was": "2.0 update · part 9",
+ "intro": "Part 9 of the big redesign: sauces, jars, the grocery list and a few small touches.",
  "notes": [
-  ["Swap the sauce", "On a recipe made with one of our shelf sauces, tap Swap beside the sauce to use another of the same kind. The ingredients and the step change to match, and Change puts it back"],
-  ["Jar labels", "Made a batch of a sauce or blend? Tap “We made a batch” for a dated jar label. The jar goes on the right pantry shelf with its best-by date"],
-  ["Meal ribbons", "Each grocery item shows a little coloured ribbon for the meal it's for, with a key at the top"],
-  ["Usually due", "Once we've bought something a few times, the list learns how often (milk weekly, rice monthly) and suggests it when it's usually due"],
-  ["Kitchen sounds", "With Gentle sounds on (Settings → Sounds), ticking an ingredient sounds like a wooden spoon tap, a sauce opens with a jar lid and a chapter with a page flutter"],
-  ["Our handwriting", "Pick a handwriting each in Settings → This phone. Pinned notes and love notes show in the writer's own hand"]
+  [
+   "Swap the sauce",
+   "On a recipe made with one of our shelf sauces, tap Swap beside the sauce to use another of the same kind. The ingredients and the step change to match, and Change puts it back"
+  ],
+  [
+   "Jar labels",
+   "Made a batch of a sauce or blend? Tap “We made a batch” for a dated jar label. The jar goes on the right pantry shelf with its best-by date"
+  ],
+  [
+   "Meal ribbons",
+   "Each grocery item shows a little coloured ribbon for the meal it's for, with a key at the top"
+  ],
+  [
+   "Usually due",
+   "Once we've bought something a few times, the list learns how often (milk weekly, rice monthly) and suggests it when it's usually due"
+  ],
+  [
+   "Kitchen sounds",
+   "With Gentle sounds on (Settings → Sounds), ticking an ingredient sounds like a wooden spoon tap, a sauce opens with a jar lid and a chapter with a page flutter"
+  ],
+  [
+   "Our handwriting",
+   "Pick a handwriting each in Settings → This phone. Pinned notes and love notes show in the writer's own hand"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 8",
+ "name": "2.7 Help at the stove",
+ "version": "2.7",
+ "title": "Help at the stove",
  "id": "u200h-2026-11",
  "date": "2026-11-30",
- "intro": "A little more help at the stove.",
+ "kind": "feature",
+ "was": "2.0 update · part 8",
+ "intro": "Part 8 of the big redesign: a little more help at the stove.",
  "notes": [
-  ["Doneness pictures", "The doneness card has a small drawn chart with the safe temperatures, so the number has a picture"],
-  ["Step pictures", "Steps like dredging, whisking, searing or letting meat rest have a little drawing, on the recipe and in cook mode"],
-  ["What is that?", "Some ingredients have a ? button that says what they are and where they usually are at No Frills"],
-  ["Night light", "After 9 pm, cook mode switches to a dim amber look. Tap Night light at the bottom to turn it on or off"],
-  ["We can fix it", "In cook mode, tap “Something going wrong?” for quick fixes: this recipe's own first, then everyday ones like too salty or too thick"]
+  [
+   "Doneness pictures",
+   "The doneness card has a small drawn chart with the safe temperatures, so the number has a picture"
+  ],
+  [
+   "Step pictures",
+   "Steps like dredging, whisking, searing or letting meat rest have a little drawing, on the recipe and in cook mode"
+  ],
+  [
+   "What is that?",
+   "Some ingredients have a ? button that says what they are and where they usually are at No Frills"
+  ],
+  [
+   "Night light",
+   "After 9 pm, cook mode switches to a dim amber look. Tap Night light at the bottom to turn it on or off"
+  ],
+  [
+   "We can fix it",
+   "In cook mode, tap “Something going wrong?” for quick fixes: this recipe's own first, then everyday ones like too salty or too thick"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 7",
+ "name": "2.6 You are here",
+ "version": "2.6",
+ "title": "You are here",
  "id": "u200g-2026-11",
  "date": "2026-11-30",
- "intro": "It's easier to tell where you are, and each chapter has its own colour.",
+ "kind": "feature",
+ "was": "2.0 update · part 7",
+ "intro": "Part 7 of the big redesign: it's easier to tell where we are, and each chapter has its own colour.",
  "notes": [
-  ["You are here", "Pages show a small handwritten trail at the top, like Recipes › Seafood › Fish Tacos. Tap any part to go there"],
-  ["Running headers", "Scroll down a recipe and a tiny printed header keeps its chapter and name at the top, like a real cookbook"],
-  ["Chapter openers", "Each chapter opens with a big line drawing in its own colour"],
-  ["Chapter colours", "That colour follows you into the chapter's recipes, on the step numbers, chips and lines"],
-  ["Tab shortcuts", "Hold a tab at the bottom for shortcuts. Hold Recipes to spin for dinner or search, or hold Us for our story and calendar. A normal tap still opens the tab"],
-  ["Paper sheets", "Pop-up sheets land softly, like a sheet of paper"]
+  [
+   "You are here",
+   "Pages show a small handwritten trail at the top, like Recipes › Seafood › Fish Tacos. Tap any part to go there"
+  ],
+  [
+   "Running headers",
+   "Scroll down a recipe and a tiny printed header keeps its chapter and name at the top, like a real cookbook"
+  ],
+  [
+   "Chapter openers",
+   "Each chapter opens with a big line drawing in its own colour"
+  ],
+  [
+   "Chapter colours",
+   "That colour follows you into the chapter's recipes, on the step numbers, chips and lines"
+  ],
+  [
+   "Tab shortcuts",
+   "Hold a tab at the bottom for shortcuts. Hold Recipes to spin for dinner or search, or hold Us for our story and calendar. A normal tap still opens the tab"
+  ],
+  [
+   "Paper sheets",
+   "Pop-up sheets land softly, like a sheet of paper"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 6",
+ "name": "2.5 More on Home",
+ "version": "2.5",
+ "title": "More on Home",
  "id": "u200f-2026-11",
  "date": "2026-11-30",
- "intro": "Home has a few new things to find. Move or hide any of them with Arrange Home.",
+ "kind": "feature",
+ "was": "2.0 update · part 6",
+ "intro": "Part 6 of the big redesign: Home has a few new things to find. Move or hide any of them with Arrange Home.",
  "notes": [
-  ["Cook the cover", "Each month one dinner is the cover of our cookbook. Once we make it, the cover shows our photo and the date"],
-  ["The fridge door", "Pin a note on Home for each other, and flip the sign to show who's cooking tonight"],
-  ["Cooked this week", "The dinners we made this week, as a little film strip"],
-  ["By the mood", "Weeknight, date night, feed a crowd, freezer-ahead, rainy day and cheap & cheerful. Each one opens a page of our best picks"],
-  ["In season now", "What's in season in Ontario this month, each with one of our dinners that uses it"],
-  ["Acura's corner", "Her treats today as paw prints, with a quick + Treat button"],
-  ["Holiday countdown", "A little sticker counts down the sleeps before a holiday's recipes show up"],
-  ["Lost & found", "Everything we looked at lately, from recipes to sauces, guides and Acura's treats. Tap See all on Recently viewed, or find it in the drawer"],
-  ["How far we read", "The Kitchen Table shows how far down a recipe we'd read"]
+  [
+   "Cook the cover",
+   "Each month one dinner is the cover of our cookbook. Once we make it, the cover shows our photo and the date"
+  ],
+  [
+   "The fridge door",
+   "Pin a note on Home for each other, and flip the sign to show who's cooking tonight"
+  ],
+  [
+   "Cooked this week",
+   "The dinners we made this week, as a little film strip"
+  ],
+  [
+   "By the mood",
+   "Weeknight, date night, feed a crowd, freezer-ahead, rainy day and cheap & cheerful. Each one opens a page of our best picks"
+  ],
+  [
+   "In season now",
+   "What's in season in Ontario this month, each with one of our dinners that uses it"
+  ],
+  [
+   "Acura's corner",
+   "Her treats today as paw prints, with a quick + Treat button"
+  ],
+  [
+   "Holiday countdown",
+   "A little sticker counts down the sleeps before a holiday's recipes show up"
+  ],
+  [
+   "Lost & found",
+   "Everything we looked at lately, from recipes to sauces, guides and Acura's treats. Tap See all on Recently viewed, or find it in the drawer"
+  ],
+  [
+   "How far we read",
+   "The Kitchen Table shows how far down a recipe we'd read"
+  ]
  ]
 },
 {
- "name": "2.0 update · part 5",
+ "name": "2.4 Prep screen, shelves and notepad",
+ "version": "2.4",
+ "title": "Prep screen, shelves and notepad",
  "id": "u200e-2026-11",
  "date": "2026-11-30",
- "intro": "Cooking, the Pantry and the grocery list got their new look.",
+ "kind": "feature",
+ "was": "2.0 update · part 5",
+ "intro": "Part 5 of the big redesign: cooking, the Pantry and the grocery list get their new look.",
  "notes": [
   [
    "Get ready first",
@@ -7234,10 +7522,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "2.0 update · part 4",
+ "name": "2.3 A calmer Home you can arrange",
+ "version": "2.3",
+ "title": "A calmer Home you can arrange",
  "id": "u200d-2026-11",
  "date": "2026-11-30",
- "intro": "Home is calmer, and you can arrange it.",
+ "kind": "feature",
+ "was": "2.0 update · part 4",
+ "intro": "Part 4 of the big redesign: Home is calmer, and we can arrange it.",
  "notes": [
   [
    "One headline",
@@ -7266,10 +7558,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "2.0 update · part 3",
+ "name": "2.2 Recipe cards",
+ "version": "2.2",
+ "title": "Recipe cards",
  "id": "u200c-2026-11",
  "date": "2026-11-29",
- "intro": "Recipes look like a real recipe card now.",
+ "kind": "feature",
+ "was": "2.0 update · part 3",
+ "intro": "Part 3 of the big redesign: recipes look like a real recipe card now.",
  "notes": [
   [
    "A recipe card over the photo",
@@ -7298,10 +7594,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "2.0 update · part 2",
+ "name": "2.1 Spice Rack and Sauce Shelf",
+ "version": "2.1",
+ "title": "Spice Rack and Sauce Shelf",
  "id": "u200b-2026-11",
  "date": "2026-11-29",
- "intro": "The Spice Rack and the Sauce Shelf are on Home.",
+ "kind": "feature",
+ "was": "2.0 update · part 2",
+ "intro": "Part 2 of the big redesign: the Spice Rack and the Sauce Shelf are on Home.",
  "notes": [
   [
    "Spice Rack",
@@ -7322,10 +7622,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "2.0 update · part 1",
+ "name": "2.0 The big redesign",
+ "version": "2.0",
+ "title": "The big redesign",
  "id": "u200a-2026-11",
  "date": "2026-11-29",
- "intro": "The 2.0 update starts here: a new look for the whole kitchen, built in parts.",
+ "kind": "major",
+ "was": "2.0 update · part 1",
+ "intro": "The big redesign starts here: a new look for the whole kitchen, built in parts. This is part 1 of 15.",
  "notes": [
   [
    "New colours and paper",
@@ -7354,9 +7658,13 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 14.3",
+ "name": "1.30 The Kitchen Table",
+ "version": "1.30",
+ "title": "The Kitchen Table",
  "id": "u143-2026-11",
  "date": "2026-11-25",
+ "kind": "feature",
+ "was": "Update 14.3",
  "intro": "Home now starts with the Kitchen Table.",
  "notes": [
   [
@@ -7366,9 +7674,13 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 14.2",
+ "name": "1.29 Crispy Fish Tacos",
+ "version": "1.29",
+ "title": "Crispy Fish Tacos",
  "id": "u142-2026-11",
  "date": "2026-11-25",
+ "kind": "feature",
+ "was": "Update 14.2",
  "intro": "One new dinner in Seafood: Crispy Fish Tacos with Garlic-Lime Crema.",
  "notes": [
   [
@@ -7378,9 +7690,13 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 14.1",
+ "name": "1.28 Holiday recipes",
+ "version": "1.28",
+ "title": "Holiday recipes",
  "id": "u141-2026-11",
  "date": "2026-11-23",
+ "kind": "feature",
+ "was": "Update 14.1",
  "intro": "Holiday recipes for Thanksgiving, Valentine’s Day and Easter. Each one gets its own tab only in its season.",
  "notes": [
   [
@@ -7402,9 +7718,13 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 14.0",
+ "name": "1.27 Breakfast and Spice Blends",
+ "version": "1.27",
+ "title": "Breakfast and Spice Blends",
  "id": "u140-2026-11",
  "date": "2026-11-23",
+ "kind": "feature",
+ "was": "Update 14.0",
  "intro": "Two new chapters, Breakfast & Brunch and Spice Blends, and the seasonal tab now follows the calendar.",
  "notes": [
   [
@@ -7426,9 +7746,13 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 13.7",
+ "name": "1.26 Acura's twenty treats",
+ "version": "1.26",
+ "title": "Acura's twenty treats",
  "id": "u137-2026-11",
  "date": "2026-11-23",
+ "kind": "feature",
+ "was": "Update 13.7",
  "intro": "Acura’s Kitchen now has 20 treats, each with Basic, Classic and Fancy.",
  "notes": [
   [
@@ -7446,10 +7770,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 13.6",
+ "name": "1.25 The last twenty dinners",
+ "version": "1.25",
+ "title": "The last twenty dinners",
  "id": "u136-2026-11",
  "date": "2026-11-23",
- "intro": "Twenty more dinners, each with Basic, Classic and Fancy. That makes 80 new dinners since Christmas.",
+ "kind": "feature",
+ "was": "Update 13.6",
+ "intro": "The last twenty dinners. That makes 80 new dinners since Christmas.",
  "notes": [
   [
    "Chicken",
@@ -7470,10 +7798,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 13.5",
+ "name": "1.24 Another twenty dinners",
+ "version": "1.24",
+ "title": "Another twenty dinners",
  "id": "u135-2026-11",
  "date": "2026-11-23",
- "intro": "Twenty more dinners, each with Basic, Classic and Fancy.",
+ "kind": "feature",
+ "was": "Update 13.5",
+ "intro": "Another twenty dinners, each with Basic, Classic and Fancy.",
  "notes": [
   [
    "Chicken",
@@ -7498,9 +7830,13 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 13.4",
+ "name": "1.23 Twenty more dinners",
+ "version": "1.23",
+ "title": "Twenty more dinners",
  "id": "u134-2026-11",
  "date": "2026-11-23",
+ "kind": "feature",
+ "was": "Update 13.4",
  "intro": "Twenty more dinners, each with Basic, Classic and Fancy.",
  "notes": [
   [
@@ -7526,9 +7862,13 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 13.3",
+ "name": "1.22 Twenty new dinners",
+ "version": "1.22",
+ "title": "Twenty new dinners",
  "id": "u133-2026-11",
  "date": "2026-11-23",
+ "kind": "feature",
+ "was": "Update 13.3",
  "intro": "Twenty new dinners across the chapters, each with Basic, Classic and Fancy.",
  "notes": [
   [
@@ -7550,10 +7890,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 13.2",
+ "name": "1.21 More Christmas",
+ "version": "1.21",
+ "title": "More Christmas",
  "id": "u132-2026-11",
  "date": "2026-11-23",
- "intro": "Ten more for Christmas: the Christmas tab is now 11 foods and 9 desserts.",
+ "kind": "feature",
+ "was": "Update 13.2",
+ "intro": "Ten more for Christmas: the Christmas tab now has 11 foods and 9 desserts.",
  "notes": [
   [
    "More Christmas foods",
@@ -7570,9 +7914,13 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 13.1",
+ "name": "1.20 Christmas arrives",
+ "version": "1.20",
+ "title": "Christmas arrives",
  "id": "u131-2026-11",
  "date": "2026-11-23",
+ "kind": "feature",
+ "was": "Update 13.1",
  "intro": "Christmas is here: the first 10 Christmas recipes, and the Christmas tab is on.",
  "notes": [
   [
@@ -7594,10 +7942,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 12.7",
+ "name": "1.19 Challenges and the date-night jar",
+ "version": "1.19",
+ "title": "Challenges and the date-night jar",
  "id": "u127-2026-11",
  "date": "2026-11-23",
- "intro": "A monthly challenge and a date-night jar.",
+ "kind": "feature",
+ "was": "Update 12.7",
+ "intro": "A monthly cooking challenge and a date-night jar.",
  "notes": [
   [
    "Monthly challenge",
@@ -7618,10 +7970,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 12.6",
+ "name": "1.18 Cooking together",
+ "version": "1.18",
+ "title": "Cooking together",
  "id": "u126-2026-11",
  "date": "2026-11-23",
- "intro": "Cooking together, and a safety net.",
+ "kind": "feature",
+ "was": "Update 12.6",
+ "intro": "Cook together, cook with the phone on a stand, and a safety net for everything we've saved.",
  "notes": [
   [
    "Cook together",
@@ -7654,10 +8010,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 12.5",
+ "name": "1.17 Cooking, a little easier",
+ "version": "1.17",
+ "title": "Cooking, a little easier",
  "id": "u125-2026-11",
  "date": "2026-11-23",
- "intro": "Cooking, a little easier.",
+ "kind": "feature",
+ "was": "Update 12.5",
+ "intro": "Cooking, a little easier: pick up where we left off and jump to any step.",
  "notes": [
   [
    "Pick up where we left off",
@@ -7678,10 +8038,14 @@ const UPDATES = /* UPDATES:BEGIN */ [
  ]
 },
 {
- "name": "Update 12.4",
+ "name": "1.16 The book closes",
+ "version": "1.16",
+ "title": "The book closes",
  "id": "u124-2026-11",
  "date": "2026-11-23",
- "intro": "The book closes like a real one.",
+ "kind": "feature",
+ "was": "Update 12.4",
+ "intro": "The book closes like a real one, with a few little surprises inside.",
  "notes": [
   [
    "Closing the book",
@@ -7709,624 +8073,742 @@ const UPDATES = /* UPDATES:BEGIN */ [
   ]
  ]
 },
- {
-  "name": "Update 12.3",
-  "id": "u123-2026-11",
-  "date": "2026-11-23",
-  "intro": "Our cooking calendar.",
-  "notes": [
-   [
-    "Calendar",
-    "On the Us tab: every dinner we've cooked and every one we've planned, by real date. Swipe between months, switch to a week view, and today is circled in gold"
-   ],
-   [
-    "Tap a day",
-    "See what we made, who cooked and what it cost, or plan a dinner for a day that's coming up"
-   ],
-   [
-    "Add to my calendar",
-    "Plan the week (or the week view) sends the plan to your phone's calendar, with an alert when it's time to start cooking and a reminder the night before if something needs thawing"
-   ],
-   [
-    "Us",
-    "A handwritten note under the title, and the signature dish is taped in"
-   ]
+{
+ "name": "1.15 Our cooking calendar",
+ "version": "1.15",
+ "title": "Our cooking calendar",
+ "id": "u123-2026-11",
+ "date": "2026-11-23",
+ "kind": "feature",
+ "was": "Update 12.3",
+ "intro": "Our cooking calendar.",
+ "notes": [
+  [
+   "Calendar",
+   "On the Us tab: every dinner we've cooked and every one we've planned, by real date. Swipe between months, switch to a week view, and today is circled in gold"
+  ],
+  [
+   "Tap a day",
+   "See what we made, who cooked and what it cost, or plan a dinner for a day that's coming up"
+  ],
+  [
+   "Add to my calendar",
+   "Plan the week (or the week view) sends the plan to your phone's calendar, with an alert when it's time to start cooking and a reminder the night before if something needs thawing"
+  ],
+  [
+   "Us",
+   "A handwritten note under the title, and the signature dish is taped in"
   ]
- },
- {
-  "name": "Update 12.2",
-  "id": "u122-2026-11",
-  "date": "2026-11-23",
-  "intro": "The grocery list knows which store you're at.",
-  "notes": [
-   [
-    "Pick your store",
-    "No Frills, Food Basics, FreshCo, Walmart and more. The list, the trip estimate and the Flyer button (opens Flipp) follow it"
-   ],
-   [
-    "Prices you've paid there",
-    "Scanned receipts and prices you type in are remembered for each store, and the estimate uses them first. Nothing is made up"
-   ],
-   [
-    "After tax",
-    "The estimate adds 13% HST only on taxable things like paper towels or dish soap. Groceries are zero-rated. It's an estimate"
-   ],
-   [
-    "In the store",
-    "Big rows and big ticks, the screen stays awake, and “Forgot anything?” offers what's low, out or a staple"
-   ],
-   [
-    "Hold an item",
-    "See which recipes need it, type what it cost, or find it on Flipp"
-   ]
+ ]
+},
+{
+ "name": "1.14 Groceries by store",
+ "version": "1.14",
+ "title": "Groceries by store",
+ "id": "u122-2026-11",
+ "date": "2026-11-23",
+ "kind": "feature",
+ "was": "Update 12.2",
+ "intro": "The grocery list knows which store we're at.",
+ "notes": [
+  [
+   "Pick your store",
+   "No Frills, Food Basics, FreshCo, Walmart and more. The list, the trip estimate and the Flyer button (opens Flipp) follow it"
+  ],
+  [
+   "Prices you've paid there",
+   "Scanned receipts and prices you type in are remembered for each store, and the estimate uses them first. Nothing is made up"
+  ],
+  [
+   "After tax",
+   "The estimate adds 13% HST only on taxable things like paper towels or dish soap. Groceries are zero-rated. It's an estimate"
+  ],
+  [
+   "In the store",
+   "Big rows and big ticks, the screen stays awake, and “Forgot anything?” offers what's low, out or a staple"
+  ],
+  [
+   "Hold an item",
+   "See which recipes need it, type what it cost, or find it on Flipp"
   ]
- },
- {
-  "name": "Update 12.1",
-  "id": "u121-2026-11",
-  "date": "2026-11-23",
-  "intro": "Small things that make the app feel quicker.",
-  "notes": [
-   [
-    "Search forgives typos",
-    "“chiken”, “lasagne”, “brocoli” and “parmasan” all find the right recipes"
-   ],
-   [
-    "Tabs",
-    "The tab you tap gives a little spring. Each tab remembers where you scrolled, and tapping the tab you're on jumps back to the top"
-   ],
-   [
-    "Faith's iPhone",
-    "Every page checked at the iPhone 16 Pro size"
-   ]
+ ]
+},
+{
+ "name": "1.13 Search that forgives typos",
+ "version": "1.13",
+ "title": "Search that forgives typos",
+ "id": "u121-2026-11",
+ "date": "2026-11-23",
+ "kind": "feature",
+ "was": "Update 12.1",
+ "intro": "Search forgives typos, and the tabs feel quicker.",
+ "notes": [
+  [
+   "Search forgives typos",
+   "“chiken”, “lasagne”, “brocoli” and “parmasan” all find the right recipes"
+  ],
+  [
+   "Tabs",
+   "The tab you tap gives a little spring. Each tab remembers where you scrolled, and tapping the tab you're on jumps back to the top"
+  ],
+  [
+   "Faith's iPhone",
+   "Every page checked at the iPhone 16 Pro size"
   ]
- },
- {
-  "name": "Update 12.0",
-  "id": "u120-2026-11",
-  "date": "2026-11-23",
-  "intro": "A tidier home page with a light scrapbook touch.",
-  "notes": [
-   [
-    "Home",
-    "The category tiles now sit right under Tonight's pick, and the full contents fold into one line you can tap open"
-   ],
-   [
-    "Ideas",
-    "Spin the wheel, What can we make? and More ideas sit together in one neat row"
-   ],
-   [
-    "A little scrapbook",
-    "Tonight's pick and Recipe of the week are taped in, and page notes are handwritten"
-   ]
+ ]
+},
+{
+ "name": "1.12 A tidier Home",
+ "version": "1.12",
+ "title": "A tidier Home",
+ "id": "u120-2026-11",
+ "date": "2026-11-23",
+ "kind": "feature",
+ "was": "Update 12.0",
+ "intro": "A tidier Home page with a light scrapbook touch.",
+ "notes": [
+  [
+   "Home",
+   "The category tiles now sit right under Tonight's pick, and the full contents fold into one line you can tap open"
+  ],
+  [
+   "Ideas",
+   "Spin the wheel, What can we make? and More ideas sit together in one neat row"
+  ],
+  [
+   "A little scrapbook",
+   "Tonight's pick and Recipe of the week are taped in, and page notes are handwritten"
   ]
- },
- {
-  "name": "Update 11.2",
-  "id": "u112-2026-11",
-  "date": "2026-11-23",
-  "intro": "Every recipe and every one of Acura's treats, checked line by line.",
-  "notes": [
-   [
-    "Recipes",
-    "Clearer wording in a few steps, cooking times that match the steps, and a done-test for the soups and mac and cheese"
-   ],
-   [
-    "Safe temperatures",
-    "Salmon now cooks to Health Canada's 70°C (158°F), and every oven temperature shows °F too"
-   ],
-   [
-    "Scaling",
-    "Changing servings keeps eggs, cloves and bacon slices whole, says 1 egg rather than 1 eggs, turns 6 tsp into 2 tbsp and tiny cups into tablespoons, reads big weights in kg, and marks notes like ‘1 box’ as written for the full recipe"
-   ],
-   [
-    "Acura",
-    "All six treats re-checked for dog safety"
-   ]
+ ]
+},
+{
+ "name": "1.11.5 Every recipe, checked",
+ "version": "1.11.5",
+ "title": "Every recipe, checked",
+ "id": "u112-2026-11",
+ "date": "2026-11-23",
+ "kind": "fix",
+ "was": "Update 11.2",
+ "intro": "Every recipe and every one of Acura's treats, checked line by line.",
+ "notes": [
+  [
+   "Recipes",
+   "Clearer wording in a few steps, cooking times that match the steps, and a done-test for the soups and mac and cheese"
+  ],
+  [
+   "Safe temperatures",
+   "Salmon now cooks to Health Canada's 70°C (158°F), and every oven temperature shows °F too"
+  ],
+  [
+   "Scaling",
+   "Changing servings keeps eggs, cloves and bacon slices whole, says 1 egg rather than 1 eggs, turns 6 tsp into 2 tbsp and tiny cups into tablespoons, reads big weights in kg, and marks notes like ‘1 box’ as written for the full recipe"
+  ],
+  [
+   "Acura",
+   "All six treats re-checked for dog safety"
   ]
- },
- {
-  "name": "Update 11.1",
-  "id": "u111-2026-11",
-  "date": "2026-11-22",
-  "intro": "A full check of every tab, and some tidying.",
-  "notes": [
-   [
-    "Checked everything",
-    "Every tab, button, sheet and gesture was tested on small and large phones, in light and dark, with Bigger text on and off"
-   ],
-   [
-    "Pantry",
-    "Taller stock buttons that are easier to tap, and kinder messages when a filter is empty"
-   ],
-   [
-    "Grocery",
-    "The trip card shows how much is already in the cart, and buttons keep their labels on one line"
-   ],
-   [
-    "Budget",
-    "A tidier Cooked this month header and a friendlier empty month"
-   ],
-   [
-    "Read aloud",
-    "Cook mode reads with the most natural voice on your iPhone (Premium or Enhanced voices if you've downloaded them)"
-   ]
+ ]
+},
+{
+ "name": "1.11.4 A full check of every tab",
+ "version": "1.11.4",
+ "title": "A full check of every tab",
+ "id": "u111-2026-11",
+ "date": "2026-11-22",
+ "kind": "fix",
+ "was": "Update 11.1",
+ "intro": "Every tab, button, sheet and gesture tested, with some tidying along the way.",
+ "notes": [
+  [
+   "Checked everything",
+   "Every tab, button, sheet and gesture was tested on small and large phones, in light and dark, with Bigger text on and off"
+  ],
+  [
+   "Pantry",
+   "Taller stock buttons that are easier to tap, and kinder messages when a filter is empty"
+  ],
+  [
+   "Grocery",
+   "The trip card shows how much is already in the cart, and buttons keep their labels on one line"
+  ],
+  [
+   "Budget",
+   "A tidier Cooked this month header and a friendlier empty month"
+  ],
+  [
+   "Read aloud",
+   "Cook mode reads with the most natural voice on your iPhone (Premium or Enhanced voices if you've downloaded them)"
   ]
- },
- {
-  "name": "Update 11.0",
-  "id": "u110-2026-11",
-  "date": "2026-11-22",
-  "intro": "Smoother Tonight's pick.",
-  "notes": [
-   [
-    "Swipe fixed",
-    "Swiping Tonight's pick no longer scrolls the page or flashes blue. The next meal slides in with its photo ready"
-   ]
+ ]
+},
+{
+ "name": "1.11.3 Smoother Tonight's pick",
+ "version": "1.11.3",
+ "title": "Smoother Tonight's pick",
+ "id": "u110-2026-11",
+ "date": "2026-11-22",
+ "kind": "fix",
+ "was": "Update 11.0",
+ "intro": "Swiping Tonight's pick is smooth now.",
+ "notes": [
+  [
+   "Swipe fixed",
+   "Swiping Tonight's pick no longer scrolls the page or flashes blue. The next meal slides in with its photo ready"
   ]
- },
- {
-  "name": "Update 10.6",
-  "id": "u106-2026-11",
-  "date": "2026-11-16",
-  "intro": "A quick tidy-up.",
-  "notes": [
-   [
-    "Checked everywhere",
-    "Every tab was checked on small and large phones, with Bigger text on and off. No errors and nothing cut off"
-   ],
-   [
-    "Neater numbers",
-    "Prices and totals line up evenly in Budget, Grocery and Pantry"
-   ]
+ ]
+},
+{
+ "name": "1.11.2 A quick tidy-up",
+ "version": "1.11.2",
+ "title": "A quick tidy-up",
+ "id": "u106-2026-11",
+ "date": "2026-11-16",
+ "kind": "fix",
+ "was": "Update 10.6",
+ "intro": "A quick tidy-up: every tab checked, and the numbers lined up.",
+ "notes": [
+  [
+   "Checked everywhere",
+   "Every tab was checked on small and large phones, with Bigger text on and off. No errors and nothing cut off"
+  ],
+  [
+   "Neater numbers",
+   "Prices and totals line up evenly in Budget, Grocery and Pantry"
   ]
- },
- {
-  "name": "Update 10.5",
-  "id": "u105-2026-11",
-  "date": "2026-11-16",
-  "intro": "Little touches on the Recipes tab.",
-  "notes": [
-   [
-    "Weather in the greeting",
-    "The weather sits right after Good evening, so everything starts higher"
-   ],
-   [
-    "Tonight's pick",
-    "The photo fades in softly. Swipe it left for another idea, and Let's make it opens the recipe straight away"
-   ],
-   [
-    "Tidier buttons",
-    "The action buttons are the same size with one-line labels, and fine gold lines divide the sections"
-   ],
-   [
-    "The book's new cover",
-    "The cookbook now opens on the OUR KITCHEN page, with the bookmark ribbon on it"
-   ]
+ ]
+},
+{
+ "name": "1.11.1 Little touches",
+ "version": "1.11.1",
+ "title": "Little touches",
+ "id": "u105-2026-11",
+ "date": "2026-11-16",
+ "kind": "fix",
+ "was": "Update 10.5",
+ "intro": "Little touches on the Recipes tab, and a new cover for the book.",
+ "notes": [
+  [
+   "Weather in the greeting",
+   "The weather sits right after Good evening, so everything starts higher"
+  ],
+  [
+   "Tonight's pick",
+   "The photo fades in softly. Swipe it left for another idea, and Let's make it opens the recipe straight away"
+  ],
+  [
+   "Tidier buttons",
+   "The action buttons are the same size with one-line labels, and fine gold lines divide the sections"
+  ],
+  [
+   "The book's new cover",
+   "The cookbook now opens on the OUR KITCHEN page, with the bookmark ribbon on it"
   ]
- },
- {
-  "name": "Update 10.4",
-  "id": "u104-2026-11",
-  "date": "2026-11-16",
-  "intro": "Bookmarks for our book.",
-  "notes": [
-   [
-    "Ribbon bookmarks",
-    "Tap the little ribbon at the top of any book page to mark it. The Contents card lists your bookmarks, and the ribbon on the cover jumps to the latest one"
-   ]
+ ]
+},
+{
+ "name": "1.11 Bookmarks",
+ "version": "1.11",
+ "title": "Bookmarks",
+ "id": "u104-2026-11",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 10.4",
+ "intro": "Ribbon bookmarks for our book.",
+ "notes": [
+  [
+   "Ribbon bookmarks",
+   "Tap the little ribbon at the top of any book page to mark it. The Contents card lists your bookmarks, and the ribbon on the cover jumps to the latest one"
   ]
- },
- {
-  "name": "Update 10.3",
-  "id": "u103-2026-11",
-  "date": "2026-11-16",
-  "intro": "The cookbook becomes our scrapbook.",
-  "notes": [
-   [
-    "The cover",
-    "The book now opens on the same cover as the welcome screen, with Swipe to open the book at the bottom"
-   ],
-   [
-    "Title page",
-    "OUR KITCHEN and Corey ♥ Faith sit perfectly in the middle"
-   ],
-   [
-    "Pages stay still",
-    "Only pages with more to read scroll up and down. The cover, the title page and any page that fits stay put"
-   ],
-   [
-    "A scrapbook cookbook",
-    "Every page is cream paper now, with taped photos, chapter colours and tabs, a handwritten contents card and little stickers"
-   ],
-   [
-    "Our notes in the margins",
-    "Each recipe page shows how often we've cooked it, our hearts and our notes, handwritten. Plus a dedication page and a Cooked together tally"
-   ]
+ ]
+},
+{
+ "name": "1.10 The scrapbook cookbook",
+ "version": "1.10",
+ "title": "The scrapbook cookbook",
+ "id": "u103-2026-11",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 10.3",
+ "intro": "The cookbook becomes our scrapbook.",
+ "notes": [
+  [
+   "The cover",
+   "The book now opens on the same cover as the welcome screen, with Swipe to open the book at the bottom"
+  ],
+  [
+   "Title page",
+   "OUR KITCHEN and Corey ♥ Faith sit perfectly in the middle"
+  ],
+  [
+   "Pages stay still",
+   "Only pages with more to read scroll up and down. The cover, the title page and any page that fits stay put"
+  ],
+  [
+   "A scrapbook cookbook",
+   "Every page is cream paper now, with taped photos, chapter colours and tabs, a handwritten contents card and little stickers"
+  ],
+  [
+   "Our notes in the margins",
+   "Each recipe page shows how often we've cooked it, our hearts and our notes, handwritten. Plus a dedication page and a Cooked together tally"
   ]
- },
- {
-  "name": "Update 10.2",
-  "id": "u102-2026-11",
-  "date": "2026-11-16",
-  "intro": "Our Kitchen is now a cookbook you can hold. Tap the little gold book at the top left of Home.",
-  "notes": [
-   [
-    "Our cookbook",
-    "A cover, the title page, About this book and a Contents page you can tap, then every dish chapter by chapter in the same order as Home, Acura's chapter last and a back page"
-   ],
-   [
-    "Like holding a book",
-    "It fills the screen on real-looking paper and turns from the first page to the last as your finger moves: right to left for the next page, left to right to go back. The small × closes it"
-   ],
-   [
-    "Swipes in the app",
-    "Swiping between recipes in the app stays within their category, as before"
-   ]
+ ]
+},
+{
+ "name": "1.9 The cookbook you can hold",
+ "version": "1.9",
+ "title": "The cookbook you can hold",
+ "id": "u102-2026-11",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 10.2",
+ "intro": "Our Kitchen is now a cookbook we can hold. Tap the little gold book at the top left of Home.",
+ "notes": [
+  [
+   "Our cookbook",
+   "A cover, the title page, About this book and a Contents page you can tap, then every dish chapter by chapter in the same order as Home, Acura's chapter last and a back page"
+  ],
+  [
+   "Like holding a book",
+   "It fills the screen on real-looking paper and turns from the first page to the last as your finger moves: right to left for the next page, left to right to go back. The small × closes it"
+  ],
+  [
+   "Swipes in the app",
+   "Swiping between recipes in the app stays within their category, as before"
   ]
- },
- {
-  "name": "Update 10.1",
-  "id": "u101-2026-11",
-  "date": "2026-11-16",
-  "intro": "Small fixes.",
-  "notes": [
-   [
-    "Scratch cards stay put",
-    "Switching Basic, Classic and Fancy no longer reveals a scratch card you haven't scratched, on recipes or Acura's treats"
-   ],
-   [
-    "Nothing cut off",
-    "Long words and titles wrap neatly on narrow screens, with Bigger text on or off, and long recipe names keep clear of the photo"
-   ]
+ ]
+},
+{
+ "name": "1.8.1 Small fixes",
+ "version": "1.8.1",
+ "title": "Small fixes",
+ "id": "u101-2026-11",
+ "date": "2026-11-16",
+ "kind": "fix",
+ "was": "Update 10.1",
+ "intro": "Two small fixes: scratch cards stay put, and nothing gets cut off.",
+ "notes": [
+  [
+   "Scratch cards stay put",
+   "Switching Basic, Classic and Fancy no longer reveals a scratch card you haven't scratched, on recipes or Acura's treats"
+  ],
+  [
+   "Nothing cut off",
+   "Long words and titles wrap neatly on narrow screens, with Bigger text on or off, and long recipe names keep clear of the photo"
   ]
- },
- {
-  "name": "Update 10",
-  "id": "u10-2026-11",
-  "date": "2026-11-16",
-  "intro": "Our Kitchen now looks and turns like a real cookbook.",
-  "notes": [
-   [
-    "Real paper",
-    "Warm cream pages with a soft fibre texture, a gentle shadow at the spine and slightly darker edges"
-   ],
-   [
-    "Chapters",
-    "Each category opens on its own chapter page. Swipe from it straight into the first recipe, and back"
-   ],
-   [
-    "Little flourishes",
-    "Gold ornamental rules, a drop cap on every recipe and photos framed like printed plates"
-   ],
-   [
-    "Smoother page turns",
-    "The page follows your finger and shades as it lifts, then settles quickly"
-   ]
+ ]
+},
+{
+ "name": "1.8 A real cookbook",
+ "version": "1.8",
+ "title": "A real cookbook",
+ "id": "u10-2026-11",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 10",
+ "intro": "Our Kitchen now looks and turns like a real cookbook.",
+ "notes": [
+  [
+   "Real paper",
+   "Warm cream pages with a soft fibre texture, a gentle shadow at the spine and slightly darker edges"
+  ],
+  [
+   "Chapters",
+   "Each category opens on its own chapter page. Swipe from it straight into the first recipe, and back"
+  ],
+  [
+   "Little flourishes",
+   "Gold ornamental rules, a drop cap on every recipe and photos framed like printed plates"
+  ],
+  [
+   "Smoother page turns",
+   "The page follows your finger and shades as it lifts, then settles quickly"
   ]
- },
- {
-  "name": "Update 9.3",
-  "id": "u93-2026-11",
-  "date": "2026-11-16",
-  "intro": "Edit and delete meals, a calmer start, and steady photos when you switch levels.",
-  "notes": [
-   [
-    "Edit recipe",
-    "Hold a recipe card (or tap More on the recipe) and choose Edit recipe. Change the name, amounts, ingredients and steps, add or remove lines, even the Basic and Fancy extras. Your grocery list, pantry, ticks and costs follow along, and Reset to original puts it back as written"
-   ],
-   [
-    "Delete meal",
-    "In the same menu, at the bottom. A meal from the book leaves every list, the wheel and plans, and Settings → Deleted recipes brings it back. Your own recipes are removed for good"
-   ],
-   [
-    "Smoother start",
-    "No more flash when the app opens: the opening screen matches the launch picture, and the weather fills in without nudging the page"
-   ],
-   [
-    "Steady photos",
-    "Switching Basic, Classic and Fancy only changes what changes. The photo and your place on the page stay put"
-   ]
+ ]
+},
+{
+ "name": "1.7 Edit and delete recipes",
+ "version": "1.7",
+ "title": "Edit and delete recipes",
+ "id": "u93-2026-11",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 9.3",
+ "intro": "Edit and delete recipes, a calmer start, and steady photos when we switch levels.",
+ "notes": [
+  [
+   "Edit recipe",
+   "Hold a recipe card (or tap More on the recipe) and choose Edit recipe. Change the name, amounts, ingredients and steps, add or remove lines, even the Basic and Fancy extras. Your grocery list, pantry, ticks and costs follow along, and Reset to original puts it back as written"
+  ],
+  [
+   "Delete meal",
+   "In the same menu, at the bottom. A meal from the book leaves every list, the wheel and plans, and Settings → Deleted recipes brings it back. Your own recipes are removed for good"
+  ],
+  [
+   "Smoother start",
+   "No more flash when the app opens: the opening screen matches the launch picture, and the weather fills in without nudging the page"
+  ],
+  [
+   "Steady photos",
+   "Switching Basic, Classic and Fancy only changes what changes. The photo and your place on the page stay put"
   ]
- },
- {
-  "name": "Update 9.2",
-  "id": "u92-2026-11",
-  "date": "2026-11-16",
-  "intro": "The pantry buttons work again. Everything you saved is still here.",
-  "notes": [
-   [
-    "Pantry fixed",
-    "Lots, Have, Low and Out respond again on every pantry item (Update 9 broke them by mistake). Running out still adds the item to the grocery list"
-   ],
-   [
-    "Acura's status bar",
-    "On the iPhone the strip at the very top now turns brown on Acura's tab too, instead of staying blue"
-   ]
+ ]
+},
+{
+ "name": "1.6.1 Pantry buttons fixed",
+ "version": "1.6.1",
+ "title": "Pantry buttons fixed",
+ "id": "u92-2026-11",
+ "date": "2026-11-16",
+ "kind": "fix",
+ "was": "Update 9.2",
+ "intro": "The pantry buttons work again. Everything we saved is still here.",
+ "notes": [
+  [
+   "Pantry fixed",
+   "Lots, Have, Low and Out respond again on every pantry item (version 1.5 broke them by mistake). Running out still adds the item to the grocery list."
+  ],
+  [
+   "Acura's status bar",
+   "On the iPhone the strip at the very top now turns brown on Acura's tab too, instead of staying blue."
   ]
- },
- {
-  "name": "Update 9.1",
-  "id": "u91-2026-11",
-  "date": "2026-11-16",
-  "intro": "Every past update in one place, a scratch card for recipes you haven’t tried yet, and a little tidy-up. Everything you saved is still here.",
-  "notes": [
-   [
-    "Past updates",
-    "What’s new now keeps every update. Tap “Past updates” at the bottom to read any of them, from Update 1 on"
-   ],
-   [
-    "First-time scratch card",
-    "On a recipe you’ve never made, scratch the little gold card with your finger to reveal a fun fact about the dish. Acura’s treats have one about dog nutrition. The card goes away once you’ve cooked it"
-   ],
-   [
-    "No doubles",
-    "The dice, the faint season mark on Home and the 10 / 25 / 50 dinner badge from Update 9 repeated things the app already had, so they’re folded back in: Spin the wheel and Surprise me pick a random dinner, the seasonal layer (snow, the October pumpkin, Valentine’s hearts) is the one season touch, and dinner milestones live in Badges on the Us tab, with their little note like before"
-   ]
+ ]
+},
+{
+ "name": "1.6 Past updates and scratch cards",
+ "version": "1.6",
+ "title": "Past updates and scratch cards",
+ "id": "u91-2026-11",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 9.1",
+ "intro": "Every past update in one place, a scratch card for recipes we haven’t tried yet, and a little tidy-up. Everything we saved is still here.",
+ "notes": [
+  [
+   "Past updates",
+   "What’s new now keeps every update. Tap “Past updates” at the bottom to read any of them, right from the first."
+  ],
+  [
+   "First-time scratch card",
+   "On a recipe we've never made, scratch the little gold card with a finger to reveal a fun fact about the dish. Acura’s treats have one about dog nutrition. The card goes away once we've cooked it."
+  ],
+  [
+   "No doubles",
+   "Three things from 1.5 repeated what the app already did, so they're folded back in. The dice is gone (Spin the wheel and Surprise me already pick a random dinner). The faint season mark on Home is gone too, because the seasonal layer (snow, the October pumpkin, Valentine’s hearts) is our one season touch. And the 10, 25 and 50 dinner badge now lives in Badges on the Us tab, with its little note like before."
   ]
- },
- {
-  "name": "Update 9",
-  "id": "u9-2026-11",
-  "date": "2026-11-16",
-  "intro": "Basic, Classic and Fancy versions of every recipe, swipe to turn the page, a louder timer and a few small keepsakes.",
-  "notes": [
-   [
-    "Basic · Classic · Fancy",
-    "Every recipe (Acura’s too) has three levels: Basic keeps the essentials, Classic is the recipe as written, Fancy dresses it up. The ingredients, steps, grocery list and cost ($ / $$ / $$$) all follow the level, and each recipe remembers the last one you used"
-   ],
-   [
-    "Make it with what I’ve got",
-    "One tap picks the highest level the pantry covers · out of a seasoning? a backup or “skip it” shows right under it · tap the small i next to key ingredients to see why they matter"
-   ],
-   [
-    "Fancy night",
-    "Mark a recipe as Fancy night and it opens on Fancy with plating tips · a quick “how was it” note for each level"
-   ],
-   [
-    "Turn the page",
-    "On a recipe, swipe left for the next one in the category and right for the one before · a dice for a random recipe · the gold ribbon on Home reopens the last page you were on · a “Cooked ♥” stamp shows how many times you’ve made it"
-   ],
-   [
-    "Timers",
-    "A louder alarm that keeps ringing until you tap Stop, with Bell, Kitchen ding, Chimes or Soft melody (Settings, or tap “Alarm” in cook mode)"
-   ],
-   [
-    "Us & Acura",
-    "Pick “our dish” with an optional yearly reminder · quiet badges at 10, 25 and 50 dinners · a faint seasonal touch on Home · Acura’s paw of approval puts her favourite treats first · the status bar is brown on Acura’s tab, like her header"
-   ],
-   [
-    "Recipe check",
-    "All 21 recipes were checked: a missing pinch of salt added in two, the broccoli cheddar soup saves cheese for the top, and four cost totals now match their price lists"
-   ]
+ ]
+},
+{
+ "name": "1.5 Basic, Classic and Fancy",
+ "version": "1.5",
+ "title": "Basic, Classic and Fancy",
+ "id": "u9-2026-11",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 9",
+ "intro": "Every recipe now comes in Basic, Classic and Fancy, plus swipe to turn the page, a louder timer and a few small keepsakes.",
+ "notes": [
+  [
+   "Basic, Classic and Fancy",
+   "Every recipe (Acura’s too) has three levels: Basic keeps the essentials, Classic is the recipe as written, and Fancy dresses it up. The ingredients, steps, grocery list and cost ($ / $$ / $$$) all follow the level, and each recipe remembers the last one we used."
+  ],
+  [
+   "Make it with what I’ve got",
+   "One tap picks the highest level the pantry covers. If we're out of a seasoning, a backup or “skip it” shows right under it, and a small i next to key ingredients explains why they matter."
+  ],
+  [
+   "Fancy night",
+   "Mark a recipe as Fancy night and it opens on Fancy with plating tips. There's a quick “how was it” note for each level."
+  ],
+  [
+   "Turn the page",
+   "On a recipe, swipe left for the next one in its category and right for the one before. A dice picks a random recipe, the gold ribbon on Home reopens the last page we were on, and a “Cooked ♥” stamp shows how many times we've made it."
+  ],
+  [
+   "A louder timer",
+   "The alarm keeps ringing until we tap Stop. Choose Bell, Kitchen ding, Chimes or Soft melody in Settings, or tap “Alarm” in cook mode."
+  ],
+  [
+   "Us and Acura",
+   "Pick “our dish” with an optional yearly reminder. Quiet badges at 10, 25 and 50 dinners and a faint seasonal touch on Home. Acura’s paw of approval puts her favourite treats first, and the status bar is brown on her tab, like her header."
+  ],
+  [
+   "Recipe check",
+   "All 21 recipes were checked: a missing pinch of salt added in two, the broccoli cheddar soup saves cheese for the top, and four cost totals now match their price lists."
   ]
- },
- {
-  "name": "Update 8.2",
-  "id": "u82",
-  "date": "2026-11-16",
-  "intro": "Updates arrive quietly.",
-  "notes": [
-   [
-    "Smoother updates",
-    "The app now updates itself only while it’s in the background, so it never reloads in front of you when you open it or come back to it"
-   ]
+ ]
+},
+{
+ "name": "1.4.2 Quiet updates",
+ "version": "1.4.2",
+ "title": "Quiet updates",
+ "id": "u82",
+ "date": "2026-11-16",
+ "kind": "fix",
+ "was": "Update 8.2",
+ "intro": "New versions of the app now arrive quietly, never in front of us.",
+ "notes": [
+  [
+   "Smoother updates",
+   "The app now updates itself only while it’s in the background, so it never reloads in front of you when you open it or come back to it"
   ]
- },
- {
-  "name": "Update 8.1",
-  "id": "u81",
-  "date": "2026-11-16",
-  "intro": "A steadier launch screen.",
-  "notes": [
-   [
-    "Steady splash",
-    "With Bigger text on, the Our Kitchen title on the launch screen no longer jumps from small to big"
-   ]
+ ]
+},
+{
+ "name": "1.4.1 A steadier launch screen",
+ "version": "1.4.1",
+ "title": "A steadier launch screen",
+ "id": "u81",
+ "date": "2026-11-16",
+ "kind": "fix",
+ "was": "Update 8.1",
+ "intro": "The launch screen holds still.",
+ "notes": [
+  [
+   "Steady splash",
+   "With Bigger text on, the Our Kitchen title on the launch screen no longer jumps from small to big"
   ]
- },
- {
-  "name": "Update 8",
-  "id": "u8",
-  "date": "2026-11-16",
-  "intro": "A solid status bar and a complete backup.",
-  "notes": [
-   [
-    "Status bar",
-    "If you add the app to the Home Screen again, the top of the screen becomes a solid bar in the header colour and the tabs reach the bottom edge. The old layout stays as it was until then"
-   ],
-   [
-    "Backup & restore",
-    "Settings → Backup saves everything (photos too) to one file. A fresh install can restore it right from the welcome screen, exactly as it was"
-   ]
+ ]
+},
+{
+ "name": "1.4 Backup and a solid status bar",
+ "version": "1.4",
+ "title": "Backup and a solid status bar",
+ "id": "u8",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 8",
+ "intro": "A solid status bar, and a complete backup of everything we've saved.",
+ "notes": [
+  [
+   "A solid status bar",
+   "If we add the app to the Home Screen again, the top of the screen becomes a solid bar in the header colour and the tabs reach the bottom edge. The old layout stays exactly as it was until we do."
+  ],
+  [
+   "Backup and restore",
+   "Settings → Backup saves everything, photos too, to one file. A fresh install can restore it right from the welcome screen, exactly as it was."
   ]
- },
- {
-  "name": "Update 7",
-  "id": "u7-2026-11",
-  "date": "2026-11-16",
-  "intro": "Plan the week, price memory, mystery meals and lots of small things for the two of you.",
-  "notes": [
-   [
-    "Recipes & Ideas",
-    "Filters → “Ready to make now” shows only what the pantry covers · More ideas has Surprise me (pick time, budget and mood), Fridge clear (with Friday reminders on Home), In season (Ontario produce this month) and soup nudges on cold or rainy days"
-   ],
-   [
-    "Cooking",
-    "Cook mode shows a small preview of the next step and our notes · the swap button covers far more ingredients (all within our rules) · “Acura’s share” on every recipe lists the plain bits she can have"
-   ],
-   [
-    "Notes",
-    "Our notes on each recipe show who last changed them and when, and appear in cook mode"
-   ],
-   [
-    "Grocery",
-    "Aisles follow a No Frills walk · Plan the week → one merged shopping list · Staples: our everyday list, re-added in one tap · receipts remember every price and point out big jumps"
-   ],
-   [
-    "Home",
-    "Tomorrow’s planned dinner reminds you what to thaw · Tonight’s plan has a Prep ahead list · thank-you notes pop up for the other person"
-   ],
-   [
-    "Us",
-    "Mystery meal · Thank-you jar · a monthly Date-in menu · Places we love (with the closest recipe to make at home) · rate together in secret · a printable keepsake cookbook · six new badges"
-   ],
-   [
-    "Acura",
-    "“Can Acura eat this?” search · a dated photo wall"
-   ]
+ ]
+},
+{
+ "name": "1.3 Plan the week",
+ "version": "1.3",
+ "title": "Plan the week",
+ "id": "u7-2026-11",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 7",
+ "intro": "Plan the week, remember prices, surprise each other with mystery meals, and lots of small things for the two of us.",
+ "notes": [
+  [
+   "Recipes and ideas",
+   "Filters now has Ready to make now, which shows only what the pantry covers. More ideas gets Surprise me (pick the time, budget and mood), Fridge clear (with Friday reminders on Home), In season (Ontario produce this month) and soup nudges on cold or rainy days."
+  ],
+  [
+   "Cooking",
+   "Cook mode shows a small preview of the next step and our notes. The swap button covers many more ingredients, all within our food rules, and “Acura’s share” on each recipe lists the plain bits she can have."
+  ],
+  [
+   "Notes",
+   "Our notes on each recipe show who last changed them and when, and they appear in cook mode too."
+  ],
+  [
+   "Grocery",
+   "Aisles follow a No Frills walk. Plan the week turns into one merged shopping list. Staples is our everyday list, added again in one tap. Receipts remember every price and point out big jumps."
+  ],
+  [
+   "Home",
+   "Tomorrow’s planned dinner reminds us what to thaw, tonight’s plan has a Prep ahead list, and thank-you notes pop up for the other person."
+  ],
+  [
+   "Us",
+   "A mystery meal, a Thank-you jar, a monthly Date-in menu, and Places we love (with the closest recipe to make at home). Rate dinners together in secret, print a keepsake cookbook, and earn six new badges."
+  ],
+  [
+   "Acura",
+   "Ask “Can Acura eat this?” and keep a dated photo wall of her."
   ]
- },
- {
-  "name": "Update 6.1",
-  "id": "u61",
-  "date": "2026-11-16",
-  "intro": "Tabs that answer the first tap.",
-  "notes": [
-   [
-    "Easier tabs",
-    "Every tab is fully tappable again (the bottom of the screen on newer iPhones ignores taps) · bigger tab icons · the welcome card runs edge to edge"
-   ]
+ ]
+},
+{
+ "name": "1.2.4 Tabs that answer the first tap",
+ "version": "1.2.4",
+ "title": "Tabs that answer the first tap",
+ "id": "u61",
+ "date": "2026-11-16",
+ "kind": "fix",
+ "was": "Update 6.1",
+ "intro": "Every tab answers the very first tap.",
+ "notes": [
+  [
+   "Tabs that answer",
+   "Every tab is fully tappable again (the very bottom of the screen on newer iPhones ignores taps). The tab icons are bigger, and the welcome card runs edge to edge."
   ]
- },
- {
-  "name": "Update 6",
-  "id": "u6",
-  "date": "2026-11-16",
-  "intro": "A better fit on the iPhone and a calmer screen.",
-  "notes": [
-   [
-    "iPhone fit",
-    "The tab bar sits in a middle-ground spot with no switch needed · a launch screen instead of a black flash"
-   ],
-   [
-    "No shake",
-    "Taps no longer replay the page animation · each page keeps its scroll position · search updates smoothly · the wheel spins properly a second time"
-   ]
+ ]
+},
+{
+ "name": "1.2.3 A better iPhone fit",
+ "version": "1.2.3",
+ "title": "A better iPhone fit",
+ "id": "u6",
+ "date": "2026-11-16",
+ "kind": "fix",
+ "was": "Update 6",
+ "intro": "A better fit on the iPhone and a calmer screen.",
+ "notes": [
+  [
+   "A better iPhone fit",
+   "The tab bar sits in a middle spot with no switch needed, and there's a launch screen instead of a black flash."
+  ],
+  [
+   "A calmer screen",
+   "Tapping no longer replays the page animation. Each page keeps its scroll position, search updates smoothly, and the spin wheel spins properly the second time."
   ]
- },
- {
-  "name": "Update 5",
-  "id": "u5",
-  "date": "2026-11-16",
-  "intro": "A taller tab bar (replaced in Update 6).",
-  "notes": [
-   [
-    "Tab bar",
-    "The tab bar stretched to the very bottom edge, with a switch in Settings to turn it off. It sat too low, so Update 6 replaced it"
-   ]
+ ]
+},
+{
+ "name": "1.2.2 A taller tab bar",
+ "version": "1.2.2",
+ "title": "A taller tab bar",
+ "id": "u5",
+ "date": "2026-11-16",
+ "kind": "fix",
+ "was": "Update 5",
+ "intro": "A first try at a taller tab bar. Version 1.2.3 replaced it.",
+ "notes": [
+  [
+   "A taller tab bar",
+   "The tab bar stretched all the way to the bottom edge, with a switch in Settings to turn it off. It sat too low on the phone, so 1.2.3 replaced it."
   ]
- },
- {
-  "name": "Update 4",
-  "id": "u4",
-  "date": "2026-11-16",
-  "intro": "Gliding sheets and a first iPhone fit.",
-  "notes": [
-   [
-    "Smoother",
-    "Sheets glide up and down with a little gap at the top · no bounce or flash when you tap"
-   ],
-   [
-    "iPhone",
-    "First fit for the Home Screen app: the tab bar sits flush and the header is flat · Acura’s treat jar updates in place"
-   ]
+ ]
+},
+{
+ "name": "1.2.1 Gliding sheets",
+ "version": "1.2.1",
+ "title": "Gliding sheets",
+ "id": "u4",
+ "date": "2026-11-16",
+ "kind": "fix",
+ "was": "Update 4",
+ "intro": "Pop-up sheets glide, and the Home Screen app gets its first iPhone fit.",
+ "notes": [
+  [
+   "Gliding sheets",
+   "Pop-up sheets glide up and down with a little gap at the top, and tapping no longer bounces or flashes."
+  ],
+  [
+   "A first iPhone fit",
+   "On the Home Screen app the tab bar sits flush at the bottom and the header is flat. Acura’s treat jar now updates in place."
   ]
- },
- {
-  "name": "Update 3",
-  "id": "u3-2026-11",
-  "date": "2026-11-16",
-  "intro": "10 new recipes, an Us tab just for the two of us, Acura’s Kitchen, and a smoother app all round.",
-  "notes": [
-   [
-    "Smoother",
-    "Sheets slide down to close · swipe from the left edge to go back · pull down on Home to refresh · each tab remembers where you were · long-press a recipe for quick actions · updates install by themselves"
-   ],
-   [
-    "Home",
-    "Tonight’s plan with a start-cooking time · spin the wheel · your top 4 favourites as photo tiles · recently cooked · recipe of the week · leftover reminders"
-   ],
-   [
-    "Cooking",
-    "Count ingredients down in the pantry from a step · a “we’re out” button on every ingredient · two dishes timed to finish together · timer chimes · kitchen playlist · confetti the first time you make something"
-   ],
-   [
-    "Grocery",
-    "Sorted in No Frills aisle order · swipe to tick or delete · Shop together, with a running total and the list split between you"
-   ],
-   [
-    "Us",
-    "A new Us tab: cooking streak, badges, who cooked, rate it together, taste tests, who’s on dishes, dessert wish jar, date-night countdown, signature dish, nicknames, love stamps on photos, flashbacks and a year in review"
-   ],
-   [
-    "Acura",
-    "Acura’s Kitchen: 6 vet-safe homemade dog treats with bake mode, a treat jar with “good until” dates, a daily treat calculator and a safety guide"
-   ],
-   [
-    "New recipes",
-    "10 new dinners: teriyaki chicken bowls, orange chicken, beef lasagna, spaghetti & meatballs, shepherd’s pie, beef & broccoli, Philly cheesesteaks, garlic butter shrimp, chicken lo mein and beef stew"
-   ]
+ ]
+},
+{
+ "name": "1.2 The Us tab and Acura's Kitchen",
+ "version": "1.2",
+ "title": "The Us tab and Acura's Kitchen",
+ "id": "u3-2026-11",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 3",
+ "intro": "Ten new dinners, a tab just for the two of us, a kitchen for Acura, and a smoother app all round.",
+ "notes": [
+  [
+   "Smoother all round",
+   "Sheets slide down to close, swipe from the left edge to go back, and pull down on Home to refresh. Each tab remembers where we were, long-pressing a recipe gives quick actions, and updates install by themselves."
+  ],
+  [
+   "Home",
+   "Tonight’s plan has a start-cooking time. There's a spin the wheel for dinner, our top four favourites as photo tiles, recently cooked, a recipe of the week and leftover reminders."
+  ],
+  [
+   "Cooking",
+   "Count ingredients down in the pantry right from a step, and tap “We’re out” on any ingredient. Two dishes can be timed to finish together, timers have chimes, there's a kitchen playlist, and the first time we make something we get confetti."
+  ],
+  [
+   "Grocery",
+   "The list follows the No Frills aisles. Swipe to tick or delete. Shop together shows a running total and splits the list between us."
+  ],
+  [
+   "A tab for the two of us",
+   "A new Us tab with a cooking streak, badges, who cooked, rating dinners together, taste tests, who’s on dishes, a dessert wish jar, a date-night countdown, our signature dish, nicknames, love stamps on photos, flashbacks and a year in review."
+  ],
+  [
+   "Acura’s Kitchen",
+   "Six vet-safe homemade dog treats with a bake mode, a treat jar with “good until” dates, a daily treat calculator and a safety guide."
+  ],
+  [
+   "New recipes",
+   "Ten new dinners: teriyaki chicken bowls, orange chicken, beef lasagna, spaghetti & meatballs, shepherd’s pie, beef & broccoli, Philly cheesesteaks, garlic butter shrimp, chicken lo mein and beef stew."
   ]
- },
- {
-  "name": "Update 2",
-  "id": "u2-2026-11",
-  "date": "2026-11-16",
-  "intro": "Cooking help, a smarter grocery list with receipt scanning, ideas and our story.",
-  "notes": [
-   [
-    "Cooking",
-    "Amounts right inside each step · “Start cooking by” · hands-free mode · read-aloud · cook two dishes at once · candle-lit cook mode on Date Night recipes"
-   ],
-   [
-    "Grocery",
-    "Add a recipe (only what the pantry is missing) · duplicates merge · estimated trip total · scan a receipt to stock the pantry, tick the list, log the total and learn real prices"
-   ],
-   [
-    "Ideas",
-    "Mood picker · Use it up · Haven’t made in a while · London weather picks · whose turn to pick · search by ingredient like “chicken + rice” · a wish list"
-   ],
-   [
-    "Us",
-    "Our story timeline · monthly recap · milestones · who cooked it · reactions · love notes on recipes · Mom’s soup family story"
-   ],
-   [
-    "Kitchen",
-    "Swap ideas · reheat and make-ahead tips · gear list · cups/grams and °C/°F · guest mode · pantry use-by dates · freezer list · print a recipe · undo · snow until February · the budget no longer counts a dinner twice once a receipt is scanned"
-   ]
+ ]
+},
+{
+ "name": "1.1 Cooking help and a smarter list",
+ "version": "1.1",
+ "title": "Cooking help and a smarter list",
+ "id": "u2-2026-11",
+ "date": "2026-11-16",
+ "kind": "feature",
+ "was": "Update 2",
+ "intro": "Help while we cook, a grocery list that learns from receipts, and the first pages of our story.",
+ "notes": [
+  [
+   "Cooking",
+   "Each step now shows the amounts it uses, right inside it. “Start cooking by” tells us when to begin to eat on time. Hands-free mode and read-aloud keep sticky fingers off the screen, we can cook two dishes at once, and Date Night recipes open in a candle-lit cook mode."
+  ],
+  [
+   "Grocery",
+   "Add a recipe and only what the pantry is missing goes on the list. Duplicates merge, and there's an estimated total for the trip. Scan a receipt to stock the pantry, tick the list off, log what we spent and learn real prices."
+  ],
+  [
+   "Ideas",
+   "A mood picker, Use it up and Haven’t made in a while help when we can't decide. London weather picks suggest a dinner for the day, and we can see whose turn it is to pick. Search works by ingredient (“chicken + rice”), and there's a wish list for meals we'd like to try."
+  ],
+  [
+   "Us",
+   "Our story is a timeline of every dinner we've cooked, with a monthly recap, milestones, who cooked it, reactions and love notes on recipes. Mom's soup comes with its family story."
+  ],
+  [
+   "Handy extras",
+   "Swap ideas, reheat and make-ahead tips, and a gear list. Switch between cups and grams and between °C and °F. Guest mode, use-by dates in the pantry, a freezer list, printing a recipe and undo. Snow falls on Home until February. The budget no longer counts a dinner twice once its receipt is scanned."
   ]
- },
- {
-  "name": "Update 1",
-  "id": "u1",
-  "date": "2026-11-16",
-  "intro": "Our Kitchen opens.",
-  "notes": [
-   [
-    "Our Kitchen",
-    "Our own cookbook app that works offline on the Home Screen, starting with Mom’s Famous Potato Soup"
-   ],
-   [
-    "First recipes",
-    "10 more dinners across chicken, pasta, beef, steak, seafood, takeout at home and soup"
-   ]
+ ]
+},
+{
+ "name": "1.0 Our Kitchen opens",
+ "version": "1.0",
+ "title": "Our Kitchen opens",
+ "id": "u1",
+ "date": "2026-11-16",
+ "kind": "major",
+ "was": "Update 1",
+ "intro": "The very first version: our own cookbook, ready on the Home Screen.",
+ "notes": [
+  [
+   "Our own cookbook",
+   "Our Kitchen is a cookbook app made just for the two of us. It lives on the Home Screen and works with no signal, so it's there in the kitchen even when the Wi-Fi isn't."
+  ],
+  [
+   "The first recipes",
+   "It opened with Mom’s Famous Potato Soup, then ten more dinners across chicken, pasta, beef, steak, seafood, takeout at home and soup."
   ]
- }
+ ]
+}
 ] /* UPDATES:END */;
 const APP_UPDATE = UPDATES[0].name;
 const WHATSNEW_ID = UPDATES[0].id;
 const updDate = (d) => new Date(d + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+const KIND_LABEL = { major: 'A big update', feature: 'New things', fix: 'Fixes and polish' };
+const metaHTML = (u) => `<p class="pu-meta">${esc(KIND_LABEL[u.kind] || '')}${u.was ? ` · earlier called “${esc(u.was)}”` : ''}</p>`;
 const notesHTML = (u) => `<div class="wnlist">${u.notes.map(([h, t]) => `<div><h4>${esc(h)}</h4><p>${esc(t)}</p></div>`).join('')}</div>`;
 function whatsNewCard() {
   if (state.seenWhatsNew === WHATSNEW_ID) return '';
-  return `<div class="wn"><div class="wn-k">NEW IN OUR KITCHEN<button class="x" id="wnX" aria-label="Dismiss">×</button></div>
+  return `<div class="wn"><div class="wn-k">NEW IN OUR KITCHEN · ${esc(UPDATES[0].version)}<button class="x" id="wnX" aria-label="Dismiss">×</button></div>
     <p>${esc(UPDATES[0].intro)}</p>
     <div class="btnrow" style="margin-top:10px"><button class="btn sm ghost" id="wnMore">See what's new</button><button class="btn sm gold" id="wnOk">Got it ♥</button></div></div>`;
 }
 function openWhatsNew() {
   const u = UPDATES[0];
-  openSheet(`<h2>What's new</h2><p class="sub">${esc(u.name)} · ${updDate(u.date)} · everything you had saved stays exactly as it was.</p>
+  openSheet(`<h2>What's new</h2><p class="sub">Version ${esc(u.name)} · ${updDate(u.date)} · everything you had saved stays exactly as it was.</p>
     ${notesHTML(u)}
     <div class="foot"><button class="btn primary" data-close>Lovely</button></div>
     <button class="linkbtn pastlink" id="wnPast">Past updates</button>`, (b) => { $('#wnPast', b).onclick = openPastUpdates; });
@@ -8334,8 +8816,8 @@ function openWhatsNew() {
 }
 // every update as a one-line row (name + date) that opens in place on tap; the sheet swaps its content, no new layer
 function openPastUpdates() {
-  openSheet(`<h2>Past updates</h2><p class="sub">Every update to Our Kitchen, newest first. Tap one to read it.</p>
-    <div class="pastlist">${UPDATES.map((u) => `<details class="pu"><summary><b>${esc(u.name)}</b><span>${updDate(u.date)}</span><i aria-hidden="true">${svg('chevR')}</i></summary><p class="pu-in">${esc(u.intro)}</p>${notesHTML(u)}</details>`).join('')}</div>
+  openSheet(`<h2>Past updates</h2><p class="sub">Every version of Our Kitchen, newest first. Tap one to read it. The number tells you the size: 1.0, 2.0 and 3.0 are the big ones, 1.x and 2.x add new things, and a third number (like 1.4.1) is a fix.</p>
+    <div class="pastlist">${UPDATES.map((u) => `<details class="pu"><summary><b>${esc(u.name)}</b><span>${updDate(u.date)}</span><i aria-hidden="true">${svg('chevR')}</i></summary><p class="pu-in">${esc(u.intro)}</p>${metaHTML(u)}${notesHTML(u)}</details>`).join('')}</div>
     <div class="foot"><button class="btn" id="puBack">Latest</button><button class="btn primary" data-close>Done</button></div>`, (b) => { $('#puBack', b).onclick = openWhatsNew; });
 }
 

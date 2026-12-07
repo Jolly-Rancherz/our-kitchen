@@ -145,10 +145,26 @@ def main():
     for u in updates:
         if not (u.get("name") and u.get("id") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", u.get("date", "")) and u.get("intro") and u.get("notes")):
             problems.append(f"js/app.js UPDATES: entry {u.get('name')!r} needs name, id, date (YYYY-MM-DD), intro and notes")
-    # the 2.0 update restarted the names ("2.0 update · part 1"), so order is checked by date, not by the number in the name
+    # entries are newest first by date
     dates = [u.get("date", "") for u in updates]
     if dates != sorted(dates, reverse=True):
         problems.append("js/app.js UPDATES: entries must be newest first (add the new update at the top)")
+    # AK-6: every entry has a real semantic version (major.minor or major.minor.patch). Oldest is 1.0, numbers only go up
+    # as you read from the oldest to the newest, name = "<version> <title>", kind is major / feature / fix. Ids never change
+    # (they drive the seen / unseen "New in Our Kitchen" card). A big new version gets a new major: X.0, a normal update
+    # bumps the minor, a fix-only update adds the third number.
+    vt = lambda v: tuple(int(x) for x in v.split(".")) + (0,) * (3 - len(v.split(".")))
+    for u in updates:
+        v = u.get("version", "")
+        if not re.fullmatch(r"\d+\.\d+(\.\d+)?", v): problems.append(f"js/app.js UPDATES: {u.get('id')} needs a version like 1.4 or 1.4.1"); continue
+        if u.get("name") != f"{v} {u.get('title', '')}": problems.append(f"js/app.js UPDATES: {u.get('id')} name must be '<version> <title>'")
+        if u.get("kind") not in ("major", "feature", "fix"): problems.append(f"js/app.js UPDATES: {u.get('id')} kind must be major, feature or fix")
+        if u.get("kind") == "major" and v.split(".")[1:] != ["0"]: problems.append(f"js/app.js UPDATES: major {v} must be X.0")
+        if u.get("kind") == "fix" and len(v.split(".")) != 3: problems.append(f"js/app.js UPDATES: fix {v} must be X.Y.Z")
+        if u.get("kind") == "feature" and (len(v.split(".")) != 2 or v.endswith(".0")): problems.append(f"js/app.js UPDATES: feature {v} must be X.Y with Y above 0")
+    vs = [u.get("version", "0.0") for u in updates if re.fullmatch(r"\d+\.\d+(\.\d+)?", u.get("version", ""))]
+    if vs and (vt(vs[-1]) != (1, 0, 0)): problems.append("js/app.js UPDATES: the oldest version must be 1.0")
+    if any(vt(a) <= vt(b) for a, b in zip(vs, vs[1:])): problems.append("js/app.js UPDATES: versions must go up from the oldest entry to the newest (no repeats)")
 
     # the Sauce Shelf (2.0 update): rebuilt from the recipes every time, so its amounts always match
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
