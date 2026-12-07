@@ -3421,3 +3421,17 @@ html[data-theme="dark"] .lib24 .lq{background:var(--bg2);border:1px solid var(--
 .ac24 .ac-card .ac-b{min-width:0}
 .ac24 .ac-card .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ac24 .ac-card .tagrow i:nth-child(2):not(.bk){display:none}
+/* 2.4 part 2: grocery trip card with three counts, four action tiles */
+.trip.trip24{padding:14px 14px 12px;border-radius:16px}
+.trip24 .tcells{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.trip24 .tcells div{display:flex;flex-direction:column;align-items:center;padding:7px 4px;border-radius:10px;background:rgba(246,240,228,.08);border:1px solid rgba(227,199,126,.25)}
+.trip24 .tcells b{font-size:1.1rem;line-height:1}
+.trip24 .tcells small{grid-column:auto;margin-top:3px;font-size:.66rem;color:var(--gold-soft)}
+.trip24 .tfine{margin-top:8px;opacity:.85;line-height:1.3}
+.gacts24{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.gacts24.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gacts24 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;padding:8px 4px;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold);color:var(--ink);font-size:.72rem;font-weight:600;line-height:1.15;text-align:center;min-width:0}
+.gacts24 button span{overflow-wrap:anywhere}
+.gacts24 button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gacts24 button.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.gacts24 button:disabled{opacity:.45}
