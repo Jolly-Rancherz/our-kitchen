@@ -2722,6 +2722,19 @@ function viewWish() {
   bindWish($('#wishBox'), viewWish);
 }
 
+// 2.4 part 2: the freezer as a summary card (portions, things, oldest) and tubs grouped Use soon / In the freezer,
+// each with an age meter that fills toward 3 months (display only; the saved freezer entries are untouched)
+function fzSummary(list) {
+  const n = list.reduce((a, x) => a + (x.portions || 0), 0); const old = Math.max(...list.map((x) => daysSince(x.date)));
+  return `<div class="fzsum24"><div><b>${n}</b><span>portion${n === 1 ? '' : 's'}</span></div><div><b>${list.length}</b><span>thing${list.length === 1 ? '' : 's'}</span></div><div><b>${old}</b><span>day${old === 1 ? '' : 's'}, oldest</span></div></div>`;
+}
+function fzGroups(list) {
+  const tub = (x) => { const d = daysSince(x.date); const pct = Math.min(100, Math.round((d / 90) * 100));
+    return `<li class="fz24 ${d > 90 ? 'old' : ''}"><div class="fz-b"><div class="t">${esc(x.name || x.title || 'Something frozen')}</div><div class="d">${x.portions} portion${x.portions === 1 ? '' : 's'} · frozen ${esc(shortDate(x.date))} · ${d === 0 ? 'today' : d + ' day' + (d === 1 ? '' : 's')}</div><span class="fzm" aria-hidden="true"><i style="width:${pct}%"></i></span></div><span class="fz-a"><button class="btn sm ghost" data-fzuse="${x.id}">Used one</button><button class="del" data-fzdel="${x.id}" aria-label="Remove">×</button></span></li>`; };
+  const old = list.filter((x) => daysSince(x.date) > 90), rest = list.filter((x) => daysSince(x.date) <= 90);
+  return `${old.length ? `<div class="sec"><div class="sec-title">Use soon · over 3 months<span class="act">${old.length}</span></div><ul class="fzl24">${old.map(tub).join('')}</ul></div>` : ''}
+    ${rest.length ? `<div class="sec"><div class="sec-title">In the freezer · oldest first<span class="act">${rest.length}</span></div><ul class="fzl24">${rest.map(tub).join('')}</ul></div>` : ''}`;
+}
 // ---------------------------------------------------------------- freezer (#37)
 function viewFreezer() {
   setTop({ title: 'FREEZER', back: '#/pantry' });
@@ -2731,7 +2744,7 @@ function viewFreezer() {
     <p class="lead hand">What's frozen and how long it's been in there.</p>
     <div class="sec"><div class="addrow fz"><input id="fzNew" placeholder="e.g. Taco beef" enterkeyhint="done"><input id="fzN" class="numin" type="number" inputmode="numeric" min="1" value="2" aria-label="Portions"><button class="btn primary" id="fzAdd" aria-label="Add">${svg('plus')}</button></div>
       <p class="small muted" style="margin-top:6px">Name · portions</p></div>
-    ${list.length ? `<ul class="cooked" style="margin-top:12px">${list.map((x) => { const d = daysSince(x.date); const warn = d > 90; return `<li><div><div class="t">${esc(x.name)}</div><div class="d">${x.portions} portion${x.portions === 1 ? '' : 's'} · frozen ${esc(shortDate(x.date))}${warn ? ' · <b style="color:var(--gold-deep)">over 3 months — use soon</b>' : ''}</div></div><span style="display:flex;gap:6px;align-items:center"><button class="btn sm ghost" data-fzuse="${x.id}">Used one</button><button class="del" data-fzdel="${x.id}" aria-label="Remove">×</button></span></li>`; }).join('')}</ul>` : emptyCard('shelf', 'The freezer is empty', 'Soups, taco beef and breaded cutlets freeze well for 2–3 months.', '', 'margin-top:12px')}
+    ${list.length ? fzSummary(list) + fzGroups(list) : emptyCard('shelf', 'The freezer is empty', 'Soups, taco beef and breaded cutlets freeze well for 2–3 months.', '', 'margin-top:12px')}
     ${lefts.length ? `<div class="sec"><div class="sec-title">Move from the fridge</div><ul class="cooked">${lefts.map((l) => `<li><div><div class="t">${esc(l.title)}</div><div class="d">${l.portions} portion${l.portions === 1 ? '' : 's'} in the fridge</div></div><button class="btn sm ghost" data-fzmove="${l.id}">${svg('snow')}Freeze</button></li>`).join('')}</ul></div>` : ''}
   </div>`);
   const add = () => { const v = $('#fzNew').value.trim(); if (!v) return; const id = uid(); state.freezer[id] = { id, name: v, portions: Math.max(1, parseInt($('#fzN').value, 10) || 1), date: todayISO(), at: now() }; save(); viewFreezer(); toast('Added to the freezer'); };
@@ -6777,6 +6790,10 @@ const UPDATES = /* UPDATES:BEGIN */ [
   [
    "Pantry stock card",
    "The stock bar and counts sit in one card, each count with a colour key that matches the bar, on both the Pantry and the spice rack."
+  ],
+  [
+   "Freezer, at a glance",
+   "The freezer opens with portions, things and the oldest in days, then each tub with an age bar that fills toward 3 months. Anything older moves to its own Use soon group."
   ]
  ]
 },

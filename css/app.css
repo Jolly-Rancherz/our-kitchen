@@ -3446,3 +3446,18 @@ html[data-theme="dark"] .lib24 .lq{background:var(--bg2);border:1px solid var(--
 .pstock24 .legend4 div:nth-child(3)::before{background:var(--gold)}
 .pstock24 .legend4 div:nth-child(4)::before{background:var(--tile2)}
 html[data-theme="dark"] .pstock24 .legend4 div:first-child::before{box-shadow:0 0 0 1px rgba(246,240,228,.5)}
+/* 2.4 part 2: freezer summary + tubs with an age meter */
+.fzsum24{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px;padding:12px;border-radius:16px;background:linear-gradient(160deg,#2B4F6E,#1E3550);color:#EAF2F8}
+.fzsum24 div{display:flex;flex-direction:column;align-items:center;min-width:0}
+.fzsum24 b{font-family:var(--fd);font-size:1.5rem;line-height:1}
+.fzsum24 span{font-size:.68rem;opacity:.9;margin-top:3px;text-align:center}
+.fzl24{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fz24{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--card);border:1.25px solid var(--line-gold);border-left:5px solid #5B8DB8}
+.fz24.old{border-left-color:#B5476B}
+.fz24 .fz-b{flex:1;min-width:0}
+.fz24 .t{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.fz24 .d{font-size:.76rem;color:var(--muted);margin-top:2px}
+.fz24 .fzm{display:block;height:5px;margin-top:8px;border-radius:3px;background:var(--bg2);overflow:hidden}
+.fz24 .fzm i{display:block;height:100%;background:#5B8DB8;border-radius:3px}
+.fz24.old .fzm i{background:#B5476B}
+.fz24 .fz-a{display:flex;gap:6px;align-items:center;flex:none}
