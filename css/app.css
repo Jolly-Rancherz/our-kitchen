@@ -3224,3 +3224,21 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .usjump .chip{min-width:0;height:auto;min-height:36px;padding:4px 6px;justify-content:center;text-align:center;line-height:1.1;font-size:.74rem;white-space:normal;border-radius:10px}
 .uh-stats span{font-size:.6rem;letter-spacing:.01em;overflow-wrap:normal;word-break:normal}
 .uh-stats div{padding:0 2px}
+
+/* ================================================================ 2.4 part 2: recipe page */
+.stats.tr24{display:flex;align-items:stretch;gap:8px;grid-template-columns:none}
+.trbar{flex:1;display:flex;min-width:0;border:1.25px solid var(--line-gold);border-radius:999px;overflow:hidden}
+.trbar span{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:10px 6px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#F6F0E4;background:var(--tile1);white-space:nowrap}
+.trbar span.c{background:var(--tile2)}
+.trbar span b{font-family:var(--fd);font-size:1.1rem;letter-spacing:0}
+.trtot{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:70px;border-radius:999px;background:var(--tile3);color:#F6F0E4;line-height:1}
+.trtot b{font-family:var(--fd);font-size:1.25rem}
+.trtot span{font-size:.54rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:2px;color:var(--on-tile)}
+.tonight24{margin:12px var(--gutter) 0;padding:10px 12px 12px;border:1.25px solid var(--line-gold);background:var(--card)}
+.tonight24 .serves,.tonight24 .plan{margin-left:0;margin-right:0}
+.tonight24 .serves{margin-top:0}
+.tprog{margin-left:8px;font-family:var(--fb);font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:none;color:var(--muted)}
+.pbar24{height:5px;border-radius:999px;background:rgba(201,162,74,.2);overflow:hidden;margin:0 0 10px}
+.pbar24 i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s ease}
+.trtot span{white-space:nowrap;font-size:.5rem;letter-spacing:.06em}
+.trtot{width:74px}

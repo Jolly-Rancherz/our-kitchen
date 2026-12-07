@@ -1038,6 +1038,17 @@ function pinTip(id, text) {
 // #38: a page we've cooked a lot gets a faint coffee ring and a dusting of flour (grows with use; off with Kitchen textures)
 function lovedLevel(n) { return state.settings.textures === false ? 0 : n >= 10 ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0; }
 
+// 2.4 part 2: the recipe page's times as one ribbon (prep and cook in proportion, total at the end), and live
+// "ticked" counts on Ingredients and Method so you can see how far along you are without scrolling
+function timeRibbon(r) {
+  const p = Number(r.prep) || 0, k = Number(r.cook) || 0, t = p + k || 1;
+  const seg = (v, cls, w) => (v ? `<span class="${cls}" style="flex:${Math.max(v, t * 0.34).toFixed(1)}"><b>${v}</b> min ${w}</span>` : '');
+  return `<div class="stats tr24"><div class="trbar">${seg(p, 'p', 'prep')}${seg(k, 'c', 'cook')}</div><div class="trtot"><b>${p + k}</b><span>min in all</span></div></div>`;
+}
+function tickProgress() {
+  const set = (lis, lab, bar) => { const n = lis.length, d = lis.filter((li) => li.classList.contains('done')).length; const e = $(lab); if (e) e.textContent = n ? `${d} of ${n}` : ''; const b = $(bar); if (b) b.style.width = n ? (d / n) * 100 + '%' : '0'; };
+  set($$('#view .checklist:not(.steps) li[data-i]'), '#iProg'); set($$('#view .checklist.steps li[data-s]'), '#sProg', '#sBar');
+}
 async function viewRecipe(id) {
   const s = summary(id);
   if (s && !RECIPE_CACHE[id] && !state.custom[id]) render(skeletonRecipe(s));
@@ -1090,9 +1101,9 @@ async function viewRecipe(id) {
     ${pills.length ? `<div class="pills">${pills.join('')}</div>` : ''}${pinsHTML(id)}
   </div></div>
   ${glanceStrip(r, tags, frz)}
-  <div class="stats"><div class="stat"><b>${r.prep} min</b><span>Prep</span></div><div class="stat plum"><b>${r.cook} min</b><span>Cook</span></div><div class="stat peri"><b>${r.prep + r.cook} min</b><span>Total</span></div></div>${ORN}
-  <div class="serves"><strong>${guests ? `Guest mode · ${guests} people` : esc(sv === base && r.servingsNote ? r.servingsNote : sv + (isBlend ? ' batches' : ' servings'))}</strong><span class="muted">Est. ~${money(per, true)} a ${isBlend ? 'batch' : 'portion'}</span></div>
-  <div class="plan"${isBlend ? ' hidden' : ''}><button class="chip" id="startBy">${svg('clock')}Start cooking by…</button><button class="chip ${guests ? 'on' : ''}" id="guestBtn">${svg('users')}${guests ? guests + ' people' : 'Guests'}</button>${!cooked.length || pend ? `<button class="chip ${pend ? 'on' : ''}" id="tasteChip">${svg('thumbUp')}${pend ? 'Taste test on' : 'Taste test'}</button>` : ''}${hasLevels(r0) ? `<button class="chip ${isFancyNight(id) ? 'on' : ''}" id="fnChip">${svg('star')}Fancy night</button>` : ''}</div>
+  ${timeRibbon(r)}${ORN}
+  <div class="tonight24"><div class="serves"><strong>${guests ? `Guest mode · ${guests} people` : esc(sv === base && r.servingsNote ? r.servingsNote : sv + (isBlend ? ' batches' : ' servings'))}</strong><span class="muted">Est. ~${money(per, true)} a ${isBlend ? 'batch' : 'portion'}</span></div>
+  <div class="plan"${isBlend ? ' hidden' : ''}><button class="chip" id="startBy">${svg('clock')}Start cooking by…</button><button class="chip ${guests ? 'on' : ''}" id="guestBtn">${svg('users')}${guests ? guests + ' people' : 'Guests'}</button>${!cooked.length || pend ? `<button class="chip ${pend ? 'on' : ''}" id="tasteChip">${svg('thumbUp')}${pend ? 'Taste test on' : 'Taste test'}</button>` : ''}${hasLevels(r0) ? `<button class="chip ${isFancyNight(id) ? 'on' : ''}" id="fnChip">${svg('star')}Fancy night</button>` : ''}</div></div>
 
   <div class="wrap">
     ${cooked.length ? '' : scratchCard(id, r0.funFact)}
@@ -1103,14 +1114,15 @@ async function viewRecipe(id) {
     ${(r.beforeYouStart || []).length || (r.gear || []).length ? `<div class="card before"><h3>BEFORE YOU START</h3><ul>${(r.beforeYouStart || []).map((b) => `<li><span class="ic">${svg(b.icon)}</span><span>${tx(b.text)}</span></li>`).join('')}</ul>
       ${(r.gear || []).length ? gearHTML(r, id) : ''}</div>` : ''}
 
-    <div class="sec"><div class="sec-title">Ingredients<button class="act" id="resetBtn">Reset ticks</button><button class="act unitbtn" id="unitBtn" aria-label="Units">${units === 'metric' ? 'grams' : units === 'us' ? 'cups' : 'cups + g'}</button></div>
+    <div class="sec"><div class="sec-title">Ingredients<span class="tprog" id="iProg" aria-live="polite"></span><button class="act" id="resetBtn">Reset ticks</button><button class="act unitbtn" id="unitBtn" aria-label="Units">${units === 'metric' ? 'grams' : units === 'us' ? 'cups' : 'cups + g'}</button></div>
       <div class="portion"><div class="val" id="svVal">${sv}</div><input type="range" id="sv" min="1" max="10" step="1" value="${sv}" style="--p:${((sv - 1) / 9) * 100}%" aria-label="${isBlend ? 'Batches' : 'Servings'}"><div class="lbl">${isBlend ? 'batches' : 'servings'}<br>${sv === base ? 'as written' : '× ' + (Math.round(f * 100) / 100)}</div></div>
       ${blendLine(r, id)}${r.groups.map((g, gi) => { const sg = sauceGroupOf(id, g.swapFrom || g.name); const ssw = sg && sauceSwapsFor(sg).length ? `<button class="linkbtn swapsauce" data-ssw="${esc(g.swapFrom || g.name)}">${svg('swap')}${g.swapFrom ? 'Change' : 'Swap'}</button>` : ''; return `<div class="ing-group">${g.name || quickFor(r, id, g.name, g.items) ? `<div class="group-name">${esc(g.name || '')}${quickFor(r, id, g.name, g.items)}${ssw}</div>` : ''}<ul class="checklist">
         ${g.items.map((it) => `<li data-i="${it.ref}" class="${ck.i[it.ref] ? 'done' : ''} ${subBtn(it) || outBtn(it) ? 'hasbtn' : ''}${it.added ? ' lvadd' : ''}"><span class="box">${CHECK}</span><span class="txt">${ingLine(it, f)}${stepWhy.has(it.ref) ? '' : whyHTML(it)}${backupHTML(it)}</span>${subBtn(it) || outBtn(it) ? `<span class="ibtns">${subBtn(it)}${outBtn(it)}</span>` : ''}</li>`).join('')}</ul></div>`; }).join('')}
       <button class="btn ghost block" id="missingBtn" style="margin-top:12px">${svg('cart')}Add to grocery list</button>
     </div>
 
-    <div class="sec"><div class="sec-title">Method</div>
+    <div class="sec"><div class="sec-title">Method<span class="tprog" id="sProg" aria-live="polite"></span></div>
+      <div class="pbar24" aria-hidden="true"><i id="sBar"></i></div>
       <button class="btn primary block" id="cookBtn">${svg('play')}${cookResumeAt(id, r) ? `Pick up at step ${cookResumeAt(id, r) + 1}` : 'Step-by-step cook mode'}</button>
       <ul class="checklist steps" style="margin-top:8px">${r.steps.map((st, si) => `<li data-s="${si}" class="${ck.s[si] ? 'done' : ''}"><span class="stepnum"><span>${si + 1}</span>${CHECK}</span><span class="txt"><strong>${fic(stepKey(st.title, st.text), 'fic st')}${esc(st.title)}.</strong>${heatDial(st.text)} ${tx(st.text)}${st.lvNote ? `<em class="lvstep">${esc(st.lvNote)}</em>` : ''}${marginNotes(r, st, whyUsed)}${stepArt(st)}${useChips(r, st, id, f)}${st.timer ? `<span class="tm">${svg('timer', 'style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2"')}${st.timer} min</span>` : ''}</span></li>`).join('')}</ul>
       ${sv !== base ? `<p class="small muted" style="margin-top:6px">Amounts in the list and in each step are scaled for ${sv} servings; pan sizes and times in the steps are written for ${base}.</p>` : ''}
@@ -1188,6 +1200,7 @@ async function viewRecipe(id) {
     toggleCheck(id, 'i', li.dataset.i, li);
   }));
   $$('.checklist li[data-s]').forEach((li) => (li.onclick = (e) => { if (e.target.closest('.use')) return; toggleCheck(id, 's', li.dataset.s, li); }));
+  tickProgress(); $$('#view .checklist').forEach((ul) => ul.addEventListener('click', () => setTimeout(tickProgress, 0)));
   $('#resetBtn').onclick = () => withUndo('Ticks reset', () => { delete state.checks[id]; }, () => $$('.checklist li.done').forEach((li) => li.classList.remove('done')));
   $('#unitBtn').onclick = () => { const order = ['both', 'us', 'metric']; state.settings.units = order[(order.indexOf(state.settings.units || 'both') + 1) % 3]; save(); viewRecipe(id); toast(state.settings.units === 'metric' ? 'Showing grams first' : state.settings.units === 'us' ? 'Showing cups & spoons only' : 'Showing cups with grams'); };
   $('#startBy').onclick = () => openStartBy(r);
