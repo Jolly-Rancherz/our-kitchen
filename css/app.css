@@ -3242,3 +3242,14 @@ html.calm .pa-old{display:none}html.calm .pa-new{animation:none}
 .pbar24 i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s ease}
 .trtot span{white-space:nowrap;font-size:.5rem;letter-spacing:.06em}
 .trtot{width:74px}
+
+/* ================================================================ 2.4 part 2: cook mode */
+#cook .chead24{display:flex;align-items:stretch;gap:14px;margin-top:10px}
+#cook .cfolio{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;padding:4px 12px 4px 0;border-right:1.5px solid var(--gold-soft);line-height:1}
+#cook .cfolio b{font-family:var(--fd);font-weight:700;font-size:3rem;color:var(--gold-soft)}
+#cook .cfolio span{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(246,240,228,.6);margin-top:4px;white-space:nowrap}
+#cook .chead24 h2{margin-top:0;align-self:center;min-width:0;overflow-wrap:anywhere}
+#cook .ck24{margin-top:14px;font-family:var(--fd);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-soft)}
+#cook .ck24+.cuses{margin-top:6px}
+#cook .cnext{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:1px solid rgba(246,240,228,.2);border-radius:12px;background:rgba(246,240,228,.05)}
+#cook .cnext span{flex:none;margin-right:0;white-space:nowrap}
